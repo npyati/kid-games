@@ -646,6 +646,12 @@ local function smoothModel(model)
 	end
 end
 
+-- what each creature's skin looks like up close
+local SKIN = {
+	werewolf = "fur", moonfang = "fur", yeti = "fur", frostclaw = "fur",
+	jumper = "scales", jumperqueen = "scales", dragon = "scales", scorpion = "scales",
+}
+
 -- how each creature attacks (the client plays the matching animation)
 local STYLE = {
 	goblin = "smash", goblinking = "smash", troll = "smash", trollboss = "smash", pumpkin = "smash",
@@ -672,6 +678,7 @@ function Models.build(look, scale, variant)
 	end
 	local model, p = f(scale)
 	model:SetAttribute("AttackStyle", STYLE[look] or "smash")
+	model:SetAttribute("Skin", SKIN[look] or "smooth") -- the client draws fur, scales or smooth skin
 	smoothModel(model)
 	-- parts inside the model must not be anchored; root keeps collisions
 	for _, d in ipairs(model:GetDescendants()) do

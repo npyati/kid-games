@@ -1880,7 +1880,7 @@ local ambFolder = new("Folder", { Name = "Ambience" }, camera)
 local weatherCC = new("ColorCorrectionEffect", { Name = "WeatherColor" }, camera)
 
 local function nearestTheme(pos)
-	local best, bestD = "plains", 230
+	local best, bestD = "plains", 450
 	for i = 1, #Config.Bosses + 1 do
 		local lp = ReplicatedStorage:GetAttribute("Lair" .. i)
 		if typeof(lp) == "Vector3" then
@@ -2213,6 +2213,21 @@ local function makeTemplates()
 		end
 		hiPoly.templates["rock" .. k] = buildMesh(verts, faces)
 	end
+	-- creature bodies: smooth and muscled, shaggy fur, or bumpy scales
+	do
+		local verts, faces = icosphere(3)
+		local smoothV, furV, scaleV = {}, {}, {}
+		for i, v in ipairs(verts) do
+			smoothV[i] = v * (1 + math.noise(v.X * 2.5, v.Y * 2.5, v.Z * 2.5 + 3) * 0.06) * 0.5
+			local tuft = math.max(0, math.noise(v.X * 9, v.Y * 9, v.Z * 9)) * 0.32 + math.noise(v.X * 3, v.Y * 3, v.Z * 3) * 0.05
+			furV[i] = v * (1 + tuft) * 0.5
+			local bump = math.abs(math.sin(v.X * 17) * math.sin(v.Y * 17) * math.sin(v.Z * 17)) ^ 0.5 * 0.06
+			scaleV[i] = v * (1 + bump + math.noise(v.X * 4, v.Y * 4, v.Z * 4) * 0.03) * 0.5
+		end
+		hiPoly.templates.creature_smooth = buildMesh(smoothV, faces)
+		hiPoly.templates.creature_fur = buildMesh(furV, faces)
+		hiPoly.templates.creature_scales = buildMesh(scaleV, faces)
+	end
 	-- bark: a bumpy, slightly twisting log
 	do
 		local verts, faces = tube(8, 16)
@@ -2276,12 +2291,85 @@ task.spawn(function()
 end)
 
 local HI_NEAR, HI_FAR = 150, 190
+
+-- monsters: their rounded body parts get high-detail versions welded on
+local CREATURE_NEAR, CREATURE_FAR = 200, 250
+local creatureDone = {} -- [model] = { {part, copy, wasTransparency}, ... }
+local function dressCreature(model)
+	local skin = model:GetAttribute("Skin") or "smooth"
+	local tpl = hiPoly.templates["creature_" .. skin] or hiPoly.templates.creature_smooth
+	if not tpl then
+		return
+	end
+	local list = {}
+	for _, part in ipairs(model:GetDescendants()) do
+		local mesh = part:IsA("BasePart") and part:FindFirstChildOfClass("SpecialMesh")
+		if mesh and mesh.MeshType == Enum.MeshType.Sphere then
+			local copy = tpl:Clone()
+			copy.Anchored = false
+			copy.Massless = true
+			copy.Size = part.Size * mesh.Scale
+			copy.CFrame = part.CFrame
+			copy.Color = part.Color
+			copy.Material = part.Material
+			copy.Transparency = part.Transparency
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = part
+			weld.Part1 = copy
+			weld.Parent = copy
+			copy.Parent = part
+			table.insert(list, { part, copy, part.Transparency })
+			part.Transparency = 1 -- only on this screen
+		end
+	end
+	creatureDone[model] = list
+end
+local function undressCreature(model)
+	local list = creatureDone[model]
+	if list then
+		for _, e in ipairs(list) do
+			if e[2].Parent then
+				e[2]:Destroy()
+			end
+			if e[1].Parent and not model:GetAttribute("DeadT") then
+				e[1].Transparency = e[3]
+			end
+		end
+	end
+	creatureDone[model] = nil
+end
 task.spawn(function()
 	while true do
 		task.wait(0.4)
 		if hiPoly.ok then
 			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 			local center = root and root.Position or camera.CFrame.Position
+			-- creatures
+			local mf = workspace:FindFirstChild("Monsters")
+			if mf then
+				for _, model in ipairs(mf:GetChildren()) do
+					local r = model:FindFirstChild("HumanoidRootPart")
+					if r then
+						local d = (r.Position - center).Magnitude
+						if model:GetAttribute("DeadT") then
+							-- let the server's fade-away show
+							if creatureDone[model] then
+								undressCreature(model)
+								creatureDone[model] = false
+							end
+						elseif creatureDone[model] == nil and d < CREATURE_NEAR then
+							dressCreature(model)
+						elseif creatureDone[model] and d > CREATURE_FAR then
+							undressCreature(model)
+						end
+					end
+				end
+			end
+			for model in pairs(creatureDone) do
+				if not model.Parent then
+					creatureDone[model] = nil
+				end
+			end
 			local made = 0
 			for part, tname in pairs(hiTargets) do
 				if not part.Parent then

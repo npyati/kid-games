@@ -334,40 +334,40 @@ Config.LevelGold = 1.45
 -- breath (cone of fire in front).
 ---------------------------------------------------------------------------
 Config.Bosses = {
-	{ id = 1, name = "Goblin King", look = "goblinking", theme = "forest", r = 195, ang = 10, scale = 2.4,
+	{ id = 1, name = "Goblin King", look = "goblinking", theme = "forest", r = 312, ang = 10, scale = 2.4,
 		attacks = { "slam", "summon" }, minion = "goblin", speed = 13, bone = rgb(240, 220, 150) },
-	{ id = 2, name = "Mossback Troll", look = "trollboss", theme = "rock", r = 235, ang = 80, scale = 2.4,
+	{ id = 2, name = "Mossback Troll", look = "trollboss", theme = "rock", r = 376, ang = 80, scale = 2.4,
 		attacks = { "slam", "volley" }, speed = 11, bone = rgb(200, 230, 160) },
-	{ id = 3, name = "Jawsnapper Queen", look = "jumperqueen", theme = "forest", r = 275, ang = 150, scale = 3.2,
+	{ id = 3, name = "Jawsnapper Queen", look = "jumperqueen", theme = "forest", r = 440, ang = 150, scale = 3.2,
 		attacks = { "leap", "summon" }, minion = "jumper", speed = 16, bone = rgb(150, 230, 120) },
-	{ id = 4, name = "Moonfang", look = "moonfang", theme = "dark", r = 320, ang = 215, scale = 2.4,
+	{ id = 4, name = "Moonfang", look = "moonfang", theme = "dark", r = 512, ang = 215, scale = 2.4,
 		attacks = { "charge", "leap", "summon" }, minion = "werewolf", speed = 18, bone = rgb(220, 225, 255) },
-	{ id = 5, name = "Bog Horror", look = "bog", theme = "swamp", r = 365, ang = 325, scale = 2.8,
+	{ id = 5, name = "Bog Horror", look = "bog", theme = "swamp", r = 584, ang = 325, scale = 2.8,
 		attacks = { "slam", "volley", "summon" }, minion = "goblin", speed = 10, bone = rgb(150, 160, 90) },
-	{ id = 6, name = "Stone Warden", look = "warden", theme = "rock", r = 405, ang = 30, scale = 3.0,
+	{ id = 6, name = "Stone Warden", look = "warden", theme = "rock", r = 648, ang = 30, scale = 3.0,
 		attacks = { "slam", "volley", "charge" }, speed = 11, bone = rgb(170, 170, 180) },
-	{ id = 7, name = "Ember Scorpion", look = "scorpion", theme = "desert", r = 465, ang = 110, scale = 3.0,
+	{ id = 7, name = "Ember Scorpion", look = "scorpion", theme = "desert", r = 744, ang = 110, scale = 3.0,
 		attacks = { "charge", "volley", "slam" }, speed = 15, bone = rgb(255, 140, 60) },
-	{ id = 8, name = "Frostclaw", look = "frostclaw", theme = "snow", r = 525, ang = 180, scale = 3.2,
+	{ id = 8, name = "Frostclaw", look = "frostclaw", theme = "snow", r = 840, ang = 180, scale = 3.2,
 		attacks = { "charge", "slam", "volley" }, speed = 15, bone = rgb(170, 235, 255) },
-	{ id = 9, name = "Storm Giant", look = "stormgiant", theme = "storm", r = 575, ang = 235, scale = 4.0,
+	{ id = 9, name = "Storm Giant", look = "stormgiant", theme = "storm", r = 920, ang = 235, scale = 4.0,
 		attacks = { "slam", "volley", "leap" }, speed = 12, bone = rgb(120, 200, 255) },
-	{ id = 10, name = "Shadow Knight", look = "shadowknight", theme = "dark", r = 590, ang = 320, scale = 2.6,
+	{ id = 10, name = "Shadow Knight", look = "shadowknight", theme = "dark", r = 944, ang = 320, scale = 2.6,
 		attacks = { "charge", "slam", "leap", "volley" }, speed = 17, bone = rgb(170, 90, 255) },
 }
 
 for b, boss in ipairs(Config.Bosses) do
 	-- bosses are tough: lots of health and big hits (and big rewards)
-	boss.hp = nice(1750 * 1.5 ^ (b - 1))
-	boss.dmg = math.floor(22 * 1.32 ^ (b - 1) + 0.5)
+	boss.hp = nice(2300 * 1.5 ^ (b - 1))
+	boss.dmg = math.floor(25 * 1.32 ^ (b - 1) + 0.5)
 	boss.gold = nice(600 * 1.65 ^ (b - 1))
 	boss.recommended = math.min(50, 5 * b) -- weapon number to bring
 	boss.level = b
 end
 
 Config.Dragon = {
-	id = 11, name = "Eternal Dragon", look = "dragon", theme = "volcano", r = 655, ang = 270, scale = 5.5,
-	attacks = { "breath", "volley", "slam", "leap" }, speed = 16, hp = 225000, dmg = 340, gold = 300000,
+	id = 11, name = "Eternal Dragon", look = "dragon", theme = "volcano", r = 1050, ang = 270, scale = 5.5,
+	attacks = { "breath", "volley", "slam", "leap" }, speed = 16, hp = 290000, dmg = 390, gold = 300000,
 	recommended = 50, level = 11, bone = rgb(255, 80, 40),
 }
 
@@ -400,12 +400,12 @@ Config.NightLength = 200
 
 Config.CampRadius = 72
 -- No monsters show up this close to camp (the "safe lands" around the fence)
-Config.SafeRadius = 165
+Config.SafeRadius = 200
 
 -- Monster level for a spot: 1 just past the safe lands, up to 10 far away
 function Config.levelAt(pos)
 	local d = math.sqrt(pos.X * pos.X + pos.Z * pos.Z)
-	return math.clamp(math.ceil((d - Config.SafeRadius) / 54), 1, 10)
+	return math.clamp(math.ceil((d - Config.SafeRadius) / 85), 1, 10)
 end
 
 return Config
@@ -2634,6 +2634,12 @@ local function smoothModel(model)
 	end
 end
 
+-- what each creature's skin looks like up close
+local SKIN = {
+	werewolf = "fur", moonfang = "fur", yeti = "fur", frostclaw = "fur",
+	jumper = "scales", jumperqueen = "scales", dragon = "scales", scorpion = "scales",
+}
+
 -- how each creature attacks (the client plays the matching animation)
 local STYLE = {
 	goblin = "smash", goblinking = "smash", troll = "smash", trollboss = "smash", pumpkin = "smash",
@@ -2660,6 +2666,7 @@ function Models.build(look, scale, variant)
 	end
 	local model, p = f(scale)
 	model:SetAttribute("AttackStyle", STYLE[look] or "smash")
+	model:SetAttribute("Skin", SKIN[look] or "smooth") -- the client draws fur, scales or smooth skin
 	smoothModel(model)
 	-- parts inside the model must not be anchored; root keeps collisions
 	for _, d in ipairs(model:GetDescendants()) do
@@ -4161,8 +4168,8 @@ local SEA = 0
 local VOX = 4
 local YMIN = -28
 local YMAX = 284
-local EXTENT = 840 -- terrain goes from -EXTENT to +EXTENT
-World.Edge = 800 -- invisible wall radius
+local EXTENT = 1320 -- terrain goes from -EXTENT to +EXTENT (a big island: it takes a while to walk between biomes)
+World.Edge = 1280 -- invisible wall radius
 
 World.Lairs = {} -- [1..10] bosses, [11] dragon
 World.Trees = {} -- trees that tree jumpers can hide in
@@ -4210,7 +4217,7 @@ local THEME_H = { -- a little extra shaping for each kind of land
 -- how mountainous each kind of land is
 local THEME_MTN = { plains = 0, forest = 0.05, rock = 0.45, swamp = -0.45, desert = -0.25, snow = 0.6, dark = 0.15, storm = 0.5, volcano = -0.3 }
 
-local SIGMA2 = 165 * 165
+local SIGMA2 = 330 * 330 -- how far each biome spreads around its lair (big biomes)
 
 -- smooth noise with detail (several layers added together)
 local function fbm(x, z, seed)
@@ -4268,7 +4275,7 @@ do
 	end
 	for k = 1, 10 do
 		local a = k / 10 * math.pi * 2 + prng:NextNumber(-0.25, 0.25)
-		local r = prng:NextNumber(300, 600)
+		local r = prng:NextNumber(480, 1000)
 		table.insert(World.Paths, bent(math.cos(a) * r, math.sin(a) * r, (k % 2 == 0) and 1 or -1))
 	end
 end
@@ -4295,21 +4302,22 @@ World.pathDist = pathDist
 local function baseHeight(x, z)
 	local d = math.sqrt(x * x + z * z)
 	local ang = math.atan2(z, x)
-	local coast = 700 + math.noise(math.cos(ang) * 2.3, math.sin(ang) * 2.3, 1.7) * 80
-	local land = smooth(coast, coast - 120, d)
+	local coast = 1120 + math.noise(math.cos(ang) * 2.3, math.sin(ang) * 2.3, 1.7) * 120
+	local land = smooth(coast, coast - 190, d)
 
-	local h = 11 + fbm(x / 230, z / 230, 3.1) * 13
+	local h = 11 + fbm(x / 330, z / 330, 3.1) * 13
 
 	local wsum, hm, mtnBias = 1.0, 0, 0
 	local best, bestW = "plains", 0.55 + math.noise(x / 40, z / 40, 7.7) * 0.3
 	for _, L in ipairs(World.Lairs) do
 		local dx, dz = x - L.x, z - L.z
 		local dd2 = dx * dx + dz * dz
-		if dd2 < 200 * 200 then
+		if dd2 < 320 * 320 then
 			-- every lair stands on land, even near the coast
-			land = math.max(land, smooth(190, 110, math.sqrt(dd2)))
+			land = math.max(land, smooth(300, 180, math.sqrt(dd2)))
 		end
-		local w = math.exp(-dd2 / SIGMA2) * 3
+		-- biomes fade out near camp, so the safe lands stay green grassland
+		local w = math.exp(-dd2 / SIGMA2) * 3 * smooth(Config.SafeRadius * 0.8, Config.SafeRadius + 140, d)
 		if w > 0.02 then
 			hm = hm + w * THEME_H[L.theme](x, z)
 			mtnBias = mtnBias + w * (THEME_MTN[L.theme] or 0)
@@ -4325,11 +4333,11 @@ local function baseHeight(x, z)
 
 	-- mountain ranges, kept out of the safe lands and out of the valleys
 	-- that run from camp to each lair
-	local mask = smooth(-0.15, 0.2, math.noise(x / 520, z / 520, 77.7) + mtnBias / wsum)
+	local mask = smooth(-0.15, 0.2, math.noise(x / 800, z / 800, 77.7) + mtnBias / wsum)
 	local open = smooth(Config.SafeRadius + 15, Config.SafeRadius + 110, d)
 	if mask > 0 and open > 0 then
 		open = math.min(open, smooth(22, 58, pathDist(x, z)))
-		h = h + ridged(x / 240, z / 240, 41.3) ^ 1.3 * 200 * mask * open
+		h = h + ridged(x / 330, z / 330, 41.3) ^ 1.3 * 210 * mask * open
 	end
 
 	-- Volcano: a ring-shaped mountain around the dragon lair, with a gap
@@ -4375,10 +4383,10 @@ World.Lakes = {}
 do
 	local rng = Random.new(2024)
 	local tries = 0
-	while #World.Lakes < 10 and tries < 2000 do
+	while #World.Lakes < 16 and tries < 4000 do
 		tries = tries + 1
 		local a = rng:NextNumber(0, math.pi * 2)
-		local r = rng:NextNumber(140, 600)
+		local r = rng:NextNumber(220, 1000)
 		local x, z = math.cos(a) * r, math.sin(a) * r
 		local rad = rng:NextNumber(38, 80)
 		local ok = r - rad > CAMP_R + 35 and pathDist(x, z) > rad + 10
@@ -5441,7 +5449,7 @@ local function fallenLog(parent, pos, s, rng)
 	leafBall(parent, pos + Vector3.new(0, d * 0.8, 0) + dir * rng:NextNumber(-3, 3), d * 0.8, rgb(80, 120, 50), MAT.Grass)
 end
 
-local DENSITY = { forest = 0.3, plains = 0.05, swamp = 0.16, snow = 0.14, dark = 0.15, rock = 0.06, desert = 0.035, storm = 0.03, volcano = 0, camp = 0, sea = 0, lake = 0 }
+local DENSITY = { forest = 0.2, plains = 0.035, swamp = 0.1, snow = 0.09, dark = 0.1, rock = 0.04, desert = 0.025, storm = 0.02, volcano = 0, camp = 0, sea = 0, lake = 0 }
 
 local function nearLair(x, z, pad)
 	for _, L in ipairs(World.Lairs) do
@@ -5478,7 +5486,7 @@ function World.buildNature(parent)
 			local z = gz + rng:NextNumber(-6, 6)
 			local roll = rng:NextNumber()
 			local d = math.sqrt(x * x + z * z)
-			if d > CAMP_R + 18 and d < 760 and not nearLair(x, z, 12) and not nearLake(x, z, 6) then
+			if d > CAMP_R + 18 and d < 1220 and not nearLair(x, z, 12) and not nearLake(x, z, 6) then
 				local h, theme = World.height(x, z)
 				local dens = DENSITY[theme] or 0
 				if h > 2.5 and roll < dens and h < (theme == "snow" and 125 or 100) and World.slopeAt(x, z) < 0.8 then
@@ -5524,11 +5532,11 @@ function World.buildNature(parent)
 	for gx = -EXTENT + GSTEP, EXTENT - GSTEP, GSTEP do
 		for gz = -EXTENT + GSTEP, EXTENT - GSTEP, GSTEP do
 			local roll = rng:NextNumber()
-			if roll < 0.16 then
+			if roll < 0.1 then
 				local x = gx + rng:NextNumber(-4, 4)
 				local z = gz + rng:NextNumber(-4, 4)
 				local d = math.sqrt(x * x + z * z)
-				if d > CAMP_R + 6 and d < 760 and not nearLair(x, z, 4) and not nearLake(x, z, 2) then
+				if d > CAMP_R + 6 and d < 1220 and not nearLair(x, z, 4) and not nearLake(x, z, 2) then
 					local h, theme = World.height(x, z)
 					if h > 2.5 and h < 95 and (theme == "plains" or theme == "forest" or theme == "swamp" or theme == "dark" or theme == "rock") then
 						local y, mat = World.groundY(x, z)
@@ -5638,10 +5646,10 @@ function World.buildChests(parent)
 	local rng = Random.new(777)
 	local placed = 0
 	local tries = 0
-	while placed < 55 and tries < 4000 do
+	while placed < 90 and tries < 8000 do
 		tries = tries + 1
 		local a = rng:NextNumber(0, math.pi * 2)
-		local d = rng:NextNumber(CAMP_R + 40, 700)
+		local d = rng:NextNumber(CAMP_R + 40, 1120)
 		local x, z = math.cos(a) * d, math.sin(a) * d
 		local h, theme = World.height(x, z)
 		local ok = h > 3 and theme ~= "sea" and not nearLair(x, z, 12)
@@ -7589,7 +7597,7 @@ local ambFolder = new("Folder", { Name = "Ambience" }, camera)
 local weatherCC = new("ColorCorrectionEffect", { Name = "WeatherColor" }, camera)
 
 local function nearestTheme(pos)
-	local best, bestD = "plains", 230
+	local best, bestD = "plains", 450
 	for i = 1, #Config.Bosses + 1 do
 		local lp = ReplicatedStorage:GetAttribute("Lair" .. i)
 		if typeof(lp) == "Vector3" then
@@ -7922,6 +7930,21 @@ local function makeTemplates()
 		end
 		hiPoly.templates["rock" .. k] = buildMesh(verts, faces)
 	end
+	-- creature bodies: smooth and muscled, shaggy fur, or bumpy scales
+	do
+		local verts, faces = icosphere(3)
+		local smoothV, furV, scaleV = {}, {}, {}
+		for i, v in ipairs(verts) do
+			smoothV[i] = v * (1 + math.noise(v.X * 2.5, v.Y * 2.5, v.Z * 2.5 + 3) * 0.06) * 0.5
+			local tuft = math.max(0, math.noise(v.X * 9, v.Y * 9, v.Z * 9)) * 0.32 + math.noise(v.X * 3, v.Y * 3, v.Z * 3) * 0.05
+			furV[i] = v * (1 + tuft) * 0.5
+			local bump = math.abs(math.sin(v.X * 17) * math.sin(v.Y * 17) * math.sin(v.Z * 17)) ^ 0.5 * 0.06
+			scaleV[i] = v * (1 + bump + math.noise(v.X * 4, v.Y * 4, v.Z * 4) * 0.03) * 0.5
+		end
+		hiPoly.templates.creature_smooth = buildMesh(smoothV, faces)
+		hiPoly.templates.creature_fur = buildMesh(furV, faces)
+		hiPoly.templates.creature_scales = buildMesh(scaleV, faces)
+	end
 	-- bark: a bumpy, slightly twisting log
 	do
 		local verts, faces = tube(8, 16)
@@ -7985,12 +8008,85 @@ task.spawn(function()
 end)
 
 local HI_NEAR, HI_FAR = 150, 190
+
+-- monsters: their rounded body parts get high-detail versions welded on
+local CREATURE_NEAR, CREATURE_FAR = 200, 250
+local creatureDone = {} -- [model] = { {part, copy, wasTransparency}, ... }
+local function dressCreature(model)
+	local skin = model:GetAttribute("Skin") or "smooth"
+	local tpl = hiPoly.templates["creature_" .. skin] or hiPoly.templates.creature_smooth
+	if not tpl then
+		return
+	end
+	local list = {}
+	for _, part in ipairs(model:GetDescendants()) do
+		local mesh = part:IsA("BasePart") and part:FindFirstChildOfClass("SpecialMesh")
+		if mesh and mesh.MeshType == Enum.MeshType.Sphere then
+			local copy = tpl:Clone()
+			copy.Anchored = false
+			copy.Massless = true
+			copy.Size = part.Size * mesh.Scale
+			copy.CFrame = part.CFrame
+			copy.Color = part.Color
+			copy.Material = part.Material
+			copy.Transparency = part.Transparency
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = part
+			weld.Part1 = copy
+			weld.Parent = copy
+			copy.Parent = part
+			table.insert(list, { part, copy, part.Transparency })
+			part.Transparency = 1 -- only on this screen
+		end
+	end
+	creatureDone[model] = list
+end
+local function undressCreature(model)
+	local list = creatureDone[model]
+	if list then
+		for _, e in ipairs(list) do
+			if e[2].Parent then
+				e[2]:Destroy()
+			end
+			if e[1].Parent and not model:GetAttribute("DeadT") then
+				e[1].Transparency = e[3]
+			end
+		end
+	end
+	creatureDone[model] = nil
+end
 task.spawn(function()
 	while true do
 		task.wait(0.4)
 		if hiPoly.ok then
 			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 			local center = root and root.Position or camera.CFrame.Position
+			-- creatures
+			local mf = workspace:FindFirstChild("Monsters")
+			if mf then
+				for _, model in ipairs(mf:GetChildren()) do
+					local r = model:FindFirstChild("HumanoidRootPart")
+					if r then
+						local d = (r.Position - center).Magnitude
+						if model:GetAttribute("DeadT") then
+							-- let the server's fade-away show
+							if creatureDone[model] then
+								undressCreature(model)
+								creatureDone[model] = false
+							end
+						elseif creatureDone[model] == nil and d < CREATURE_NEAR then
+							dressCreature(model)
+						elseif creatureDone[model] and d > CREATURE_FAR then
+							undressCreature(model)
+						end
+					end
+				end
+			end
+			for model in pairs(creatureDone) do
+				if not model.Parent then
+					creatureDone[model] = nil
+				end
+			end
 			local made = 0
 			for part, tname in pairs(hiTargets) do
 				if not part.Parent then

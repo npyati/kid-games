@@ -6,7 +6,7 @@ Unlike the other games in this repo, this one isn't played in a browser. It's a 
 
 ## What's in it
 
-- **The island**: rolling green hills around camp, big rocky **mountain ranges** with snowy peaks (up to about 190 studs high) farther out, winding valleys (some lead to boss lairs, some don't), about 10 **lakes**, beaches, swamp, desert, snowfields, dark woods and a volcano. Steep slopes are bare rock and the peaks are covered in snow.
+- **The island**: a **big** island (about 2,200 studs across; it takes over a minute to walk from camp to the coast) with **huge biomes**, so getting to a new kind of land takes a real walk. Rolling green hills around camp, big rocky **mountain ranges** with snowy peaks (up to about 190 studs high) farther out, winding valleys (some lead to boss lairs, some don't), about 10 **lakes**, beaches, swamp, desert, snowfields, dark woods and a volcano. Steep slopes are bare rock and the peaks are covered in snow.
 - **Trees and plants**: tall oaks with thick trunks, branches and leafy crowns, white birches, layered pine trees (snow-covered in the mountains), twisted dead trees in the swamp and dark woods, cactuses in the desert. Bushes, flowers, mushrooms (glowing ones in the dark woods), fallen logs and boulders. No trees above the tree line.
 - **Weather and wildlife**: clear days, rain, and thunderstorms with lightning and darker skies. Snow falls in the mountains, fog hangs in the swamp, fireflies come out at night, and butterflies and birds fly by during the day.
 
@@ -50,7 +50,7 @@ Unlike the other games in this repo, this one isn't played in a browser. It's a 
   - No monsters show up in the **safe lands** around camp (about 165 studs from the middle). They start appearing past that, and get stronger the farther out you go.
   - Trolls, Skeleton Knights, Frost Golems and Yetis only show up a bit farther out (level 2 and up).
   - **Tree jumpers**: lizards with sharp teeth that leap out of trees at you. The leaves shake and a red "!" shows just before they jump. They hit hard.
-  - **Smooth bodies**: monster and morph bodies are made of smooth, rounded oval shapes (many more polygons than boxes), with hard edges kept only for weapons, armor and crowns. Leaves and boulders are smooth, uneven ovals too.
+  - **Smooth, detailed bodies**: monster and morph bodies are made of smooth, rounded oval shapes, with hard edges kept only for weapons, armor and crowns. With high-detail meshes on (see Best graphics), creatures near you get high-polygon bodies: shaggy **fur** on werewolves, Moonfang, yetis and Frostclaw, bumpy **scales** on tree jumpers, the Jawsnapper Queen, the Ember Scorpion and the dragon, and smooth muscled skin on everyone else.
   - **Real animations**: every monster has elbows, knees, hands and feet. They breathe and look around when idle, bend their knees when they run, and each kind has its own attack: goblins and trolls smash with clubs, Skeleton Knights and Dark Ninjas slash, werewolves, ghosts and mummies swipe with both claws, golems and yetis slam the ground, lizards, bears and the dragon lunge to bite, and the scorpion strikes with its tail. They flinch when you hit them and fall to their knees when beaten.
   - Monsters really chase you: a red "!" pops up when one spots you, they run with long strides and pumping arms (four-legged ones gallop), aim for where you're heading, and sometimes pounce with a quick dash. Sprinting always gets you away.
 - **Sprinting**: hold Shift (left stick click on a controller, RUN button on touch) for a ninja run: arms swept back, body leaning in, dust behind you and the camera widening. A stamina bar under your health shows how long you can keep going.
@@ -105,7 +105,7 @@ Weapon swooshes, hits, gold and equipping use sounds built into Roblox. Monster 
 The game turns on glow, sun rays, clouds, stars, a color grade and soft shadows by itself. Two more settings make the biggest difference, and only you can change them in Studio:
 
 - **Lighting**: the place file already sets **Lighting > Technology** to **Future** (the best mode, with real shadows from torches and lamps). If it ever shows something else, set it back in the Lighting properties and publish again.
-- **High-detail meshes**: each player's screen builds its own detailed 3D shapes out of triangles (Roblox's EditableMesh) for lumpy leaf clumps, craggy rocks and bumpy bark, and swaps them in near you. This needs **Game Settings > Security > Allow Mesh / Image APIs** turned on (Roblox may also require the owner's account to be ID-verified to publish with it). If it's off, the game uses the plain smooth shapes and shows a one-time tip.
+- **High-detail meshes**: each player's screen builds its own detailed 3D shapes out of triangles (Roblox's EditableMesh) for lumpy leaf clumps, craggy rocks, bumpy bark and the creatures' fur, scales and skin, and swaps them in near you. This needs **Game Settings > Security > Allow Mesh / Image APIs** turned on (Roblox may also require the owner's account to be ID-verified to publish with it). If it's off, the game uses the plain smooth shapes and shows a one-time tip.
 - **Quality**: in Studio, **File > Studio Settings > Rendering** and set **Quality Level** (and **Edit Quality Level**) to the highest number. When playing on Roblox, players set it in the Roblox menu: **Settings > Graphics Mode: Manual**, then turn the **Graphics Quality** slider all the way up.
 
 ## Putting it on Roblox
@@ -138,7 +138,7 @@ If you change scripts inside Studio, copy them back into `src/` (or tell Claude 
 ### Numbers
 
 - Weapon damage grows about 8.5% per weapon (10 for the Wooden Sword, 545 for the Dragonslayer Greatsword). Each weapon kind has its own swing speed, reach and combo.
-- With the recommended weapon, each boss takes about 50 seconds of hitting (the Eternal Dragon about 3 minutes), and the matching armor survives only 5 to 9 boss hits, so dodging the red areas matters.
+- With the recommended weapon, each boss takes a bit over a minute of hitting (the Eternal Dragon about 3 and a half minutes), and the matching armor survives only 5 to 8 boss hits, so dodging the red areas matters.
 - Monster health, damage and gold go up with their level, so better weapons come from hunting farther out.
 
 ### Not tested yet

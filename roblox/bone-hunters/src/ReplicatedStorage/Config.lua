@@ -318,40 +318,40 @@ Config.LevelGold = 1.45
 -- breath (cone of fire in front).
 ---------------------------------------------------------------------------
 Config.Bosses = {
-	{ id = 1, name = "Goblin King", look = "goblinking", theme = "forest", r = 195, ang = 10, scale = 2.4,
+	{ id = 1, name = "Goblin King", look = "goblinking", theme = "forest", r = 312, ang = 10, scale = 2.4,
 		attacks = { "slam", "summon" }, minion = "goblin", speed = 13, bone = rgb(240, 220, 150) },
-	{ id = 2, name = "Mossback Troll", look = "trollboss", theme = "rock", r = 235, ang = 80, scale = 2.4,
+	{ id = 2, name = "Mossback Troll", look = "trollboss", theme = "rock", r = 376, ang = 80, scale = 2.4,
 		attacks = { "slam", "volley" }, speed = 11, bone = rgb(200, 230, 160) },
-	{ id = 3, name = "Jawsnapper Queen", look = "jumperqueen", theme = "forest", r = 275, ang = 150, scale = 3.2,
+	{ id = 3, name = "Jawsnapper Queen", look = "jumperqueen", theme = "forest", r = 440, ang = 150, scale = 3.2,
 		attacks = { "leap", "summon" }, minion = "jumper", speed = 16, bone = rgb(150, 230, 120) },
-	{ id = 4, name = "Moonfang", look = "moonfang", theme = "dark", r = 320, ang = 215, scale = 2.4,
+	{ id = 4, name = "Moonfang", look = "moonfang", theme = "dark", r = 512, ang = 215, scale = 2.4,
 		attacks = { "charge", "leap", "summon" }, minion = "werewolf", speed = 18, bone = rgb(220, 225, 255) },
-	{ id = 5, name = "Bog Horror", look = "bog", theme = "swamp", r = 365, ang = 325, scale = 2.8,
+	{ id = 5, name = "Bog Horror", look = "bog", theme = "swamp", r = 584, ang = 325, scale = 2.8,
 		attacks = { "slam", "volley", "summon" }, minion = "goblin", speed = 10, bone = rgb(150, 160, 90) },
-	{ id = 6, name = "Stone Warden", look = "warden", theme = "rock", r = 405, ang = 30, scale = 3.0,
+	{ id = 6, name = "Stone Warden", look = "warden", theme = "rock", r = 648, ang = 30, scale = 3.0,
 		attacks = { "slam", "volley", "charge" }, speed = 11, bone = rgb(170, 170, 180) },
-	{ id = 7, name = "Ember Scorpion", look = "scorpion", theme = "desert", r = 465, ang = 110, scale = 3.0,
+	{ id = 7, name = "Ember Scorpion", look = "scorpion", theme = "desert", r = 744, ang = 110, scale = 3.0,
 		attacks = { "charge", "volley", "slam" }, speed = 15, bone = rgb(255, 140, 60) },
-	{ id = 8, name = "Frostclaw", look = "frostclaw", theme = "snow", r = 525, ang = 180, scale = 3.2,
+	{ id = 8, name = "Frostclaw", look = "frostclaw", theme = "snow", r = 840, ang = 180, scale = 3.2,
 		attacks = { "charge", "slam", "volley" }, speed = 15, bone = rgb(170, 235, 255) },
-	{ id = 9, name = "Storm Giant", look = "stormgiant", theme = "storm", r = 575, ang = 235, scale = 4.0,
+	{ id = 9, name = "Storm Giant", look = "stormgiant", theme = "storm", r = 920, ang = 235, scale = 4.0,
 		attacks = { "slam", "volley", "leap" }, speed = 12, bone = rgb(120, 200, 255) },
-	{ id = 10, name = "Shadow Knight", look = "shadowknight", theme = "dark", r = 590, ang = 320, scale = 2.6,
+	{ id = 10, name = "Shadow Knight", look = "shadowknight", theme = "dark", r = 944, ang = 320, scale = 2.6,
 		attacks = { "charge", "slam", "leap", "volley" }, speed = 17, bone = rgb(170, 90, 255) },
 }
 
 for b, boss in ipairs(Config.Bosses) do
 	-- bosses are tough: lots of health and big hits (and big rewards)
-	boss.hp = nice(1750 * 1.5 ^ (b - 1))
-	boss.dmg = math.floor(22 * 1.32 ^ (b - 1) + 0.5)
+	boss.hp = nice(2300 * 1.5 ^ (b - 1))
+	boss.dmg = math.floor(25 * 1.32 ^ (b - 1) + 0.5)
 	boss.gold = nice(600 * 1.65 ^ (b - 1))
 	boss.recommended = math.min(50, 5 * b) -- weapon number to bring
 	boss.level = b
 end
 
 Config.Dragon = {
-	id = 11, name = "Eternal Dragon", look = "dragon", theme = "volcano", r = 655, ang = 270, scale = 5.5,
-	attacks = { "breath", "volley", "slam", "leap" }, speed = 16, hp = 225000, dmg = 340, gold = 300000,
+	id = 11, name = "Eternal Dragon", look = "dragon", theme = "volcano", r = 1050, ang = 270, scale = 5.5,
+	attacks = { "breath", "volley", "slam", "leap" }, speed = 16, hp = 290000, dmg = 390, gold = 300000,
 	recommended = 50, level = 11, bone = rgb(255, 80, 40),
 }
 
@@ -384,12 +384,12 @@ Config.NightLength = 200
 
 Config.CampRadius = 72
 -- No monsters show up this close to camp (the "safe lands" around the fence)
-Config.SafeRadius = 165
+Config.SafeRadius = 200
 
 -- Monster level for a spot: 1 just past the safe lands, up to 10 far away
 function Config.levelAt(pos)
 	local d = math.sqrt(pos.X * pos.X + pos.Z * pos.Z)
-	return math.clamp(math.ceil((d - Config.SafeRadius) / 54), 1, 10)
+	return math.clamp(math.ceil((d - Config.SafeRadius) / 85), 1, 10)
 end
 
 return Config

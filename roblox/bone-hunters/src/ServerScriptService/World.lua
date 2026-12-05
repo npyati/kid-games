@@ -14,8 +14,8 @@ local SEA = 0
 local VOX = 4
 local YMIN = -28
 local YMAX = 284
-local EXTENT = 840 -- terrain goes from -EXTENT to +EXTENT
-World.Edge = 800 -- invisible wall radius
+local EXTENT = 1320 -- terrain goes from -EXTENT to +EXTENT (a big island: it takes a while to walk between biomes)
+World.Edge = 1280 -- invisible wall radius
 
 World.Lairs = {} -- [1..10] bosses, [11] dragon
 World.Trees = {} -- trees that tree jumpers can hide in
@@ -63,7 +63,7 @@ local THEME_H = { -- a little extra shaping for each kind of land
 -- how mountainous each kind of land is
 local THEME_MTN = { plains = 0, forest = 0.05, rock = 0.45, swamp = -0.45, desert = -0.25, snow = 0.6, dark = 0.15, storm = 0.5, volcano = -0.3 }
 
-local SIGMA2 = 165 * 165
+local SIGMA2 = 330 * 330 -- how far each biome spreads around its lair (big biomes)
 
 -- smooth noise with detail (several layers added together)
 local function fbm(x, z, seed)
@@ -121,7 +121,7 @@ do
 	end
 	for k = 1, 10 do
 		local a = k / 10 * math.pi * 2 + prng:NextNumber(-0.25, 0.25)
-		local r = prng:NextNumber(300, 600)
+		local r = prng:NextNumber(480, 1000)
 		table.insert(World.Paths, bent(math.cos(a) * r, math.sin(a) * r, (k % 2 == 0) and 1 or -1))
 	end
 end
@@ -148,21 +148,22 @@ World.pathDist = pathDist
 local function baseHeight(x, z)
 	local d = math.sqrt(x * x + z * z)
 	local ang = math.atan2(z, x)
-	local coast = 700 + math.noise(math.cos(ang) * 2.3, math.sin(ang) * 2.3, 1.7) * 80
-	local land = smooth(coast, coast - 120, d)
+	local coast = 1120 + math.noise(math.cos(ang) * 2.3, math.sin(ang) * 2.3, 1.7) * 120
+	local land = smooth(coast, coast - 190, d)
 
-	local h = 11 + fbm(x / 230, z / 230, 3.1) * 13
+	local h = 11 + fbm(x / 330, z / 330, 3.1) * 13
 
 	local wsum, hm, mtnBias = 1.0, 0, 0
 	local best, bestW = "plains", 0.55 + math.noise(x / 40, z / 40, 7.7) * 0.3
 	for _, L in ipairs(World.Lairs) do
 		local dx, dz = x - L.x, z - L.z
 		local dd2 = dx * dx + dz * dz
-		if dd2 < 200 * 200 then
+		if dd2 < 320 * 320 then
 			-- every lair stands on land, even near the coast
-			land = math.max(land, smooth(190, 110, math.sqrt(dd2)))
+			land = math.max(land, smooth(300, 180, math.sqrt(dd2)))
 		end
-		local w = math.exp(-dd2 / SIGMA2) * 3
+		-- biomes fade out near camp, so the safe lands stay green grassland
+		local w = math.exp(-dd2 / SIGMA2) * 3 * smooth(Config.SafeRadius * 0.8, Config.SafeRadius + 140, d)
 		if w > 0.02 then
 			hm = hm + w * THEME_H[L.theme](x, z)
 			mtnBias = mtnBias + w * (THEME_MTN[L.theme] or 0)
@@ -178,11 +179,11 @@ local function baseHeight(x, z)
 
 	-- mountain ranges, kept out of the safe lands and out of the valleys
 	-- that run from camp to each lair
-	local mask = smooth(-0.15, 0.2, math.noise(x / 520, z / 520, 77.7) + mtnBias / wsum)
+	local mask = smooth(-0.15, 0.2, math.noise(x / 800, z / 800, 77.7) + mtnBias / wsum)
 	local open = smooth(Config.SafeRadius + 15, Config.SafeRadius + 110, d)
 	if mask > 0 and open > 0 then
 		open = math.min(open, smooth(22, 58, pathDist(x, z)))
-		h = h + ridged(x / 240, z / 240, 41.3) ^ 1.3 * 200 * mask * open
+		h = h + ridged(x / 330, z / 330, 41.3) ^ 1.3 * 210 * mask * open
 	end
 
 	-- Volcano: a ring-shaped mountain around the dragon lair, with a gap
@@ -228,10 +229,10 @@ World.Lakes = {}
 do
 	local rng = Random.new(2024)
 	local tries = 0
-	while #World.Lakes < 10 and tries < 2000 do
+	while #World.Lakes < 16 and tries < 4000 do
 		tries = tries + 1
 		local a = rng:NextNumber(0, math.pi * 2)
-		local r = rng:NextNumber(140, 600)
+		local r = rng:NextNumber(220, 1000)
 		local x, z = math.cos(a) * r, math.sin(a) * r
 		local rad = rng:NextNumber(38, 80)
 		local ok = r - rad > CAMP_R + 35 and pathDist(x, z) > rad + 10
@@ -1294,7 +1295,7 @@ local function fallenLog(parent, pos, s, rng)
 	leafBall(parent, pos + Vector3.new(0, d * 0.8, 0) + dir * rng:NextNumber(-3, 3), d * 0.8, rgb(80, 120, 50), MAT.Grass)
 end
 
-local DENSITY = { forest = 0.3, plains = 0.05, swamp = 0.16, snow = 0.14, dark = 0.15, rock = 0.06, desert = 0.035, storm = 0.03, volcano = 0, camp = 0, sea = 0, lake = 0 }
+local DENSITY = { forest = 0.2, plains = 0.035, swamp = 0.1, snow = 0.09, dark = 0.1, rock = 0.04, desert = 0.025, storm = 0.02, volcano = 0, camp = 0, sea = 0, lake = 0 }
 
 local function nearLair(x, z, pad)
 	for _, L in ipairs(World.Lairs) do
@@ -1331,7 +1332,7 @@ function World.buildNature(parent)
 			local z = gz + rng:NextNumber(-6, 6)
 			local roll = rng:NextNumber()
 			local d = math.sqrt(x * x + z * z)
-			if d > CAMP_R + 18 and d < 760 and not nearLair(x, z, 12) and not nearLake(x, z, 6) then
+			if d > CAMP_R + 18 and d < 1220 and not nearLair(x, z, 12) and not nearLake(x, z, 6) then
 				local h, theme = World.height(x, z)
 				local dens = DENSITY[theme] or 0
 				if h > 2.5 and roll < dens and h < (theme == "snow" and 125 or 100) and World.slopeAt(x, z) < 0.8 then
@@ -1377,11 +1378,11 @@ function World.buildNature(parent)
 	for gx = -EXTENT + GSTEP, EXTENT - GSTEP, GSTEP do
 		for gz = -EXTENT + GSTEP, EXTENT - GSTEP, GSTEP do
 			local roll = rng:NextNumber()
-			if roll < 0.16 then
+			if roll < 0.1 then
 				local x = gx + rng:NextNumber(-4, 4)
 				local z = gz + rng:NextNumber(-4, 4)
 				local d = math.sqrt(x * x + z * z)
-				if d > CAMP_R + 6 and d < 760 and not nearLair(x, z, 4) and not nearLake(x, z, 2) then
+				if d > CAMP_R + 6 and d < 1220 and not nearLair(x, z, 4) and not nearLake(x, z, 2) then
 					local h, theme = World.height(x, z)
 					if h > 2.5 and h < 95 and (theme == "plains" or theme == "forest" or theme == "swamp" or theme == "dark" or theme == "rock") then
 						local y, mat = World.groundY(x, z)
@@ -1491,10 +1492,10 @@ function World.buildChests(parent)
 	local rng = Random.new(777)
 	local placed = 0
 	local tries = 0
-	while placed < 55 and tries < 4000 do
+	while placed < 90 and tries < 8000 do
 		tries = tries + 1
 		local a = rng:NextNumber(0, math.pi * 2)
-		local d = rng:NextNumber(CAMP_R + 40, 700)
+		local d = rng:NextNumber(CAMP_R + 40, 1120)
 		local x, z = math.cos(a) * d, math.sin(a) * d
 		local h, theme = World.height(x, z)
 		local ok = h > 3 and theme ~= "sea" and not nearLair(x, z, 12)
