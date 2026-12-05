@@ -4333,7 +4333,7 @@ local KEEPERS = {
 	weapons = { name = "Grizzle the Smith", style = "coins", greeting = "Welcome, hunter! Finest blades on the island.",
 		look = { scale = 1.15, skin = Color3.fromRGB(225, 180, 140), shirt = Color3.fromRGB(120, 60, 40), pants = Color3.fromRGB(60, 50, 45), hair = Color3.fromRGB(70, 45, 30),
 			beard = true, apron = Color3.fromRGB(90, 60, 40), wide = 1.2, holding = "coin" } },
-	armor = { name = "Tess the Armorer", style = "tally", greeting = "Need protection? Try something on!",
+	armor = { name = "Lila the Armorer", style = "tally", greeting = "Need protection? Try something on!",
 		look = { scale = 1.15, skin = Color3.fromRGB(160, 110, 80), shirt = Color3.fromRGB(60, 90, 150), pants = Color3.fromRGB(50, 45, 60), hair = Color3.fromRGB(30, 25, 25),
 			bun = true, glasses = true } },
 	morphs = { name = "Mystic Moe", style = "potions", greeting = "Ooh! Want to become a monster?",
