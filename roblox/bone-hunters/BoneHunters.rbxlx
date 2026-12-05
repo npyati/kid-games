@@ -40,7 +40,9 @@ local function rgb(r, g, b)
 end
 
 ---------------------------------------------------------------------------
--- WEAPON KINDS: how each kind of weapon swings
+-- WEAPON KINDS: how each kind of weapon swings. Every melee weapon uses
+-- the same 3-hit combo: an overhead chop, a side slice, then a big
+-- diagonal slice, and then it starts again.
 --   dmg     damage multiplier
 --   speed   swings per second multiplier (bigger = faster)
 --   range   how far it reaches (studs)
@@ -49,26 +51,26 @@ end
 ---------------------------------------------------------------------------
 Config.Kinds = {
 	sword = { label = "Sword", dmg = 1.0, speed = 1.0, range = 8, arc = 0.25,
-		moves = { { anim = "slashL", mult = 1.0 }, { anim = "slashR", mult = 1.0 }, { anim = "chop", mult = 1.6 } } },
+		moves = { { anim = "chop", mult = 1.1 }, { anim = "slashSide", mult = 1.0 }, { anim = "slashDiag", mult = 1.5 } } },
 	dagger = { label = "Dagger", dmg = 0.75, speed = 1.45, range = 6.5, arc = 0.3,
-		moves = { { anim = "stab", mult = 1.0 }, { anim = "slashR", mult = 1.0 }, { anim = "stab", mult = 1.0 }, { anim = "spin", mult = 1.5 } } },
+		moves = { { anim = "chop", mult = 1.1 }, { anim = "slashSide", mult = 1.0 }, { anim = "slashDiag", mult = 1.5 } } },
 	axe = { label = "Axe", dmg = 1.2, speed = 0.85, range = 8, arc = 0.2,
-		moves = { { anim = "slashL", mult = 1.0 }, { anim = "chop", mult = 1.3 }, { anim = "spin", mult = 1.6 } } },
+		moves = { { anim = "chop", mult = 1.1 }, { anim = "slashSide", mult = 1.0 }, { anim = "slashDiag", mult = 1.5 } } },
 	hammer = { label = "Hammer", dmg = 1.5, speed = 0.7, range = 8.5, arc = 0.15,
-		moves = { { anim = "slashL", mult = 1.0 }, { anim = "slashR", mult = 1.0 }, { anim = "slam", mult = 2.0 } } },
+		moves = { { anim = "chop", mult = 1.1 }, { anim = "slashSide", mult = 1.0 }, { anim = "slashDiag", mult = 1.5 } } },
 	spear = { label = "Spear", dmg = 0.85, speed = 0.95, range = 12, arc = 0.6,
-		moves = { { anim = "stab", mult = 1.0 }, { anim = "stab", mult = 1.0 }, { anim = "slashL", mult = 1.2 }, { anim = "stab", mult = 1.8 } } },
+		moves = { { anim = "chop", mult = 1.1 }, { anim = "slashSide", mult = 1.0 }, { anim = "slashDiag", mult = 1.5 } } },
 	katana = { label = "Katana", dmg = 0.9, speed = 1.2, range = 8.5, arc = 0.25,
-		moves = { { anim = "slashL", mult = 1.0 }, { anim = "slashR", mult = 1.0 }, { anim = "slashL", mult = 1.0 }, { anim = "spin", mult = 1.7 } } },
+		moves = { { anim = "chop", mult = 1.1 }, { anim = "slashSide", mult = 1.0 }, { anim = "slashDiag", mult = 1.5 } } },
 	scythe = { label = "Scythe", dmg = 1.25, speed = 0.8, range = 10, arc = 0.1,
-		moves = { { anim = "slashL", mult = 1.0 }, { anim = "slashR", mult = 1.0 }, { anim = "spin", mult = 1.8 } } },
+		moves = { { anim = "chop", mult = 1.1 }, { anim = "slashSide", mult = 1.0 }, { anim = "slashDiag", mult = 1.5 } } },
 	staff = { label = "Magic Staff", dmg = 1.15, speed = 0.9, range = 90, arc = 0, ranged = true,
 		moves = { { anim = "cast", mult = 1.0 }, { anim = "cast", mult = 1.0 }, { anim = "cast3", mult = 1.0 } } },
 }
 
 -- Animation timing (seconds at speed 1). Shared so client and server agree.
 Config.MoveTime = {
-	slashL = 0.42, slashR = 0.42, chop = 0.55, stab = 0.36, spin = 0.6, slam = 0.7, cast = 0.45, cast3 = 0.6,
+	chop = 0.6, slashSide = 0.52, slashDiag = 0.58, cast = 0.45, cast3 = 0.6,
 }
 
 ---------------------------------------------------------------------------
@@ -333,16 +335,17 @@ Config.Bosses = {
 }
 
 for b, boss in ipairs(Config.Bosses) do
-	boss.hp = nice(700 * 1.5 ^ (b - 1))
-	boss.dmg = math.floor(15 * 1.32 ^ (b - 1) + 0.5)
-	boss.gold = nice(300 * 1.65 ^ (b - 1))
+	-- bosses are tough: lots of health and big hits (and big rewards)
+	boss.hp = nice(1750 * 1.5 ^ (b - 1))
+	boss.dmg = math.floor(22 * 1.32 ^ (b - 1) + 0.5)
+	boss.gold = nice(600 * 1.65 ^ (b - 1))
 	boss.recommended = math.min(50, 5 * b) -- weapon number to bring
 	boss.level = b
 end
 
 Config.Dragon = {
 	id = 11, name = "Eternal Dragon", look = "dragon", theme = "volcano", r = 655, ang = 270, scale = 5.5,
-	attacks = { "breath", "volley", "slam", "leap" }, speed = 16, hp = 90000, dmg = 230, gold = 150000,
+	attacks = { "breath", "volley", "slam", "leap" }, speed = 16, hp = 225000, dmg = 340, gold = 300000,
 	recommended = 50, level = 11, bone = rgb(255, 80, 40),
 }
 
@@ -1714,18 +1717,25 @@ R.Attack.OnServerEvent:Connect(function(player, moveIndex, aim)
 		return
 	end
 
-	task.delay(dur * 0.4, function()
+	task.delay(dur * 0.5, function() -- the moment the blade comes through
 		if not root.Parent then
 			return
 		end
 		local look = flat(root.CFrame.LookVector).Unit
-		local around = (move.anim == "spin" or move.anim == "slam")
-		local range = kind.range + ((move.anim == "slam") and 2 or 0)
+		-- the side slice sweeps wide; the chop hits straight ahead
+		local around = false
+		local range = kind.range
+		local arc = kind.arc
+		if move.anim == "slashSide" then
+			arc = math.min(arc, -0.2)
+		elseif move.anim == "chop" then
+			arc = math.max(arc, 0.35)
+		end
 		for _, st in ipairs(Monsters.near(root.Position, range + 2)) do
 			local rel = flat(st.root.Position - root.Position)
 			local radius = math.max(st.root.Size.X, st.root.Size.Z) * 0.5
 			if rel.Magnitude - radius <= range then
-				local facing = rel.Magnitude < 0.5 or rel.Unit:Dot(look) >= kind.arc
+				local facing = rel.Magnitude < 0.5 or rel.Unit:Dot(look) >= arc
 				if around or facing or rel.Magnitude - radius < 2 then
 					hitMonster(player, st, math.floor(damage * (0.9 + math.random() * 0.2) + 0.5))
 				end
@@ -2074,7 +2084,7 @@ local function biped(name, s, o)
 	-- eyes with dark pupils
 	local eyeColor = o.eye or rgb(255, 230, 60)
 	for side = -1, 1, 2 do
-		local e = ball(model, "Eye", 0.28 * hs, eyeColor, MAT.Neon)
+		local e = ball(model, "Eye", 0.28 * hs, eyeColor, o.eyeMat or MAT.Neon)
 		weld(head, e, CFrame.new(side * 0.22 * hs, 0.08 * hs, -0.45 * hs))
 		local pupil = ball(model, "Pupil", 0.12 * hs, rgb(20, 15, 15), MAT.SmoothPlastic)
 		weld(head, pupil, CFrame.new(side * 0.22 * hs, 0.08 * hs, -0.57 * hs))
@@ -2548,7 +2558,22 @@ local HARD = {
 	Visor = true, Plume = true, WingL = true, WingR = true, WingBone = true, Stripe = true, Rib = true, Rune = true,
 	Spike = true, Tooth = true, Claw = true, Band = true, Scarf = true, Helmet = true, Pauldron = true, Horn = true,
 	MoonMark = true, Crack = true, Mouth = true, Pinch = true, Stinger = true, Frill = true, IceSpike = true,
+	Hat = true, HatBrim = true, Glasses = true, Belt = true, Apron = true, HeldCoin = true,
 }
+
+-- smooth, rounded bodies: every soft body part becomes an oval (a
+-- sphere mesh stretched to the part's size) instead of a box
+local function smoothModel(model)
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("Part") and d.Shape == Enum.PartType.Block and d.Name ~= "HumanoidRootPart" and not HARD[d.Name] then
+			local mesh = Instance.new("SpecialMesh")
+			mesh.MeshType = Enum.MeshType.Sphere
+			local thin = math.min(d.Size.X, d.Size.Y, d.Size.Z) < 0.2
+			mesh.Scale = thin and Vector3.new(1, 1, 1) or Vector3.new(1.14, 1.08, 1.14)
+			mesh.Parent = d
+		end
+	end
+end
 
 -- how each creature attacks (the client plays the matching animation)
 local STYLE = {
@@ -2576,20 +2601,77 @@ function Models.build(look, scale, variant)
 	end
 	local model, p = f(scale)
 	model:SetAttribute("AttackStyle", STYLE[look] or "smash")
-	-- smooth, rounded bodies: every soft body part becomes an oval (a
-	-- sphere mesh stretched to the part's size) instead of a box
-	for _, d in ipairs(model:GetDescendants()) do
-		if d:IsA("Part") and d.Shape == Enum.PartType.Block and d.Name ~= "HumanoidRootPart" and not HARD[d.Name] then
-			local mesh = Instance.new("SpecialMesh")
-			mesh.MeshType = Enum.MeshType.Sphere
-			local thin = math.min(d.Size.X, d.Size.Y, d.Size.Z) < 0.2
-			mesh.Scale = thin and Vector3.new(1, 1, 1) or Vector3.new(1.14, 1.08, 1.14)
-			mesh.Parent = d
-		end
-	end
+	smoothModel(model)
 	-- parts inside the model must not be anchored; root keeps collisions
 	for _, d in ipairs(model:GetDescendants()) do
 		if d:IsA("BasePart") then
+			d.Anchored = false
+		end
+	end
+	return model, p
+end
+
+-- A shopkeeper. o: skin, shirt, pants, hair, plus extras:
+-- beard, apron, hat ("wizard" or "cap"), bun, glasses, holding ("coin" or "potion")
+function Models.person(name, o)
+	local s = o.scale or 1
+	local model, p = biped(name, s, {
+		round = true, head = 1.15, skin = o.skin, body = o.shirt, limbs = o.shirt, hands = o.skin, legs = o.pants,
+		feet = o.boots or rgb(60, 40, 30), eye = rgb(250, 250, 250), eyeMat = MAT.SmoothPlastic, wide = o.wide or 1,
+	})
+	model:SetAttribute("Kind", "biped")
+	local hs = p.hs
+	-- hair on top and at the back
+	local hair = mk(model, "Hair", Vector3.new(1.06, 0.55, 1.06) * hs, o.hair)
+	weld(p.head, hair, CFrame.new(0, 0.3 * hs, 0.06 * hs))
+	if o.bun then
+		local bun = ball(model, "Bun", 0.45 * hs, o.hair)
+		weld(p.head, bun, CFrame.new(0, 0.45 * hs, 0.38 * hs))
+	end
+	local nose = mk(model, "Nose", Vector3.new(0.18, 0.22, 0.2) * hs, o.skin)
+	weld(p.head, nose, CFrame.new(0, -0.05 * hs, -0.52 * hs))
+	local smile = mk(model, "Mouth", Vector3.new(0.3, 0.06, 0.05) * hs, rgb(120, 50, 50))
+	weld(p.head, smile, CFrame.new(0, -0.24 * hs, -0.49 * hs))
+	if o.beard then
+		local beard = mk(model, "Beard", Vector3.new(0.8, 0.6, 0.4) * hs, o.hair)
+		weld(p.head, beard, CFrame.new(0, -0.38 * hs, -0.28 * hs))
+	end
+	if o.glasses then
+		for side = -1, 1, 2 do
+			local lens = mk(model, "Glasses", Vector3.new(0.26, 0.26, 0.05) * hs, rgb(40, 40, 50))
+			weld(p.head, lens, CFrame.new(side * 0.22 * hs, 0.08 * hs, -0.56 * hs))
+		end
+	end
+	if o.apron then
+		local apron = mk(model, "Apron", Vector3.new(1.5, 2.0, 0.1) * s, o.apron, MAT.Leather)
+		weld(p.body, apron, CFrame.new(0, -0.35 * s, -0.55 * s))
+	end
+	local belt = mk(model, "Belt", Vector3.new(2.05 * (o.wide or 1), 0.25, 1.05) * s, rgb(60, 40, 25), MAT.Leather)
+	weld(p.body, belt, CFrame.new(0, -0.7 * s, 0))
+	if o.hat == "wizard" then
+		local brim = mk(model, "HatBrim", Vector3.new(1.7, 0.12, 1.7) * hs, o.hatColor, MAT.Fabric)
+		weld(p.head, brim, CFrame.new(0, 0.45 * hs, 0))
+		for k = 1, 3 do
+			local w = (1.0 - k * 0.25) * hs
+			local tier = mk(model, "Hat", Vector3.new(w, 0.45 * hs, w), o.hatColor, MAT.Fabric)
+			weld(p.head, tier, CFrame.new(0, (0.55 + k * 0.38) * hs, 0.05 * k * hs) * CFrame.Angles(-0.12 * k, 0, 0))
+		end
+	elseif o.hat == "cap" then
+		local cap = mk(model, "Hat", Vector3.new(1.08, 0.35, 1.08) * hs, o.hatColor, MAT.Fabric)
+		weld(p.head, cap, CFrame.new(0, 0.48 * hs, 0))
+	end
+	if o.holding == "coin" then
+		local coin = mk(model, "HeldCoin", Vector3.new(0.12, 0.5, 0.5) * s, rgb(255, 205, 60), MAT.Metal, Enum.PartType.Cylinder)
+		weld(p.handR, coin, CFrame.new(0, -0.15 * s, -0.1 * s))
+	elseif o.holding == "potion" then
+		local bottle = ball(model, "HeldPotion", 0.6 * s, rgb(190, 90, 255), MAT.Neon)
+		weld(p.handR, bottle, CFrame.new(0, -0.25 * s, -0.15 * s))
+	end
+	smoothModel(model)
+	-- shopkeepers stand still (their arms and heads still move)
+	p.root.Anchored = true
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("BasePart") and d ~= p.root then
 			d.Anchored = false
 		end
 	end
@@ -3284,7 +3366,7 @@ local function bossStep(st, t)
 	end
 	if t >= st.nextSpecial then
 		local enraged = st.hum.Health < st.hum.MaxHealth * 0.5
-		st.nextSpecial = t + (enraged and 3 or 4.5) + math.random() * 1.5
+		st.nextSpecial = t + (enraged and 2.3 or 3.5) + math.random() * 1.2
 		local name = st.cfg.attacks[math.random(1, #st.cfg.attacks)]
 		st.busy = true
 		task.spawn(function()
@@ -3359,7 +3441,7 @@ local function bossDied(st)
 		end
 	end
 	poof(st, cfg.bone)
-	local respawn = cfg.id == 11 and 90 or 45
+	local respawn = cfg.id == 11 and 300 or 180 -- bosses take a few minutes to come back
 	task.delay(respawn, function()
 		Monsters.spawnBoss(st.lair)
 	end)
@@ -3466,7 +3548,7 @@ local function spawnAround(player, root)
 			near = near + 1
 		end
 	end
-	local cap = ctx.isNight() and 3 or 2 -- only a few monsters near you at a time
+	local cap = ctx.isNight() and 2 or 1 -- only a monster or two near you at a time
 	if near >= cap or mobCount() >= MAX_MOBS then
 		return
 	end
@@ -3618,7 +3700,7 @@ function Monsters.init(c)
 			local spawnTick = math.random() < 0.3
 			if spawnTick then
 				for pl, r in pairs(roots) do
-					if math.random() < 0.4 then -- monsters show up now and then, not all the time
+					if math.random() < 0.25 then -- monsters show up now and then, not all the time
 						spawnAround(pl, r)
 					end
 				end
@@ -3660,6 +3742,7 @@ return Monsters
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local Models = require(script.Parent:WaitForChild("Models"))
 
 local World = {}
 
@@ -3752,6 +3835,51 @@ local function segDist(px, pz, ax, az, bx, bz)
 	return math.sqrt(cx * cx + cz * cz)
 end
 
+-- Valleys: mountains are kept out of these winding valleys so every lair
+-- can be reached. Each lair's valley bends partway along, and extra valleys
+-- lead off to nowhere special, so the valleys don't give the lairs away.
+World.Paths = {} -- each path: { x0, z0, bendX, bendZ, x1, z1 }
+do
+	local prng = Random.new(77)
+	local function bent(ex, ez, side)
+		local d = math.sqrt(ex * ex + ez * ez)
+		local bend = prng:NextNumber(0.4, 0.6)
+		local off = d * prng:NextNumber(0.18, 0.3) * side
+		local px, pz = -ez / d, ex / d
+		return { 0, 0, ex * bend + px * off, ez * bend + pz * off, ex, ez }
+	end
+	for i, L in ipairs(World.Lairs) do
+		if i == 11 then
+			-- the volcano's gate faces camp, so its valley runs straight in
+			table.insert(World.Paths, { 0, 0, L.x * 0.5, L.z * 0.5, L.x, L.z })
+		else
+			table.insert(World.Paths, bent(L.x, L.z, (i % 2 == 0) and 1 or -1))
+		end
+	end
+	for k = 1, 10 do
+		local a = k / 10 * math.pi * 2 + prng:NextNumber(-0.25, 0.25)
+		local r = prng:NextNumber(300, 600)
+		table.insert(World.Paths, bent(math.cos(a) * r, math.sin(a) * r, (k % 2 == 0) and 1 or -1))
+	end
+end
+
+-- distance from a point to the nearest valley
+local function pathDist(x, z)
+	local best = 1e9
+	for _, P in ipairs(World.Paths) do
+		local d1 = segDist(x, z, P[1], P[2], P[3], P[4])
+		local d2 = segDist(x, z, P[3], P[4], P[5], P[6])
+		if d1 < best then
+			best = d1
+		end
+		if d2 < best then
+			best = d2
+		end
+	end
+	return best
+end
+World.pathDist = pathDist
+
 -- Height of the land before lakes, arenas and camp are shaped.
 -- Also returns which kind of land is strongest here.
 local function baseHeight(x, z)
@@ -3790,9 +3918,7 @@ local function baseHeight(x, z)
 	local mask = smooth(-0.15, 0.2, math.noise(x / 520, z / 520, 77.7) + mtnBias / wsum)
 	local open = smooth(Config.SafeRadius + 15, Config.SafeRadius + 110, d)
 	if mask > 0 and open > 0 then
-		for _, L in ipairs(World.Lairs) do
-			open = math.min(open, smooth(22, 58, segDist(x, z, 0, 0, L.x, L.z)))
-		end
+		open = math.min(open, smooth(22, 58, pathDist(x, z)))
 		h = h + ridged(x / 240, z / 240, 41.3) ^ 1.3 * 200 * mask * open
 	end
 
@@ -3815,10 +3941,7 @@ local function baseHeight(x, z)
 
 	h = h * land + (-22) * (1 - land)
 	-- the valleys to the lairs always stay dry, even near the coast
-	local spoke = 1e9
-	for _, L in ipairs(World.Lairs) do
-		spoke = math.min(spoke, segDist(x, z, 0, 0, L.x, L.z))
-	end
+	local spoke = pathDist(x, z)
 	if spoke < 26 then
 		h = math.max(h, 3.5 * smooth(26, 12, spoke))
 		land = math.max(land, smooth(26, 12, spoke))
@@ -3848,11 +3971,11 @@ do
 		local r = rng:NextNumber(140, 600)
 		local x, z = math.cos(a) * r, math.sin(a) * r
 		local rad = rng:NextNumber(38, 80)
-		local ok = r - rad > CAMP_R + 35
+		local ok = r - rad > CAMP_R + 35 and pathDist(x, z) > rad + 10
 		for _, L in ipairs(World.Lairs) do
 			if ok then
 				local dx, dz = x - L.x, z - L.z
-				ok = math.sqrt(dx * dx + dz * dz) > L.radius + rad + 40 and segDist(x, z, 0, 0, L.x, L.z) > rad + 10
+				ok = math.sqrt(dx * dx + dz * dz) > L.radius + rad + 40
 			end
 		end
 		for _, K in ipairs(World.Lakes) do
@@ -4203,6 +4326,164 @@ local function buildShack(parent, cf, title, accent, icon)
 	return m, prompt
 end
 
+---------------------------------------------------------------------------
+-- Shopkeepers: people behind each counter, busy counting their stock
+---------------------------------------------------------------------------
+local KEEPERS = {
+	weapons = { name = "Grizzle the Smith", style = "coins", greeting = "Welcome, hunter! Finest blades on the island.",
+		look = { scale = 1.15, skin = Color3.fromRGB(225, 180, 140), shirt = Color3.fromRGB(120, 60, 40), pants = Color3.fromRGB(60, 50, 45), hair = Color3.fromRGB(70, 45, 30),
+			beard = true, apron = Color3.fromRGB(90, 60, 40), wide = 1.2, holding = "coin" } },
+	armor = { name = "Tess the Armorer", style = "tally", greeting = "Need protection? Try something on!",
+		look = { scale = 1.15, skin = Color3.fromRGB(160, 110, 80), shirt = Color3.fromRGB(60, 90, 150), pants = Color3.fromRGB(50, 45, 60), hair = Color3.fromRGB(30, 25, 25),
+			bun = true, glasses = true } },
+	morphs = { name = "Mystic Moe", style = "potions", greeting = "Ooh! Want to become a monster?",
+		look = { scale = 1.15, skin = Color3.fromRGB(240, 205, 170), shirt = Color3.fromRGB(110, 50, 160), pants = Color3.fromRGB(80, 35, 120), hair = Color3.fromRGB(220, 220, 225),
+			beard = true, hat = "wizard", hatColor = Color3.fromRGB(90, 40, 150), holding = "potion" } },
+}
+
+function World.placeKeeper(camp, shackCF, kind)
+	local k = KEEPERS[kind]
+	if not k then
+		return
+	end
+	local folderK = camp:FindFirstChild("Keepers") or folder("Keepers", camp)
+	local model, p = Models.person(k.name, k.look)
+	local rh = model:GetAttribute("RootHeight") or 3
+	model:PivotTo(shackCF * CFrame.new(0, 1 + rh, -3.9))
+	model:SetAttribute("KeeperStyle", k.style)
+	model.Parent = folderK
+	-- name over their head, and a greeting the client shows when you come close
+	billboard(p.head, k.name, Color3.fromRGB(255, 230, 160), UDim2.fromOffset(200, 34), Vector3.new(0, 2.4, 0), 40)
+	local g, label = billboard(p.head, k.greeting, Color3.fromRGB(40, 30, 20), UDim2.fromOffset(260, 56), Vector3.new(0, 4.2, 0), 30)
+	g.Name = "Greeting"
+	g.Enabled = false
+	label.BackgroundTransparency = 0.1
+	label.BackgroundColor3 = Color3.fromRGB(255, 250, 235)
+	label.TextStrokeTransparency = 1
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 12)
+	corner.Parent = label
+	-- their things on the counter
+	local function at(x, y, z)
+		return shackCF * CFrame.new(x, y, z)
+	end
+	if k.style == "coins" then
+		local xs = { -2.1, -1.3, 1.3, 2.1 }
+		for i, h in ipairs({ 0.9, 1.5, 0.6, 1.2 }) do
+			P(camp, { Name = "CoinStack", Shape = Enum.PartType.Cylinder, Size = Vector3.new(h, 0.7, 0.7), CFrame = at(xs[i], 4.9 + h / 2, -5.2) * CFrame.Angles(0, 0, math.rad(90)),
+				Color = Color3.fromRGB(255, 200, 60), Material = Enum.Material.Metal, CanCollide = false })
+		end
+		P(camp, { Name = "CoinPouch", Shape = Enum.PartType.Ball, Size = Vector3.new(1.2, 1.2, 1.2), CFrame = at(4.6, 5.4, -5.2), Color = Color3.fromRGB(120, 80, 45), Material = Enum.Material.Fabric, CanCollide = false })
+	elseif k.style == "tally" then
+		P(camp, { Name = "Ledger", Size = Vector3.new(2.2, 0.3, 1.6), CFrame = at(-3.6, 5.05, -5.3) * CFrame.Angles(0, 0.15, 0), Color = Color3.fromRGB(110, 50, 35), Material = Enum.Material.Leather, CanCollide = false })
+		P(camp, { Name = "Pages", Size = Vector3.new(2.0, 0.1, 1.4), CFrame = at(-3.6, 5.25, -5.3) * CFrame.Angles(0, 0.15, 0), Color = Color3.fromRGB(245, 238, 215), CanCollide = false })
+		P(camp, { Name = "Quill", Size = Vector3.new(0.1, 0.1, 1.2), CFrame = at(-2.3, 5.3, -5.2) * CFrame.Angles(0, 0.6, 0.3), Color = Color3.fromRGB(240, 240, 240), CanCollide = false })
+	end
+	return model
+end
+
+-- barrels, crates, hay, racks, banners, a stone path and benches
+function World.buildCampDetails(camp)
+	local c = World.CampCenter
+	local rng = Random.new(31)
+	local function ground(x, z)
+		return World.groundY(c.X + x, c.Z + z)
+	end
+	local function barrel(x, z)
+		local y = ground(x, z)
+		P(camp, { Name = "Barrel", Shape = Enum.PartType.Cylinder, Size = Vector3.new(3.2, 2.6, 2.6), CFrame = CFrame.new(c.X + x, y + 1.6, c.Z + z) * CFrame.Angles(0, 0, math.rad(90)),
+			Color = Color3.fromRGB(125, 85, 50), Material = MAT.WoodPlanks })
+		for _, h in ipairs({ 0.5, 2.7 }) do
+			P(camp, { Name = "Hoop", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.25, 2.75, 2.75), CFrame = CFrame.new(c.X + x, y + h, c.Z + z) * CFrame.Angles(0, 0, math.rad(90)),
+				Color = Color3.fromRGB(70, 70, 75), Material = MAT.Metal, CanCollide = false })
+		end
+	end
+	local function crate(x, z, size)
+		local y = ground(x, z)
+		local cf = CFrame.new(c.X + x, y + size / 2, c.Z + z) * CFrame.Angles(0, rng:NextNumber(0, 1.5), 0)
+		P(camp, { Name = "Crate", Size = Vector3.new(size, size, size), CFrame = cf, Color = Color3.fromRGB(165, 120, 75), Material = MAT.WoodPlanks })
+		for _, axis in ipairs({ CFrame.Angles(0, 0, 0.785), CFrame.Angles(0, 0, -0.785) }) do
+			P(camp, { Name = "CrateBrace", Size = Vector3.new(size * 1.3, 0.3, size + 0.1), CFrame = cf * axis, Color = Color3.fromRGB(120, 85, 50), Material = MAT.Wood, CanCollide = false })
+		end
+	end
+	-- a supply corner on the east side
+	for _, b in ipairs({ { 44, -10 }, { 47, -6 }, { 44, -3 }, { 50, 2 } }) do
+		barrel(b[1], b[2])
+	end
+	crate(40, 6, 3)
+	crate(43, 9, 2.4)
+	crate(39.5, 11, 2)
+	for k = 1, 2 do
+		local y = ground(48, 12 + k * 3.6)
+		P(camp, { Name = "HayBale", Size = Vector3.new(4, 2.4, 2.6), CFrame = CFrame.new(c.X + 48, y + 1.2, c.Z + 12 + k * 3.6) * CFrame.Angles(0, 0.2 * k, 0), Color = Color3.fromRGB(225, 195, 110), Material = MAT.Grass })
+	end
+	-- log benches around the campfire
+	for k = 0, 2 do
+		local a = k / 3 * math.pi * 2 + 0.5
+		local x, z = math.cos(a) * 8.5, math.sin(a) * 8.5
+		local y = ground(x, z)
+		P(camp, { Name = "LogBench", Shape = Enum.PartType.Cylinder, Size = Vector3.new(6, 1.6, 1.6), CFrame = CFrame.new(c.X + x, y + 0.8, c.Z + z) * CFrame.Angles(0, -a + math.pi / 2, 0),
+			Color = Color3.fromRGB(95, 66, 42), Material = MAT.Wood })
+	end
+	-- stone path from the gate toward the fire
+	for k = 0, 9 do
+		local z = 68 - k * 3.2
+		local x = math.sin(k * 0.9) * 0.8
+		if z > 40 then
+			local y = ground(x, z)
+			P(camp, { Name = "PathStone", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.4, rng:NextNumber(2.6, 3.4), rng:NextNumber(2.6, 3.4)),
+				CFrame = CFrame.new(c.X + x + rng:NextNumber(-0.6, 0.6), y + 0.05, c.Z + z) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(140, 138, 132), Material = MAT.Slate, CanCollide = false })
+		end
+	end
+	-- banners on poles inside the gate
+	for _, side in ipairs({ -1, 1 }) do
+		local x, z = side * 15, 60
+		local y = ground(x, z)
+		P(camp, { Name = "BannerPole", Shape = Enum.PartType.Cylinder, Size = Vector3.new(14, 0.6, 0.6), CFrame = CFrame.new(c.X + x, y + 7, c.Z + z) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(80, 60, 40), Material = MAT.Wood })
+		P(camp, { Name = "Banner", Size = Vector3.new(3, 5, 0.15), CFrame = CFrame.new(c.X + x + side * 1.6, y + 11, c.Z + z), Color = side < 0 and Color3.fromRGB(180, 40, 40) or Color3.fromRGB(40, 80, 170), Material = MAT.Fabric, CanCollide = false })
+		P(camp, { Name = "BannerTrim", Size = Vector3.new(3.1, 0.4, 0.2), CFrame = CFrame.new(c.X + x + side * 1.6, y + 8.6, c.Z + z), Color = Color3.fromRGB(230, 190, 60), Material = MAT.Fabric, CanCollide = false })
+	end
+	-- a weapon rack, an armor stand and a potion shelf beside the shops
+	local function nearShop(angDeg, off)
+		local a = math.rad(angDeg - 90 + off)
+		return math.cos(a) * 36, math.sin(a) * 36
+	end
+	do
+		local x, z = nearShop(-60, -17)
+		local y = ground(x, z)
+		local cf = CFrame.lookAt(Vector3.new(c.X + x, y, c.Z + z), Vector3.new(c.X, y, c.Z))
+		P(camp, { Name = "Rack", Size = Vector3.new(5, 0.4, 0.6), CFrame = cf * CFrame.new(0, 3.2, 0), Color = Color3.fromRGB(95, 66, 42), Material = MAT.Wood })
+		for _, sx in ipairs({ -2.2, 2.2 }) do
+			P(camp, { Name = "RackLeg", Size = Vector3.new(0.4, 3.4, 0.4), CFrame = cf * CFrame.new(sx, 1.7, 0), Color = Color3.fromRGB(95, 66, 42), Material = MAT.Wood })
+		end
+		for k = -1, 1 do
+			P(camp, { Name = "RackBlade", Size = Vector3.new(0.3, 3.6, 0.1), CFrame = cf * CFrame.new(k * 1.4, 2.4, -0.4) * CFrame.Angles(0.2, 0, 0), Color = Color3.fromRGB(200, 205, 215), Material = MAT.Metal, CanCollide = false })
+		end
+	end
+	do
+		local x, z = nearShop(0, -17)
+		local y = ground(x, z)
+		P(camp, { Name = "StandPost", Size = Vector3.new(0.5, 4.5, 0.5), CFrame = CFrame.new(c.X + x, y + 2.25, c.Z + z), Color = Color3.fromRGB(95, 66, 42), Material = MAT.Wood })
+		P(camp, { Name = "StandChest", Size = Vector3.new(2.4, 2.2, 1.2), CFrame = CFrame.lookAt(Vector3.new(c.X + x, y + 3.8, c.Z + z), Vector3.new(c.X, y + 3.8, c.Z)), Color = Color3.fromRGB(190, 195, 205), Material = MAT.Metal })
+		P(camp, { Name = "StandHelmet", Shape = Enum.PartType.Ball, Size = Vector3.new(1.4, 1.4, 1.4), CFrame = CFrame.new(c.X + x, y + 5.4, c.Z + z), Color = Color3.fromRGB(190, 195, 205), Material = MAT.Metal })
+	end
+	do
+		local x, z = nearShop(60, 17)
+		local y = ground(x, z)
+		local cf = CFrame.lookAt(Vector3.new(c.X + x, y, c.Z + z), Vector3.new(c.X, y, c.Z))
+		for _, h in ipairs({ 1.2, 3.0 }) do
+			P(camp, { Name = "Shelf", Size = Vector3.new(5, 0.3, 1.4), CFrame = cf * CFrame.new(0, h, 0), Color = Color3.fromRGB(95, 66, 42), Material = MAT.Wood })
+			for k = -2, 2 do
+				local col = ({ Color3.fromRGB(190, 90, 255), Color3.fromRGB(90, 255, 160), Color3.fromRGB(255, 100, 100), Color3.fromRGB(110, 180, 255), Color3.fromRGB(255, 220, 90) })[k + 3]
+				P(camp, { Name = "PotionBottle", Shape = Enum.PartType.Ball, Size = Vector3.new(0.8, 0.8, 0.8), CFrame = cf * CFrame.new(k * 0.95, h + 0.55, 0), Color = col, Material = MAT.Neon, Transparency = 0.15, CanCollide = false })
+			end
+		end
+		for _, sx in ipairs({ -2.4, 2.4 }) do
+			P(camp, { Name = "ShelfLeg", Size = Vector3.new(0.3, 3.4, 1.4), CFrame = cf * CFrame.new(sx, 1.7, 0), Color = Color3.fromRGB(95, 66, 42), Material = MAT.Wood })
+		end
+	end
+end
+
 function World.buildCamp(parent)
 	local camp = folder("Camp", parent)
 	local c = World.CampCenter
@@ -4271,6 +4552,7 @@ function World.buildCamp(parent)
 			end
 		end)
 		World.ShopPrompts[s[4]] = prompt
+		World.placeKeeper(camp, cf, s[4])
 	end
 
 	-- bone altar on the south side: 10 pedestals, bones light up per player
@@ -4383,6 +4665,7 @@ function World.buildCamp(parent)
 	textSign(gateSign, Enum.NormalId.Front, "BASE CAMP", Color3.fromRGB(255, 225, 120))
 	textSign(gateSign, Enum.NormalId.Back, "TO THE WILDS", Color3.fromRGB(255, 225, 120))
 	World.GatePos = Vector3.new(gx, gy, gz)
+	World.buildCampDetails(camp)
 	-- tents for looks
 	for k = 1, 3 do
 		local a = math.rad(150 + k * 22)
@@ -4511,7 +4794,7 @@ function World.buildLairs(parent)
 		else
 			label = string.upper(L.boss.name)
 		end
-		billboard(post, label, Color3.fromRGB(255, 200, 120), UDim2.fromOffset(320, 70), Vector3.new(0, 9, 0), 70)
+		billboard(post, label, Color3.fromRGB(255, 200, 120), UDim2.fromOffset(320, 70), Vector3.new(0, 9, 0), 40)
 		L.entrance = Vector3.new(bx, by, bz)
 	end
 
@@ -5722,64 +6005,170 @@ Remotes.Popup.OnClientEvent:Connect(function(pos, text, color)
 end)
 
 ---------------------------------------------------------------------------
--- BODY POSES: weapon swings and the sprint "ninja run", layered on top of
--- Roblox's own walk animation by turning the shoulder and waist joints.
--- Keyframes: { time 0-1, arm pitch, arm yaw, arm roll, body twist } in degrees
+-- BODY POSES: full-body attack animations and the sprint "ninja run",
+-- layered on top of Roblox's own walk animation by turning the body's
+-- joints (works for R15 and R6 avatars).
+-- Every melee weapon: 1) overhead chop  2) side slice  3) diagonal slice.
+-- Values per joint: { pitch, yaw, roll, down/up, forward/back } in
+-- radians and studs. Arm numbers are on top of "holding the weapon out".
 ---------------------------------------------------------------------------
 local ANIMS = {
-	slashL = { { 0, 0, 0, 0, 0 }, { 0.28, 20, -75, 0, -28 }, { 0.62, -5, 85, 0, 32 }, { 1, 0, 0, 0, 0 } },
-	slashR = { { 0, 0, 0, 0, 0 }, { 0.28, 25, 75, 0, 28 }, { 0.62, -8, -85, 0, -32 }, { 1, 0, 0, 0, 0 } },
-	chop = { { 0, 0, 0, 0, 0 }, { 0.35, 90, 10, 0, -12 }, { 0.62, -55, 0, 0, 12 }, { 1, 0, 0, 0, 0 } },
-	stab = { { 0, 0, 0, 0, 0 }, { 0.3, 18, -30, 0, -22 }, { 0.55, -12, 6, 0, 28 }, { 1, 0, 0, 0, 0 } },
-	spin = { { 0, 0, 0, 0, 0 }, { 0.18, 0, -85, 0, 0 }, { 0.82, 0, -85, 0, 360 }, { 1, 0, 0, 0, 360 } },
-	slam = { { 0, 0, 0, 0, 0 }, { 0.38, 125, 0, 0, -8 }, { 0.6, -60, 0, 0, 8 }, { 1, 0, 0, 0, 0 } },
-	cast = { { 0, 0, 0, 0, 0 }, { 0.3, 45, 0, 0, 0 }, { 0.55, -12, 0, 0, 0 }, { 1, 0, 0, 0, 0 } },
-	cast3 = { { 0, 0, 0, 0, 0 }, { 0.2, 45, -30, 0, -15 }, { 0.4, -10, 0, 0, 0 }, { 0.6, 45, 30, 0, 15 }, { 0.8, -10, 0, 0, 0 }, { 1, 0, 0, 0, 0 } },
+	chop = { -- raise it high, lean back... then step in, crouch and bring it down
+		{ 0, {} },
+		{ 0.32, { Root = { 0.1, 0.15, 0, 0, 0.15 }, Waist = { 0.18, 0.3, 0 }, Neck = { 0.15, 0, 0 }, RShoulder = { 1.7, 0, 0 }, RElbow = { 0.9, 0, 0 },
+			LShoulder = { 0.9, 0, -0.35 }, LElbow = { 0.5, 0, 0 }, RHip = { -0.25, 0, 0 }, LHip = { 0.25, 0, 0 }, LKnee = { -0.2, 0, 0 } } },
+		{ 0.5, { Root = { -0.15, -0.1, 0, -0.275, -0.6 }, Waist = { -0.45, -0.2, 0 }, Neck = { -0.25, 0, 0 }, RShoulder = { -1.05, 0, 0 }, RElbow = { 0.05, 0, 0 },
+			LShoulder = { -0.6, 0, -0.2 }, LElbow = { 0.5, 0, 0 }, LHip = { 0.85, 0, 0 }, LKnee = { -0.9, 0, 0 }, RHip = { -0.45, 0, 0 }, RKnee = { -0.5, 0, 0 } } },
+		{ 0.72, { Root = { -0.1, -0.1, 0, -0.225, -0.5 }, Waist = { -0.35, -0.15, 0 }, Neck = { -0.15, 0, 0 }, RShoulder = { -0.8, 0, 0 },
+			LShoulder = { -0.4, 0, -0.2 }, LHip = { 0.7, 0, 0 }, LKnee = { -0.75, 0, 0 }, RHip = { -0.35, 0, 0 }, RKnee = { -0.4, 0, 0 } } },
+		{ 1, {} },
+	},
+	slashSide = { -- twist back to the right... then sweep all the way across
+		{ 0, {} },
+		{ 0.3, { Root = { 0, -0.35, 0, -0.075, 0.1 }, Waist = { 0.05, -0.75, 0 }, Neck = { 0, 0.3, 0 }, RShoulder = { 0.25, -1.35, 0.2 }, RElbow = { 0.5, 0, 0 },
+			LShoulder = { 0.4, 0, -0.5 }, LElbow = { 0.6, 0, 0 }, RHip = { -0.15, 0, 0 }, LHip = { 0.25, 0, 0 }, RKnee = { -0.35, 0, 0 }, LKnee = { -0.2, 0, 0 } } },
+		{ 0.5, { Root = { -0.1, 0.4, 0, -0.2, -0.45 }, Waist = { -0.15, 1.05, 0 }, Neck = { 0, -0.3, 0 }, RShoulder = { -0.25, 0.85, 0 }, RElbow = { 0.05, 0, 0 },
+			LShoulder = { -0.4, 0, -0.3 }, LHip = { 0.7, 0, 0 }, LKnee = { -0.7, 0, 0 }, RHip = { -0.4, 0, 0 }, RKnee = { -0.45, 0, 0 } } },
+		{ 0.7, { Root = { -0.08, 0.35, 0, -0.175, -0.4 }, Waist = { -0.1, 0.7, 0 }, RShoulder = { -0.2, 0.7, 0 },
+			LHip = { 0.6, 0, 0 }, LKnee = { -0.6, 0, 0 }, RHip = { -0.35, 0, 0 }, RKnee = { -0.4, 0, 0 } } },
+		{ 1, {} },
+	},
+	slashDiag = { -- high on the right... down hard to low on the left
+		{ 0, {} },
+		{ 0.3, { Root = { 0.08, -0.3, 0, 0, 0.12 }, Waist = { 0.2, -0.65, 0 }, Neck = { 0.1, 0.25, 0 }, RShoulder = { 1.3, -0.9, 0 }, RElbow = { 0.8, 0, 0 },
+			LShoulder = { 0.5, 0, -0.45 }, LHip = { 0.3, 0, 0 }, RHip = { -0.2, 0, 0 }, RKnee = { -0.2, 0, 0 } } },
+		{ 0.52, { Root = { -0.18, 0.35, 0, -0.3, -0.6 }, Waist = { -0.4, 0.8, 0 }, Neck = { -0.25, -0.25, 0 }, RShoulder = { -0.9, 1.1, 0 }, RElbow = { 0.05, 0, 0 },
+			LShoulder = { -0.5, 0, -0.25 }, LElbow = { 0.4, 0, 0 }, LHip = { 0.9, 0, 0 }, LKnee = { -1.0, 0, 0 }, RHip = { -0.5, 0, 0 }, RKnee = { -0.6, 0, 0 } } },
+		{ 0.74, { Root = { -0.12, 0.3, 0, -0.25, -0.5 }, Waist = { -0.3, 0.65, 0 }, RShoulder = { -0.7, 0.9, 0 },
+			LHip = { 0.75, 0, 0 }, LKnee = { -0.85, 0, 0 }, RHip = { -0.4, 0, 0 }, RKnee = { -0.5, 0, 0 } } },
+		{ 1, {} },
+	},
+	cast = { -- raise the staff, then thrust it forward
+		{ 0, {} },
+		{ 0.3, { Root = { 0.05, 0, 0, 0, 0.1 }, Waist = { 0.15, -0.2, 0 }, RShoulder = { 0.9, 0, 0 }, LShoulder = { 0.4, 0, -0.3 } } },
+		{ 0.5, { Root = { -0.1, 0, 0, -0.1, -0.3 }, Waist = { -0.25, 0.15, 0 }, RShoulder = { -0.2, 0, 0 }, LShoulder = { 0.6, 0, -0.2 }, LHip = { 0.4, 0, 0 }, LKnee = { -0.35, 0, 0 } } },
+		{ 1, {} },
+	},
+	cast3 = {
+		{ 0, {} },
+		{ 0.2, { Waist = { 0.15, -0.35, 0 }, RShoulder = { 0.9, -0.4, 0 } } },
+		{ 0.4, { Root = { -0.08, 0, 0, -0.1, -0.25 }, Waist = { -0.2, 0, 0 }, RShoulder = { -0.2, 0, 0 }, LHip = { 0.35, 0, 0 } } },
+		{ 0.6, { Waist = { 0.15, 0.35, 0 }, RShoulder = { 0.9, 0.4, 0 } } },
+		{ 0.8, { Root = { -0.08, 0, 0, -0.1, -0.25 }, Waist = { -0.2, 0, 0 }, RShoulder = { -0.2, 0, 0 }, LHip = { 0.35, 0, 0 } } },
+		{ 1, {} },
+	},
 }
 
-local function sample(keys, a)
+local function blendKeys(keys, a, P)
 	for i = 1, #keys - 1 do
 		local k0, k1 = keys[i], keys[i + 1]
 		if a <= k1[1] then
 			local f = ease((a - k0[1]) / math.max(1e-3, k1[1] - k0[1]))
-			return k0[2] + (k1[2] - k0[2]) * f, k0[3] + (k1[3] - k0[3]) * f, k0[4] + (k1[4] - k0[4]) * f, k0[5] + (k1[5] - k0[5]) * f
+			local names = {}
+			for n in pairs(k0[2]) do
+				names[n] = true
+			end
+			for n in pairs(k1[2]) do
+				names[n] = true
+			end
+			for n in pairs(names) do
+				local va, vb = k0[2][n] or {}, k1[2][n] or {}
+				local v = P[n] or { 0, 0, 0, 0, 0 }
+				for j = 1, 5 do
+					local x0, x1 = va[j] or 0, vb[j] or 0
+					v[j] = v[j] + x0 + (x1 - x0) * f
+				end
+				P[n] = v
+			end
+			return
 		end
 	end
-	local k = keys[#keys]
-	return k[2], k[3], k[4], k[5]
 end
 
+-- find a character's joints (R15 or R6)
 local function jointsOf(char)
-	local rs, ls, waist
-	local rua = char:FindFirstChild("RightUpperArm")
-	if rua then
-		rs = rua:FindFirstChild("RightShoulder")
-		local lua_ = char:FindFirstChild("LeftUpperArm")
-		ls = lua_ and lua_:FindFirstChild("LeftShoulder")
-		local ut = char:FindFirstChild("UpperTorso")
-		waist = ut and ut:FindFirstChild("Waist")
-	else
-		local torso = char:FindFirstChild("Torso")
-		rs = torso and torso:FindFirstChild("Right Shoulder")
-		ls = torso and torso:FindFirstChild("Left Shoulder")
-		local hrp = char:FindFirstChild("HumanoidRootPart")
-		waist = hrp and hrp:FindFirstChild("RootJoint")
+	local J = {}
+	local function grab(name, partName, jointName)
+		local part = char:FindFirstChild(partName)
+		local j = part and part:FindFirstChild(jointName)
+		if j and j:IsA("Motor6D") then
+			J[name] = j
+		end
 	end
-	return rs, ls, waist
+	if char:FindFirstChild("UpperTorso") then
+		grab("Root", "LowerTorso", "Root")
+		grab("Waist", "UpperTorso", "Waist")
+		grab("Neck", "Head", "Neck")
+		grab("RShoulder", "RightUpperArm", "RightShoulder")
+		grab("RElbow", "RightLowerArm", "RightElbow")
+		grab("LShoulder", "LeftUpperArm", "LeftShoulder")
+		grab("LElbow", "LeftLowerArm", "LeftElbow")
+		grab("RHip", "RightUpperLeg", "RightHip")
+		grab("RKnee", "RightLowerLeg", "RightKnee")
+		grab("LHip", "LeftUpperLeg", "LeftHip")
+		grab("LKnee", "LeftLowerLeg", "LeftKnee")
+	else
+		grab("Root", "HumanoidRootPart", "RootJoint")
+		grab("Neck", "Torso", "Neck")
+		grab("RShoulder", "Torso", "Right Shoulder")
+		grab("LShoulder", "Torso", "Left Shoulder")
+		grab("RHip", "Torso", "Right Hip")
+		grab("LHip", "Torso", "Left Hip")
+	end
+	return J
 end
 
-local posed = {} -- [character] = { rs, ls, waist, rs0, ls0, w0, sprint = 0..1 }
+local posed = {} -- [character] = { joints = {name = motor}, orig = {name = C0}, sprint = 0..1 }
 local swings = {} -- [character] = { anim, start, dur }
 local localSprinting = false
+
+-- a glowing trail behind the weapon while it swings
+local function trailFor(char)
+	local tool = char:FindFirstChildOfClass("Tool")
+	if not tool then
+		return nil
+	end
+	local tr = tool:FindFirstChild("SwingTrail")
+	if tr then
+		return tr
+	end
+	-- the longest part of the weapon (not the handle) carries the trail
+	local best, bestLen
+	for _, name in ipairs({ "Blade", "AxeHead", "HammerHead", "SpearTip", "ScytheBlade", "Orb" }) do
+		local part = tool:FindFirstChild(name)
+		if part and part:IsA("BasePart") then
+			best, bestLen = part, math.max(part.Size.X, part.Size.Y, part.Size.Z)
+			break
+		end
+	end
+	if not best then
+		return nil
+	end
+	local size = best.Size
+	local axis = (size.X >= size.Y and size.X >= size.Z and Vector3.new(1, 0, 0)) or (size.Y >= size.Z and Vector3.new(0, 1, 0)) or Vector3.new(0, 0, 1)
+	local a0 = new("Attachment", { Name = "TrailA", Position = -axis * bestLen * 0.45 }, best)
+	local a1 = new("Attachment", { Name = "TrailB", Position = axis * bestLen * 0.5 }, best)
+	tr = new("Trail", {
+		Name = "SwingTrail", Attachment0 = a0, Attachment1 = a1, Lifetime = 0.18, Enabled = false, FaceCamera = false, LightEmission = 0.6,
+		Color = ColorSequence.new(best.Color:Lerp(Color3.new(1, 1, 1), 0.5)),
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 1) }),
+	}, tool)
+	return tr
+end
 
 local function playSwing(char, anim, dur)
 	if char and ANIMS[anim] then
 		swings[char] = { anim = anim, start = os.clock(), dur = dur }
+		local tr = trailFor(char)
+		if tr then
+			tr.Enabled = true
+			task.delay(dur * 0.8, function()
+				if tr.Parent then
+					tr.Enabled = false
+				end
+			end)
+		end
 	end
-end
-
-local function rotateAt(c0, rot)
-	return CFrame.new(c0.Position) * rot * c0.Rotation
 end
 
 local function stepPoses(dt)
@@ -5801,50 +6190,78 @@ local function stepPoses(dt)
 			local sw = swings[char]
 			local p = posed[char]
 			if (wantSprint or sw) and not p then
-				local rs, ls, waist = jointsOf(char)
-				p = { rs = rs, ls = ls, waist = waist, rs0 = rs and rs.C0, ls0 = ls and ls.C0, w0 = waist and waist.C0, sprint = 0 }
+				local J = jointsOf(char)
+				local orig = {}
+				for name, j in pairs(J) do
+					orig[name] = j.C0
+				end
+				p = { joints = J, orig = orig, last = {}, sprint = 0 }
 				posed[char] = p
 			end
 			if p then
 				p.sprint = math.clamp(p.sprint + (wantSprint and dt * 5 or -dt * 5), 0, 1)
 				local k = ease(p.sprint)
-				-- swing
-				local pitch, yaw, roll, twist = 0, 0, 0, 0
+				local P = {}
+				local swingW = 0
 				if sw then
 					local a = (t - sw.start) / sw.dur
 					if a >= 1 then
 						swings[char] = nil
 						sw = nil
 					else
-						pitch, yaw, roll, twist = sample(ANIMS[sw.anim], a)
+						blendKeys(ANIMS[sw.anim], a, P)
+						swingW = 1
 					end
 				end
-				-- ninja run: arms swept back, body leaning forward, a little bob
-				local bob = onGround and math.sin(t * 16) * 3 * k or 0
-				local backArm = -75 * k
-				local lean = math.rad(-18 * k + bob)
-				if p.rs and p.rs.Parent then
-					if sw then
-						p.rs.C0 = rotateAt(p.rs0, CFrame.Angles(0, math.rad(yaw), 0) * CFrame.Angles(math.rad(pitch), 0, math.rad(roll)))
-					else
-						p.rs.C0 = rotateAt(p.rs0, CFrame.Angles(math.rad(backArm), 0, math.rad(12 * k)))
+				-- ninja run: arms swept back, leaning in, a little bob
+				if k > 0 then
+					local bob = onGround and math.sin(t * 16) * 0.05 * k or 0
+					local function add(n, rx, ry, rz)
+						local v = P[n] or { 0, 0, 0, 0, 0 }
+						v[1], v[2], v[3] = v[1] + rx, v[2] + ry, v[3] + rz
+						P[n] = v
+					end
+					add("Waist", -0.3 * k + bob, 0, 0)
+					add("Neck", 0.2 * k, 0, 0)
+					if swingW == 0 then
+						add("RShoulder", -1.3 * k, 0, 0.2 * k)
+						add("RElbow", 0.2 * k, 0, 0)
+					end
+					add("LShoulder", -1.3 * k * (1 - swingW * 0.7), 0, -0.2 * k)
+					add("LElbow", 0.2 * k, 0, 0)
+					if not p.joints.Waist then
+						add("Root", -0.25 * k, 0, 0) -- R6 has no waist: lean the whole body
 					end
 				end
-				if p.ls and p.ls.Parent then
-					p.ls.C0 = rotateAt(p.ls0, CFrame.Angles(math.rad(backArm), 0, math.rad(-12 * k)))
+				-- R6 has no waist: put the body twist into the root joint
+				if not p.joints.Waist and P.Waist then
+					local w = P.Waist
+					local v = P.Root or { 0, 0, 0, 0, 0 }
+					v[1], v[2] = v[1] + w[1], v[2] + w[2]
+					P.Root = v
 				end
-				if p.waist and p.waist.Parent then
-					p.waist.C0 = rotateAt(p.w0, CFrame.Angles(lean, 0, 0) * CFrame.Angles(0, math.rad(twist), 0))
+				for name, j in pairs(p.joints) do
+					if j.Parent then
+						-- if something else changed this joint (the character was resized),
+						-- that is its new resting position
+						if p.last[name] and j.C0 ~= p.last[name] then
+							p.orig[name] = j.C0
+						end
+						local c0 = p.orig[name]
+						local v = P[name]
+						if v then
+							j.C0 = CFrame.new(c0.Position + Vector3.new(0, v[4], v[5])) * CFrame.fromEulerAnglesYXZ(v[1], v[2], v[3]) * c0.Rotation
+						else
+							j.C0 = c0
+						end
+						p.last[name] = j.C0
+					end
 				end
 				if not sw and p.sprint <= 0 then
-					if p.rs and p.rs.Parent then
-						p.rs.C0 = p.rs0
-					end
-					if p.ls and p.ls.Parent then
-						p.ls.C0 = p.ls0
-					end
-					if p.waist and p.waist.Parent then
-						p.waist.C0 = p.w0
+					for name, j in pairs(p.joints) do
+						if j.Parent then
+							j.C0 = p.orig[name]
+						end
 					end
 					posed[char] = nil
 				end
@@ -6019,7 +6436,7 @@ local function attack()
 	elseif hum.FloorMaterial ~= Enum.Material.Air then
 		-- a small step forward with each swing
 		local look = root.CFrame.LookVector
-		root.AssemblyLinearVelocity = root.AssemblyLinearVelocity + Vector3.new(look.X, 0, look.Z) * (move.anim == "stab" and 26 or 16)
+		root.AssemblyLinearVelocity = root.AssemblyLinearVelocity + Vector3.new(look.X, 0, look.Z) * (move.anim == "slashDiag" and 24 or 18)
 	end
 	Remotes.Attack:FireServer(combo, aim)
 	playSwing(char, move.anim, dur)
@@ -6336,6 +6753,17 @@ local function animateMonsters(dt)
 				add(P, "Head", 0.3 * hitW)
 				add(P, "ArmL", -0.35 * hitW)
 				add(P, "ArmR", -0.35 * hitW)
+				-- roar when it spots you: rear back, head up, arms out wide
+				local sinceSpot = spottedT and (serverNow - spottedT) or 99
+				if sinceSpot >= 0 and sinceSpot < 0.9 then
+					local w = math.sin(math.clamp(sinceSpot / 0.9, 0, 1) * math.pi)
+					add(P, "Body", 0.35 * w)
+					add(P, "Head", 0.55 * w)
+					add(P, "ArmL", 0.9 * w, 0, 1.0 * w)
+					add(P, "ArmR", 0.9 * w, 0, 1.0 * w)
+					add(P, "ForeL", 0.6 * w)
+					add(P, "ForeR", 0.6 * w)
+				end
 				if deadT then
 					-- fall to the knees and slump forward
 					local w = ease(math.clamp((serverNow - deadT) / 0.6, 0, 1))
@@ -6376,6 +6804,15 @@ local function animateMonsters(dt)
 				add(P, "WingR", 0, 0, flap)
 				add(P, "Body", 0.2 * hitW)
 				add(P, "Head", 0.35 * hitW)
+				-- roar when it spots you: rear up, head high, jaws wide
+				local sinceSpot = spottedT and (serverNow - spottedT) or 99
+				if sinceSpot >= 0 and sinceSpot < 0.9 then
+					local w = math.sin(sinceSpot / 0.9 * math.pi)
+					add(P, "Body", 0.25 * w, 0, 0, 0.15 * w)
+					add(P, "Head", 0.6 * w)
+					add(P, "LegFL", -0.4 * w)
+					add(P, "LegFR", -0.4 * w)
+				end
 				if deadT then
 					local w = ease(math.clamp((serverNow - deadT) / 0.6, 0, 1))
 					P = {}
@@ -6409,6 +6846,90 @@ local function animateMonsters(dt)
 end
 
 ---------------------------------------------------------------------------
+-- SHOPKEEPERS: counting coins, writing in a ledger, checking potions.
+-- When you walk up they look at you, wave and say hello.
+---------------------------------------------------------------------------
+local keeperState = {} -- [model] = { near = false, waveUntil = 0 }
+
+local function animateKeepers(dt)
+	local map = workspace:FindFirstChild("Map")
+	local camp = map and map:FindFirstChild("Camp")
+	local keepers = camp and camp:FindFirstChild("Keepers")
+	if not keepers then
+		return
+	end
+	local myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	local t = os.clock()
+	for _, model in ipairs(keepers:GetChildren()) do
+		local rig = rigOf(model)
+		if rig then
+			local st = keeperState[model] or { near = false, waveUntil = 0, seed = math.random() * 10 }
+			keeperState[model] = st
+			local P = {}
+			local style = model:GetAttribute("KeeperStyle") or "coins"
+			local dist = myRoot and (myRoot.Position - rig.root.Position).Magnitude or 999
+			local near = dist < 16
+			if near and not st.near then
+				st.waveUntil = t + 2.2
+			end
+			st.near = near
+			local greet = model:FindFirstChild("Head") and model.Head:FindFirstChild("Greeting")
+			if greet then
+				greet.Enabled = near
+			end
+			-- breathing and a little sway
+			add(P, "Body", math.sin(t * 1.8 + st.seed) * 0.03, math.sin(t * 0.6 + st.seed) * 0.05, 0, math.sin(t * 1.8 + st.seed) * 0.02)
+			-- the left hand rests on the counter
+			add(P, "ArmL", 0.75, 0.2, 0.05)
+			add(P, "ForeL", 0.55)
+			local busyArm = true
+			if t < st.waveUntil then
+				-- wave hello
+				busyArm = false
+				add(P, "ArmR", 2.7, 0, 0.35)
+				add(P, "ForeR", 0.4 + math.sin(t * 9) * 0.45, 0, 0)
+				add(P, "Head", 0.1)
+			end
+			if busyArm then
+				if style == "coins" then
+					-- pick a coin off the stack, move it to the pile, again and again
+					local cyc = (t * 0.7 + st.seed) % 1
+					local side = cyc < 0.5 and 0.35 or -0.35
+					local lift = math.sin(cyc * math.pi * 2) * 0.15
+					add(P, "ArmR", 0.95 + lift, side, 0)
+					add(P, "ForeR", 0.55)
+					add(P, "Head", -0.4, side * 0.4)
+				elseif style == "tally" then
+					-- writing in the ledger, flipping a page now and then
+					add(P, "ArmR", 0.85 + math.sin(t * 11) * 0.04, -0.1 + math.sin(t * 7) * 0.08, 0)
+					add(P, "ForeR", 0.7)
+					add(P, "Head", -0.45, math.sin(t * 0.8) * 0.15)
+					local flip = (t * 0.25 + st.seed) % 1
+					if flip < 0.12 then
+						add(P, "ArmL", 0.2, -0.6 * math.sin(flip / 0.12 * math.pi), 0)
+					end
+				else
+					-- holding a potion up to the light, then putting it down
+					local cyc = (t * 0.3 + st.seed) % 1
+					local up = cyc < 0.45 and math.sin(cyc / 0.45 * math.pi) or 0
+					add(P, "ArmR", 0.9 + up * 1.3, 0, 0)
+					add(P, "ForeR", 0.6 + up * 0.6)
+					add(P, "Head", -0.3 + up * 0.55, up * 0.1)
+				end
+			end
+			-- look at you when you're close
+			if near and myRoot then
+				local rel = rig.root.CFrame:PointToObjectSpace(myRoot.Position)
+				local yaw = math.clamp(math.atan2(-rel.X, -rel.Z), -0.9, 0.9)
+				add(P, "Head", 0.25, yaw * 0.8)
+				add(P, "Body", 0, yaw * 0.25)
+			end
+			apply(rig, P)
+		end
+	end
+end
+
+---------------------------------------------------------------------------
 -- DISCOVERY: find the boss lairs yourself (no arrows!)
 ---------------------------------------------------------------------------
 local discovered = {}
@@ -6425,7 +6946,7 @@ local function checkDiscovery(root)
 	for i = 1, #Config.Bosses + 1 do
 		if not discovered[i] then
 			local pos = ReplicatedStorage:GetAttribute("Lair" .. i)
-			if typeof(pos) == "Vector3" and (Vector3.new(pos.X, 0, pos.Z) - Vector3.new(root.Position.X, 0, root.Position.Z)).Magnitude < 85 then
+			if typeof(pos) == "Vector3" and (Vector3.new(pos.X, 0, pos.Z) - Vector3.new(root.Position.X, 0, root.Position.Z)).Magnitude < 70 then
 				discovered[i] = true
 				local big, small = lairName(i)
 				banner("DISCOVERED", big .. "  -  " .. small, Color3.fromRGB(255, 200, 100))
@@ -6668,6 +7189,7 @@ RunService.RenderStepped:Connect(function(dt)
 	stepSprint(dt)
 	stepPoses(dt)
 	animateMonsters(dt)
+	animateKeepers(dt)
 	stepAmbience(dt)
 	if holding and os.clock() >= busyUntil then
 		attack()

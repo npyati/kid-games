@@ -5,6 +5,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local Models = require(script.Parent:WaitForChild("Models"))
 
 local World = {}
 
@@ -97,6 +98,51 @@ local function segDist(px, pz, ax, az, bx, bz)
 	return math.sqrt(cx * cx + cz * cz)
 end
 
+-- Valleys: mountains are kept out of these winding valleys so every lair
+-- can be reached. Each lair's valley bends partway along, and extra valleys
+-- lead off to nowhere special, so the valleys don't give the lairs away.
+World.Paths = {} -- each path: { x0, z0, bendX, bendZ, x1, z1 }
+do
+	local prng = Random.new(77)
+	local function bent(ex, ez, side)
+		local d = math.sqrt(ex * ex + ez * ez)
+		local bend = prng:NextNumber(0.4, 0.6)
+		local off = d * prng:NextNumber(0.18, 0.3) * side
+		local px, pz = -ez / d, ex / d
+		return { 0, 0, ex * bend + px * off, ez * bend + pz * off, ex, ez }
+	end
+	for i, L in ipairs(World.Lairs) do
+		if i == 11 then
+			-- the volcano's gate faces camp, so its valley runs straight in
+			table.insert(World.Paths, { 0, 0, L.x * 0.5, L.z * 0.5, L.x, L.z })
+		else
+			table.insert(World.Paths, bent(L.x, L.z, (i % 2 == 0) and 1 or -1))
+		end
+	end
+	for k = 1, 10 do
+		local a = k / 10 * math.pi * 2 + prng:NextNumber(-0.25, 0.25)
+		local r = prng:NextNumber(300, 600)
+		table.insert(World.Paths, bent(math.cos(a) * r, math.sin(a) * r, (k % 2 == 0) and 1 or -1))
+	end
+end
+
+-- distance from a point to the nearest valley
+local function pathDist(x, z)
+	local best = 1e9
+	for _, P in ipairs(World.Paths) do
+		local d1 = segDist(x, z, P[1], P[2], P[3], P[4])
+		local d2 = segDist(x, z, P[3], P[4], P[5], P[6])
+		if d1 < best then
+			best = d1
+		end
+		if d2 < best then
+			best = d2
+		end
+	end
+	return best
+end
+World.pathDist = pathDist
+
 -- Height of the land before lakes, arenas and camp are shaped.
 -- Also returns which kind of land is strongest here.
 local function baseHeight(x, z)
@@ -135,9 +181,7 @@ local function baseHeight(x, z)
 	local mask = smooth(-0.15, 0.2, math.noise(x / 520, z / 520, 77.7) + mtnBias / wsum)
 	local open = smooth(Config.SafeRadius + 15, Config.SafeRadius + 110, d)
 	if mask > 0 and open > 0 then
-		for _, L in ipairs(World.Lairs) do
-			open = math.min(open, smooth(22, 58, segDist(x, z, 0, 0, L.x, L.z)))
-		end
+		open = math.min(open, smooth(22, 58, pathDist(x, z)))
 		h = h + ridged(x / 240, z / 240, 41.3) ^ 1.3 * 200 * mask * open
 	end
 
@@ -160,10 +204,7 @@ local function baseHeight(x, z)
 
 	h = h * land + (-22) * (1 - land)
 	-- the valleys to the lairs always stay dry, even near the coast
-	local spoke = 1e9
-	for _, L in ipairs(World.Lairs) do
-		spoke = math.min(spoke, segDist(x, z, 0, 0, L.x, L.z))
-	end
+	local spoke = pathDist(x, z)
 	if spoke < 26 then
 		h = math.max(h, 3.5 * smooth(26, 12, spoke))
 		land = math.max(land, smooth(26, 12, spoke))
@@ -193,11 +234,11 @@ do
 		local r = rng:NextNumber(140, 600)
 		local x, z = math.cos(a) * r, math.sin(a) * r
 		local rad = rng:NextNumber(38, 80)
-		local ok = r - rad > CAMP_R + 35
+		local ok = r - rad > CAMP_R + 35 and pathDist(x, z) > rad + 10
 		for _, L in ipairs(World.Lairs) do
 			if ok then
 				local dx, dz = x - L.x, z - L.z
-				ok = math.sqrt(dx * dx + dz * dz) > L.radius + rad + 40 and segDist(x, z, 0, 0, L.x, L.z) > rad + 10
+				ok = math.sqrt(dx * dx + dz * dz) > L.radius + rad + 40
 			end
 		end
 		for _, K in ipairs(World.Lakes) do
@@ -548,6 +589,164 @@ local function buildShack(parent, cf, title, accent, icon)
 	return m, prompt
 end
 
+---------------------------------------------------------------------------
+-- Shopkeepers: people behind each counter, busy counting their stock
+---------------------------------------------------------------------------
+local KEEPERS = {
+	weapons = { name = "Grizzle the Smith", style = "coins", greeting = "Welcome, hunter! Finest blades on the island.",
+		look = { scale = 1.15, skin = Color3.fromRGB(225, 180, 140), shirt = Color3.fromRGB(120, 60, 40), pants = Color3.fromRGB(60, 50, 45), hair = Color3.fromRGB(70, 45, 30),
+			beard = true, apron = Color3.fromRGB(90, 60, 40), wide = 1.2, holding = "coin" } },
+	armor = { name = "Tess the Armorer", style = "tally", greeting = "Need protection? Try something on!",
+		look = { scale = 1.15, skin = Color3.fromRGB(160, 110, 80), shirt = Color3.fromRGB(60, 90, 150), pants = Color3.fromRGB(50, 45, 60), hair = Color3.fromRGB(30, 25, 25),
+			bun = true, glasses = true } },
+	morphs = { name = "Mystic Moe", style = "potions", greeting = "Ooh! Want to become a monster?",
+		look = { scale = 1.15, skin = Color3.fromRGB(240, 205, 170), shirt = Color3.fromRGB(110, 50, 160), pants = Color3.fromRGB(80, 35, 120), hair = Color3.fromRGB(220, 220, 225),
+			beard = true, hat = "wizard", hatColor = Color3.fromRGB(90, 40, 150), holding = "potion" } },
+}
+
+function World.placeKeeper(camp, shackCF, kind)
+	local k = KEEPERS[kind]
+	if not k then
+		return
+	end
+	local folderK = camp:FindFirstChild("Keepers") or folder("Keepers", camp)
+	local model, p = Models.person(k.name, k.look)
+	local rh = model:GetAttribute("RootHeight") or 3
+	model:PivotTo(shackCF * CFrame.new(0, 1 + rh, -3.9))
+	model:SetAttribute("KeeperStyle", k.style)
+	model.Parent = folderK
+	-- name over their head, and a greeting the client shows when you come close
+	billboard(p.head, k.name, Color3.fromRGB(255, 230, 160), UDim2.fromOffset(200, 34), Vector3.new(0, 2.4, 0), 40)
+	local g, label = billboard(p.head, k.greeting, Color3.fromRGB(40, 30, 20), UDim2.fromOffset(260, 56), Vector3.new(0, 4.2, 0), 30)
+	g.Name = "Greeting"
+	g.Enabled = false
+	label.BackgroundTransparency = 0.1
+	label.BackgroundColor3 = Color3.fromRGB(255, 250, 235)
+	label.TextStrokeTransparency = 1
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 12)
+	corner.Parent = label
+	-- their things on the counter
+	local function at(x, y, z)
+		return shackCF * CFrame.new(x, y, z)
+	end
+	if k.style == "coins" then
+		local xs = { -2.1, -1.3, 1.3, 2.1 }
+		for i, h in ipairs({ 0.9, 1.5, 0.6, 1.2 }) do
+			P(camp, { Name = "CoinStack", Shape = Enum.PartType.Cylinder, Size = Vector3.new(h, 0.7, 0.7), CFrame = at(xs[i], 4.9 + h / 2, -5.2) * CFrame.Angles(0, 0, math.rad(90)),
+				Color = Color3.fromRGB(255, 200, 60), Material = Enum.Material.Metal, CanCollide = false })
+		end
+		P(camp, { Name = "CoinPouch", Shape = Enum.PartType.Ball, Size = Vector3.new(1.2, 1.2, 1.2), CFrame = at(4.6, 5.4, -5.2), Color = Color3.fromRGB(120, 80, 45), Material = Enum.Material.Fabric, CanCollide = false })
+	elseif k.style == "tally" then
+		P(camp, { Name = "Ledger", Size = Vector3.new(2.2, 0.3, 1.6), CFrame = at(-3.6, 5.05, -5.3) * CFrame.Angles(0, 0.15, 0), Color = Color3.fromRGB(110, 50, 35), Material = Enum.Material.Leather, CanCollide = false })
+		P(camp, { Name = "Pages", Size = Vector3.new(2.0, 0.1, 1.4), CFrame = at(-3.6, 5.25, -5.3) * CFrame.Angles(0, 0.15, 0), Color = Color3.fromRGB(245, 238, 215), CanCollide = false })
+		P(camp, { Name = "Quill", Size = Vector3.new(0.1, 0.1, 1.2), CFrame = at(-2.3, 5.3, -5.2) * CFrame.Angles(0, 0.6, 0.3), Color = Color3.fromRGB(240, 240, 240), CanCollide = false })
+	end
+	return model
+end
+
+-- barrels, crates, hay, racks, banners, a stone path and benches
+function World.buildCampDetails(camp)
+	local c = World.CampCenter
+	local rng = Random.new(31)
+	local function ground(x, z)
+		return World.groundY(c.X + x, c.Z + z)
+	end
+	local function barrel(x, z)
+		local y = ground(x, z)
+		P(camp, { Name = "Barrel", Shape = Enum.PartType.Cylinder, Size = Vector3.new(3.2, 2.6, 2.6), CFrame = CFrame.new(c.X + x, y + 1.6, c.Z + z) * CFrame.Angles(0, 0, math.rad(90)),
+			Color = Color3.fromRGB(125, 85, 50), Material = MAT.WoodPlanks })
+		for _, h in ipairs({ 0.5, 2.7 }) do
+			P(camp, { Name = "Hoop", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.25, 2.75, 2.75), CFrame = CFrame.new(c.X + x, y + h, c.Z + z) * CFrame.Angles(0, 0, math.rad(90)),
+				Color = Color3.fromRGB(70, 70, 75), Material = MAT.Metal, CanCollide = false })
+		end
+	end
+	local function crate(x, z, size)
+		local y = ground(x, z)
+		local cf = CFrame.new(c.X + x, y + size / 2, c.Z + z) * CFrame.Angles(0, rng:NextNumber(0, 1.5), 0)
+		P(camp, { Name = "Crate", Size = Vector3.new(size, size, size), CFrame = cf, Color = Color3.fromRGB(165, 120, 75), Material = MAT.WoodPlanks })
+		for _, axis in ipairs({ CFrame.Angles(0, 0, 0.785), CFrame.Angles(0, 0, -0.785) }) do
+			P(camp, { Name = "CrateBrace", Size = Vector3.new(size * 1.3, 0.3, size + 0.1), CFrame = cf * axis, Color = Color3.fromRGB(120, 85, 50), Material = MAT.Wood, CanCollide = false })
+		end
+	end
+	-- a supply corner on the east side
+	for _, b in ipairs({ { 44, -10 }, { 47, -6 }, { 44, -3 }, { 50, 2 } }) do
+		barrel(b[1], b[2])
+	end
+	crate(40, 6, 3)
+	crate(43, 9, 2.4)
+	crate(39.5, 11, 2)
+	for k = 1, 2 do
+		local y = ground(48, 12 + k * 3.6)
+		P(camp, { Name = "HayBale", Size = Vector3.new(4, 2.4, 2.6), CFrame = CFrame.new(c.X + 48, y + 1.2, c.Z + 12 + k * 3.6) * CFrame.Angles(0, 0.2 * k, 0), Color = Color3.fromRGB(225, 195, 110), Material = MAT.Grass })
+	end
+	-- log benches around the campfire
+	for k = 0, 2 do
+		local a = k / 3 * math.pi * 2 + 0.5
+		local x, z = math.cos(a) * 8.5, math.sin(a) * 8.5
+		local y = ground(x, z)
+		P(camp, { Name = "LogBench", Shape = Enum.PartType.Cylinder, Size = Vector3.new(6, 1.6, 1.6), CFrame = CFrame.new(c.X + x, y + 0.8, c.Z + z) * CFrame.Angles(0, -a + math.pi / 2, 0),
+			Color = Color3.fromRGB(95, 66, 42), Material = MAT.Wood })
+	end
+	-- stone path from the gate toward the fire
+	for k = 0, 9 do
+		local z = 68 - k * 3.2
+		local x = math.sin(k * 0.9) * 0.8
+		if z > 40 then
+			local y = ground(x, z)
+			P(camp, { Name = "PathStone", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.4, rng:NextNumber(2.6, 3.4), rng:NextNumber(2.6, 3.4)),
+				CFrame = CFrame.new(c.X + x + rng:NextNumber(-0.6, 0.6), y + 0.05, c.Z + z) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(140, 138, 132), Material = MAT.Slate, CanCollide = false })
+		end
+	end
+	-- banners on poles inside the gate
+	for _, side in ipairs({ -1, 1 }) do
+		local x, z = side * 15, 60
+		local y = ground(x, z)
+		P(camp, { Name = "BannerPole", Shape = Enum.PartType.Cylinder, Size = Vector3.new(14, 0.6, 0.6), CFrame = CFrame.new(c.X + x, y + 7, c.Z + z) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(80, 60, 40), Material = MAT.Wood })
+		P(camp, { Name = "Banner", Size = Vector3.new(3, 5, 0.15), CFrame = CFrame.new(c.X + x + side * 1.6, y + 11, c.Z + z), Color = side < 0 and Color3.fromRGB(180, 40, 40) or Color3.fromRGB(40, 80, 170), Material = MAT.Fabric, CanCollide = false })
+		P(camp, { Name = "BannerTrim", Size = Vector3.new(3.1, 0.4, 0.2), CFrame = CFrame.new(c.X + x + side * 1.6, y + 8.6, c.Z + z), Color = Color3.fromRGB(230, 190, 60), Material = MAT.Fabric, CanCollide = false })
+	end
+	-- a weapon rack, an armor stand and a potion shelf beside the shops
+	local function nearShop(angDeg, off)
+		local a = math.rad(angDeg - 90 + off)
+		return math.cos(a) * 36, math.sin(a) * 36
+	end
+	do
+		local x, z = nearShop(-60, -17)
+		local y = ground(x, z)
+		local cf = CFrame.lookAt(Vector3.new(c.X + x, y, c.Z + z), Vector3.new(c.X, y, c.Z))
+		P(camp, { Name = "Rack", Size = Vector3.new(5, 0.4, 0.6), CFrame = cf * CFrame.new(0, 3.2, 0), Color = Color3.fromRGB(95, 66, 42), Material = MAT.Wood })
+		for _, sx in ipairs({ -2.2, 2.2 }) do
+			P(camp, { Name = "RackLeg", Size = Vector3.new(0.4, 3.4, 0.4), CFrame = cf * CFrame.new(sx, 1.7, 0), Color = Color3.fromRGB(95, 66, 42), Material = MAT.Wood })
+		end
+		for k = -1, 1 do
+			P(camp, { Name = "RackBlade", Size = Vector3.new(0.3, 3.6, 0.1), CFrame = cf * CFrame.new(k * 1.4, 2.4, -0.4) * CFrame.Angles(0.2, 0, 0), Color = Color3.fromRGB(200, 205, 215), Material = MAT.Metal, CanCollide = false })
+		end
+	end
+	do
+		local x, z = nearShop(0, -17)
+		local y = ground(x, z)
+		P(camp, { Name = "StandPost", Size = Vector3.new(0.5, 4.5, 0.5), CFrame = CFrame.new(c.X + x, y + 2.25, c.Z + z), Color = Color3.fromRGB(95, 66, 42), Material = MAT.Wood })
+		P(camp, { Name = "StandChest", Size = Vector3.new(2.4, 2.2, 1.2), CFrame = CFrame.lookAt(Vector3.new(c.X + x, y + 3.8, c.Z + z), Vector3.new(c.X, y + 3.8, c.Z)), Color = Color3.fromRGB(190, 195, 205), Material = MAT.Metal })
+		P(camp, { Name = "StandHelmet", Shape = Enum.PartType.Ball, Size = Vector3.new(1.4, 1.4, 1.4), CFrame = CFrame.new(c.X + x, y + 5.4, c.Z + z), Color = Color3.fromRGB(190, 195, 205), Material = MAT.Metal })
+	end
+	do
+		local x, z = nearShop(60, 17)
+		local y = ground(x, z)
+		local cf = CFrame.lookAt(Vector3.new(c.X + x, y, c.Z + z), Vector3.new(c.X, y, c.Z))
+		for _, h in ipairs({ 1.2, 3.0 }) do
+			P(camp, { Name = "Shelf", Size = Vector3.new(5, 0.3, 1.4), CFrame = cf * CFrame.new(0, h, 0), Color = Color3.fromRGB(95, 66, 42), Material = MAT.Wood })
+			for k = -2, 2 do
+				local col = ({ Color3.fromRGB(190, 90, 255), Color3.fromRGB(90, 255, 160), Color3.fromRGB(255, 100, 100), Color3.fromRGB(110, 180, 255), Color3.fromRGB(255, 220, 90) })[k + 3]
+				P(camp, { Name = "PotionBottle", Shape = Enum.PartType.Ball, Size = Vector3.new(0.8, 0.8, 0.8), CFrame = cf * CFrame.new(k * 0.95, h + 0.55, 0), Color = col, Material = MAT.Neon, Transparency = 0.15, CanCollide = false })
+			end
+		end
+		for _, sx in ipairs({ -2.4, 2.4 }) do
+			P(camp, { Name = "ShelfLeg", Size = Vector3.new(0.3, 3.4, 1.4), CFrame = cf * CFrame.new(sx, 1.7, 0), Color = Color3.fromRGB(95, 66, 42), Material = MAT.Wood })
+		end
+	end
+end
+
 function World.buildCamp(parent)
 	local camp = folder("Camp", parent)
 	local c = World.CampCenter
@@ -616,6 +815,7 @@ function World.buildCamp(parent)
 			end
 		end)
 		World.ShopPrompts[s[4]] = prompt
+		World.placeKeeper(camp, cf, s[4])
 	end
 
 	-- bone altar on the south side: 10 pedestals, bones light up per player
@@ -728,6 +928,7 @@ function World.buildCamp(parent)
 	textSign(gateSign, Enum.NormalId.Front, "BASE CAMP", Color3.fromRGB(255, 225, 120))
 	textSign(gateSign, Enum.NormalId.Back, "TO THE WILDS", Color3.fromRGB(255, 225, 120))
 	World.GatePos = Vector3.new(gx, gy, gz)
+	World.buildCampDetails(camp)
 	-- tents for looks
 	for k = 1, 3 do
 		local a = math.rad(150 + k * 22)
@@ -856,7 +1057,7 @@ function World.buildLairs(parent)
 		else
 			label = string.upper(L.boss.name)
 		end
-		billboard(post, label, Color3.fromRGB(255, 200, 120), UDim2.fromOffset(320, 70), Vector3.new(0, 9, 0), 70)
+		billboard(post, label, Color3.fromRGB(255, 200, 120), UDim2.fromOffset(320, 70), Vector3.new(0, 9, 0), 40)
 		L.entrance = Vector3.new(bx, by, bz)
 	end
 

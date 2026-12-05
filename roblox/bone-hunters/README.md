@@ -6,11 +6,11 @@ Unlike the other games in this repo, this one isn't played in a browser. It's a 
 
 ## What's in it
 
-- **The island**: rolling green hills around camp, big rocky **mountain ranges** with snowy peaks (up to about 190 studs high) farther out, valleys that always lead to every boss lair, about 10 **lakes**, beaches, swamp, desert, snowfields, dark woods and a volcano. Steep slopes are bare rock and the peaks are covered in snow.
+- **The island**: rolling green hills around camp, big rocky **mountain ranges** with snowy peaks (up to about 190 studs high) farther out, winding valleys (some lead to boss lairs, some don't), about 10 **lakes**, beaches, swamp, desert, snowfields, dark woods and a volcano. Steep slopes are bare rock and the peaks are covered in snow.
 - **Trees and plants**: tall oaks with thick trunks, branches and leafy crowns, white birches, layered pine trees (snow-covered in the mountains), twisted dead trees in the swamp and dark woods, cactuses in the desert. Bushes, flowers, mushrooms (glowing ones in the dark woods), fallen logs and boulders. No trees above the tree line.
 - **Weather and wildlife**: clear days, rain, and thunderstorms with lightning and darker skies. Snow falls in the mountains, fog hangs in the swamp, fireflies come out at night, and butterflies and birds fly by during the day.
 
-- **Base camp** (safe: monsters can't come in) with a wooden fence all around, one big entrance gate with a BASE CAMP sign and torches, lanterns on the fence, a campfire, tents and three shacks:
+- **Base camp** (safe: monsters can't come in) with a wooden fence all around, one big entrance gate with a BASE CAMP sign and torches, lanterns on the fence, a campfire with log benches, tents, barrels, crates and hay, a stone path, banners, a weapon rack, an armor stand, a potion shelf, and three shacks, each with a **shopkeeper** (Grizzle the Smith counts his coins, Tess the Armorer writes in her ledger, Mystic Moe checks his potions; they look up, wave and say hello when you walk over):
   - **WEAPONS**: 50 weapons bought with gold: swords, daggers, axes, hammers, spears, katanas, scythes and magic staffs that shoot. Prices climb steeply (the Dragonslayer Greatsword costs 266,000), and glowing weapons and a few specials cost extra.
   - **ARMOR**: 10 armor sets bought with gold. They add health and show on your character.
   - **MORPHS**: 14 morphs bought with **Robux** (Goblin, Skeleton, Skeleton Knight, Werewolf, Ghost, Tree Jumper, Troll, Frost Golem, Dark Ninja, Mummy, Yeti, Lava Imp, Bog Slime, Pumpkin Head), each with a small bonus like speed, health or jumping. The 15th, the Eternal Dragon morph, is free for beating the Eternal Dragon. Every morph is also a creature you can fight somewhere on the island.
@@ -27,7 +27,7 @@ Unlike the other games in this repo, this one isn't played in a browser. It's a 
 | Snowy mountains | Yetis, Frost Golems | Yetis, Frost Golems, werewolves |
 | Around the volcano | Lava Imps | Lava Imps, werewolves |
 
-  - Monsters aren't everywhere: only a couple are around you at a time (a few more at night), so exploring is calm between fights. Each one is a little different in size; **Big** ones are tougher and drop more gold, **Small** ones are easier.
+  - Monsters aren't everywhere: only one is around you at a time in the day (two at night), and they show up now and then, so exploring is calm between fights. Each one is a little different in size; **Big** ones are tougher and drop more gold, **Small** ones are easier.
   - Hitting a monster sends sparks flying and knocks it back a bit; when you get hit, the screen shakes.
   - Night monsters (werewolves, ghosts, Pumpkin Heads) vanish at sunrise. Days last 5 minutes and nights a bit over 3. Night is darker and bluer, with stars and a moon, and a big "NIGHT FALLS" banner.
   - No monsters show up in the **safe lands** around camp (about 165 studs from the middle). They start appearing past that, and get stronger the farther out you go.
@@ -37,9 +37,9 @@ Unlike the other games in this repo, this one isn't played in a browser. It's a 
   - **Real animations**: every monster has elbows, knees, hands and feet. They breathe and look around when idle, bend their knees when they run, and each kind has its own attack: goblins and trolls smash with clubs, Skeleton Knights and Dark Ninjas slash, werewolves, ghosts and mummies swipe with both claws, golems and yetis slam the ground, lizards, bears and the dragon lunge to bite, and the scorpion strikes with its tail. They flinch when you hit them and fall to their knees when beaten.
   - Monsters really chase you: a red "!" pops up when one spots you, they run with long strides and pumping arms (four-legged ones gallop), aim for where you're heading, and sometimes pounce with a quick dash. Sprinting always gets you away.
 - **Sprinting**: hold Shift (left stick click on a controller, RUN button on touch) for a ninja run: arms swept back, body leaning in, dust behind you and the camera widening. A stamina bar under your health shows how long you can keep going.
-- **Exploring**: there are no arrows to follow. Wander the island to find the boss lairs (a "DISCOVERED" banner shows when you find one) and about 55 **treasure chests** hidden everywhere, with more gold the farther out they are. Golden chests glow and sparkle and hold 5 times as much. Every boss lair has one, sealed until you beat that boss. Each player can empty each chest once every 4 minutes, so two players exploring together both get the gold.
-- **Combat**: click (or hold) to attack. Attacks chain into a combo (for a sword: slash, backhand slash, big overhead chop), with smooth swing animations. You turn to face the closest monster automatically.
-- **10 bosses**, each with its own lair and attacks (ground slams, charges, falling rocks or fireballs, leaps, summoning helpers). Every special attack shows a **red area** on the ground first so you can dodge. Bosses come back 45 seconds after being beaten, so you can beat them again for more gold.
+- **Exploring**: there are no arrows to follow. The boss lairs are **hard to find**: each lair's valley bends partway along, other valleys lead nowhere special, and a lair's sign only shows up when you're right there. A "DISCOVERED" banner shows when you find one. There are also about 55 **treasure chests** hidden everywhere, with more gold the farther out they are. Golden chests glow and sparkle and hold 5 times as much. Every boss lair has one, sealed until you beat that boss. Each player can empty each chest once every 4 minutes, so two players exploring together both get the gold.
+- **Combat**: click (or hold) to attack. Every melee weapon does the same 3-hit combo with full-body animations: (1) an **overhead chop** (raise it high, lean back, then step in, crouch and bring it down), (2) a **side slice** (twist back, then sweep all the way across), (3) a **diagonal slice** from high on one side to low on the other (the strongest hit), and then it starts again. Legs, knees, hips, back, both arms and head all move, and a glowing trail follows the blade. Magic staffs raise and thrust. You turn to face the closest monster automatically.
+- **10 bosses**, each with its own lair and attacks (ground slams, charges, falling rocks or fireballs, leaps, summoning helpers). Bosses are **very strong**: lots of health, big hits, and special attacks often (faster when they're hurt). Every special attack shows a **red area** on the ground first so you can dodge. A beaten boss comes back after 3 minutes (the Eternal Dragon after 5), so you can beat it again for more gold.
 
 | # | Boss | Lair | Good weapon to bring (#) |
 |---|---|---|---|
@@ -74,7 +74,7 @@ Bosses closer to camp are easier. Their lairs are scattered around the island at
 
 1. Install **Roblox Studio** from https://create.roblox.com and sign in.
 2. Download [`BoneHunters.rbxlx`](BoneHunters.rbxlx) and open it in Studio (File > Open from File).
-3. Press **Play**. The island builds itself first (a loading screen shows the progress, about 10 to 20 seconds), then you appear at camp.
+3. Press **Play**. The island builds itself first (a loading screen shows the progress, about 20 to 40 seconds), then you appear at camp.
 4. In Studio, every morph is unlocked so you can try them all, and saving is off unless you turn it on (below).
 5. Before you press Play, the 3D view is just sky. That's normal: the island only exists while the game runs.
 
@@ -118,7 +118,7 @@ If you change scripts inside Studio, copy them back into `src/` (or tell Claude 
 ### Numbers
 
 - Weapon damage grows about 8.5% per weapon (10 for the Wooden Sword, 545 for the Dragonslayer Greatsword). Each weapon kind has its own swing speed, reach and combo.
-- With the recommended weapon, each boss takes about 20 seconds of hitting (the Eternal Dragon about a minute), and the matching armor survives 8 to 14 boss hits.
+- With the recommended weapon, each boss takes about 50 seconds of hitting (the Eternal Dragon about 3 minutes), and the matching armor survives only 5 to 9 boss hits, so dodging the red areas matters.
 - Monster health, damage and gold go up with their level, so better weapons come from hunting farther out.
 
 ### Not tested yet

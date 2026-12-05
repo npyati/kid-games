@@ -155,7 +155,7 @@ local function biped(name, s, o)
 	-- eyes with dark pupils
 	local eyeColor = o.eye or rgb(255, 230, 60)
 	for side = -1, 1, 2 do
-		local e = ball(model, "Eye", 0.28 * hs, eyeColor, MAT.Neon)
+		local e = ball(model, "Eye", 0.28 * hs, eyeColor, o.eyeMat or MAT.Neon)
 		weld(head, e, CFrame.new(side * 0.22 * hs, 0.08 * hs, -0.45 * hs))
 		local pupil = ball(model, "Pupil", 0.12 * hs, rgb(20, 15, 15), MAT.SmoothPlastic)
 		weld(head, pupil, CFrame.new(side * 0.22 * hs, 0.08 * hs, -0.57 * hs))
@@ -629,7 +629,22 @@ local HARD = {
 	Visor = true, Plume = true, WingL = true, WingR = true, WingBone = true, Stripe = true, Rib = true, Rune = true,
 	Spike = true, Tooth = true, Claw = true, Band = true, Scarf = true, Helmet = true, Pauldron = true, Horn = true,
 	MoonMark = true, Crack = true, Mouth = true, Pinch = true, Stinger = true, Frill = true, IceSpike = true,
+	Hat = true, HatBrim = true, Glasses = true, Belt = true, Apron = true, HeldCoin = true,
 }
+
+-- smooth, rounded bodies: every soft body part becomes an oval (a
+-- sphere mesh stretched to the part's size) instead of a box
+local function smoothModel(model)
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("Part") and d.Shape == Enum.PartType.Block and d.Name ~= "HumanoidRootPart" and not HARD[d.Name] then
+			local mesh = Instance.new("SpecialMesh")
+			mesh.MeshType = Enum.MeshType.Sphere
+			local thin = math.min(d.Size.X, d.Size.Y, d.Size.Z) < 0.2
+			mesh.Scale = thin and Vector3.new(1, 1, 1) or Vector3.new(1.14, 1.08, 1.14)
+			mesh.Parent = d
+		end
+	end
+end
 
 -- how each creature attacks (the client plays the matching animation)
 local STYLE = {
@@ -657,20 +672,77 @@ function Models.build(look, scale, variant)
 	end
 	local model, p = f(scale)
 	model:SetAttribute("AttackStyle", STYLE[look] or "smash")
-	-- smooth, rounded bodies: every soft body part becomes an oval (a
-	-- sphere mesh stretched to the part's size) instead of a box
-	for _, d in ipairs(model:GetDescendants()) do
-		if d:IsA("Part") and d.Shape == Enum.PartType.Block and d.Name ~= "HumanoidRootPart" and not HARD[d.Name] then
-			local mesh = Instance.new("SpecialMesh")
-			mesh.MeshType = Enum.MeshType.Sphere
-			local thin = math.min(d.Size.X, d.Size.Y, d.Size.Z) < 0.2
-			mesh.Scale = thin and Vector3.new(1, 1, 1) or Vector3.new(1.14, 1.08, 1.14)
-			mesh.Parent = d
-		end
-	end
+	smoothModel(model)
 	-- parts inside the model must not be anchored; root keeps collisions
 	for _, d in ipairs(model:GetDescendants()) do
 		if d:IsA("BasePart") then
+			d.Anchored = false
+		end
+	end
+	return model, p
+end
+
+-- A shopkeeper. o: skin, shirt, pants, hair, plus extras:
+-- beard, apron, hat ("wizard" or "cap"), bun, glasses, holding ("coin" or "potion")
+function Models.person(name, o)
+	local s = o.scale or 1
+	local model, p = biped(name, s, {
+		round = true, head = 1.15, skin = o.skin, body = o.shirt, limbs = o.shirt, hands = o.skin, legs = o.pants,
+		feet = o.boots or rgb(60, 40, 30), eye = rgb(250, 250, 250), eyeMat = MAT.SmoothPlastic, wide = o.wide or 1,
+	})
+	model:SetAttribute("Kind", "biped")
+	local hs = p.hs
+	-- hair on top and at the back
+	local hair = mk(model, "Hair", Vector3.new(1.06, 0.55, 1.06) * hs, o.hair)
+	weld(p.head, hair, CFrame.new(0, 0.3 * hs, 0.06 * hs))
+	if o.bun then
+		local bun = ball(model, "Bun", 0.45 * hs, o.hair)
+		weld(p.head, bun, CFrame.new(0, 0.45 * hs, 0.38 * hs))
+	end
+	local nose = mk(model, "Nose", Vector3.new(0.18, 0.22, 0.2) * hs, o.skin)
+	weld(p.head, nose, CFrame.new(0, -0.05 * hs, -0.52 * hs))
+	local smile = mk(model, "Mouth", Vector3.new(0.3, 0.06, 0.05) * hs, rgb(120, 50, 50))
+	weld(p.head, smile, CFrame.new(0, -0.24 * hs, -0.49 * hs))
+	if o.beard then
+		local beard = mk(model, "Beard", Vector3.new(0.8, 0.6, 0.4) * hs, o.hair)
+		weld(p.head, beard, CFrame.new(0, -0.38 * hs, -0.28 * hs))
+	end
+	if o.glasses then
+		for side = -1, 1, 2 do
+			local lens = mk(model, "Glasses", Vector3.new(0.26, 0.26, 0.05) * hs, rgb(40, 40, 50))
+			weld(p.head, lens, CFrame.new(side * 0.22 * hs, 0.08 * hs, -0.56 * hs))
+		end
+	end
+	if o.apron then
+		local apron = mk(model, "Apron", Vector3.new(1.5, 2.0, 0.1) * s, o.apron, MAT.Leather)
+		weld(p.body, apron, CFrame.new(0, -0.35 * s, -0.55 * s))
+	end
+	local belt = mk(model, "Belt", Vector3.new(2.05 * (o.wide or 1), 0.25, 1.05) * s, rgb(60, 40, 25), MAT.Leather)
+	weld(p.body, belt, CFrame.new(0, -0.7 * s, 0))
+	if o.hat == "wizard" then
+		local brim = mk(model, "HatBrim", Vector3.new(1.7, 0.12, 1.7) * hs, o.hatColor, MAT.Fabric)
+		weld(p.head, brim, CFrame.new(0, 0.45 * hs, 0))
+		for k = 1, 3 do
+			local w = (1.0 - k * 0.25) * hs
+			local tier = mk(model, "Hat", Vector3.new(w, 0.45 * hs, w), o.hatColor, MAT.Fabric)
+			weld(p.head, tier, CFrame.new(0, (0.55 + k * 0.38) * hs, 0.05 * k * hs) * CFrame.Angles(-0.12 * k, 0, 0))
+		end
+	elseif o.hat == "cap" then
+		local cap = mk(model, "Hat", Vector3.new(1.08, 0.35, 1.08) * hs, o.hatColor, MAT.Fabric)
+		weld(p.head, cap, CFrame.new(0, 0.48 * hs, 0))
+	end
+	if o.holding == "coin" then
+		local coin = mk(model, "HeldCoin", Vector3.new(0.12, 0.5, 0.5) * s, rgb(255, 205, 60), MAT.Metal, Enum.PartType.Cylinder)
+		weld(p.handR, coin, CFrame.new(0, -0.15 * s, -0.1 * s))
+	elseif o.holding == "potion" then
+		local bottle = ball(model, "HeldPotion", 0.6 * s, rgb(190, 90, 255), MAT.Neon)
+		weld(p.handR, bottle, CFrame.new(0, -0.25 * s, -0.15 * s))
+	end
+	smoothModel(model)
+	-- shopkeepers stand still (their arms and heads still move)
+	p.root.Anchored = true
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("BasePart") and d ~= p.root then
 			d.Anchored = false
 		end
 	end

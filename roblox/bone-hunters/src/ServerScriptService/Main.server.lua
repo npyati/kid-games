@@ -554,18 +554,25 @@ R.Attack.OnServerEvent:Connect(function(player, moveIndex, aim)
 		return
 	end
 
-	task.delay(dur * 0.4, function()
+	task.delay(dur * 0.5, function() -- the moment the blade comes through
 		if not root.Parent then
 			return
 		end
 		local look = flat(root.CFrame.LookVector).Unit
-		local around = (move.anim == "spin" or move.anim == "slam")
-		local range = kind.range + ((move.anim == "slam") and 2 or 0)
+		-- the side slice sweeps wide; the chop hits straight ahead
+		local around = false
+		local range = kind.range
+		local arc = kind.arc
+		if move.anim == "slashSide" then
+			arc = math.min(arc, -0.2)
+		elseif move.anim == "chop" then
+			arc = math.max(arc, 0.35)
+		end
 		for _, st in ipairs(Monsters.near(root.Position, range + 2)) do
 			local rel = flat(st.root.Position - root.Position)
 			local radius = math.max(st.root.Size.X, st.root.Size.Z) * 0.5
 			if rel.Magnitude - radius <= range then
-				local facing = rel.Magnitude < 0.5 or rel.Unit:Dot(look) >= kind.arc
+				local facing = rel.Magnitude < 0.5 or rel.Unit:Dot(look) >= arc
 				if around or facing or rel.Magnitude - radius < 2 then
 					hitMonster(player, st, math.floor(damage * (0.9 + math.random() * 0.2) + 0.5))
 				end

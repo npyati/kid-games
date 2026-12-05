@@ -706,64 +706,170 @@ Remotes.Popup.OnClientEvent:Connect(function(pos, text, color)
 end)
 
 ---------------------------------------------------------------------------
--- BODY POSES: weapon swings and the sprint "ninja run", layered on top of
--- Roblox's own walk animation by turning the shoulder and waist joints.
--- Keyframes: { time 0-1, arm pitch, arm yaw, arm roll, body twist } in degrees
+-- BODY POSES: full-body attack animations and the sprint "ninja run",
+-- layered on top of Roblox's own walk animation by turning the body's
+-- joints (works for R15 and R6 avatars).
+-- Every melee weapon: 1) overhead chop  2) side slice  3) diagonal slice.
+-- Values per joint: { pitch, yaw, roll, down/up, forward/back } in
+-- radians and studs. Arm numbers are on top of "holding the weapon out".
 ---------------------------------------------------------------------------
 local ANIMS = {
-	slashL = { { 0, 0, 0, 0, 0 }, { 0.28, 20, -75, 0, -28 }, { 0.62, -5, 85, 0, 32 }, { 1, 0, 0, 0, 0 } },
-	slashR = { { 0, 0, 0, 0, 0 }, { 0.28, 25, 75, 0, 28 }, { 0.62, -8, -85, 0, -32 }, { 1, 0, 0, 0, 0 } },
-	chop = { { 0, 0, 0, 0, 0 }, { 0.35, 90, 10, 0, -12 }, { 0.62, -55, 0, 0, 12 }, { 1, 0, 0, 0, 0 } },
-	stab = { { 0, 0, 0, 0, 0 }, { 0.3, 18, -30, 0, -22 }, { 0.55, -12, 6, 0, 28 }, { 1, 0, 0, 0, 0 } },
-	spin = { { 0, 0, 0, 0, 0 }, { 0.18, 0, -85, 0, 0 }, { 0.82, 0, -85, 0, 360 }, { 1, 0, 0, 0, 360 } },
-	slam = { { 0, 0, 0, 0, 0 }, { 0.38, 125, 0, 0, -8 }, { 0.6, -60, 0, 0, 8 }, { 1, 0, 0, 0, 0 } },
-	cast = { { 0, 0, 0, 0, 0 }, { 0.3, 45, 0, 0, 0 }, { 0.55, -12, 0, 0, 0 }, { 1, 0, 0, 0, 0 } },
-	cast3 = { { 0, 0, 0, 0, 0 }, { 0.2, 45, -30, 0, -15 }, { 0.4, -10, 0, 0, 0 }, { 0.6, 45, 30, 0, 15 }, { 0.8, -10, 0, 0, 0 }, { 1, 0, 0, 0, 0 } },
+	chop = { -- raise it high, lean back... then step in, crouch and bring it down
+		{ 0, {} },
+		{ 0.32, { Root = { 0.1, 0.15, 0, 0, 0.15 }, Waist = { 0.18, 0.3, 0 }, Neck = { 0.15, 0, 0 }, RShoulder = { 1.7, 0, 0 }, RElbow = { 0.9, 0, 0 },
+			LShoulder = { 0.9, 0, -0.35 }, LElbow = { 0.5, 0, 0 }, RHip = { -0.25, 0, 0 }, LHip = { 0.25, 0, 0 }, LKnee = { -0.2, 0, 0 } } },
+		{ 0.5, { Root = { -0.15, -0.1, 0, -0.275, -0.6 }, Waist = { -0.45, -0.2, 0 }, Neck = { -0.25, 0, 0 }, RShoulder = { -1.05, 0, 0 }, RElbow = { 0.05, 0, 0 },
+			LShoulder = { -0.6, 0, -0.2 }, LElbow = { 0.5, 0, 0 }, LHip = { 0.85, 0, 0 }, LKnee = { -0.9, 0, 0 }, RHip = { -0.45, 0, 0 }, RKnee = { -0.5, 0, 0 } } },
+		{ 0.72, { Root = { -0.1, -0.1, 0, -0.225, -0.5 }, Waist = { -0.35, -0.15, 0 }, Neck = { -0.15, 0, 0 }, RShoulder = { -0.8, 0, 0 },
+			LShoulder = { -0.4, 0, -0.2 }, LHip = { 0.7, 0, 0 }, LKnee = { -0.75, 0, 0 }, RHip = { -0.35, 0, 0 }, RKnee = { -0.4, 0, 0 } } },
+		{ 1, {} },
+	},
+	slashSide = { -- twist back to the right... then sweep all the way across
+		{ 0, {} },
+		{ 0.3, { Root = { 0, -0.35, 0, -0.075, 0.1 }, Waist = { 0.05, -0.75, 0 }, Neck = { 0, 0.3, 0 }, RShoulder = { 0.25, -1.35, 0.2 }, RElbow = { 0.5, 0, 0 },
+			LShoulder = { 0.4, 0, -0.5 }, LElbow = { 0.6, 0, 0 }, RHip = { -0.15, 0, 0 }, LHip = { 0.25, 0, 0 }, RKnee = { -0.35, 0, 0 }, LKnee = { -0.2, 0, 0 } } },
+		{ 0.5, { Root = { -0.1, 0.4, 0, -0.2, -0.45 }, Waist = { -0.15, 1.05, 0 }, Neck = { 0, -0.3, 0 }, RShoulder = { -0.25, 0.85, 0 }, RElbow = { 0.05, 0, 0 },
+			LShoulder = { -0.4, 0, -0.3 }, LHip = { 0.7, 0, 0 }, LKnee = { -0.7, 0, 0 }, RHip = { -0.4, 0, 0 }, RKnee = { -0.45, 0, 0 } } },
+		{ 0.7, { Root = { -0.08, 0.35, 0, -0.175, -0.4 }, Waist = { -0.1, 0.7, 0 }, RShoulder = { -0.2, 0.7, 0 },
+			LHip = { 0.6, 0, 0 }, LKnee = { -0.6, 0, 0 }, RHip = { -0.35, 0, 0 }, RKnee = { -0.4, 0, 0 } } },
+		{ 1, {} },
+	},
+	slashDiag = { -- high on the right... down hard to low on the left
+		{ 0, {} },
+		{ 0.3, { Root = { 0.08, -0.3, 0, 0, 0.12 }, Waist = { 0.2, -0.65, 0 }, Neck = { 0.1, 0.25, 0 }, RShoulder = { 1.3, -0.9, 0 }, RElbow = { 0.8, 0, 0 },
+			LShoulder = { 0.5, 0, -0.45 }, LHip = { 0.3, 0, 0 }, RHip = { -0.2, 0, 0 }, RKnee = { -0.2, 0, 0 } } },
+		{ 0.52, { Root = { -0.18, 0.35, 0, -0.3, -0.6 }, Waist = { -0.4, 0.8, 0 }, Neck = { -0.25, -0.25, 0 }, RShoulder = { -0.9, 1.1, 0 }, RElbow = { 0.05, 0, 0 },
+			LShoulder = { -0.5, 0, -0.25 }, LElbow = { 0.4, 0, 0 }, LHip = { 0.9, 0, 0 }, LKnee = { -1.0, 0, 0 }, RHip = { -0.5, 0, 0 }, RKnee = { -0.6, 0, 0 } } },
+		{ 0.74, { Root = { -0.12, 0.3, 0, -0.25, -0.5 }, Waist = { -0.3, 0.65, 0 }, RShoulder = { -0.7, 0.9, 0 },
+			LHip = { 0.75, 0, 0 }, LKnee = { -0.85, 0, 0 }, RHip = { -0.4, 0, 0 }, RKnee = { -0.5, 0, 0 } } },
+		{ 1, {} },
+	},
+	cast = { -- raise the staff, then thrust it forward
+		{ 0, {} },
+		{ 0.3, { Root = { 0.05, 0, 0, 0, 0.1 }, Waist = { 0.15, -0.2, 0 }, RShoulder = { 0.9, 0, 0 }, LShoulder = { 0.4, 0, -0.3 } } },
+		{ 0.5, { Root = { -0.1, 0, 0, -0.1, -0.3 }, Waist = { -0.25, 0.15, 0 }, RShoulder = { -0.2, 0, 0 }, LShoulder = { 0.6, 0, -0.2 }, LHip = { 0.4, 0, 0 }, LKnee = { -0.35, 0, 0 } } },
+		{ 1, {} },
+	},
+	cast3 = {
+		{ 0, {} },
+		{ 0.2, { Waist = { 0.15, -0.35, 0 }, RShoulder = { 0.9, -0.4, 0 } } },
+		{ 0.4, { Root = { -0.08, 0, 0, -0.1, -0.25 }, Waist = { -0.2, 0, 0 }, RShoulder = { -0.2, 0, 0 }, LHip = { 0.35, 0, 0 } } },
+		{ 0.6, { Waist = { 0.15, 0.35, 0 }, RShoulder = { 0.9, 0.4, 0 } } },
+		{ 0.8, { Root = { -0.08, 0, 0, -0.1, -0.25 }, Waist = { -0.2, 0, 0 }, RShoulder = { -0.2, 0, 0 }, LHip = { 0.35, 0, 0 } } },
+		{ 1, {} },
+	},
 }
 
-local function sample(keys, a)
+local function blendKeys(keys, a, P)
 	for i = 1, #keys - 1 do
 		local k0, k1 = keys[i], keys[i + 1]
 		if a <= k1[1] then
 			local f = ease((a - k0[1]) / math.max(1e-3, k1[1] - k0[1]))
-			return k0[2] + (k1[2] - k0[2]) * f, k0[3] + (k1[3] - k0[3]) * f, k0[4] + (k1[4] - k0[4]) * f, k0[5] + (k1[5] - k0[5]) * f
+			local names = {}
+			for n in pairs(k0[2]) do
+				names[n] = true
+			end
+			for n in pairs(k1[2]) do
+				names[n] = true
+			end
+			for n in pairs(names) do
+				local va, vb = k0[2][n] or {}, k1[2][n] or {}
+				local v = P[n] or { 0, 0, 0, 0, 0 }
+				for j = 1, 5 do
+					local x0, x1 = va[j] or 0, vb[j] or 0
+					v[j] = v[j] + x0 + (x1 - x0) * f
+				end
+				P[n] = v
+			end
+			return
 		end
 	end
-	local k = keys[#keys]
-	return k[2], k[3], k[4], k[5]
 end
 
+-- find a character's joints (R15 or R6)
 local function jointsOf(char)
-	local rs, ls, waist
-	local rua = char:FindFirstChild("RightUpperArm")
-	if rua then
-		rs = rua:FindFirstChild("RightShoulder")
-		local lua_ = char:FindFirstChild("LeftUpperArm")
-		ls = lua_ and lua_:FindFirstChild("LeftShoulder")
-		local ut = char:FindFirstChild("UpperTorso")
-		waist = ut and ut:FindFirstChild("Waist")
-	else
-		local torso = char:FindFirstChild("Torso")
-		rs = torso and torso:FindFirstChild("Right Shoulder")
-		ls = torso and torso:FindFirstChild("Left Shoulder")
-		local hrp = char:FindFirstChild("HumanoidRootPart")
-		waist = hrp and hrp:FindFirstChild("RootJoint")
+	local J = {}
+	local function grab(name, partName, jointName)
+		local part = char:FindFirstChild(partName)
+		local j = part and part:FindFirstChild(jointName)
+		if j and j:IsA("Motor6D") then
+			J[name] = j
+		end
 	end
-	return rs, ls, waist
+	if char:FindFirstChild("UpperTorso") then
+		grab("Root", "LowerTorso", "Root")
+		grab("Waist", "UpperTorso", "Waist")
+		grab("Neck", "Head", "Neck")
+		grab("RShoulder", "RightUpperArm", "RightShoulder")
+		grab("RElbow", "RightLowerArm", "RightElbow")
+		grab("LShoulder", "LeftUpperArm", "LeftShoulder")
+		grab("LElbow", "LeftLowerArm", "LeftElbow")
+		grab("RHip", "RightUpperLeg", "RightHip")
+		grab("RKnee", "RightLowerLeg", "RightKnee")
+		grab("LHip", "LeftUpperLeg", "LeftHip")
+		grab("LKnee", "LeftLowerLeg", "LeftKnee")
+	else
+		grab("Root", "HumanoidRootPart", "RootJoint")
+		grab("Neck", "Torso", "Neck")
+		grab("RShoulder", "Torso", "Right Shoulder")
+		grab("LShoulder", "Torso", "Left Shoulder")
+		grab("RHip", "Torso", "Right Hip")
+		grab("LHip", "Torso", "Left Hip")
+	end
+	return J
 end
 
-local posed = {} -- [character] = { rs, ls, waist, rs0, ls0, w0, sprint = 0..1 }
+local posed = {} -- [character] = { joints = {name = motor}, orig = {name = C0}, sprint = 0..1 }
 local swings = {} -- [character] = { anim, start, dur }
 local localSprinting = false
+
+-- a glowing trail behind the weapon while it swings
+local function trailFor(char)
+	local tool = char:FindFirstChildOfClass("Tool")
+	if not tool then
+		return nil
+	end
+	local tr = tool:FindFirstChild("SwingTrail")
+	if tr then
+		return tr
+	end
+	-- the longest part of the weapon (not the handle) carries the trail
+	local best, bestLen
+	for _, name in ipairs({ "Blade", "AxeHead", "HammerHead", "SpearTip", "ScytheBlade", "Orb" }) do
+		local part = tool:FindFirstChild(name)
+		if part and part:IsA("BasePart") then
+			best, bestLen = part, math.max(part.Size.X, part.Size.Y, part.Size.Z)
+			break
+		end
+	end
+	if not best then
+		return nil
+	end
+	local size = best.Size
+	local axis = (size.X >= size.Y and size.X >= size.Z and Vector3.new(1, 0, 0)) or (size.Y >= size.Z and Vector3.new(0, 1, 0)) or Vector3.new(0, 0, 1)
+	local a0 = new("Attachment", { Name = "TrailA", Position = -axis * bestLen * 0.45 }, best)
+	local a1 = new("Attachment", { Name = "TrailB", Position = axis * bestLen * 0.5 }, best)
+	tr = new("Trail", {
+		Name = "SwingTrail", Attachment0 = a0, Attachment1 = a1, Lifetime = 0.18, Enabled = false, FaceCamera = false, LightEmission = 0.6,
+		Color = ColorSequence.new(best.Color:Lerp(Color3.new(1, 1, 1), 0.5)),
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 1) }),
+	}, tool)
+	return tr
+end
 
 local function playSwing(char, anim, dur)
 	if char and ANIMS[anim] then
 		swings[char] = { anim = anim, start = os.clock(), dur = dur }
+		local tr = trailFor(char)
+		if tr then
+			tr.Enabled = true
+			task.delay(dur * 0.8, function()
+				if tr.Parent then
+					tr.Enabled = false
+				end
+			end)
+		end
 	end
-end
-
-local function rotateAt(c0, rot)
-	return CFrame.new(c0.Position) * rot * c0.Rotation
 end
 
 local function stepPoses(dt)
@@ -785,50 +891,78 @@ local function stepPoses(dt)
 			local sw = swings[char]
 			local p = posed[char]
 			if (wantSprint or sw) and not p then
-				local rs, ls, waist = jointsOf(char)
-				p = { rs = rs, ls = ls, waist = waist, rs0 = rs and rs.C0, ls0 = ls and ls.C0, w0 = waist and waist.C0, sprint = 0 }
+				local J = jointsOf(char)
+				local orig = {}
+				for name, j in pairs(J) do
+					orig[name] = j.C0
+				end
+				p = { joints = J, orig = orig, last = {}, sprint = 0 }
 				posed[char] = p
 			end
 			if p then
 				p.sprint = math.clamp(p.sprint + (wantSprint and dt * 5 or -dt * 5), 0, 1)
 				local k = ease(p.sprint)
-				-- swing
-				local pitch, yaw, roll, twist = 0, 0, 0, 0
+				local P = {}
+				local swingW = 0
 				if sw then
 					local a = (t - sw.start) / sw.dur
 					if a >= 1 then
 						swings[char] = nil
 						sw = nil
 					else
-						pitch, yaw, roll, twist = sample(ANIMS[sw.anim], a)
+						blendKeys(ANIMS[sw.anim], a, P)
+						swingW = 1
 					end
 				end
-				-- ninja run: arms swept back, body leaning forward, a little bob
-				local bob = onGround and math.sin(t * 16) * 3 * k or 0
-				local backArm = -75 * k
-				local lean = math.rad(-18 * k + bob)
-				if p.rs and p.rs.Parent then
-					if sw then
-						p.rs.C0 = rotateAt(p.rs0, CFrame.Angles(0, math.rad(yaw), 0) * CFrame.Angles(math.rad(pitch), 0, math.rad(roll)))
-					else
-						p.rs.C0 = rotateAt(p.rs0, CFrame.Angles(math.rad(backArm), 0, math.rad(12 * k)))
+				-- ninja run: arms swept back, leaning in, a little bob
+				if k > 0 then
+					local bob = onGround and math.sin(t * 16) * 0.05 * k or 0
+					local function add(n, rx, ry, rz)
+						local v = P[n] or { 0, 0, 0, 0, 0 }
+						v[1], v[2], v[3] = v[1] + rx, v[2] + ry, v[3] + rz
+						P[n] = v
+					end
+					add("Waist", -0.3 * k + bob, 0, 0)
+					add("Neck", 0.2 * k, 0, 0)
+					if swingW == 0 then
+						add("RShoulder", -1.3 * k, 0, 0.2 * k)
+						add("RElbow", 0.2 * k, 0, 0)
+					end
+					add("LShoulder", -1.3 * k * (1 - swingW * 0.7), 0, -0.2 * k)
+					add("LElbow", 0.2 * k, 0, 0)
+					if not p.joints.Waist then
+						add("Root", -0.25 * k, 0, 0) -- R6 has no waist: lean the whole body
 					end
 				end
-				if p.ls and p.ls.Parent then
-					p.ls.C0 = rotateAt(p.ls0, CFrame.Angles(math.rad(backArm), 0, math.rad(-12 * k)))
+				-- R6 has no waist: put the body twist into the root joint
+				if not p.joints.Waist and P.Waist then
+					local w = P.Waist
+					local v = P.Root or { 0, 0, 0, 0, 0 }
+					v[1], v[2] = v[1] + w[1], v[2] + w[2]
+					P.Root = v
 				end
-				if p.waist and p.waist.Parent then
-					p.waist.C0 = rotateAt(p.w0, CFrame.Angles(lean, 0, 0) * CFrame.Angles(0, math.rad(twist), 0))
+				for name, j in pairs(p.joints) do
+					if j.Parent then
+						-- if something else changed this joint (the character was resized),
+						-- that is its new resting position
+						if p.last[name] and j.C0 ~= p.last[name] then
+							p.orig[name] = j.C0
+						end
+						local c0 = p.orig[name]
+						local v = P[name]
+						if v then
+							j.C0 = CFrame.new(c0.Position + Vector3.new(0, v[4], v[5])) * CFrame.fromEulerAnglesYXZ(v[1], v[2], v[3]) * c0.Rotation
+						else
+							j.C0 = c0
+						end
+						p.last[name] = j.C0
+					end
 				end
 				if not sw and p.sprint <= 0 then
-					if p.rs and p.rs.Parent then
-						p.rs.C0 = p.rs0
-					end
-					if p.ls and p.ls.Parent then
-						p.ls.C0 = p.ls0
-					end
-					if p.waist and p.waist.Parent then
-						p.waist.C0 = p.w0
+					for name, j in pairs(p.joints) do
+						if j.Parent then
+							j.C0 = p.orig[name]
+						end
 					end
 					posed[char] = nil
 				end
@@ -1003,7 +1137,7 @@ local function attack()
 	elseif hum.FloorMaterial ~= Enum.Material.Air then
 		-- a small step forward with each swing
 		local look = root.CFrame.LookVector
-		root.AssemblyLinearVelocity = root.AssemblyLinearVelocity + Vector3.new(look.X, 0, look.Z) * (move.anim == "stab" and 26 or 16)
+		root.AssemblyLinearVelocity = root.AssemblyLinearVelocity + Vector3.new(look.X, 0, look.Z) * (move.anim == "slashDiag" and 24 or 18)
 	end
 	Remotes.Attack:FireServer(combo, aim)
 	playSwing(char, move.anim, dur)
@@ -1320,6 +1454,17 @@ local function animateMonsters(dt)
 				add(P, "Head", 0.3 * hitW)
 				add(P, "ArmL", -0.35 * hitW)
 				add(P, "ArmR", -0.35 * hitW)
+				-- roar when it spots you: rear back, head up, arms out wide
+				local sinceSpot = spottedT and (serverNow - spottedT) or 99
+				if sinceSpot >= 0 and sinceSpot < 0.9 then
+					local w = math.sin(math.clamp(sinceSpot / 0.9, 0, 1) * math.pi)
+					add(P, "Body", 0.35 * w)
+					add(P, "Head", 0.55 * w)
+					add(P, "ArmL", 0.9 * w, 0, 1.0 * w)
+					add(P, "ArmR", 0.9 * w, 0, 1.0 * w)
+					add(P, "ForeL", 0.6 * w)
+					add(P, "ForeR", 0.6 * w)
+				end
 				if deadT then
 					-- fall to the knees and slump forward
 					local w = ease(math.clamp((serverNow - deadT) / 0.6, 0, 1))
@@ -1360,6 +1505,15 @@ local function animateMonsters(dt)
 				add(P, "WingR", 0, 0, flap)
 				add(P, "Body", 0.2 * hitW)
 				add(P, "Head", 0.35 * hitW)
+				-- roar when it spots you: rear up, head high, jaws wide
+				local sinceSpot = spottedT and (serverNow - spottedT) or 99
+				if sinceSpot >= 0 and sinceSpot < 0.9 then
+					local w = math.sin(sinceSpot / 0.9 * math.pi)
+					add(P, "Body", 0.25 * w, 0, 0, 0.15 * w)
+					add(P, "Head", 0.6 * w)
+					add(P, "LegFL", -0.4 * w)
+					add(P, "LegFR", -0.4 * w)
+				end
 				if deadT then
 					local w = ease(math.clamp((serverNow - deadT) / 0.6, 0, 1))
 					P = {}
@@ -1393,6 +1547,90 @@ local function animateMonsters(dt)
 end
 
 ---------------------------------------------------------------------------
+-- SHOPKEEPERS: counting coins, writing in a ledger, checking potions.
+-- When you walk up they look at you, wave and say hello.
+---------------------------------------------------------------------------
+local keeperState = {} -- [model] = { near = false, waveUntil = 0 }
+
+local function animateKeepers(dt)
+	local map = workspace:FindFirstChild("Map")
+	local camp = map and map:FindFirstChild("Camp")
+	local keepers = camp and camp:FindFirstChild("Keepers")
+	if not keepers then
+		return
+	end
+	local myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	local t = os.clock()
+	for _, model in ipairs(keepers:GetChildren()) do
+		local rig = rigOf(model)
+		if rig then
+			local st = keeperState[model] or { near = false, waveUntil = 0, seed = math.random() * 10 }
+			keeperState[model] = st
+			local P = {}
+			local style = model:GetAttribute("KeeperStyle") or "coins"
+			local dist = myRoot and (myRoot.Position - rig.root.Position).Magnitude or 999
+			local near = dist < 16
+			if near and not st.near then
+				st.waveUntil = t + 2.2
+			end
+			st.near = near
+			local greet = model:FindFirstChild("Head") and model.Head:FindFirstChild("Greeting")
+			if greet then
+				greet.Enabled = near
+			end
+			-- breathing and a little sway
+			add(P, "Body", math.sin(t * 1.8 + st.seed) * 0.03, math.sin(t * 0.6 + st.seed) * 0.05, 0, math.sin(t * 1.8 + st.seed) * 0.02)
+			-- the left hand rests on the counter
+			add(P, "ArmL", 0.75, 0.2, 0.05)
+			add(P, "ForeL", 0.55)
+			local busyArm = true
+			if t < st.waveUntil then
+				-- wave hello
+				busyArm = false
+				add(P, "ArmR", 2.7, 0, 0.35)
+				add(P, "ForeR", 0.4 + math.sin(t * 9) * 0.45, 0, 0)
+				add(P, "Head", 0.1)
+			end
+			if busyArm then
+				if style == "coins" then
+					-- pick a coin off the stack, move it to the pile, again and again
+					local cyc = (t * 0.7 + st.seed) % 1
+					local side = cyc < 0.5 and 0.35 or -0.35
+					local lift = math.sin(cyc * math.pi * 2) * 0.15
+					add(P, "ArmR", 0.95 + lift, side, 0)
+					add(P, "ForeR", 0.55)
+					add(P, "Head", -0.4, side * 0.4)
+				elseif style == "tally" then
+					-- writing in the ledger, flipping a page now and then
+					add(P, "ArmR", 0.85 + math.sin(t * 11) * 0.04, -0.1 + math.sin(t * 7) * 0.08, 0)
+					add(P, "ForeR", 0.7)
+					add(P, "Head", -0.45, math.sin(t * 0.8) * 0.15)
+					local flip = (t * 0.25 + st.seed) % 1
+					if flip < 0.12 then
+						add(P, "ArmL", 0.2, -0.6 * math.sin(flip / 0.12 * math.pi), 0)
+					end
+				else
+					-- holding a potion up to the light, then putting it down
+					local cyc = (t * 0.3 + st.seed) % 1
+					local up = cyc < 0.45 and math.sin(cyc / 0.45 * math.pi) or 0
+					add(P, "ArmR", 0.9 + up * 1.3, 0, 0)
+					add(P, "ForeR", 0.6 + up * 0.6)
+					add(P, "Head", -0.3 + up * 0.55, up * 0.1)
+				end
+			end
+			-- look at you when you're close
+			if near and myRoot then
+				local rel = rig.root.CFrame:PointToObjectSpace(myRoot.Position)
+				local yaw = math.clamp(math.atan2(-rel.X, -rel.Z), -0.9, 0.9)
+				add(P, "Head", 0.25, yaw * 0.8)
+				add(P, "Body", 0, yaw * 0.25)
+			end
+			apply(rig, P)
+		end
+	end
+end
+
+---------------------------------------------------------------------------
 -- DISCOVERY: find the boss lairs yourself (no arrows!)
 ---------------------------------------------------------------------------
 local discovered = {}
@@ -1409,7 +1647,7 @@ local function checkDiscovery(root)
 	for i = 1, #Config.Bosses + 1 do
 		if not discovered[i] then
 			local pos = ReplicatedStorage:GetAttribute("Lair" .. i)
-			if typeof(pos) == "Vector3" and (Vector3.new(pos.X, 0, pos.Z) - Vector3.new(root.Position.X, 0, root.Position.Z)).Magnitude < 85 then
+			if typeof(pos) == "Vector3" and (Vector3.new(pos.X, 0, pos.Z) - Vector3.new(root.Position.X, 0, root.Position.Z)).Magnitude < 70 then
 				discovered[i] = true
 				local big, small = lairName(i)
 				banner("DISCOVERED", big .. "  -  " .. small, Color3.fromRGB(255, 200, 100))
@@ -1652,6 +1890,7 @@ RunService.RenderStepped:Connect(function(dt)
 	stepSprint(dt)
 	stepPoses(dt)
 	animateMonsters(dt)
+	animateKeepers(dt)
 	stepAmbience(dt)
 	if holding and os.clock() >= busyUntil then
 		attack()

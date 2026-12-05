@@ -674,7 +674,7 @@ local function bossStep(st, t)
 	end
 	if t >= st.nextSpecial then
 		local enraged = st.hum.Health < st.hum.MaxHealth * 0.5
-		st.nextSpecial = t + (enraged and 3 or 4.5) + math.random() * 1.5
+		st.nextSpecial = t + (enraged and 2.3 or 3.5) + math.random() * 1.2
 		local name = st.cfg.attacks[math.random(1, #st.cfg.attacks)]
 		st.busy = true
 		task.spawn(function()
@@ -749,7 +749,7 @@ local function bossDied(st)
 		end
 	end
 	poof(st, cfg.bone)
-	local respawn = cfg.id == 11 and 90 or 45
+	local respawn = cfg.id == 11 and 300 or 180 -- bosses take a few minutes to come back
 	task.delay(respawn, function()
 		Monsters.spawnBoss(st.lair)
 	end)
@@ -856,7 +856,7 @@ local function spawnAround(player, root)
 			near = near + 1
 		end
 	end
-	local cap = ctx.isNight() and 3 or 2 -- only a few monsters near you at a time
+	local cap = ctx.isNight() and 2 or 1 -- only a monster or two near you at a time
 	if near >= cap or mobCount() >= MAX_MOBS then
 		return
 	end
@@ -1008,7 +1008,7 @@ function Monsters.init(c)
 			local spawnTick = math.random() < 0.3
 			if spawnTick then
 				for pl, r in pairs(roots) do
-					if math.random() < 0.4 then -- monsters show up now and then, not all the time
+					if math.random() < 0.25 then -- monsters show up now and then, not all the time
 						spawnAround(pl, r)
 					end
 				end

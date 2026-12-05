@@ -24,7 +24,9 @@ local function rgb(r, g, b)
 end
 
 ---------------------------------------------------------------------------
--- WEAPON KINDS: how each kind of weapon swings
+-- WEAPON KINDS: how each kind of weapon swings. Every melee weapon uses
+-- the same 3-hit combo: an overhead chop, a side slice, then a big
+-- diagonal slice, and then it starts again.
 --   dmg     damage multiplier
 --   speed   swings per second multiplier (bigger = faster)
 --   range   how far it reaches (studs)
@@ -33,26 +35,26 @@ end
 ---------------------------------------------------------------------------
 Config.Kinds = {
 	sword = { label = "Sword", dmg = 1.0, speed = 1.0, range = 8, arc = 0.25,
-		moves = { { anim = "slashL", mult = 1.0 }, { anim = "slashR", mult = 1.0 }, { anim = "chop", mult = 1.6 } } },
+		moves = { { anim = "chop", mult = 1.1 }, { anim = "slashSide", mult = 1.0 }, { anim = "slashDiag", mult = 1.5 } } },
 	dagger = { label = "Dagger", dmg = 0.75, speed = 1.45, range = 6.5, arc = 0.3,
-		moves = { { anim = "stab", mult = 1.0 }, { anim = "slashR", mult = 1.0 }, { anim = "stab", mult = 1.0 }, { anim = "spin", mult = 1.5 } } },
+		moves = { { anim = "chop", mult = 1.1 }, { anim = "slashSide", mult = 1.0 }, { anim = "slashDiag", mult = 1.5 } } },
 	axe = { label = "Axe", dmg = 1.2, speed = 0.85, range = 8, arc = 0.2,
-		moves = { { anim = "slashL", mult = 1.0 }, { anim = "chop", mult = 1.3 }, { anim = "spin", mult = 1.6 } } },
+		moves = { { anim = "chop", mult = 1.1 }, { anim = "slashSide", mult = 1.0 }, { anim = "slashDiag", mult = 1.5 } } },
 	hammer = { label = "Hammer", dmg = 1.5, speed = 0.7, range = 8.5, arc = 0.15,
-		moves = { { anim = "slashL", mult = 1.0 }, { anim = "slashR", mult = 1.0 }, { anim = "slam", mult = 2.0 } } },
+		moves = { { anim = "chop", mult = 1.1 }, { anim = "slashSide", mult = 1.0 }, { anim = "slashDiag", mult = 1.5 } } },
 	spear = { label = "Spear", dmg = 0.85, speed = 0.95, range = 12, arc = 0.6,
-		moves = { { anim = "stab", mult = 1.0 }, { anim = "stab", mult = 1.0 }, { anim = "slashL", mult = 1.2 }, { anim = "stab", mult = 1.8 } } },
+		moves = { { anim = "chop", mult = 1.1 }, { anim = "slashSide", mult = 1.0 }, { anim = "slashDiag", mult = 1.5 } } },
 	katana = { label = "Katana", dmg = 0.9, speed = 1.2, range = 8.5, arc = 0.25,
-		moves = { { anim = "slashL", mult = 1.0 }, { anim = "slashR", mult = 1.0 }, { anim = "slashL", mult = 1.0 }, { anim = "spin", mult = 1.7 } } },
+		moves = { { anim = "chop", mult = 1.1 }, { anim = "slashSide", mult = 1.0 }, { anim = "slashDiag", mult = 1.5 } } },
 	scythe = { label = "Scythe", dmg = 1.25, speed = 0.8, range = 10, arc = 0.1,
-		moves = { { anim = "slashL", mult = 1.0 }, { anim = "slashR", mult = 1.0 }, { anim = "spin", mult = 1.8 } } },
+		moves = { { anim = "chop", mult = 1.1 }, { anim = "slashSide", mult = 1.0 }, { anim = "slashDiag", mult = 1.5 } } },
 	staff = { label = "Magic Staff", dmg = 1.15, speed = 0.9, range = 90, arc = 0, ranged = true,
 		moves = { { anim = "cast", mult = 1.0 }, { anim = "cast", mult = 1.0 }, { anim = "cast3", mult = 1.0 } } },
 }
 
 -- Animation timing (seconds at speed 1). Shared so client and server agree.
 Config.MoveTime = {
-	slashL = 0.42, slashR = 0.42, chop = 0.55, stab = 0.36, spin = 0.6, slam = 0.7, cast = 0.45, cast3 = 0.6,
+	chop = 0.6, slashSide = 0.52, slashDiag = 0.58, cast = 0.45, cast3 = 0.6,
 }
 
 ---------------------------------------------------------------------------
@@ -317,16 +319,17 @@ Config.Bosses = {
 }
 
 for b, boss in ipairs(Config.Bosses) do
-	boss.hp = nice(700 * 1.5 ^ (b - 1))
-	boss.dmg = math.floor(15 * 1.32 ^ (b - 1) + 0.5)
-	boss.gold = nice(300 * 1.65 ^ (b - 1))
+	-- bosses are tough: lots of health and big hits (and big rewards)
+	boss.hp = nice(1750 * 1.5 ^ (b - 1))
+	boss.dmg = math.floor(22 * 1.32 ^ (b - 1) + 0.5)
+	boss.gold = nice(600 * 1.65 ^ (b - 1))
 	boss.recommended = math.min(50, 5 * b) -- weapon number to bring
 	boss.level = b
 end
 
 Config.Dragon = {
 	id = 11, name = "Eternal Dragon", look = "dragon", theme = "volcano", r = 655, ang = 270, scale = 5.5,
-	attacks = { "breath", "volley", "slam", "leap" }, speed = 16, hp = 90000, dmg = 230, gold = 150000,
+	attacks = { "breath", "volley", "slam", "leap" }, speed = 16, hp = 225000, dmg = 340, gold = 300000,
 	recommended = 50, level = 11, bone = rgb(255, 80, 40),
 }
 
