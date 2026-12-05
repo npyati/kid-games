@@ -115,9 +115,20 @@ Config.Weapons = {}
 for i, w in ipairs(weaponList) do
 	local kind = Config.Kinds[w[2]]
 	local base = 10 * 1.085 ^ (i - 1)
+	-- prices climb steeply; glowing weapons and a few specials cost extra
 	local price = 0
 	if i > 1 then
-		price = nice(50 * 1.16 ^ (i - 2))
+		local mult = 1
+		if w[5] == true then
+			mult = mult * 1.35
+		end
+		if i % 7 == 3 then
+			mult = mult * 1.5
+		end
+		if i == 50 then
+			mult = mult * 1.5
+		end
+		price = nice(70 * 1.17 ^ (i - 2) * mult)
 	end
 	Config.Weapons[i] = {
 		id = i,
@@ -157,7 +168,7 @@ for j, a in ipairs(armorList) do
 		trim = a[3],
 		glow = a[4] == true,
 		health = 100 + math.floor(60 * j ^ 1.35 / 10 + 0.5) * 10,
-		price = nice(1.5 * 50 * 1.16 ^ (5 * j - 2)),
+		price = nice(1.6 * 70 * 1.17 ^ (5 * j - 2) * (a[4] == true and 1.3 or 1)),
 	}
 end
 
@@ -274,7 +285,7 @@ Config.Spawns = {
 }
 Config.LevelHP = 1.3
 Config.LevelDmg = 1.28
-Config.LevelGold = 1.4
+Config.LevelGold = 1.45
 
 ---------------------------------------------------------------------------
 -- BOSSES. r/ang = where the lair is (distance from camp, angle in degrees).
@@ -308,20 +319,20 @@ Config.Bosses = {
 for b, boss in ipairs(Config.Bosses) do
 	boss.hp = nice(700 * 1.5 ^ (b - 1))
 	boss.dmg = math.floor(15 * 1.32 ^ (b - 1) + 0.5)
-	boss.gold = nice(250 * 1.6 ^ (b - 1))
+	boss.gold = nice(300 * 1.65 ^ (b - 1))
 	boss.recommended = math.min(50, 5 * b) -- weapon number to bring
 	boss.level = b
 end
 
 Config.Dragon = {
 	id = 11, name = "Eternal Dragon", look = "dragon", theme = "volcano", r = 655, ang = 270, scale = 5.5,
-	attacks = { "breath", "volley", "slam", "leap" }, speed = 16, hp = 90000, dmg = 230, gold = 100000,
+	attacks = { "breath", "volley", "slam", "leap" }, speed = 16, hp = 90000, dmg = 230, gold = 150000,
 	recommended = 50, level = 11, bone = rgb(255, 80, 40),
 }
 
 -- Day and night lengths (seconds)
-Config.DayLength = 360
-Config.NightLength = 180
+Config.DayLength = 300
+Config.NightLength = 200
 
 Config.CampRadius = 72
 

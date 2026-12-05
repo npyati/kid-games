@@ -16,6 +16,10 @@ local Gear = require(script.Parent:WaitForChild("Gear"))
 local Monsters = require(script.Parent:WaitForChild("Monsters"))
 
 Players.CharacterAutoLoads = false
+-- Shift is the sprint key, so turn off Roblox's Shift Lock
+pcall(function()
+	game:GetService("StarterPlayer").EnableMouseLockOption = false
+end)
 
 ---------------------------------------------------------------------------
 -- Remotes
@@ -36,6 +40,7 @@ local R = {
 	Swing = remote("RemoteEvent", "Swing"), -- server -> all: someone swung a weapon
 	Attack = remote("RemoteEvent", "Attack"), -- client -> server: I swung
 	Peaceful = remote("RemoteEvent", "Peaceful"), -- client -> server: toggle Peaceful
+	Sprint = remote("RemoteEvent", "Sprint"), -- client -> server: I started/stopped sprinting
 	Shop = remote("RemoteFunction", "Shop"), -- client -> server: buy / equip
 }
 remotes.Parent = ReplicatedStorage
@@ -132,30 +137,78 @@ local function updateSky()
 	if nowNight ~= night then
 		night = nowNight
 		ReplicatedStorage:SetAttribute("Night", night)
-		local info = TweenInfo.new(6)
+		local info = TweenInfo.new(8)
+		local cc = Lighting:FindFirstChild("BoneHuntersColor")
+		local atmo = Lighting:FindFirstChildOfClass("Atmosphere")
 		if night then
-			notifyAll("Night falls... the WEREWOLVES are coming out!", Color3.fromRGB(180, 160, 255))
-			TweenService:Create(Lighting, info, { OutdoorAmbient = Color3.fromRGB(85, 85, 125), Ambient = Color3.fromRGB(45, 45, 70), Brightness = 1 }):Play()
+			TweenService:Create(Lighting, info, { OutdoorAmbient = Color3.fromRGB(70, 75, 120), Ambient = Color3.fromRGB(35, 35, 60), Brightness = 1.2 }):Play()
+			if cc then
+				TweenService:Create(cc, info, { TintColor = Color3.fromRGB(190, 200, 255), Saturation = -0.1, Contrast = 0.12 }):Play()
+			end
+			if atmo then
+				TweenService:Create(atmo, info, { Color = Color3.fromRGB(60, 70, 120), Decay = Color3.fromRGB(30, 30, 70), Density = 0.33 }):Play()
+			end
 		else
-			notifyAll("The sun is up. The werewolves run away!", Color3.fromRGB(255, 230, 140))
-			TweenService:Create(Lighting, info, { OutdoorAmbient = Color3.fromRGB(135, 135, 135), Ambient = Color3.fromRGB(80, 80, 90), Brightness = 2.2 }):Play()
+			TweenService:Create(Lighting, info, { OutdoorAmbient = Color3.fromRGB(135, 135, 140), Ambient = Color3.fromRGB(80, 80, 90), Brightness = 2.6 }):Play()
+			if cc then
+				TweenService:Create(cc, info, { TintColor = Color3.fromRGB(255, 250, 240), Saturation = 0.12, Contrast = 0.08 }):Play()
+			end
+			if atmo then
+				TweenService:Create(atmo, info, { Color = Color3.fromRGB(200, 215, 235), Decay = Color3.fromRGB(110, 120, 150), Density = 0.28 }):Play()
+			end
 		end
 		Monsters.setNight(night)
 	end
 	ReplicatedStorage:SetAttribute("Clock", clock)
 end
 
+-- Make it look as good as Roblox allows: soft shadows, glow, sun rays,
+-- clouds, stars, a gentle color grade and swaying grass.
+local function effect(class, name, props)
+	local e = Lighting:FindFirstChild(name) or Instance.new(class)
+	e.Name = name
+	for k, v in pairs(props) do
+		e[k] = v
+	end
+	e.Parent = Lighting
+	return e
+end
+
 local function setupLighting()
-	Lighting.Brightness = 2.2
-	Lighting.OutdoorAmbient = Color3.fromRGB(135, 135, 135)
+	Lighting.Brightness = 2.6
+	Lighting.OutdoorAmbient = Color3.fromRGB(135, 135, 140)
 	Lighting.Ambient = Color3.fromRGB(80, 80, 90)
 	Lighting.GlobalShadows = true
-	if not Lighting:FindFirstChildOfClass("Atmosphere") then
-		local atmo = Instance.new("Atmosphere")
-		atmo.Density = 0.25
-		atmo.Haze = 1
-		atmo.Parent = Lighting
+	Lighting.ShadowSoftness = 0.25
+	Lighting.EnvironmentDiffuseScale = 1
+	Lighting.EnvironmentSpecularScale = 1
+	Lighting.GeographicLatitude = 35
+	pcall(function()
+		Lighting.Technology = Enum.Technology.Future -- only works if Studio allows it; see README
+	end)
+	for _, a in ipairs(Lighting:GetChildren()) do
+		if a:IsA("Atmosphere") then
+			a:Destroy()
+		end
 	end
+	effect("Atmosphere", "BoneHuntersAtmosphere", { Density = 0.28, Offset = 0.1, Color = Color3.fromRGB(200, 215, 235), Decay = Color3.fromRGB(110, 120, 150), Glare = 0.4, Haze = 1.2 })
+	effect("Sky", "BoneHuntersSky", { StarCount = 4000, CelestialBodiesShown = true, SunAngularSize = 14, MoonAngularSize = 9 })
+	effect("BloomEffect", "BoneHuntersBloom", { Intensity = 0.6, Size = 28, Threshold = 1.6 })
+	effect("SunRaysEffect", "BoneHuntersSunRays", { Intensity = 0.06, Spread = 0.7 })
+	effect("ColorCorrectionEffect", "BoneHuntersColor", { TintColor = Color3.fromRGB(255, 250, 240), Saturation = 0.12, Contrast = 0.08, Brightness = 0.02 })
+	effect("DepthOfFieldEffect", "BoneHuntersDepth", { FarIntensity = 0.12, FocusDistance = 150, InFocusRadius = 50, NearIntensity = 0 })
+	local clouds = workspace.Terrain:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
+	clouds.Cover = 0.55
+	clouds.Density = 0.6
+	clouds.Color = Color3.fromRGB(255, 255, 255)
+	clouds.Parent = workspace.Terrain
+	pcall(function()
+		workspace.Terrain.Decoration = true -- grass blades that sway in the wind
+	end)
+	workspace.Terrain.WaterColor = Color3.fromRGB(40, 130, 160)
+	workspace.Terrain.WaterTransparency = 0.6
+	workspace.Terrain.WaterReflectance = 0.6
+	workspace.Terrain.WaterWaveSize = 0.2
 	ReplicatedStorage:SetAttribute("Night", false)
 	updateSky()
 end
@@ -244,6 +297,7 @@ local function onPlayerAdded(player)
 		return
 	end
 	started[player] = true
+	player.DevEnableMouseLock = false -- Shift is for sprinting
 	local d = Data.load(player)
 	local ls = Instance.new("Folder")
 	ls.Name = "leaderstats"
@@ -386,6 +440,14 @@ MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passI
 		notify(player, "Thanks! You unlocked the " .. Config.Morphs[id].name .. " morph!", Color3.fromRGB(190, 140, 255))
 		task.spawn(reloadInPlace, player)
 		push(player)
+	end
+end)
+
+-- everyone's screen shows the sprint pose, so put it on the character
+R.Sprint.OnServerEvent:Connect(function(player, on)
+	local char = player.Character
+	if char and type(on) == "boolean" then
+		char:SetAttribute("Sprinting", on)
 	end
 end)
 
@@ -559,6 +621,61 @@ for kind, prompt in pairs(World.ShopPrompts) do
 		R.OpenShop:FireClient(player, kind)
 	end)
 end
+
+-- treasure chests: gold (more far away, lots in golden ones). Each player
+-- can empty each chest once every 4 minutes, so brothers and sisters each get
+-- their own. A lair's golden chest opens once you've beaten that boss.
+local REFILL = 240
+for _, c in ipairs(World.Chests) do
+	c.openedBy = {}
+	c.prompt.Triggered:Connect(function(player)
+		local d = Data.get(player)
+		if not d then
+			return
+		end
+		if c.lair then
+			local beaten = (c.lair == 11) and d.dragon > 0 or d.bones[c.lair]
+			if not beaten then
+				local who = (c.lair == 11) and Config.Dragon.name or Config.Bosses[c.lair].name
+				notify(player, "This chest is sealed. Beat the " .. who .. " first!", Color3.fromRGB(255, 160, 120))
+				return
+			end
+		end
+		local t = os.clock()
+		local ready = c.openedBy[player]
+		if ready and t < ready then
+			notify(player, "You already emptied this chest. It refills in " .. math.ceil((ready - t) / 60) .. " min.", Color3.fromRGB(200, 200, 220))
+			return
+		end
+		c.openedBy[player] = t + REFILL
+		local level = Config.levelAt(c.pos)
+		local gold = Config.nice(60 * Config.LevelGold ^ (level - 1) * (0.8 + math.random() * 0.5) * (c.golden and 5 or 1))
+		d.gold = d.gold + gold
+		d.chests = d.chests + 1
+		-- the lid pops open, then shuts again for the next person
+		for _, lp in ipairs(c.lidParts) do
+			TweenService:Create(lp.part, TweenInfo.new(0.6, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { CFrame = lp.open }):Play()
+		end
+		task.delay(2.5, function()
+			for _, lp in ipairs(c.lidParts) do
+				TweenService:Create(lp.part, TweenInfo.new(0.5), { CFrame = lp.closed }):Play()
+			end
+		end)
+		R.Popup:FireClient(player, c.pos + Vector3.new(0, 4, 0), "+" .. gold .. " gold", Color3.fromRGB(255, 215, 70))
+		if c.golden then
+			notify(player, "GOLDEN CHEST! +" .. gold .. " gold", Color3.fromRGB(255, 215, 70))
+		else
+			notify(player, "You found a treasure chest! +" .. gold .. " gold", Color3.fromRGB(255, 230, 150))
+		end
+		push(player)
+	end)
+end
+
+Players.PlayerRemoving:Connect(function(player)
+	for _, c in ipairs(World.Chests) do
+		c.openedBy[player] = nil
+	end
+end)
 
 Monsters.init({
 	Data = Data,

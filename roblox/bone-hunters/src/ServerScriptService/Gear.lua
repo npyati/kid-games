@@ -505,6 +505,7 @@ function Gear.applyStats(char, d, refill)
 	hum.MaxHealth = hp
 	hum.Health = refill and hp or math.max(1, hp * frac)
 	hum.WalkSpeed = speed
+	char:SetAttribute("BaseSpeed", speed) -- the client sprints at 1.55x this
 	if hum.UseJumpPower then
 		hum.JumpPower = 50 + jump * 5
 	else

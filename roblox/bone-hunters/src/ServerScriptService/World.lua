@@ -628,14 +628,13 @@ function World.buildLairs(parent)
 		local bx, bz = L.x + toCamp.X * (L.radius + 6), L.z + toCamp.Z * (L.radius + 6)
 		local by = World.groundY(bx, bz)
 		local post = P(lf, { Name = "BannerPost", Size = Vector3.new(1, 12, 1), CFrame = CFrame.new(bx, by + 6, bz), Color = DARKWOOD, Material = MAT.Wood })
-		local weaponName = Config.Weapons[L.boss.recommended].name
 		local label
 		if i == 11 then
 			label = "ETERNAL DRAGON\nNeeds all 10 bones"
 		else
-			label = string.upper(L.boss.name) .. "\nBoss " .. i .. "  -  bring: " .. weaponName
+			label = string.upper(L.boss.name)
 		end
-		billboard(post, label, Color3.fromRGB(255, 200, 120), UDim2.fromOffset(320, 70), Vector3.new(0, 9, 0), 220)
+		billboard(post, label, Color3.fromRGB(255, 200, 120), UDim2.fromOffset(320, 70), Vector3.new(0, 9, 0), 70)
 		L.entrance = Vector3.new(bx, by, bz)
 	end
 
@@ -665,9 +664,10 @@ local function oak(parent, pos, s, rng)
 	P(m, { Name = "Trunk", Shape = Enum.PartType.Cylinder, Size = Vector3.new(trunkH, 1.8 * s, 1.8 * s),
 		CFrame = CFrame.new(pos + Vector3.new(0, trunkH / 2 - 0.5, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = WOOD, Material = MAT.Wood })
 	local leaves = {}
-	for k = 1, 3 do
-		local r = (7 - k) * s * 1.1
-		local off = Vector3.new(rng:NextNumber(-2, 2) * s, trunkH + (k - 1) * 2.5 * s - 1, rng:NextNumber(-2, 2) * s)
+	for k = 1, 5 do
+		local r = (k == 1 and 7.5 or rng:NextNumber(4, 6)) * s
+		local spread = k == 1 and 0 or 2.6
+		local off = Vector3.new(rng:NextNumber(-spread, spread) * s, trunkH + (k == 1 and 0.5 or rng:NextNumber(-1, 3)) * s, rng:NextNumber(-spread, spread) * s)
 		leaves[k] = P(m, { Name = "Leaves", Shape = Enum.PartType.Ball, Size = Vector3.new(r, r, r), CFrame = CFrame.new(pos + off),
 			Color = LEAF[rng:NextInteger(1, 3)], Material = MAT.Grass, CanCollide = false })
 	end
@@ -684,7 +684,7 @@ local function pine(parent, pos, s, rng, snowy)
 	local first
 	for k = 1, 3 do
 		local w = (8 - k * 2) * s
-		local p = P(m, { Name = "Leaves", Size = Vector3.new(w, 3.5 * s, w), CFrame = CFrame.new(pos + Vector3.new(0, trunkH + (k - 1) * 3 * s, 0)) * CFrame.Angles(0, k * 0.7 + rng:NextNumber(0, 1), 0),
+		local p = P(m, { Name = "Leaves", Shape = Enum.PartType.Cylinder, Size = Vector3.new(3.5 * s, w, w), CFrame = CFrame.new(pos + Vector3.new(0, trunkH + (k - 1) * 3 * s, 0)) * CFrame.Angles(0, 0, math.rad(90)),
 			Color = col, Material = snowy and MAT.Snow or MAT.Grass, CanCollide = false })
 		first = first or p
 	end
@@ -717,8 +717,13 @@ local function cactus(parent, pos, s)
 end
 
 local function rock(parent, pos, s, rng, color)
-	P(parent, { Name = "Rock", Size = Vector3.new(4, 3, 4) * s * rng:NextNumber(0.7, 1.4), CFrame = CFrame.new(pos + Vector3.new(0, s, 0)) * CFrame.Angles(rng:NextNumber(0, 1), rng:NextNumber(0, 6), rng:NextNumber(0, 1)),
-		Color = color or Color3.fromRGB(125, 125, 130), Material = MAT.Rock })
+	-- a few overlapping round stones look smoother than one block
+	for k = 1, 3 do
+		local d = (k == 1 and 4.5 or rng:NextNumber(2.2, 3.4)) * s
+		local off = k == 1 and Vector3.new() or Vector3.new(rng:NextNumber(-1.8, 1.8), 0, rng:NextNumber(-1.8, 1.8)) * s
+		P(parent, { Name = "Rock", Shape = Enum.PartType.Ball, Size = Vector3.new(d, d, d), CFrame = CFrame.new(pos + off + Vector3.new(0, d * 0.2, 0)),
+			Color = color or Color3.fromRGB(125, 125, 130), Material = MAT.Rock })
+	end
 end
 
 local DENSITY = { forest = 0.5, plains = 0.07, swamp = 0.22, snow = 0.25, dark = 0.2, rock = 0.06, desert = 0.05, storm = 0.03, volcano = 0, camp = 0, sea = 0 }
@@ -805,6 +810,95 @@ function World.inCamp(pos, pad)
 	return d < CAMP_R + (pad or 0)
 end
 
+---------------------------------------------------------------------------
+-- Treasure chests hidden around the island (more gold farther out)
+---------------------------------------------------------------------------
+World.Chests = {}
+
+local function buildChest(parent, pos, golden, yaw)
+	local m = Instance.new("Model")
+	m.Name = golden and "GoldenChest" or "Chest"
+	local cf = CFrame.new(pos) * CFrame.Angles(0, yaw, 0)
+	local wood = golden and Color3.fromRGB(120, 70, 40) or Color3.fromRGB(110, 75, 45)
+	local band = golden and Color3.fromRGB(255, 205, 60) or Color3.fromRGB(90, 90, 95)
+	local base = P(m, { Name = "Base", Size = Vector3.new(3.6, 2, 2.4), CFrame = cf * CFrame.new(0, 1, 0), Color = wood, Material = MAT.WoodPlanks })
+	local lid = P(m, { Name = "Lid", Shape = Enum.PartType.Cylinder, Size = Vector3.new(3.6, 2.4, 2.4), CFrame = cf * CFrame.new(0, 2, 0), Color = wood, Material = MAT.WoodPlanks })
+	local lidParts = { lid }
+	for _, x in ipairs({ -1.2, 1.2 }) do
+		P(m, { Name = "Band", Size = Vector3.new(0.3, 2.1, 2.5), CFrame = cf * CFrame.new(x, 1, 0), Color = band, Material = MAT.Metal })
+		table.insert(lidParts, P(m, { Name = "LidBand", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.32, 2.5, 2.5), CFrame = cf * CFrame.new(x, 2, 0), Color = band, Material = MAT.Metal }))
+	end
+	P(m, { Name = "Lock", Size = Vector3.new(0.6, 0.7, 0.2), CFrame = cf * CFrame.new(0, 1.9, -1.25), Color = band, Material = MAT.Metal })
+	if golden then
+		local glowPart = P(m, { Name = "Glow", Shape = Enum.PartType.Ball, Size = Vector3.new(1, 1, 1), CFrame = cf * CFrame.new(0, 3.4, 0), Transparency = 1, CanCollide = false })
+		local l = Instance.new("PointLight")
+		l.Color = Color3.fromRGB(255, 210, 90)
+		l.Range = 16
+		l.Brightness = 2
+		l.Parent = glowPart
+		local sp = Instance.new("Sparkles")
+		sp.SparkleColor = Color3.fromRGB(255, 220, 100)
+		sp.Parent = glowPart
+	end
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "Open"
+	prompt.ObjectText = golden and "Golden Chest" or "Treasure Chest"
+	prompt.HoldDuration = 0.6
+	prompt.MaxActivationDistance = 9
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = base
+	m.Parent = parent
+	-- where each lid part goes when the chest is open (hinged at the back)
+	local hinge = cf * CFrame.new(0, 2, 1.2)
+	local opened = hinge * CFrame.Angles(1.7, 0, 0)
+	local parts = {}
+	for _, lp in ipairs(lidParts) do
+		local rel = hinge:ToObjectSpace(lp.CFrame)
+		table.insert(parts, { part = lp, closed = lp.CFrame, open = opened * rel })
+	end
+	return { model = m, lidParts = parts, prompt = prompt, golden = golden, pos = pos }
+end
+
+function World.buildChests(parent)
+	local f = folder("Chests", parent)
+	local rng = Random.new(777)
+	local placed = 0
+	local tries = 0
+	while placed < 55 and tries < 4000 do
+		tries = tries + 1
+		local a = rng:NextNumber(0, math.pi * 2)
+		local d = rng:NextNumber(CAMP_R + 40, 700)
+		local x, z = math.cos(a) * d, math.sin(a) * d
+		local h, theme = World.height(x, z)
+		local ok = h > 3 and theme ~= "sea" and not nearLair(x, z, 12)
+		if ok then
+			for _, c in ipairs(World.Chests) do
+				if (Vector3.new(c.pos.X, 0, c.pos.Z) - Vector3.new(x, 0, z)).Magnitude < 60 then
+					ok = false
+					break
+				end
+			end
+		end
+		if ok then
+			local y, mat = World.groundY(x, z)
+			if mat ~= Enum.Material.Water then
+				local golden = rng:NextNumber() < 0.15
+				table.insert(World.Chests, buildChest(f, Vector3.new(x, y - 0.2, z), golden, rng:NextNumber(0, math.pi * 2)))
+				placed = placed + 1
+			end
+		end
+	end
+	-- a golden chest inside every boss lair (open it after the fight)
+	for i, L in ipairs(World.Lairs) do
+		local away = Vector3.new(L.x, 0, L.z).Unit -- back of the lair, away from camp
+		local p = L.pos + away * (L.radius - 8)
+		local chest = buildChest(f, Vector3.new(p.X, L.floor - 0.2, p.Z), true, i)
+		chest.lair = i
+		table.insert(World.Chests, chest)
+	end
+	return placed
+end
+
 function World.build(onStatus)
 	local map = folder("Map", workspace)
 	if onStatus then onStatus("Shaping the island...") end
@@ -817,6 +911,8 @@ function World.build(onStatus)
 	World.buildLairs(map)
 	if onStatus then onStatus("Growing trees...") end
 	World.buildNature(map)
+	if onStatus then onStatus("Hiding treasure...") end
+	World.buildChests(map)
 	World.buildEdge(map)
 	return map
 end

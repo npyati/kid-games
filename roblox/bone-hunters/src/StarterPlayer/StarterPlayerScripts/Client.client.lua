@@ -1,6 +1,7 @@
 -- Bone Hunters: everything on the player's screen.
 -- Loading screen, HUD, shop windows, attack combos with smooth swings,
--- monster animations, damage numbers, boss health bar and the guide marker.
+-- sprinting (ninja run), monster animations and alerts, damage numbers,
+-- boss health bar, discovery and night banners.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -9,6 +10,7 @@ local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
 local TweenService = game:GetService("TweenService")
 local StarterGui = game:GetService("StarterGui")
+local Debris = game:GetService("Debris")
 
 local player = Players.LocalPlayer
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
@@ -60,6 +62,10 @@ local function commas(n)
 	return out
 end
 
+local function ease(t)
+	return t * t * (3 - 2 * t)
+end
+
 local gui = new("ScreenGui", { Name = "BoneHuntersHUD", ResetOnSpawn = false, IgnoreGuiInset = true, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
 
 task.spawn(function()
@@ -75,36 +81,158 @@ task.spawn(function()
 end)
 
 ---------------------------------------------------------------------------
--- Loading screen
+-- LOADING SCREEN: night sky, moon, mountains, floating embers, glowing title
 ---------------------------------------------------------------------------
-local loading = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(20, 16, 44), ZIndex = 50 }, gui)
-new("TextLabel", { Size = UDim2.new(1, 0, 0, 90), Position = UDim2.new(0, 0, 0.36, 0), BackgroundTransparency = 1, Text = Config.GameName, Font = DISPLAY,
-	TextColor3 = C.gold, TextScaled = true, ZIndex = 51 }, loading)
-local loadText = new("TextLabel", { Size = UDim2.new(1, 0, 0, 34), Position = UDim2.new(0, 0, 0.36, 100), BackgroundTransparency = 1, Text = "Getting ready...", Font = BODY,
-	TextColor3 = C.dim, TextScaled = true, ZIndex = 51 }, loading)
+local loading = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 50, ClipsDescendants = true }, gui)
+new("UIGradient", { Rotation = 90, Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(14, 10, 40)),
+	ColorSequenceKeypoint.new(0.6, Color3.fromRGB(60, 25, 90)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 50, 60)),
+}) }, loading)
 
+-- stars
+local starRng = Random.new(5)
+for _ = 1, 70 do
+	local sz = starRng:NextInteger(2, 4)
+	local star = new("Frame", { Position = UDim2.fromScale(starRng:NextNumber(), starRng:NextNumber() * 0.6), Size = UDim2.fromOffset(sz, sz), BackgroundColor3 = Color3.new(1, 1, 1),
+		BackgroundTransparency = starRng:NextNumber(0.1, 0.6), BorderSizePixel = 0, ZIndex = 51 }, loading)
+	round(star, 4)
+	TweenService:Create(star, TweenInfo.new(starRng:NextNumber(0.8, 2.2), Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { BackgroundTransparency = 0.9 }):Play()
+end
+
+-- moon with a glow
+local moonGlow = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.8, 0.22), Size = UDim2.fromOffset(260, 260), BackgroundColor3 = Color3.fromRGB(255, 230, 200),
+	BackgroundTransparency = 0.85, ZIndex = 51 }, loading)
+round(moonGlow, 130)
+local moon = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(130, 130), BackgroundColor3 = Color3.fromRGB(255, 245, 220), ZIndex = 52 }, moonGlow)
+round(moon, 65)
+TweenService:Create(moonGlow, TweenInfo.new(2.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Size = UDim2.fromOffset(300, 300), BackgroundTransparency = 0.9 }):Play()
+
+-- mountain silhouettes (rotated squares poking up from the bottom)
+local mRng = Random.new(9)
+for layer = 1, 2 do
+	for k = 0, 9 do
+		local size = mRng:NextInteger(180, 380) * (layer == 1 and 1 or 0.7)
+		new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(k / 9 + mRng:NextNumber(-0.04, 0.04), 0, 1, layer == 1 and -10 or 30), Size = UDim2.fromOffset(size, size),
+			Rotation = 45, BorderSizePixel = 0, BackgroundColor3 = layer == 1 and Color3.fromRGB(30, 15, 45) or Color3.fromRGB(14, 8, 22), ZIndex = 52 + layer }, loading)
+	end
+end
+
+-- embers drifting up
+local embers = {}
+for i = 1, 45 do
+	local sz = mRng:NextInteger(3, 7)
+	local e = new("Frame", { Size = UDim2.fromOffset(sz, sz), BorderSizePixel = 0, BackgroundColor3 = Color3.fromRGB(255, mRng:NextInteger(120, 200), 60), ZIndex = 55 }, loading)
+	round(e, 4)
+	embers[i] = { f = e, x = mRng:NextNumber(), y = mRng:NextNumber(), speed = mRng:NextNumber(0.04, 0.12), wob = mRng:NextNumber(0, 6) }
+end
+
+local title = new("TextLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.36), Size = UDim2.fromScale(0.8, 0.16), BackgroundTransparency = 1, Text = string.upper(Config.GameName),
+	Font = DISPLAY, TextColor3 = Color3.new(1, 1, 1), TextScaled = true, ZIndex = 60 }, loading)
+new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 235, 150), Color3.fromRGB(255, 120, 40)) }, title)
+new("UIStroke", { Color = Color3.fromRGB(60, 10, 10), Thickness = 4 }, title)
+new("UISizeConstraint", { MaxSize = Vector2.new(900, 130) }, title)
+local subtitle = new("TextLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.36, 80), Size = UDim2.fromOffset(600, 34), BackgroundTransparency = 1,
+	Text = "Hunt.  Explore.  Survive the night.", Font = DISPLAY, TextColor3 = Color3.fromRGB(230, 210, 255), TextSize = 28, ZIndex = 60 }, loading)
+
+local barBack = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.62), Size = UDim2.fromOffset(440, 22), BackgroundColor3 = Color3.fromRGB(20, 10, 30), ZIndex = 60 }, loading)
+round(barBack, 11)
+stroke(barBack, Color3.fromRGB(255, 180, 90), 2)
+local barFill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 61 }, barBack)
+round(barFill, 11)
+new("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(255, 220, 90), Color3.fromRGB(255, 90, 40)) }, barFill)
+local loadText = new("TextLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.62, 34), Size = UDim2.fromOffset(600, 26), BackgroundTransparency = 1, Text = "Getting ready...",
+	Font = BODY, TextColor3 = Color3.fromRGB(220, 210, 240), TextSize = 20, ZIndex = 60 }, loading)
+local tipText = new("TextLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -40), Size = UDim2.new(0.8, 0, 0, 30), BackgroundTransparency = 1, Text = "",
+	Font = DISPLAY, TextColor3 = Color3.fromRGB(255, 230, 180), TextSize = 22, TextWrapped = true, ZIndex = 60 }, loading)
+
+local TIPS = {
+	"Tip: hold Shift (or press the left stick) to SPRINT.",
+	"Tip: leaves shaking? A Tree Jumper is about to leap out!",
+	"Tip: werewolves, ghosts and pumpkin heads only come out at night.",
+	"Tip: treasure chests are hidden all over the island. Golden ones glow.",
+	"Tip: keep clicking to chain a combo. The last hit is the biggest.",
+	"Tip: every boss drops a bone. Collect all 10 to open the Dragon Gate.",
+	"Tip: the farther from camp you go, the stronger the monsters get.",
+	"Tip: monsters can't come into camp. Run back if you need to!",
+}
+
+local loadingDone = false
 task.spawn(function()
-	while true do
-		loadText.Text = ReplicatedStorage:GetAttribute("LoadStatus") or "Getting ready..."
+	local tip = 1
+	local lastTip = 0
+	local shown = 0
+	while not loadingDone do
+		local status = ReplicatedStorage:GetAttribute("LoadStatus") or "Getting ready..."
+		loadText.Text = status
+		local pct = tonumber(string.match(status, "(%d+)%%"))
+		local target = 0.05
+		if pct then
+			target = 0.05 + pct / 100 * 0.7
+		elseif string.find(status, "camp") then
+			target = 0.8
+		elseif string.find(status, "lairs") then
+			target = 0.85
+		elseif string.find(status, "trees") then
+			target = 0.9
+		elseif string.find(status, "treasure") then
+			target = 0.95
+		elseif string.find(status, "Ready") then
+			target = 1
+		end
+		shown = shown + (target - shown) * 0.2
+		barFill.Size = UDim2.fromScale(math.clamp(shown, 0, 1), 1)
+		if os.clock() - lastTip > 3.5 then
+			lastTip = os.clock()
+			tipText.Text = TIPS[tip]
+			tip = tip % #TIPS + 1
+		end
 		if ReplicatedStorage:GetAttribute("Ready") and player.Character and data then
-			TweenService:Create(loading, TweenInfo.new(0.8), { BackgroundTransparency = 1 }):Play()
-			for _, d in ipairs(loading:GetChildren()) do
-				if d:IsA("TextLabel") then
-					TweenService:Create(d, TweenInfo.new(0.8), { TextTransparency = 1 }):Play()
+			barFill.Size = UDim2.fromScale(1, 1)
+			task.wait(0.4)
+			loadingDone = true
+			TweenService:Create(title, TweenInfo.new(0.8, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Size = UDim2.fromScale(1.2, 0.22), TextTransparency = 1 }):Play()
+			for _, d in ipairs(loading:GetDescendants()) do
+				if d:IsA("TextLabel") and d ~= title then
+					TweenService:Create(d, TweenInfo.new(0.6), { TextTransparency = 1 }):Play()
+				elseif d:IsA("Frame") then
+					TweenService:Create(d, TweenInfo.new(0.9), { BackgroundTransparency = 1 }):Play()
+				elseif d:IsA("UIStroke") then
+					TweenService:Create(d, TweenInfo.new(0.6), { Transparency = 1 }):Play()
 				end
 			end
-			task.wait(0.9)
+			TweenService:Create(loading, TweenInfo.new(0.9), { BackgroundTransparency = 1 }):Play()
+			task.wait(1)
 			loading.Visible = false
 			break
 		end
-		task.wait(0.2)
+		task.wait(0.05)
 	end
+end)
+
+-- animate the embers and title while loading
+RunService.RenderStepped:Connect(function(dt)
+	if not loading.Visible then
+		return
+	end
+	local t = os.clock()
+	for _, e in ipairs(embers) do
+		e.y = e.y - e.speed * dt
+		if e.y < -0.05 then
+			e.y = 1.05
+			e.x = math.random()
+		end
+		e.f.Position = UDim2.fromScale(e.x + math.sin(t * 1.3 + e.wob) * 0.01, e.y)
+		e.f.BackgroundTransparency = 0.2 + (1 - e.y) * 0.7
+	end
+	title.Rotation = math.sin(t * 1.2) * 1.5
+	subtitle.TextTransparency = 0.15 + math.sin(t * 2) * 0.15
 end)
 
 ---------------------------------------------------------------------------
 -- HUD
 ---------------------------------------------------------------------------
-local stats = new("Frame", { Size = UDim2.fromOffset(210, 116), Position = UDim2.fromOffset(12, 60), BackgroundColor3 = C.panel, BackgroundTransparency = 0.15 }, gui)
+local stats = new("Frame", { Size = UDim2.fromOffset(220, 142), Position = UDim2.fromOffset(12, 60), BackgroundColor3 = C.panel, BackgroundTransparency = 0.15 }, gui)
 round(stats, 12)
 stroke(stats)
 new("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingTop = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }, stats)
@@ -114,24 +242,37 @@ local function statLine(color)
 end
 local goldLabel = statLine(C.gold)
 local boneLabel = statLine(Color3.fromRGB(240, 230, 210))
+local chestLabel = statLine(Color3.fromRGB(255, 190, 120))
 local zoneLabel = statLine(Color3.fromRGB(255, 150, 130))
 local timeLabel = statLine(Color3.fromRGB(180, 200, 255))
 
 -- health bar
-local hpBack = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -62), Size = UDim2.fromOffset(320, 26), BackgroundColor3 = Color3.fromRGB(40, 20, 30) }, gui)
+local hpBack = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -70), Size = UDim2.fromOffset(320, 26), BackgroundColor3 = Color3.fromRGB(40, 20, 30) }, gui)
 round(hpBack, 13)
 stroke(hpBack, Color3.fromRGB(20, 10, 20), 2)
 local hpFill = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(80, 210, 100) }, hpBack)
 round(hpFill, 13)
 local hpText = new("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Font = DISPLAY, TextSize = 18, TextColor3 = Color3.new(1, 1, 1), TextStrokeTransparency = 0.4, Text = "" }, hpBack)
 
-local hint = new("TextLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -30), Size = UDim2.fromOffset(600, 24), BackgroundTransparency = 1, Font = BODY, TextSize = 16,
+-- stamina bar (for sprinting)
+local stBack = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -58), Size = UDim2.fromOffset(240, 8), BackgroundColor3 = Color3.fromRGB(30, 30, 40), BackgroundTransparency = 0.2 }, gui)
+round(stBack, 4)
+local stFill = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(90, 200, 255) }, stBack)
+round(stFill, 4)
+
+local hint = new("TextLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -30), Size = UDim2.fromOffset(700, 24), BackgroundTransparency = 1, Font = BODY, TextSize = 16,
 	TextColor3 = C.text, TextStrokeTransparency = 0.5, Text = "" }, gui)
 
 local peaceBtn = new("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 60), Size = UDim2.fromOffset(170, 40), BackgroundColor3 = C.panel2, Font = DISPLAY, TextSize = 18,
 	TextColor3 = C.text, Text = "Peaceful: OFF" }, gui)
 round(peaceBtn, 10)
 stroke(peaceBtn)
+
+-- sprint button for touch screens
+local runBtn = new("TextButton", { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -130, 1, -150), Size = UDim2.fromOffset(84, 84), BackgroundColor3 = Color3.fromRGB(40, 110, 170),
+	BackgroundTransparency = 0.2, Font = DISPLAY, TextSize = 22, TextColor3 = Color3.new(1, 1, 1), Text = "RUN", Visible = false }, gui)
+round(runBtn, 42)
+stroke(runBtn, Color3.new(1, 1, 1), 2)
 
 -- red flash when hurt
 local hurtFlash = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(255, 0, 0), BackgroundTransparency = 1, ZIndex = 0 }, gui)
@@ -171,6 +312,38 @@ local function toast(text, color)
 	end
 end
 
+-- big banner in the middle of the screen (night falls, new place found)
+local function banner(big, small, color)
+	local f = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.3), Size = UDim2.fromOffset(700, 110), BackgroundTransparency = 1, ZIndex = 20 }, gui)
+	local t1 = new("TextLabel", { Size = UDim2.new(1, 0, 0, 64), BackgroundTransparency = 1, Font = DISPLAY, TextSize = 56, TextColor3 = color, Text = big, TextTransparency = 1, ZIndex = 21 }, f)
+	local s1 = new("UIStroke", { Color = Color3.fromRGB(20, 10, 30), Thickness = 3, Transparency = 1 }, t1)
+	local t2 = new("TextLabel", { Position = UDim2.fromOffset(0, 66), Size = UDim2.new(1, 0, 0, 30), BackgroundTransparency = 1, Font = DISPLAY, TextSize = 24, TextColor3 = C.text, Text = small,
+		TextTransparency = 1, TextStrokeTransparency = 1, ZIndex = 21 }, f)
+	local inInfo = TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	TweenService:Create(t1, inInfo, { TextTransparency = 0, TextSize = 64 }):Play()
+	TweenService:Create(s1, inInfo, { Transparency = 0 }):Play()
+	TweenService:Create(t2, inInfo, { TextTransparency = 0, TextStrokeTransparency = 0.4 }):Play()
+	task.delay(3.2, function()
+		local out = TweenInfo.new(0.8)
+		TweenService:Create(t1, out, { TextTransparency = 1 }):Play()
+		TweenService:Create(s1, out, { Transparency = 1 }):Play()
+		TweenService:Create(t2, out, { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+		task.wait(0.9)
+		f:Destroy()
+	end)
+end
+
+ReplicatedStorage:GetAttributeChangedSignal("Night"):Connect(function()
+	if not loadingDone then
+		return
+	end
+	if ReplicatedStorage:GetAttribute("Night") then
+		banner("NIGHT FALLS", "Werewolves, ghosts and pumpkin heads are out. Stay sharp!", Color3.fromRGB(170, 160, 255))
+	else
+		banner("SUNRISE", "The night monsters run away.", Color3.fromRGB(255, 220, 120))
+	end
+end)
+
 ---------------------------------------------------------------------------
 -- Input type hints
 ---------------------------------------------------------------------------
@@ -181,11 +354,12 @@ end
 
 local function updateHint()
 	if usingGamepad() then
-		hint.Text = "RT: attack (hold for combos)   X: open shop   Y: Peaceful"
+		hint.Text = "RT: attack   Left stick click: sprint   X: shop / open chest   Y: Peaceful"
 	elseif UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
-		hint.Text = "Tap to attack   Walk up to a shop and tap the button"
+		hint.Text = "Tap to attack   RUN to sprint   Tap the buttons on shops and chests"
+		runBtn.Visible = true
 	else
-		hint.Text = "Click to attack (hold for combos)   E: open shop   P: Peaceful"
+		hint.Text = "Click: attack   Shift: sprint   E: shop / open chest   P: Peaceful"
 	end
 end
 UserInputService.LastInputTypeChanged:Connect(updateHint)
@@ -209,7 +383,8 @@ local function updateAltar()
 		return
 	end
 	local map = workspace:FindFirstChild("Map")
-	local altar = map and map:FindFirstChild("Camp") and map.Camp:FindFirstChild("BoneAltar")
+	local camp = map and map:FindFirstChild("Camp")
+	local altar = camp and camp:FindFirstChild("BoneAltar")
 	if not altar then
 		return
 	end
@@ -229,6 +404,7 @@ local function updateHUD()
 	end
 	goldLabel.Text = "Gold: " .. commas(data.gold)
 	boneLabel.Text = "Bones: " .. (data.boneCount or 0) .. " / " .. #Config.Bosses
+	chestLabel.Text = "Chests found: " .. commas(data.chests or 0)
 	peaceBtn.Text = data.peaceful and "Peaceful: ON" or "Peaceful: OFF"
 	peaceBtn.BackgroundColor3 = data.peaceful and Color3.fromRGB(40, 120, 90) or C.panel2
 end
@@ -414,7 +590,7 @@ end
 
 local function openShop(kind)
 	shopKind = kind
-	shopMsg.Text = kind == "morphs" and "Morphs are bought with Robux and are yours forever." or "Beat monsters to earn gold."
+	shopMsg.Text = kind == "morphs" and "Morphs are bought with Robux and are yours forever." or "Beat monsters and find treasure to earn gold."
 	shopMsg.TextColor3 = C.text
 	shop.Visible = true
 	list.CanvasPosition = Vector2.new()
@@ -445,23 +621,25 @@ end)
 
 -- floating numbers ("23", "+15 gold")
 local popFolder = new("Folder", { Name = "Popups" }, workspace)
-Remotes.Popup.OnClientEvent:Connect(function(pos, text, color)
-	if typeof(pos) ~= "Vector3" then
-		return
-	end
+local function popup(pos, text, color, size)
 	local anchor = new("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.new(0.2, 0.2, 0.2), CFrame = CFrame.new(pos) }, popFolder)
-	local bb = new("BillboardGui", { Size = UDim2.fromOffset(160, 40), AlwaysOnTop = true, LightInfluence = 0, Adornee = anchor, StudsOffset = Vector3.new(math.random(-10, 10) / 10, 0, 0) }, anchor)
+	local bb = new("BillboardGui", { Size = size or UDim2.fromOffset(160, 40), AlwaysOnTop = true, LightInfluence = 0, Adornee = anchor, StudsOffset = Vector3.new(math.random(-10, 10) / 10, 0, 0) }, anchor)
 	local label = new("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Font = DISPLAY, TextScaled = true, TextColor3 = color or Color3.new(1, 1, 1),
 		TextStrokeTransparency = 0.2, Text = tostring(text) }, bb)
 	TweenService:Create(bb, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { StudsOffset = bb.StudsOffset + Vector3.new(0, 3, 0) }):Play()
 	TweenService:Create(label, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
-	task.delay(1, function()
-		anchor:Destroy()
-	end)
+	Debris:AddItem(anchor, 1)
+end
+
+Remotes.Popup.OnClientEvent:Connect(function(pos, text, color)
+	if typeof(pos) == "Vector3" then
+		popup(pos, text, color)
+	end
 end)
 
 ---------------------------------------------------------------------------
--- SWING ANIMATIONS (smooth arm and body movement on top of Roblox's own)
+-- BODY POSES: weapon swings and the sprint "ninja run", layered on top of
+-- Roblox's own walk animation by turning the shoulder and waist joints.
 -- Keyframes: { time 0-1, arm pitch, arm yaw, arm roll, body twist } in degrees
 ---------------------------------------------------------------------------
 local ANIMS = {
@@ -474,10 +652,6 @@ local ANIMS = {
 	cast = { { 0, 0, 0, 0, 0 }, { 0.3, 45, 0, 0, 0 }, { 0.55, -12, 0, 0, 0 }, { 1, 0, 0, 0, 0 } },
 	cast3 = { { 0, 0, 0, 0, 0 }, { 0.2, 45, -30, 0, -15 }, { 0.4, -10, 0, 0, 0 }, { 0.6, 45, 30, 0, 15 }, { 0.8, -10, 0, 0, 0 }, { 1, 0, 0, 0, 0 } },
 }
-
-local function ease(t)
-	return t * t * (3 - 2 * t)
-end
 
 local function sample(keys, a)
 	for i = 1, #keys - 1 do
@@ -492,65 +666,111 @@ local function sample(keys, a)
 end
 
 local function jointsOf(char)
-	local shoulder, waist
+	local rs, ls, waist
 	local rua = char:FindFirstChild("RightUpperArm")
 	if rua then
-		shoulder = rua:FindFirstChild("RightShoulder")
+		rs = rua:FindFirstChild("RightShoulder")
+		local lua_ = char:FindFirstChild("LeftUpperArm")
+		ls = lua_ and lua_:FindFirstChild("LeftShoulder")
 		local ut = char:FindFirstChild("UpperTorso")
 		waist = ut and ut:FindFirstChild("Waist")
 	else
 		local torso = char:FindFirstChild("Torso")
-		shoulder = torso and torso:FindFirstChild("Right Shoulder")
+		rs = torso and torso:FindFirstChild("Right Shoulder")
+		ls = torso and torso:FindFirstChild("Left Shoulder")
 		local hrp = char:FindFirstChild("HumanoidRootPart")
 		waist = hrp and hrp:FindFirstChild("RootJoint")
 	end
-	return shoulder, waist
+	return rs, ls, waist
 end
 
-local swings = {} -- [character] = { anim, start, dur, shoulder, waist, s0, w0 }
+local posed = {} -- [character] = { rs, ls, waist, rs0, ls0, w0, sprint = 0..1 }
+local swings = {} -- [character] = { anim, start, dur }
+local localSprinting = false
 
 local function playSwing(char, anim, dur)
-	if not (char and ANIMS[anim]) then
-		return
+	if char and ANIMS[anim] then
+		swings[char] = { anim = anim, start = os.clock(), dur = dur }
 	end
-	local old = swings[char]
-	local shoulder, waist
-	local s0, w0
-	if old then
-		-- keep the resting positions from the swing already playing
-		shoulder, waist, s0, w0 = old.shoulder, old.waist, old.s0, old.w0
-	else
-		shoulder, waist = jointsOf(char)
-		s0 = shoulder and shoulder.C0
-		w0 = waist and waist.C0
-	end
-	swings[char] = { anim = anim, start = os.clock(), dur = dur, shoulder = shoulder, waist = waist, s0 = s0, w0 = w0 }
 end
 
 local function rotateAt(c0, rot)
 	return CFrame.new(c0.Position) * rot * c0.Rotation
 end
 
-local function stepSwings()
+local function stepPoses(dt)
 	local t = os.clock()
-	for char, s in pairs(swings) do
-		local a = (t - s.start) / s.dur
-		if a >= 1 or not char.Parent then
-			if s.shoulder and s.shoulder.Parent then
-				s.shoulder.C0 = s.s0
+	for _, pl in ipairs(Players:GetPlayers()) do
+		local char = pl.Character
+		if char then
+			local sprintOn
+			if pl == player then
+				sprintOn = localSprinting
+			else
+				sprintOn = char:GetAttribute("Sprinting") == true
 			end
-			if s.waist and s.waist.Parent then
-				s.waist.C0 = s.w0
+			local hum = char:FindFirstChildOfClass("Humanoid")
+			local root = char:FindFirstChild("HumanoidRootPart")
+			local moving = root and Vector3.new(root.AssemblyLinearVelocity.X, 0, root.AssemblyLinearVelocity.Z).Magnitude > 4
+			local onGround = hum and hum:GetState() ~= Enum.HumanoidStateType.Freefall and hum:GetState() ~= Enum.HumanoidStateType.Jumping
+			local wantSprint = sprintOn and moving
+			local sw = swings[char]
+			local p = posed[char]
+			if (wantSprint or sw) and not p then
+				local rs, ls, waist = jointsOf(char)
+				p = { rs = rs, ls = ls, waist = waist, rs0 = rs and rs.C0, ls0 = ls and ls.C0, w0 = waist and waist.C0, sprint = 0 }
+				posed[char] = p
 			end
+			if p then
+				p.sprint = math.clamp(p.sprint + (wantSprint and dt * 5 or -dt * 5), 0, 1)
+				local k = ease(p.sprint)
+				-- swing
+				local pitch, yaw, roll, twist = 0, 0, 0, 0
+				if sw then
+					local a = (t - sw.start) / sw.dur
+					if a >= 1 then
+						swings[char] = nil
+						sw = nil
+					else
+						pitch, yaw, roll, twist = sample(ANIMS[sw.anim], a)
+					end
+				end
+				-- ninja run: arms swept back, body leaning forward, a little bob
+				local bob = onGround and math.sin(t * 16) * 3 * k or 0
+				local backArm = -75 * k
+				local lean = math.rad(-18 * k + bob)
+				if p.rs and p.rs.Parent then
+					if sw then
+						p.rs.C0 = rotateAt(p.rs0, CFrame.Angles(0, math.rad(yaw), 0) * CFrame.Angles(math.rad(pitch), 0, math.rad(roll)))
+					else
+						p.rs.C0 = rotateAt(p.rs0, CFrame.Angles(math.rad(backArm), 0, math.rad(12 * k)))
+					end
+				end
+				if p.ls and p.ls.Parent then
+					p.ls.C0 = rotateAt(p.ls0, CFrame.Angles(math.rad(backArm), 0, math.rad(-12 * k)))
+				end
+				if p.waist and p.waist.Parent then
+					p.waist.C0 = rotateAt(p.w0, CFrame.Angles(lean, 0, 0) * CFrame.Angles(0, math.rad(twist), 0))
+				end
+				if not sw and p.sprint <= 0 then
+					if p.rs and p.rs.Parent then
+						p.rs.C0 = p.rs0
+					end
+					if p.ls and p.ls.Parent then
+						p.ls.C0 = p.ls0
+					end
+					if p.waist and p.waist.Parent then
+						p.waist.C0 = p.w0
+					end
+					posed[char] = nil
+				end
+			end
+		end
+	end
+	for char in pairs(posed) do
+		if not char.Parent then
+			posed[char] = nil
 			swings[char] = nil
-		else
-			local pitch, yaw, roll, twist = sample(ANIMS[s.anim], a)
-			if s.shoulder and s.shoulder.Parent then
-				s.shoulder.C0 = rotateAt(s.s0, CFrame.Angles(0, math.rad(yaw), 0) * CFrame.Angles(math.rad(pitch), 0, math.rad(roll)))
-			end
-			if s.waist and s.waist.Parent then
-				s.waist.C0 = rotateAt(s.w0, CFrame.Angles(0, math.rad(twist), 0))
-			end
 		end
 	end
 end
@@ -560,6 +780,84 @@ Remotes.Swing.OnClientEvent:Connect(function(who, anim, dur)
 	if who ~= player and typeof(who) == "Instance" and who.Character and type(dur) == "number" then
 		playSwing(who.Character, anim, math.clamp(dur, 0.1, 2))
 	end
+end)
+
+---------------------------------------------------------------------------
+-- SPRINTING: hold Shift, click the left stick, or press RUN
+---------------------------------------------------------------------------
+local SPRINT_MULT = 1.55
+local stamina = 100
+local sprintHeld = false -- Shift held
+local sprintToggle = false -- controller / touch toggle
+local tired = false
+local lastSprintSent = false
+local camera = workspace.CurrentCamera
+local baseFov = 70
+local dust
+
+local function makeDust(root)
+	if dust and dust.Parent == root then
+		return dust
+	end
+	dust = new("ParticleEmitter", {
+		Name = "SprintDust",
+		Color = ColorSequence.new(Color3.fromRGB(200, 185, 160)),
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 2.2) }),
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 1) }),
+		Lifetime = NumberRange.new(0.4, 0.7),
+		Speed = NumberRange.new(2, 5),
+		SpreadAngle = Vector2.new(40, 40),
+		Acceleration = Vector3.new(0, 3, 0),
+		EmissionDirection = Enum.NormalId.Back,
+		Rate = 0,
+		LightInfluence = 1,
+	}, root)
+	return dust
+end
+
+local function stepSprint(dt)
+	local char = player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if not (hum and root and hum.Health > 0) then
+		localSprinting = false
+		return
+	end
+	local moving = hum.MoveDirection.Magnitude > 0.1
+	local want = (sprintHeld or sprintToggle) and moving and not tired
+	if want then
+		stamina = math.max(0, stamina - 16 * dt)
+		if stamina <= 0 then
+			tired = true
+			sprintToggle = false
+		end
+	else
+		stamina = math.min(100, stamina + 22 * dt)
+		if tired and stamina > 30 then
+			tired = false
+		end
+	end
+	localSprinting = want
+	local base = char:GetAttribute("BaseSpeed") or 16
+	hum.WalkSpeed = want and base * SPRINT_MULT or base
+	if want ~= lastSprintSent then
+		lastSprintSent = want
+		Remotes.Sprint:FireServer(want)
+	end
+	-- camera widens when sprinting
+	camera.FieldOfView = camera.FieldOfView + ((want and baseFov + 12 or baseFov) - camera.FieldOfView) * math.min(1, dt * 6)
+	-- dust kicks up behind you
+	local d = makeDust(root)
+	d.Rate = (want and hum.FloorMaterial ~= Enum.Material.Air) and 40 or 0
+	-- stamina bar
+	stFill.Size = UDim2.fromScale(stamina / 100, 1)
+	stFill.BackgroundColor3 = tired and Color3.fromRGB(230, 110, 80) or Color3.fromRGB(90, 200, 255)
+	stBack.Visible = stamina < 99.5
+	runBtn.BackgroundColor3 = sprintToggle and Color3.fromRGB(240, 150, 40) or Color3.fromRGB(40, 110, 170)
+end
+
+runBtn.Activated:Connect(function()
+	sprintToggle = not sprintToggle
 end)
 
 ---------------------------------------------------------------------------
@@ -628,7 +926,7 @@ local function attack()
 		if target then
 			aim = (target.Position - from).Unit
 		elseif usingGamepad() or UserInputService.TouchEnabled then
-			aim = workspace.CurrentCamera.CFrame.LookVector
+			aim = camera.CFrame.LookVector
 		else
 			aim = (player:GetMouse().Hit.Position - from).Unit
 		end
@@ -661,6 +959,9 @@ end
 local function onCharacter(char)
 	holding = false
 	combo = 0
+	stamina = 100
+	tired = false
+	sprintToggle = false
 	char.ChildAdded:Connect(hookTool)
 	for _, c in ipairs(char:GetChildren()) do
 		hookTool(c)
@@ -692,16 +993,29 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		end
 		return
 	end
+	if input.KeyCode == Enum.KeyCode.LeftShift or input.KeyCode == Enum.KeyCode.RightShift then
+		sprintHeld = true
+		return
+	end
 	if processed then
 		return
 	end
-	if (input.KeyCode == Enum.KeyCode.P or input.KeyCode == Enum.KeyCode.ButtonY) and data then
+	if input.KeyCode == Enum.KeyCode.ButtonL3 then
+		sprintToggle = not sprintToggle
+	elseif (input.KeyCode == Enum.KeyCode.P or input.KeyCode == Enum.KeyCode.ButtonY) and data then
 		Remotes.Peaceful:FireServer(not data.peaceful)
 	end
 end)
 
+UserInputService.InputEnded:Connect(function(input)
+	if input.KeyCode == Enum.KeyCode.LeftShift or input.KeyCode == Enum.KeyCode.RightShift then
+		sprintHeld = false
+	end
+end)
+
 ---------------------------------------------------------------------------
--- MONSTER ANIMATION (legs walk, tails sway, wings flap, attacks lunge)
+-- MONSTER ANIMATION: real running (long strides, pumping arms, leaning in),
+-- tails sway, wings flap, attacks lunge, and a "!" when one spots you
 ---------------------------------------------------------------------------
 local monsterRigs = {} -- [model] = { motors = {name = {motor, c0}}, phase, s }
 
@@ -714,7 +1028,7 @@ local function rigOf(model)
 	if not root then
 		return nil
 	end
-	rig = { motors = {}, phase = math.random() * 6, root = root, kind = model:GetAttribute("Kind") or "biped", s = root.Size.Y / 2 }
+	rig = { motors = {}, phase = math.random() * 6, root = root, kind = model:GetAttribute("Kind") or "biped", s = root.Size.Y / 2, spotted = model:GetAttribute("SpottedT") }
 	for _, m in ipairs(root:GetChildren()) do
 		if m:IsA("Motor6D") then
 			rig.motors[m.Name] = { m, m.C0 }
@@ -731,6 +1045,16 @@ local function pose(rig, name, cf)
 	end
 end
 
+local function alert(root)
+	local g = new("BillboardGui", { Size = UDim2.fromOffset(50, 60), StudsOffsetWorldSpace = Vector3.new(0, root.Size.Y * 0.5 + 4, 0), AlwaysOnTop = true, LightInfluence = 0, Adornee = root }, root)
+	local l = new("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Font = DISPLAY, TextScaled = true, Text = "!", TextColor3 = Color3.fromRGB(255, 60, 50), TextStrokeTransparency = 0 }, g)
+	TweenService:Create(g, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(70, 84) }):Play()
+	task.delay(0.9, function()
+		TweenService:Create(l, TweenInfo.new(0.3), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+	end)
+	Debris:AddItem(g, 1.3)
+end
+
 local function animateMonsters(dt)
 	local f = monstersFolder()
 	if not f then
@@ -738,14 +1062,24 @@ local function animateMonsters(dt)
 	end
 	local serverNow = workspace:GetServerTimeNow()
 	local t = os.clock()
+	local myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	for _, model in ipairs(f:GetChildren()) do
 		local rig = rigOf(model)
 		if rig then
+			local spottedT = model:GetAttribute("SpottedT")
+			if spottedT and spottedT ~= rig.spotted then
+				rig.spotted = spottedT
+				if myRoot and (myRoot.Position - rig.root.Position).Magnitude < 120 and serverNow - spottedT < 1 then
+					alert(rig.root)
+				end
+			end
 			local v = rig.root.AssemblyLinearVelocity
 			local speed = Vector3.new(v.X, 0, v.Z).Magnitude
-			local moving = math.clamp(speed / 8, 0, 1)
-			rig.phase = rig.phase + dt * (3 + speed * 0.35) / math.max(0.6, rig.s * 0.8)
-			local swing = math.sin(rig.phase) * 0.7 * moving
+			local moving = math.clamp(speed / 6, 0, 1)
+			local run = math.clamp((speed - 7) / 10, 0, 1) -- 0 = walking, 1 = full run
+			rig.phase = rig.phase + dt * (2.5 + speed * 0.55) / math.max(0.6, rig.s * 0.7)
+			local stride = (0.55 + 0.55 * run) * moving
+			local swing = math.sin(rig.phase) * stride
 			local atkT = model:GetAttribute("AttackT")
 			local e = atkT and (serverNow - atkT) or 99
 			local raise, lunge = 0, 0
@@ -755,28 +1089,36 @@ local function animateMonsters(dt)
 				raise = 1 - ease((e - 0.4) / 0.35)
 				lunge = math.sin((e - 0.4) / 0.35 * math.pi)
 			end
+			local bounce = math.abs(math.sin(rig.phase)) * (0.08 + 0.2 * run) * rig.s * moving
 			if rig.kind == "blob" then
 				-- slimes bounce along and lunge forward to attack
 				local hop = math.abs(math.sin(rig.phase * 0.8)) * (0.15 + 0.5 * moving) * rig.s
-				pose(rig, "Body", CFrame.new(0, hop + raise * 0.6 * rig.s, -lunge * 1.2 * rig.s) * CFrame.Angles(-lunge * 0.3, 0, math.sin(t * 2 + rig.phase) * 0.08))
+				pose(rig, "Body", CFrame.new(0, hop + raise * 0.6 * rig.s, -lunge * 1.2 * rig.s) * CFrame.Angles(-lunge * 0.3 - run * 0.2, 0, math.sin(t * 2 + rig.phase) * 0.08))
 			elseif rig.kind == "biped" then
+				local lean = -0.3 * run - lunge * 0.25
 				pose(rig, "LegL", CFrame.Angles(swing, 0, 0))
 				pose(rig, "LegR", CFrame.Angles(-swing, 0, 0))
-				local armA = -swing * 0.8
-				pose(rig, "ArmL", CFrame.Angles(-armA + raise * 2.2 - lunge * 1.2, 0, 0))
-				pose(rig, "ArmR", CFrame.Angles(armA + raise * 2.6 - lunge * 1.6, 0, 0))
-				pose(rig, "Body", CFrame.new(0, math.abs(math.sin(rig.phase)) * 0.12 * rig.s * moving, 0) * CFrame.Angles(-lunge * 0.25, 0, 0))
-				pose(rig, "Head", CFrame.Angles(math.sin(t * 1.3) * 0.06 - lunge * 0.2, math.sin(t * 0.7) * 0.15, 0))
+				-- arms pump opposite the legs, bent forward more when running
+				local armA = -swing * (0.8 + 0.4 * run)
+				local armBase = 0.35 * run
+				pose(rig, "ArmL", CFrame.Angles(armBase - armA + raise * 2.2 - lunge * 1.2, 0, 0))
+				pose(rig, "ArmR", CFrame.Angles(armBase + armA + raise * 2.6 - lunge * 1.6, 0, 0))
+				pose(rig, "Body", CFrame.new(0, bounce, -0.25 * run * rig.s) * CFrame.Angles(lean, math.sin(rig.phase) * 0.12 * run, 0))
+				pose(rig, "Head", CFrame.new(0, bounce, -0.45 * run * rig.s) * CFrame.Angles(math.sin(t * 1.3) * 0.06 - lunge * 0.2 + 0.15 * run, math.sin(t * 0.7) * 0.15 * (1 - run), 0))
 			else
+				-- four legs: a gallop when running
 				local flying = model:GetAttribute("Flying")
+				local gallop = run > 0.5
+				local back = gallop and math.sin(rig.phase - 0.9) * stride or -swing
 				pose(rig, "LegFL", CFrame.Angles(swing, 0, 0))
-				pose(rig, "LegBR", CFrame.Angles(swing, 0, 0))
-				pose(rig, "LegFR", CFrame.Angles(-swing, 0, 0))
-				pose(rig, "LegBL", CFrame.Angles(-swing, 0, 0))
+				pose(rig, "LegFR", CFrame.Angles(gallop and math.sin(rig.phase + 0.4) * stride or -swing, 0, 0))
+				pose(rig, "LegBL", CFrame.Angles(back, 0, 0))
+				pose(rig, "LegBR", CFrame.Angles(gallop and math.sin(rig.phase - 0.5) * stride or swing, 0, 0))
 				pose(rig, "LegML", CFrame.Angles(-swing, 0, 0))
 				pose(rig, "LegMR", CFrame.Angles(swing, 0, 0))
-				pose(rig, "Head", CFrame.new(0, 0, -lunge * rig.s * 0.5) * CFrame.Angles(raise * 0.35 - lunge * 0.4 + math.sin(t * 1.5) * 0.05, math.sin(t * 0.8) * 0.12, 0))
-				pose(rig, "Tail", CFrame.Angles(-lunge * 0.8, math.sin(t * 2.5 + rig.phase) * 0.3, 0))
+				pose(rig, "Body", CFrame.new(0, bounce, 0) * CFrame.Angles(math.sin(rig.phase) * 0.08 * run, 0, 0))
+				pose(rig, "Head", CFrame.new(0, bounce, -lunge * rig.s * 0.5) * CFrame.Angles(raise * 0.35 - lunge * 0.4 + math.sin(t * 1.5) * 0.05 - 0.1 * run, math.sin(t * 0.8) * 0.12 * (1 - run), 0))
+				pose(rig, "Tail", CFrame.Angles(-lunge * 0.8 + 0.2 * run, math.sin(t * 2.5 + rig.phase) * (0.3 + 0.2 * run), 0))
 				pose(rig, "ArmL", CFrame.Angles(0, raise * 0.5 - lunge * 0.6, 0))
 				pose(rig, "ArmR", CFrame.Angles(0, -raise * 0.5 + lunge * 0.6, 0))
 				local flap = flying and math.sin(t * 6) * 0.7 or math.sin(t * 1.5) * 0.12 + raise * 0.4
@@ -794,37 +1136,29 @@ local function animateMonsters(dt)
 end
 
 ---------------------------------------------------------------------------
--- Guide marker to the next boss, and the boss health bar
+-- DISCOVERY: find the boss lairs yourself (no arrows!)
 ---------------------------------------------------------------------------
-local guidePart = new("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.new(1, 1, 1) }, workspace)
-local guide = new("BillboardGui", { Size = UDim2.fromOffset(240, 56), AlwaysOnTop = true, LightInfluence = 0, Adornee = guidePart, Enabled = false }, guidePart)
-local guideText = new("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Font = DISPLAY, TextScaled = true, TextColor3 = Color3.fromRGB(255, 220, 120),
-	TextStrokeTransparency = 0.2, Text = "" }, guide)
+local discovered = {}
 
-local function nextBoss()
-	if not data then
-		return nil
+local function lairName(i)
+	if i == 11 then
+		return "THE ETERNAL VOLCANO", "Home of the Eternal Dragon"
 	end
-	local have = ownedSet(data.bones)
-	for i, b in ipairs(Config.Bosses) do
-		if not have[i] then
-			return i, b
-		end
-	end
-	return 11, Config.Dragon
+	local b = Config.Bosses[i]
+	return string.upper(b.name) .. "'S LAIR", "Boss " .. i .. " of 10. Beat it for its bone!"
 end
 
-local function updateGuide(root)
-	local i, b = nextBoss()
-	local pos = i and ReplicatedStorage:GetAttribute("Lair" .. i)
-	if not (pos and root) then
-		guide.Enabled = false
-		return
+local function checkDiscovery(root)
+	for i = 1, #Config.Bosses + 1 do
+		if not discovered[i] then
+			local pos = ReplicatedStorage:GetAttribute("Lair" .. i)
+			if typeof(pos) == "Vector3" and (Vector3.new(pos.X, 0, pos.Z) - Vector3.new(root.Position.X, 0, root.Position.Z)).Magnitude < 85 then
+				discovered[i] = true
+				local big, small = lairName(i)
+				banner("DISCOVERED", big .. "  -  " .. small, Color3.fromRGB(255, 200, 100))
+			end
+		end
 	end
-	guidePart.CFrame = CFrame.new(pos + Vector3.new(0, 25, 0))
-	local dist = (root.Position - pos).Magnitude
-	guide.Enabled = dist > 70
-	guideText.Text = (i == 11 and "THE ETERNAL DRAGON" or ("NEXT BOSS: " .. b.name)) .. "\n" .. math.floor(dist) .. " studs"
 end
 
 local function updateBossBar(root)
@@ -861,7 +1195,8 @@ end
 ---------------------------------------------------------------------------
 local slow = 0
 RunService.RenderStepped:Connect(function(dt)
-	stepSwings()
+	stepSprint(dt)
+	stepPoses(dt)
 	animateMonsters(dt)
 	if holding and os.clock() >= busyUntil then
 		attack()
@@ -889,6 +1224,9 @@ RunService.RenderStepped:Connect(function(dt)
 			zoneLabel.Text = "Danger level " .. Config.levelAt(root.Position)
 			zoneLabel.TextColor3 = Color3.fromRGB(255, 150, 130)
 		end
+		if loadingDone then
+			checkDiscovery(root)
+		end
 	end
 	local clock = ReplicatedStorage:GetAttribute("Clock") or 12
 	local h = math.floor(clock)
@@ -898,7 +1236,6 @@ RunService.RenderStepped:Connect(function(dt)
 		h12 = 12
 	end
 	timeLabel.Text = (ReplicatedStorage:GetAttribute("Night") and "Night  " or "Day  ") .. h12 .. ":" .. string.format("%02d", math.floor((clock - h) * 60)) .. " " .. ampm
-	updateGuide(root)
 	updateBossBar(root)
 	if shop.Visible and root then
 		-- close the shop if you walk away from camp

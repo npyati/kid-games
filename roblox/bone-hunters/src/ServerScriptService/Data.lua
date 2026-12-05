@@ -36,6 +36,7 @@ local function fresh()
 		dragon = 0,
 		peaceful = false,
 		kills = 0,
+		chests = 0,
 	}
 end
 
@@ -94,6 +95,7 @@ local function clean(raw)
 	d.dragon = num(raw.dragon, 0, 1e6, 0)
 	d.peaceful = raw.peaceful == true
 	d.kills = num(raw.kills, 0, 1e9, 0)
+	d.chests = num(raw.chests, 0, 1e9, 0)
 	return d
 end
 
@@ -109,6 +111,7 @@ local function serialize(d)
 		dragon = d.dragon,
 		peaceful = d.peaceful,
 		kills = d.kills,
+		chests = d.chests,
 	}
 end
 

@@ -328,9 +328,27 @@ local function mobStep(st, t)
 	end
 	local target, dist, troot = nearestTarget(pos, range, st.minionOf ~= nil)
 	if target then
+		if not st.spotted then
+			-- the client shows a "!" over its head
+			st.spotted = true
+			st.model:SetAttribute("SpottedT", workspace:GetServerTimeNow())
+			st.nextPounce = t + 1
+		end
 		if dist > st.reach then
-			st.hum:MoveTo(troot.Position)
+			-- run to where the player is heading, not where they were
+			local v = troot.AssemblyLinearVelocity
+			local lead = math.clamp(dist / 40, 0, 0.6)
+			local goal = troot.Position + Vector3.new(v.X, 0, v.Z) * lead
+			-- now and then a quick pounce dash when close
+			if dist < 24 and dist > st.reach + 3 and t >= (st.nextPounce or 0) then
+				st.nextPounce = t + 4 + math.random() * 3
+				st.pounceUntil = t + 0.9
+			end
+			local pouncing = st.pounceUntil and t < st.pounceUntil
+			st.hum.WalkSpeed = pouncing and st.def.speed * 1.6 or st.def.speed
+			st.hum:MoveTo(goal)
 		elseif t >= st.nextAttack then
+			st.hum.WalkSpeed = st.def.speed
 			st.nextAttack = t + st.def.cooldown
 			st.hum:MoveTo(pos)
 			st.root.CFrame = CFrame.lookAt(pos, Vector3.new(troot.Position.X, pos.Y, troot.Position.Z))
@@ -345,7 +363,16 @@ local function mobStep(st, t)
 				end
 			end)
 		end
-	elseif t >= st.nextWander then
+	else
+		if st.spotted then
+			st.spotted = false
+			st.pounceUntil = nil
+			st.hum.WalkSpeed = st.def.speed * 0.5 -- stroll when nobody's around
+		end
+		if t < st.nextWander then
+			return
+		end
+		st.hum.WalkSpeed = st.def.speed * 0.5
 		st.nextWander = t + math.random(3, 7)
 		local a = math.random() * math.pi * 2
 		local goal = st.home + Vector3.new(math.cos(a) * 20, 0, math.sin(a) * 20)

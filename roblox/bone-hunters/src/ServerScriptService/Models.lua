@@ -102,7 +102,7 @@ local function biped(name, s, o)
 	local body = mk(model, "Body", Vector3.new(2 * wide, 2, 1) * s, o.body, o.bodyMat)
 	motor(root, body, "Body", CFrame.new())
 	local hs = (o.head or 1.2) * s
-	local head = mk(model, "Head", Vector3.new(hs, hs, hs), o.skin, o.skinMat)
+	local head = mk(model, "Head", Vector3.new(hs, hs, hs), o.skin, o.skinMat, o.round and Enum.PartType.Ball or nil)
 	motor(root, head, "Head", CFrame.new(0, 1 * s + hs / 2, 0))
 	local armLen = (o.arm or 1.9) * s
 	local aw = 0.65 * s * (o.armThick or 1)
@@ -210,7 +210,7 @@ local LOOKS = {}
 
 function LOOKS.goblin(s)
 	s = s or 0.8
-	local model, p = biped("Goblin", s, { skin = rgb(110, 170, 70), body = rgb(120, 85, 50), legs = rgb(90, 65, 40), head = 1.3 })
+	local model, p = biped("Goblin", s, { round = true, skin = rgb(110, 170, 70), body = rgb(120, 85, 50), legs = rgb(90, 65, 40), head = 1.3 })
 	ears(model, p, rgb(100, 160, 60), 0.5)
 	local nose = mk(model, "Nose", Vector3.new(0.25, 0.25, 0.4) * p.hs, rgb(95, 150, 60))
 	weld(p.head, nose, CFrame.new(0, -0.1 * p.hs, -0.6 * p.hs))
@@ -259,7 +259,7 @@ end
 function LOOKS.werewolf(s, fur, eye)
 	s = s or 1.15
 	fur = fur or rgb(110, 100, 95)
-	local model, p = biped("Werewolf", s, { skin = fur, body = fur, legs = fur, limbs = fur, eye = eye or rgb(255, 220, 40), arm = 2.2 })
+	local model, p = biped("Werewolf", s, { round = true, skin = fur, body = fur, legs = fur, limbs = fur, eye = eye or rgb(255, 220, 40), arm = 2.2 })
 	local snout = mk(model, "Snout", Vector3.new(0.5, 0.45, 0.7) * p.hs, fur)
 	weld(p.head, snout, CFrame.new(0, -0.18 * p.hs, -0.75 * p.hs))
 	local nose = mk(model, "Nose", Vector3.new(0.2, 0.15, 0.1) * p.hs, rgb(30, 30, 30))
@@ -426,7 +426,7 @@ end
 function LOOKS.skeleton(s)
 	s = s or 1
 	local bone = rgb(235, 232, 215)
-	local model, p = biped("Skeleton", s, { skin = bone, body = bone, legs = bone, limbs = rgb(225, 222, 205), armThick = 0.6, legThick = 0.6, eye = rgb(255, 60, 60) })
+	local model, p = biped("Skeleton", s, { round = true, skin = bone, body = bone, legs = bone, limbs = rgb(225, 222, 205), armThick = 0.6, legThick = 0.6, eye = rgb(255, 60, 60) })
 	for k = 1, 3 do
 		local rib = mk(model, "Rib", Vector3.new(1.7, 0.14, 0.1) * s, rgb(60, 55, 50))
 		weld(p.body, rib, CFrame.new(0, (0.6 - k * 0.4) * s, -0.52 * s))
@@ -454,7 +454,7 @@ end
 function LOOKS.ghost(s)
 	s = s or 1
 	local pale = rgb(225, 238, 252)
-	local model, p = biped("Ghost", s, { skin = pale, body = pale, legs = pale, limbs = pale, head = 1.4, eye = rgb(40, 40, 80) })
+	local model, p = biped("Ghost", s, { round = true, skin = pale, body = pale, legs = pale, limbs = pale, head = 1.4, eye = rgb(40, 40, 80) })
 	for _, d in ipairs(model:GetDescendants()) do
 		if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" then
 			d.Transparency = (d == p.legL or d == p.legR) and 1 or 0.35
@@ -508,9 +508,9 @@ end
 function LOOKS.yeti(s)
 	s = s or 1.5
 	local fur = rgb(240, 245, 250)
-	local model, p = biped("Yeti", s, { skin = fur, body = fur, legs = fur, limbs = fur, skinMat = MAT.Fabric, bodyMat = MAT.Fabric, wide = 1.3, armThick = 1.4, legThick = 1.2, arm = 2.3, eye = rgb(40, 60, 120) })
-	local face = mk(model, "Face", Vector3.new(0.75, 0.6, 0.05) * p.hs, rgb(120, 170, 220))
-	weld(p.head, face, CFrame.new(0, -0.05 * p.hs, -0.51 * p.hs))
+	local model, p = biped("Yeti", s, { round = true, skin = fur, body = fur, legs = fur, limbs = fur, skinMat = MAT.Fabric, bodyMat = MAT.Fabric, wide = 1.3, armThick = 1.4, legThick = 1.2, arm = 2.3, eye = rgb(40, 60, 120) })
+	local face = ball(model, "Face", 0.7 * p.hs, rgb(120, 170, 220))
+	weld(p.head, face, CFrame.new(0, -0.05 * p.hs, -0.2 * p.hs))
 	for side = -1, 1, 2 do
 		local horn = mk(model, "Horn", Vector3.new(0.15, 0.45, 0.15) * p.hs, rgb(90, 80, 70))
 		weld(p.head, horn, CFrame.new(side * 0.4 * p.hs, 0.62 * p.hs, 0) * CFrame.Angles(0, 0, -side * 0.4))
@@ -521,7 +521,7 @@ end
 function LOOKS.lavaimp(s)
 	s = s or 0.8
 	local red = rgb(190, 45, 30)
-	local model, p = biped("Lava Imp", s, { skin = rgb(200, 50, 30), body = red, legs = red, limbs = red, head = 1.3, eye = rgb(255, 230, 60) })
+	local model, p = biped("Lava Imp", s, { round = true, skin = rgb(200, 50, 30), body = red, legs = red, limbs = red, head = 1.3, eye = rgb(255, 230, 60) })
 	for side = -1, 1, 2 do
 		local horn = mk(model, "Horn", Vector3.new(0.15, 0.5, 0.15) * p.hs, rgb(30, 20, 20))
 		weld(p.head, horn, CFrame.new(side * 0.35 * p.hs, 0.65 * p.hs, 0) * CFrame.Angles(0, 0, -side * 0.35))
@@ -536,7 +536,7 @@ end
 
 function LOOKS.pumpkin(s)
 	s = s or 1
-	local model, p = biped("Pumpkin Head", s, { skin = rgb(240, 130, 30), body = rgb(60, 45, 70), legs = rgb(60, 45, 70), limbs = rgb(70, 110, 50), head = 1.5, eye = rgb(255, 230, 80) })
+	local model, p = biped("Pumpkin Head", s, { round = true, skin = rgb(240, 130, 30), body = rgb(60, 45, 70), legs = rgb(60, 45, 70), limbs = rgb(70, 110, 50), head = 1.5, eye = rgb(255, 230, 80) })
 	local stem = mk(model, "Stem", Vector3.new(0.15, 0.35, 0.15) * p.hs, rgb(70, 110, 40))
 	weld(p.head, stem, CFrame.new(0, 0.6 * p.hs, 0))
 	local mouth = mk(model, "Mouth", Vector3.new(0.55, 0.12, 0.05) * p.hs, rgb(255, 230, 80), MAT.Neon)
