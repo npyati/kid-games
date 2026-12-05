@@ -6,26 +6,28 @@ Unlike the other games in this repo, this one isn't played in a browser. It's a 
 
 ## What's in it
 
-- **Base camp** (safe: monsters can't come in) with a wooden wall, campfire, tents and three shacks:
+- **Base camp** (safe: monsters can't come in) with a wooden fence all around, one big entrance gate with a BASE CAMP sign and torches, lanterns on the fence, a campfire, tents and three shacks:
   - **WEAPONS**: 50 weapons bought with gold: swords, daggers, axes, hammers, spears, katanas, scythes and magic staffs that shoot. Prices climb steeply (the Dragonslayer Greatsword costs 266,000), and glowing weapons and a few specials cost extra.
   - **ARMOR**: 10 armor sets bought with gold. They add health and show on your character.
-  - **MORPHS**: 14 morphs bought with **Robux** (Goblin, Skeleton, Knight, Werewolf, Ghost, Tree Jumper, Troll, Frost Golem, Shadow Ninja, Mummy, Yeti, Lava Imp, Bog Slime, Pumpkin Head), each with a small bonus like speed, health or jumping. The 15th, the Eternal Dragon morph, is free for beating the Eternal Dragon. Every morph is also a creature you can fight somewhere on the island.
+  - **MORPHS**: 14 morphs bought with **Robux** (Goblin, Skeleton, Skeleton Knight, Werewolf, Ghost, Tree Jumper, Troll, Frost Golem, Dark Ninja, Mummy, Yeti, Lava Imp, Bog Slime, Pumpkin Head), each with a small bonus like speed, health or jumping. The 15th, the Eternal Dragon morph, is free for beating the Eternal Dragon. Every morph is also a creature you can fight somewhere on the island.
   - **Bone Altar**: shows which boss bones you have.
 - **Monsters** get tougher (level 1 to 10) the farther you go from camp, and each kind of land has its own:
 
 | Land | Day | Night |
 |---|---|---|
-| Grassland and forest | Goblins, trolls, Rogue Knights, skeletons | **Werewolves**, ghosts, Pumpkin Heads |
-| Rocky hills and storm peaks | Trolls, Rogue Knights, skeletons | Werewolves, skeletons, ghosts |
-| Dark woods and ruins | Skeletons, Shadow Ninjas | Ghosts, Shadow Ninjas, werewolves |
+| Grassland and forest | Goblins, trolls, Skeleton Knights, skeletons | **Werewolves**, ghosts, Pumpkin Heads |
+| Rocky hills and storm peaks | Trolls, Skeleton Knights, skeletons | Werewolves, skeletons, ghosts |
+| Dark woods and ruins | Skeletons, Dark Ninjas | Ghosts, Dark Ninjas, werewolves |
 | Swamp | Bog Slimes, goblins | Bog Slimes, ghosts, werewolves |
 | Desert | Mummies, skeletons | Mummies, skeletons, werewolves |
 | Snowy mountains | Yetis, Frost Golems | Yetis, Frost Golems, werewolves |
 | Around the volcano | Lava Imps | Lava Imps, werewolves |
 
   - Night monsters (werewolves, ghosts, Pumpkin Heads) vanish at sunrise. Days last 5 minutes and nights a bit over 3. Night is darker and bluer, with stars and a moon, and a big "NIGHT FALLS" banner.
-  - Trolls, Rogue Knights, Frost Golems and Yetis only show up away from camp (level 2 and up).
+  - No monsters show up in the **safe lands** around camp (about 165 studs from the middle). They start appearing past that, and get stronger the farther out you go.
+  - Trolls, Skeleton Knights, Frost Golems and Yetis only show up a bit farther out (level 2 and up).
   - **Tree jumpers**: lizards with sharp teeth that leap out of trees at you. The leaves shake and a red "!" shows just before they jump. They hit hard.
+  - **Real animations**: every monster has elbows, knees, hands and feet. They breathe and look around when idle, bend their knees when they run, and each kind has its own attack: goblins and trolls smash with clubs, Skeleton Knights and Dark Ninjas slash, werewolves, ghosts and mummies swipe with both claws, golems and yetis slam the ground, lizards, bears and the dragon lunge to bite, and the scorpion strikes with its tail. They flinch when you hit them and fall to their knees when beaten.
   - Monsters really chase you: a red "!" pops up when one spots you, they run with long strides and pumping arms (four-legged ones gallop), aim for where you're heading, and sometimes pounce with a quick dash. Sprinting always gets you away.
 - **Sprinting**: hold Shift (left stick click on a controller, RUN button on touch) for a ninja run: arms swept back, body leaning in, dust behind you and the camera widening. A stamina bar under your health shows how long you can keep going.
 - **Exploring**: there are no arrows to follow. Wander the island to find the boss lairs (a "DISCOVERED" banner shows when you find one) and about 55 **treasure chests** hidden everywhere, with more gold the farther out they are. Golden chests glow and sparkle and hold 5 times as much. Every boss lair has one, sealed until you beat that boss. Each player can empty each chest once every 4 minutes, so two players exploring together both get the gold.

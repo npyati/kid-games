@@ -20,7 +20,7 @@ These aren't played in the browser. Each is a Roblox place file you open in Robl
 
 | Game | What it is |
 |---|---|
-| [Bone Hunters](roblox/bone-hunters/) | Survive on a big island from a base camp with WEAPONS (50), ARMOR (10) and MORPHS (15, Robux) shops. Hunt goblins, trolls, mummies, yetis, slimes and more (every morph is also a monster), werewolves and ghosts at night, and tree jumpers that leap out of trees. Explore to find the 10 boss lairs and hidden treasure chests, then use the bosses' bones to open the Dragon Gate and fight the Eternal Dragon. Sprinting ninja run, monsters that really chase you, smooth combo attacks, glowing nights with stars, Peaceful mode, gentle knockouts. |
+| [Bone Hunters](roblox/bone-hunters/) | Survive on a big island from a base camp with WEAPONS (50), ARMOR (10) and MORPHS (15, Robux) shops. Hunt goblins, trolls, mummies, yetis, slimes, Skeleton Knights, Dark Ninjas and more, all with real attack animations (every morph is also a monster), werewolves and ghosts at night, and tree jumpers that leap out of trees. Explore to find the 10 boss lairs and hidden treasure chests, then use the bosses' bones to open the Dragon Gate and fight the Eternal Dragon. Sprinting ninja run, monsters that really chase you, smooth combo attacks, glowing nights with stars, Peaceful mode, gentle knockouts. |
 
 ## How it's organized
 

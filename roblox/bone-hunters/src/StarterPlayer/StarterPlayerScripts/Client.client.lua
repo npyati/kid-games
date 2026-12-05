@@ -1014,10 +1014,53 @@ UserInputService.InputEnded:Connect(function(input)
 end)
 
 ---------------------------------------------------------------------------
--- MONSTER ANIMATION: real running (long strides, pumping arms, leaning in),
--- tails sway, wings flap, attacks lunge, and a "!" when one spots you
+-- MONSTER ANIMATION
+-- Every monster joint is turned each frame from layers that add up:
+-- walking/running (knees bend, arms pump), idle breathing and looking
+-- around, an attack animation for its style, a flinch when hit, and a
+-- fall-down when beaten. Values per joint: { pitch, yaw, roll, up, forward }
+-- (angles in radians, moves in "body sizes").
 ---------------------------------------------------------------------------
-local monsterRigs = {} -- [model] = { motors = {name = {motor, c0}}, phase, s }
+local ATTACK_ANIMS = {
+	smash = { -- club raised high, then brought down hard
+		{ 0, {} },
+		{ 0.3, { Body = { 0.18, 0.35, 0 }, ArmR = { 2.8, 0, -0.25 }, ForeR = { 1.3, 0, 0 }, ArmL = { 0.5, 0, 0.35 }, ForeL = { 0.6, 0, 0 }, LegR = { -0.25, 0, 0 }, Head = { 0.15, 0, 0 } } },
+		{ 0.44, { Body = { -0.5, -0.3, 0, -0.05, -0.15 }, ArmR = { 0.45, 0, 0 }, ForeR = { 0.1, 0, 0 }, ArmL = { -0.45, 0, 0.25 }, ForeL = { 0.4, 0, 0 }, LegL = { 0.65, 0, 0 }, ShinL = { -0.35, 0, 0 }, LegR = { -0.35, 0, 0 }, Head = { -0.2, 0, 0 } } },
+		{ 0.85, {} },
+	},
+	slash = { -- weapon swung back, then sliced across
+		{ 0, {} },
+		{ 0.28, { Body = { 0.05, 0.55, 0 }, ArmR = { 1.5, -1.3, 0 }, ForeR = { 0.6, 0, 0 }, ArmL = { 0.3, 0, 0.45 }, ForeL = { 0.5, 0, 0 }, Head = { 0, 0.25, 0 } } },
+		{ 0.42, { Body = { -0.2, -0.65, 0, 0, -0.12 }, ArmR = { 1.4, 1.05, 0 }, ForeR = { 0.1, 0, 0 }, ArmL = { -0.3, 0, 0.3 }, LegL = { 0.5, 0, 0 }, ShinL = { -0.25, 0, 0 }, LegR = { -0.3, 0, 0 }, Head = { 0, -0.2, 0 } } },
+		{ 0.75, {} },
+	},
+	claw = { -- rears back with both claws up, then swipes down
+		{ 0, {} },
+		{ 0.3, { Body = { 0.25, 0, 0 }, ArmL = { 2.6, 0, 0.45 }, ArmR = { 2.6, 0, -0.45 }, ForeL = { 1.0, 0, 0 }, ForeR = { 1.0, 0, 0 }, Head = { 0.3, 0, 0 } } },
+		{ 0.44, { Body = { -0.55, 0, 0, -0.05, -0.3 }, ArmL = { 0.8, 0.3, 0.1 }, ArmR = { 0.8, -0.3, -0.1 }, ForeL = { 0.2, 0, 0 }, ForeR = { 0.2, 0, 0 }, LegL = { 0.55, 0, 0 }, ShinL = { -0.35, 0, 0 }, LegR = { -0.45, 0, 0 }, Head = { -0.3, 0, 0 } } },
+		{ 0.75, {} },
+	},
+	slam = { -- both fists overhead, then crashing into the ground
+		{ 0, {} },
+		{ 0.32, { Body = { 0.3, 0, 0, 0.05, 0 }, ArmL = { 3.0, 0, 0.25 }, ArmR = { 3.0, 0, -0.25 }, ForeL = { 0.7, 0, 0 }, ForeR = { 0.7, 0, 0 }, Head = { 0.25, 0, 0 } } },
+		{ 0.46, { Body = { -0.65, 0, 0, -0.15, -0.25 }, ArmL = { 0.35, 0, 0.2 }, ArmR = { 0.35, 0, -0.2 }, ForeL = { 0.1, 0, 0 }, ForeR = { 0.1, 0, 0 }, LegL = { 0.5, 0, 0 }, LegR = { 0.5, 0, 0 }, ShinL = { -0.9, 0, 0 }, ShinR = { -0.9, 0, 0 }, Head = { -0.35, 0, 0 } } },
+		{ 0.9, {} },
+	},
+	bite = { -- head up and body back, then a lunge with jaws forward
+		{ 0, {} },
+		{ 0.3, { Head = { 0.55, 0, 0 }, Body = { 0.15, 0, 0, 0.1, 0.2 }, LegFL = { -0.35, 0, 0 }, LegFR = { -0.35, 0, 0 }, KneeFL = { 0.6, 0, 0 }, KneeFR = { 0.6, 0, 0 } } },
+		{ 0.42, { Head = { -0.45, 0, 0, 0, -0.35 }, Body = { -0.12, 0, 0, -0.05, -0.5 }, LegFL = { 0.55, 0, 0 }, LegFR = { 0.55, 0, 0 }, LegBL = { -0.45, 0, 0 }, LegBR = { -0.45, 0, 0 }, Tail = { 0.4, 0, 0 } } },
+		{ 0.75, {} },
+	},
+	sting = { -- pincers open and the tail strikes over the top
+		{ 0, {} },
+		{ 0.3, { Tail = { 0.55, 0, 0 }, ArmL = { 0, 0.6, 0 }, ArmR = { 0, -0.6, 0 }, Body = { 0.1, 0, 0, 0.05, 0.1 } } },
+		{ 0.42, { Tail = { -1.1, 0, 0 }, ArmL = { 0, -0.45, 0 }, ArmR = { 0, 0.45, 0 }, Body = { -0.1, 0, 0, 0, -0.25 } } },
+		{ 0.8, {} },
+	},
+}
+
+local monsterRigs = {} -- [model] = { motors = { name = { motor, c0 } }, phase, s, ... }
 
 local function rigOf(model)
 	local rig = monsterRigs[model]
@@ -1028,20 +1071,91 @@ local function rigOf(model)
 	if not root then
 		return nil
 	end
-	rig = { motors = {}, phase = math.random() * 6, root = root, kind = model:GetAttribute("Kind") or "biped", s = root.Size.Y / 2, spotted = model:GetAttribute("SpottedT") }
-	for _, m in ipairs(root:GetChildren()) do
+	rig = {
+		motors = {}, phase = math.random() * 6, root = root, kind = model:GetAttribute("Kind") or "biped",
+		style = model:GetAttribute("AttackStyle") or "smash", s = root.Size.Y / 2, spotted = model:GetAttribute("SpottedT"),
+		hitT = -10, seed = math.random() * 10,
+	}
+	for _, m in ipairs(model:GetDescendants()) do
 		if m:IsA("Motor6D") then
 			rig.motors[m.Name] = { m, m.C0 }
 		end
+	end
+	local hum = model:FindFirstChildOfClass("Humanoid")
+	if hum then
+		local last = hum.Health
+		hum.HealthChanged:Connect(function(h)
+			if h < last then
+				rig.hitT = os.clock()
+			end
+			last = h
+		end)
 	end
 	monsterRigs[model] = rig
 	return rig
 end
 
-local function pose(rig, name, cf)
-	local j = rig.motors[name]
-	if j and j[1].Parent then
-		j[1].C0 = j[2] * cf
+local function add(P, joint, rx, ry, rz, dy, dz)
+	local v = P[joint]
+	if not v then
+		v = { 0, 0, 0, 0, 0 }
+		P[joint] = v
+	end
+	v[1] = v[1] + (rx or 0)
+	v[2] = v[2] + (ry or 0)
+	v[3] = v[3] + (rz or 0)
+	v[4] = v[4] + (dy or 0)
+	v[5] = v[5] + (dz or 0)
+end
+
+-- blend the attack keyframes at time e (seconds since the attack began)
+local function attackLayer(P, style, e)
+	local keys = ATTACK_ANIMS[style]
+	if not keys or e < 0 or e > keys[#keys][1] then
+		return 0
+	end
+	for i = 1, #keys - 1 do
+		local k0, k1 = keys[i], keys[i + 1]
+		if e <= k1[1] then
+			local f = ease((e - k0[1]) / math.max(1e-3, k1[1] - k0[1]))
+			local names = {}
+			for n in pairs(k0[2]) do
+				names[n] = true
+			end
+			for n in pairs(k1[2]) do
+				names[n] = true
+			end
+			for n in pairs(names) do
+				local a, b = k0[2][n] or {}, k1[2][n] or {}
+				local vals = {}
+				for j = 1, 5 do
+					local va, vb = a[j] or 0, b[j] or 0
+					vals[j] = va + (vb - va) * f
+				end
+				add(P, n, vals[1], vals[2], vals[3], vals[4], vals[5])
+			end
+			break
+		end
+	end
+	return 1
+end
+
+local function apply(rig, P)
+	for name, j in pairs(rig.motors) do
+		local motor, c0 = j[1], j[2]
+		if motor.Parent then
+			local v = P[name]
+			if v then
+				-- arm "roll" numbers mean "outward" (+) / "inward" (-) for both arms
+				local roll = v[3]
+				if name == "ArmL" or name == "ArmR" then
+					roll = -roll
+				end
+				motor.C0 = c0 * CFrame.new(0, v[4] * rig.s, v[5] * rig.s) * CFrame.fromEulerAnglesYXZ(v[1], v[2], roll)
+			else
+				motor.C0 = c0
+			end
+		end
 	end
 end
 
@@ -1065,7 +1179,7 @@ local function animateMonsters(dt)
 	local myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	for _, model in ipairs(f:GetChildren()) do
 		local rig = rigOf(model)
-		if rig then
+		if rig and not (myRoot and (myRoot.Position - rig.root.Position).Magnitude > 350) then
 			local spottedT = model:GetAttribute("SpottedT")
 			if spottedT and spottedT ~= rig.spotted then
 				rig.spotted = spottedT
@@ -1073,58 +1187,119 @@ local function animateMonsters(dt)
 					alert(rig.root)
 				end
 			end
+			local P = {}
 			local v = rig.root.AssemblyLinearVelocity
 			local speed = Vector3.new(v.X, 0, v.Z).Magnitude
-			local moving = math.clamp(speed / 6, 0, 1)
-			local run = math.clamp((speed - 7) / 10, 0, 1) -- 0 = walking, 1 = full run
-			rig.phase = rig.phase + dt * (2.5 + speed * 0.55) / math.max(0.6, rig.s * 0.7)
-			local stride = (0.55 + 0.55 * run) * moving
-			local swing = math.sin(rig.phase) * stride
+			local moving = math.clamp(speed / 5, 0, 1)
+			local run = math.clamp((speed - 7) / 9, 0, 1) -- 0 = walking, 1 = full run
+			local idle = 1 - moving
+			rig.phase = rig.phase + dt * (2.2 + speed * 0.55) / math.max(0.6, rig.s * 0.7)
+			local ph = rig.phase
+			local stride = (0.5 + 0.55 * run) * moving
 			local atkT = model:GetAttribute("AttackT")
-			local e = atkT and (serverNow - atkT) or 99
-			local raise, lunge = 0, 0
-			if e >= 0 and e < 0.4 then
-				raise = ease(e / 0.4)
-			elseif e >= 0.4 and e < 0.75 then
-				raise = 1 - ease((e - 0.4) / 0.35)
-				lunge = math.sin((e - 0.4) / 0.35 * math.pi)
-			end
-			local bounce = math.abs(math.sin(rig.phase)) * (0.08 + 0.2 * run) * rig.s * moving
+			local deadT = model:GetAttribute("DeadT")
+			local hitW = math.max(0, 1 - (t - rig.hitT) / 0.3)
+
 			if rig.kind == "blob" then
-				-- slimes bounce along and lunge forward to attack
-				local hop = math.abs(math.sin(rig.phase * 0.8)) * (0.15 + 0.5 * moving) * rig.s
-				pose(rig, "Body", CFrame.new(0, hop + raise * 0.6 * rig.s, -lunge * 1.2 * rig.s) * CFrame.Angles(-lunge * 0.3 - run * 0.2, 0, math.sin(t * 2 + rig.phase) * 0.08))
+				local e = atkT and (serverNow - atkT) or 99
+				local raise, lunge = 0, 0
+				if e >= 0 and e < 0.4 then
+					raise = ease(e / 0.4)
+				elseif e >= 0.4 and e < 0.75 then
+					raise = 1 - ease((e - 0.4) / 0.35)
+					lunge = math.sin((e - 0.4) / 0.35 * math.pi)
+				end
+				local hop = math.abs(math.sin(ph * 0.8)) * (0.15 + 0.5 * moving)
+				add(P, "Body", -lunge * 0.3 - run * 0.2 + hitW * 0.3, 0, math.sin(t * 2 + ph) * 0.08, hop + raise * 0.6, -lunge * 1.2)
 			elseif rig.kind == "biped" then
-				local lean = -0.3 * run - lunge * 0.25
-				pose(rig, "LegL", CFrame.Angles(swing, 0, 0))
-				pose(rig, "LegR", CFrame.Angles(-swing, 0, 0))
-				-- arms pump opposite the legs, bent forward more when running
-				local armA = -swing * (0.8 + 0.4 * run)
-				local armBase = 0.35 * run
-				pose(rig, "ArmL", CFrame.Angles(armBase - armA + raise * 2.2 - lunge * 1.2, 0, 0))
-				pose(rig, "ArmR", CFrame.Angles(armBase + armA + raise * 2.6 - lunge * 1.6, 0, 0))
-				pose(rig, "Body", CFrame.new(0, bounce, -0.25 * run * rig.s) * CFrame.Angles(lean, math.sin(rig.phase) * 0.12 * run, 0))
-				pose(rig, "Head", CFrame.new(0, bounce, -0.45 * run * rig.s) * CFrame.Angles(math.sin(t * 1.3) * 0.06 - lunge * 0.2 + 0.15 * run, math.sin(t * 0.7) * 0.15 * (1 - run), 0))
+				-- walking and running: legs swing, knees bend on the way back, arms pump
+				local swing = math.sin(ph) * stride
+				add(P, "LegL", swing)
+				add(P, "LegR", -swing)
+				add(P, "ShinL", -math.max(0, math.sin(ph + 1.7)) * (0.5 + 0.9 * run) * moving)
+				add(P, "ShinR", -math.max(0, math.sin(ph + 1.7 + math.pi)) * (0.5 + 0.9 * run) * moving)
+				add(P, "ArmL", -swing * (0.8 + 0.4 * run) + 0.25 * run, 0, 0.08 * moving)
+				add(P, "ArmR", swing * (0.8 + 0.4 * run) + 0.25 * run, 0, -0.08 * moving)
+				add(P, "ForeL", (0.2 + 0.9 * run) * moving)
+				add(P, "ForeR", (0.2 + 0.9 * run) * moving)
+				local bob = math.abs(math.sin(ph)) * (0.05 + 0.12 * run) * moving
+				add(P, "Body", -0.32 * run, math.sin(ph) * 0.14 * stride, 0, bob, 0)
+				add(P, "Head", 0.2 * run)
+				-- idle: breathing, arms hanging loose, looking around
+				local look = math.sin(t * 0.5 + rig.seed) * 0.5
+				add(P, "Body", math.sin(t * 2 + rig.seed) * 0.03 * idle, 0, 0, math.sin(t * 2 + rig.seed) * 0.02 * idle)
+				add(P, "Head", math.sin(t * 0.9 + rig.seed) * 0.08 * idle, look * idle)
+				add(P, "ArmL", math.sin(t * 2 + rig.seed) * 0.05 * idle, 0, 0.12 * idle)
+				add(P, "ArmR", -math.sin(t * 2 + rig.seed) * 0.05 * idle, 0, -0.12 * idle)
+				add(P, "ForeL", 0.15 * idle)
+				add(P, "ForeR", 0.15 * idle)
+				-- flinch when hit
+				add(P, "Body", 0.35 * hitW)
+				add(P, "Head", 0.3 * hitW)
+				add(P, "ArmL", -0.35 * hitW)
+				add(P, "ArmR", -0.35 * hitW)
+				if deadT then
+					-- fall to the knees and slump forward
+					local w = ease(math.clamp((serverNow - deadT) / 0.6, 0, 1))
+					P = {}
+					add(P, "LegL", 1.3 * w)
+					add(P, "LegR", 1.2 * w)
+					add(P, "ShinL", -2.0 * w)
+					add(P, "ShinR", -1.9 * w)
+					add(P, "Body", -0.9 * w, 0.2 * w, 0, -0.2 * w)
+					add(P, "Head", -0.6 * w)
+					add(P, "ArmL", 0.5 * w, 0, 0.3 * w)
+					add(P, "ArmR", 0.5 * w, 0, -0.3 * w)
+				elseif atkT then
+					attackLayer(P, rig.style, serverNow - atkT)
+				end
 			else
-				-- four legs: a gallop when running
+				-- four legs: walk, or gallop when running; knees fold on the way back
 				local flying = model:GetAttribute("Flying")
 				local gallop = run > 0.5
-				local back = gallop and math.sin(rig.phase - 0.9) * stride or -swing
-				pose(rig, "LegFL", CFrame.Angles(swing, 0, 0))
-				pose(rig, "LegFR", CFrame.Angles(gallop and math.sin(rig.phase + 0.4) * stride or -swing, 0, 0))
-				pose(rig, "LegBL", CFrame.Angles(back, 0, 0))
-				pose(rig, "LegBR", CFrame.Angles(gallop and math.sin(rig.phase - 0.5) * stride or swing, 0, 0))
-				pose(rig, "LegML", CFrame.Angles(-swing, 0, 0))
-				pose(rig, "LegMR", CFrame.Angles(swing, 0, 0))
-				pose(rig, "Body", CFrame.new(0, bounce, 0) * CFrame.Angles(math.sin(rig.phase) * 0.08 * run, 0, 0))
-				pose(rig, "Head", CFrame.new(0, bounce, -lunge * rig.s * 0.5) * CFrame.Angles(raise * 0.35 - lunge * 0.4 + math.sin(t * 1.5) * 0.05 - 0.1 * run, math.sin(t * 0.8) * 0.12 * (1 - run), 0))
-				pose(rig, "Tail", CFrame.Angles(-lunge * 0.8 + 0.2 * run, math.sin(t * 2.5 + rig.phase) * (0.3 + 0.2 * run), 0))
-				pose(rig, "ArmL", CFrame.Angles(0, raise * 0.5 - lunge * 0.6, 0))
-				pose(rig, "ArmR", CFrame.Angles(0, -raise * 0.5 + lunge * 0.6, 0))
-				local flap = flying and math.sin(t * 6) * 0.7 or math.sin(t * 1.5) * 0.12 + raise * 0.4
-				pose(rig, "WingL", CFrame.Angles(0, 0, -flap))
-				pose(rig, "WingR", CFrame.Angles(0, 0, flap))
+				local function legPhase(name)
+					if gallop then
+						return ({ FL = 0, FR = 0.4, BL = math.pi + 0.2, BR = math.pi + 0.6, ML = 1.6, MR = 1.6 + math.pi })[name]
+					end
+					return ({ FL = 0, BR = 0, FR = math.pi, BL = math.pi, ML = math.pi, MR = 0 })[name]
+				end
+				for _, n in ipairs({ "FL", "FR", "BL", "BR", "ML", "MR" }) do
+					local lp = ph + legPhase(n)
+					local front = n == "FL" or n == "FR" or n == "ML" or n == "MR"
+					add(P, "Leg" .. n, math.sin(lp) * stride)
+					local fold = math.max(0, math.sin(lp + 1.7)) * (0.4 + 0.7 * run) * moving
+					add(P, "Knee" .. n, front and -fold or fold)
+				end
+				add(P, "Body", math.sin(ph) * 0.08 * run + math.sin(t * 1.8 + rig.seed) * 0.02 * idle, 0, 0, math.abs(math.sin(ph)) * (0.05 + 0.15 * run) * moving)
+				add(P, "Head", -0.1 * run + math.sin(t * 1.5 + rig.seed) * 0.05, math.sin(t * 0.6 + rig.seed) * 0.35 * idle)
+				add(P, "Tail", 0.15 * run, math.sin(t * 2.5 + ph) * (0.25 + 0.2 * run))
+				local flap = flying and math.sin(t * 6) * 0.75 or math.sin(t * 1.5) * 0.12
+				add(P, "WingL", 0, 0, -flap)
+				add(P, "WingR", 0, 0, flap)
+				add(P, "Body", 0.2 * hitW)
+				add(P, "Head", 0.35 * hitW)
+				if deadT then
+					local w = ease(math.clamp((serverNow - deadT) / 0.6, 0, 1))
+					P = {}
+					for _, n in ipairs({ "FL", "FR", "BL", "BR", "ML", "MR" }) do
+						local side = (n == "FL" or n == "BL" or n == "ML") and 1 or -1
+						add(P, "Leg" .. n, 0, 0, side * -1.1 * w)
+					end
+					add(P, "Body", 0, 0, 0.25 * w, -0.3 * w)
+					add(P, "Head", -0.5 * w, 0.3 * w)
+					add(P, "Tail", 0.3 * w)
+					add(P, "WingL", 0, 0, 0.5 * w)
+					add(P, "WingR", 0, 0, -0.5 * w)
+				elseif atkT then
+					local e = serverNow - atkT
+					if attackLayer(P, rig.style, e) > 0 then
+						local raise = e < 0.3 and ease(e / 0.3) or math.max(0, 1 - (e - 0.3) / 0.4)
+						add(P, "WingL", 0, 0, -0.5 * raise)
+						add(P, "WingR", 0, 0, 0.5 * raise)
+					end
+				end
 			end
+			apply(rig, P)
 		end
 	end
 	-- forget models that are gone
@@ -1220,6 +1395,9 @@ RunService.RenderStepped:Connect(function(dt)
 		if d < Config.CampRadius then
 			zoneLabel.Text = "Safe in camp"
 			zoneLabel.TextColor3 = Color3.fromRGB(140, 230, 150)
+		elseif d < Config.SafeRadius then
+			zoneLabel.Text = "Safe lands"
+			zoneLabel.TextColor3 = Color3.fromRGB(170, 230, 160)
 		else
 			zoneLabel.Text = "Danger level " .. Config.levelAt(root.Position)
 			zoneLabel.TextColor3 = Color3.fromRGB(255, 150, 130)

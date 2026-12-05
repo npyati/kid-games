@@ -249,8 +249,6 @@ function Gear.applyMorph(char, morphId)
 	local mat = MAT.SmoothPlastic
 	if m.name == "Frost Golem" then
 		mat = MAT.Ice
-	elseif m.name == "Knight" then
-		mat = MAT.Metal
 	elseif m.name == "Troll" or m.name == "Werewolf" or m.name == "Mummy" or m.name == "Yeti" then
 		mat = MAT.Fabric
 	end
@@ -305,9 +303,12 @@ function Gear.applyMorph(char, morphId)
 			onBody("Rib", Vector3.new(1.6, 0.12, 0.1), Color3.fromRGB(60, 55, 50), CFrame.new(0, 0.55 - k * 0.35, -(torso and torso.Size.Z or 1) * 0.56))
 		end
 		onHead("Mouth", Vector3.new(0.5, 0.08, 0.05), Color3.fromRGB(40, 40, 40), CFrame.new(0, -0.25 * hs, -0.51 * hs))
-	elseif n == "Knight" then
-		onHead("Visor", Vector3.new(0.75, 0.1, 0.05), Color3.fromRGB(20, 20, 30), CFrame.new(0, 0.1 * hs, -0.52 * hs))
-		onHead("Plume", Vector3.new(0.12, 0.45, 0.8), Color3.fromRGB(200, 40, 40), CFrame.new(0, 0.68 * hs, 0.05 * hs), MAT.Fabric)
+	elseif n == "Skeleton Knight" then
+		local ts = torso and torso.Size or Vector3.new(2, 2, 1)
+		onBody("Chestplate", Vector3.new(ts.X * 1.12, ts.Y * 0.8, ts.Z * 1.3), m.body, CFrame.new(0, ts.Y * 0.05, 0), MAT.Metal)
+		onHead("Helmet", Vector3.new(1.08, 0.45, 1.08), m.body, CFrame.new(0, 0.38 * hs, 0), MAT.Metal)
+		onHead("Jaw", Vector3.new(0.55, 0.08, 0.05), Color3.fromRGB(40, 40, 40), CFrame.new(0, -0.27 * hs, -0.52 * hs))
+		onHead("Plume", Vector3.new(0.12, 0.45, 0.8), Color3.fromRGB(200, 40, 40), CFrame.new(0, 0.8 * hs, 0.05 * hs), MAT.Fabric)
 	elseif n == "Werewolf" then
 		onHead("Snout", Vector3.new(0.45, 0.38, 0.55), m.skin, CFrame.new(0, -0.15 * hs, -0.7 * hs))
 		onHead("Nose", Vector3.new(0.16, 0.12, 0.08), Color3.fromRGB(25, 25, 25), CFrame.new(0, -0.02 * hs, -0.98 * hs))
@@ -343,7 +344,7 @@ function Gear.applyMorph(char, morphId)
 				attach(arm, piece(skinFolder, "IceSpike", Vector3.new(0.4, 1.2, 0.4), Color3.fromRGB(150, 220, 255), MAT.Ice), CFrame.new(0, arm.Size.Y / 2 + 0.4, 0))
 			end
 		end
-	elseif n == "Shadow Ninja" then
+	elseif n == "Dark Ninja" then
 		onHead("Mask", Vector3.new(1.04, 0.35, 1.04), Color3.fromRGB(15, 10, 20), CFrame.new(0, -0.25 * hs, 0))
 		onHead("Band", Vector3.new(1.06, 0.15, 1.06), Color3.fromRGB(160, 60, 240), CFrame.new(0, 0.32 * hs, 0), MAT.Neon)
 		local scarf = onBody("Scarf", Vector3.new(0.4, 0.15, 1.4), Color3.fromRGB(160, 60, 240), CFrame.new(0.3, 0.9, 0.9) * CFrame.Angles(0.3, 0, 0), MAT.Fabric)

@@ -248,21 +248,33 @@ local function remove(st)
 	end
 end
 
--- fade away (used for deaths and werewolves at sunrise)
+-- beaten: the client plays a fall-down animation, the body sinks a little,
+-- then it fades away. (Werewolves at sunrise use the same thing.)
 local function poof(st, color)
 	st.dead = true
 	list[st.model] = nil
-	local pos = st.root.Position
-	burst(pos, 6 + st.root.Size.Y, color or Color3.fromRGB(255, 255, 200))
+	local root = st.root
+	root.Anchored = true
+	st.model:SetAttribute("DeadT", workspace:GetServerTimeNow())
 	for _, d in ipairs(st.model:GetDescendants()) do
-		if d:IsA("BasePart") and d ~= st.root then
-			TweenService:Create(d, TweenInfo.new(0.5), { Transparency = 1 }):Play()
-		elseif d:IsA("BillboardGui") then
+		if d:IsA("BillboardGui") then
 			d.Enabled = false
 		end
 	end
-	st.root.Anchored = true
-	Debris:AddItem(st.model, 0.6)
+	local hip = st.hum.HipHeight
+	TweenService:Create(root, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = root.CFrame - Vector3.new(0, hip * 0.55, 0) }):Play()
+	task.delay(0.8, function()
+		if not st.model.Parent then
+			return
+		end
+		burst(root.Position, 4 + root.Size.Y, color or Color3.fromRGB(255, 255, 200))
+		for _, d in ipairs(st.model:GetDescendants()) do
+			if d:IsA("BasePart") and d ~= root then
+				TweenService:Create(d, TweenInfo.new(0.5), { Transparency = 1 }):Play()
+			end
+		end
+	end)
+	Debris:AddItem(st.model, 1.5)
 end
 
 ---------------------------------------------------------------------------
@@ -402,8 +414,10 @@ function ATTACKS.slam(st)
 	local pos = st.root.Position
 	st.hum:MoveTo(pos)
 	warnCircle(pos, r, 1.2)
+	task.wait(0.65) -- the slam animation lands as the red circle goes off
+	if st.dead then return end
 	attackAnim(st)
-	task.wait(1.1)
+	task.wait(0.45)
 	if st.dead then return end
 	burst(Vector3.new(pos.X, pos.Y - 2, pos.Z), r, Color3.fromRGB(255, 200, 120))
 	hurtArea(pos, r, st.dmg * 1.2, true, 16 + st.root.Size.Y)
@@ -546,8 +560,10 @@ function ATTACKS.breath(st, target, troot)
 	local mid = pos + dir * (len / 2 + st.root.Size.Z * 0.3)
 	local gy = World.groundY(mid.X, mid.Z)
 	warnBox(CFrame.lookAt(Vector3.new(mid.X, gy + 0.3, mid.Z), Vector3.new(mid.X, gy + 0.3, mid.Z) + dir), Vector3.new(w, 0.3, len), 1.2)
+	task.wait(0.65)
+	if st.dead then return end
 	attackAnim(st)
-	task.wait(1.1)
+	task.wait(0.45)
 	if st.dead then return end
 	-- fire balls streaming forward
 	for k = 1, 10 do
@@ -832,7 +848,8 @@ local function spawnAround(player, root)
 		local d = math.random(55, 95)
 		local x, z = pos.X + math.cos(a) * d, pos.Z + math.sin(a) * d
 		local spot = Vector3.new(x, 0, z)
-		if flat(spot).Magnitude < World.Edge - 60 and not World.inCamp(spot, 15) and not World.nearLair(x, z, 15) then
+		local fromCamp = flat(spot).Magnitude
+		if fromCamp < World.Edge - 60 and fromCamp > Config.SafeRadius and not World.nearLair(x, z, 15) then
 			local y, mat = World.groundY(x, z)
 			if y > 1 and mat ~= Enum.Material.Water then
 				local level = World.levelAt(spot)
@@ -848,7 +865,7 @@ end
 local lastAmbush = {}
 local function treeAmbush(player, root)
 	local t = now()
-	if (lastAmbush[player] or 0) > t or isPeaceful(player) or World.inCamp(root.Position, 20) then
+	if (lastAmbush[player] or 0) > t or isPeaceful(player) or flat(root.Position).Magnitude < Config.SafeRadius then
 		return
 	end
 	if math.random() > 0.08 then

@@ -187,8 +187,8 @@ Config.Morphs = {
 		skin = rgb(110, 170, 70), body = rgb(120, 85, 50), limbs = rgb(110, 170, 70), eye = rgb(255, 230, 40) },
 	{ id = 2, name = "Skeleton", passId = 0, perk = "Jump higher", speed = 0, health = 0, jump = 4, scale = 1,
 		skin = rgb(235, 232, 215), body = rgb(235, 232, 215), limbs = rgb(225, 222, 205), eye = rgb(40, 40, 40) },
-	{ id = 3, name = "Knight", passId = 0, perk = "+60 health", speed = 0, health = 60, jump = 0, scale = 1,
-		skin = rgb(190, 195, 205), body = rgb(40, 70, 160), limbs = rgb(170, 175, 185), eye = rgb(20, 20, 30) },
+	{ id = 3, name = "Skeleton Knight", passId = 0, perk = "+80 health, jump higher", speed = 0, health = 80, jump = 3, scale = 1,
+		skin = rgb(235, 232, 215), body = rgb(150, 155, 165), limbs = rgb(225, 222, 205), eye = rgb(255, 60, 50) },
 	{ id = 4, name = "Werewolf", passId = 0, perk = "+5 speed", speed = 5, health = 0, jump = 2, scale = 1.1,
 		skin = rgb(110, 100, 95), body = rgb(90, 80, 75), limbs = rgb(100, 90, 85), eye = rgb(255, 220, 40) },
 	{ id = 5, name = "Ghost", passId = 0, perk = "+4 speed, +120 health", speed = 4, health = 120, jump = 3, scale = 1,
@@ -199,7 +199,7 @@ Config.Morphs = {
 		skin = rgb(120, 140, 110), body = rgb(100, 80, 60), limbs = rgb(120, 140, 110), eye = rgb(255, 120, 40) },
 	{ id = 8, name = "Frost Golem", passId = 0, perk = "+500 health", speed = 0, health = 500, jump = 0, scale = 1.25,
 		skin = rgb(190, 235, 255), body = rgb(140, 200, 240), limbs = rgb(170, 225, 250), eye = rgb(40, 140, 255) },
-	{ id = 9, name = "Shadow Ninja", passId = 0, perk = "+7 speed, big jumps", speed = 7, health = 100, jump = 8, scale = 1,
+	{ id = 9, name = "Dark Ninja", passId = 0, perk = "+7 speed, big jumps", speed = 7, health = 100, jump = 8, scale = 1,
 		skin = rgb(30, 25, 40), body = rgb(25, 20, 35), limbs = rgb(30, 25, 40), eye = rgb(180, 80, 255) },
 	{ id = 10, name = "Eternal Dragon", passId = 0, reward = true, perk = "+8 speed, +800 health (free for beating the Eternal Dragon)", speed = 8, health = 800, jump = 8, scale = 1.3,
 		skin = rgb(150, 20, 20), body = rgb(120, 15, 15), limbs = rgb(150, 20, 20), eye = rgb(255, 200, 40) },
@@ -231,10 +231,10 @@ Config.Monsters = {
 	werewolf = { name = "Werewolf", hp = 90, dmg = 12, speed = 15, range = 5, cooldown = 1.0, gold = 30, aggro = 75, look = "werewolf", nightOnly = true },
 	jumper = { name = "Tree Jumper", hp = 30, dmg = 18, speed = 18, range = 4.5, cooldown = 1.0, gold = 20, aggro = 60, look = "jumper" },
 	skeleton = { name = "Skeleton", hp = 55, dmg = 9, speed = 14, range = 4.5, cooldown = 1.1, gold = 20, aggro = 60, look = "skeleton" },
-	knight = { name = "Rogue Knight", hp = 150, dmg = 16, speed = 12, range = 5.5, cooldown = 1.4, gold = 40, aggro = 55, look = "knight", minLevel = 2 },
+	knight = { name = "Skeleton Knight", hp = 150, dmg = 16, speed = 12, range = 5.5, cooldown = 1.4, gold = 40, aggro = 55, look = "knight", minLevel = 2 },
 	ghost = { name = "Ghost", hp = 60, dmg = 10, speed = 13, range = 4.5, cooldown = 1.2, gold = 25, aggro = 70, look = "ghost", nightOnly = true },
 	frostgolem = { name = "Frost Golem", hp = 260, dmg = 22, speed = 9, range = 7.5, cooldown = 2.0, gold = 55, aggro = 50, look = "frostgolem", minLevel = 2 },
-	ninja = { name = "Shadow Ninja", hp = 70, dmg = 14, speed = 15, range = 5, cooldown = 0.9, gold = 35, aggro = 70, look = "ninja" },
+	ninja = { name = "Dark Ninja", hp = 70, dmg = 14, speed = 15, range = 5, cooldown = 0.9, gold = 35, aggro = 70, look = "ninja" },
 	mummy = { name = "Mummy", hp = 110, dmg = 11, speed = 10, range = 5, cooldown = 1.3, gold = 30, aggro = 50, look = "mummy" },
 	yeti = { name = "Yeti", hp = 240, dmg = 20, speed = 13, range = 7, cooldown = 1.8, gold = 50, aggro = 60, look = "yeti", minLevel = 2 },
 	lavaimp = { name = "Lava Imp", hp = 80, dmg = 14, speed = 15, range = 4.5, cooldown = 1.0, gold = 35, aggro = 65, look = "lavaimp" },
@@ -294,15 +294,15 @@ Config.LevelGold = 1.45
 -- breath (cone of fire in front).
 ---------------------------------------------------------------------------
 Config.Bosses = {
-	{ id = 1, name = "Goblin King", look = "goblinking", theme = "forest", r = 115, ang = 10, scale = 2.4,
+	{ id = 1, name = "Goblin King", look = "goblinking", theme = "forest", r = 195, ang = 10, scale = 2.4,
 		attacks = { "slam", "summon" }, minion = "goblin", speed = 13, bone = rgb(240, 220, 150) },
-	{ id = 2, name = "Mossback Troll", look = "trollboss", theme = "rock", r = 170, ang = 80, scale = 2.4,
+	{ id = 2, name = "Mossback Troll", look = "trollboss", theme = "rock", r = 235, ang = 80, scale = 2.4,
 		attacks = { "slam", "volley" }, speed = 11, bone = rgb(200, 230, 160) },
-	{ id = 3, name = "Jawsnapper Queen", look = "jumperqueen", theme = "forest", r = 225, ang = 150, scale = 3.2,
+	{ id = 3, name = "Jawsnapper Queen", look = "jumperqueen", theme = "forest", r = 275, ang = 150, scale = 3.2,
 		attacks = { "leap", "summon" }, minion = "jumper", speed = 16, bone = rgb(150, 230, 120) },
-	{ id = 4, name = "Moonfang", look = "moonfang", theme = "dark", r = 285, ang = 215, scale = 2.4,
+	{ id = 4, name = "Moonfang", look = "moonfang", theme = "dark", r = 320, ang = 215, scale = 2.4,
 		attacks = { "charge", "leap", "summon" }, minion = "werewolf", speed = 18, bone = rgb(220, 225, 255) },
-	{ id = 5, name = "Bog Horror", look = "bog", theme = "swamp", r = 345, ang = 325, scale = 2.8,
+	{ id = 5, name = "Bog Horror", look = "bog", theme = "swamp", r = 365, ang = 325, scale = 2.8,
 		attacks = { "slam", "volley", "summon" }, minion = "goblin", speed = 10, bone = rgb(150, 160, 90) },
 	{ id = 6, name = "Stone Warden", look = "warden", theme = "rock", r = 405, ang = 30, scale = 3.0,
 		attacks = { "slam", "volley", "charge" }, speed = 11, bone = rgb(170, 170, 180) },
@@ -335,11 +335,13 @@ Config.DayLength = 300
 Config.NightLength = 200
 
 Config.CampRadius = 72
+-- No monsters show up this close to camp (the "safe lands" around the fence)
+Config.SafeRadius = 165
 
--- Monster level for a spot: 1 near camp, up to 10 far away
+-- Monster level for a spot: 1 just past the safe lands, up to 10 far away
 function Config.levelAt(pos)
 	local d = math.sqrt(pos.X * pos.X + pos.Z * pos.Z)
-	return math.clamp(math.ceil((d - Config.CampRadius) / 58), 1, 10)
+	return math.clamp(math.ceil((d - Config.SafeRadius) / 54), 1, 10)
 end
 
 return Config

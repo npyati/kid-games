@@ -93,43 +93,81 @@ local function newModel(name, rootSize, hipHeight)
 end
 
 ---------------------------------------------------------------------------
--- Two-legged body. s = scale, opts = colors and shape tweaks.
+-- Two-legged body with real joints: the chest bends at the waist and
+-- carries the head and arms; arms have shoulders, elbows and hands; legs
+-- have hips, knees and feet. s = scale, o = colors and shape tweaks.
+-- Joint names the client animates: Body, Head, ArmL/ArmR, ForeL/ForeR,
+-- LegL/LegR, ShinL/ShinR.
 ---------------------------------------------------------------------------
 local function biped(name, s, o)
 	local wide = o.wide or 1
 	local model, root = newModel(name, Vector3.new(2 * wide, 2, 1.2) * s, 2 * s)
 	model:SetAttribute("Kind", "biped")
-	local body = mk(model, "Body", Vector3.new(2 * wide, 2, 1) * s, o.body, o.bodyMat)
-	motor(root, body, "Body", CFrame.new())
+	local limbs = o.limbs or o.skin
+	local legsC = o.legs or o.body
+	-- hips ride on the (invisible) root
+	local hips = mk(model, "Hips", Vector3.new(1.8 * wide, 0.7, 1.0) * s, legsC, o.bodyMat)
+	weld(root, hips, CFrame.new(0, -0.7 * s, 0))
+	-- chest, bending at the waist
+	local body = mk(model, "Body", Vector3.new(2 * wide, 1.6, 1) * s, o.body, o.bodyMat)
+	motor(root, body, "Body", CFrame.new(0, -0.6 * s, 0), CFrame.new(0, -0.8 * s, 0))
+	-- head on a neck
 	local hs = (o.head or 1.2) * s
 	local head = mk(model, "Head", Vector3.new(hs, hs, hs), o.skin, o.skinMat, o.round and Enum.PartType.Ball or nil)
-	motor(root, head, "Head", CFrame.new(0, 1 * s + hs / 2, 0))
+	motor(body, head, "Head", CFrame.new(0, 0.8 * s, 0), CFrame.new(0, -(hs / 2 + 0.05 * s), 0))
+	local neck = mk(model, "Neck", Vector3.new(0.5, 0.3, 0.5) * s, o.skin, o.skinMat)
+	weld(body, neck, CFrame.new(0, 0.85 * s, 0))
+	-- arms: shoulder, upper arm, elbow, forearm, hand
+	local thick = o.armThick or 1
 	local armLen = (o.arm or 1.9) * s
-	local aw = 0.65 * s * (o.armThick or 1)
-	local ax = (1 * wide + 0.35 * (o.armThick or 1)) * s
-	local armL = mk(model, "ArmL", Vector3.new(aw, armLen, aw), o.limbs or o.skin, o.skinMat)
-	motor(root, armL, "ArmL", CFrame.new(-ax, 0.8 * s, 0), CFrame.new(0, armLen / 2 - 0.15 * s, 0))
-	local armR = mk(model, "ArmR", Vector3.new(aw, armLen, aw), o.limbs or o.skin, o.skinMat)
-	motor(root, armR, "ArmR", CFrame.new(ax, 0.8 * s, 0), CFrame.new(0, armLen / 2 - 0.15 * s, 0))
-	local lw = 0.8 * s * (o.legThick or 1)
-	local legL = mk(model, "LegL", Vector3.new(lw, 2 * s, lw), o.legs or o.body, o.bodyMat)
-	motor(root, legL, "LegL", CFrame.new(-0.5 * s * wide, -1 * s, 0), CFrame.new(0, 1 * s, 0))
-	local legR = mk(model, "LegR", Vector3.new(lw, 2 * s, lw), o.legs or o.body, o.bodyMat)
-	motor(root, legR, "LegR", CFrame.new(0.5 * s * wide, -1 * s, 0), CFrame.new(0, 1 * s, 0))
-	-- eyes
+	local ua, fa = armLen * 0.52, armLen * 0.48
+	local aw = 0.6 * s * thick
+	local ax = (wide + 0.3 * thick) * s
+	local p = { root = root, body = body, head = head, hips = hips, s = s, hs = hs }
+	for side = -1, 1, 2 do
+		local tag = side < 0 and "L" or "R"
+		local upper = mk(model, "Arm" .. tag, Vector3.new(aw, ua, aw), limbs, o.skinMat)
+		motor(body, upper, "Arm" .. tag, CFrame.new(side * ax, 0.55 * s, 0), CFrame.new(0, ua / 2 - 0.1 * s, 0))
+		local fore = mk(model, "Fore" .. tag, Vector3.new(aw * 0.9, fa, aw * 0.9), limbs, o.skinMat)
+		motor(upper, fore, "Fore" .. tag, CFrame.new(0, -ua / 2 + 0.05 * s, 0), CFrame.new(0, fa / 2, 0))
+		local hand = ball(model, "Hand", aw * 1.25, o.hands or limbs, o.skinMat)
+		weld(fore, hand, CFrame.new(0, -fa / 2 - aw * 0.25, 0))
+		local shoulder = ball(model, "Shoulder", aw * 1.35, o.shoulders or limbs, o.skinMat)
+		weld(body, shoulder, CFrame.new(side * ax, 0.5 * s, 0))
+		p["arm" .. tag] = upper
+		p["fore" .. tag] = fore
+		p["hand" .. tag] = hand
+	end
+	-- legs: hip, thigh, knee, shin, foot
+	local lw = 0.75 * s * (o.legThick or 1)
+	local th, sh = 1.0 * s, 0.92 * s
+	for side = -1, 1, 2 do
+		local tag = side < 0 and "L" or "R"
+		local thigh = mk(model, "Leg" .. tag, Vector3.new(lw, th, lw), legsC, o.bodyMat)
+		motor(root, thigh, "Leg" .. tag, CFrame.new(side * 0.48 * s * wide, -0.95 * s, 0), CFrame.new(0, th / 2, 0))
+		local shin = mk(model, "Shin" .. tag, Vector3.new(lw * 0.9, sh, lw * 0.9), o.shins or legsC, o.bodyMat)
+		motor(thigh, shin, "Shin" .. tag, CFrame.new(0, -th / 2, 0), CFrame.new(0, sh / 2, 0))
+		local foot = mk(model, "Foot", Vector3.new(lw * 1.05, 0.28 * s, lw * 1.5), o.feet or rgb(60, 45, 35), MAT.SmoothPlastic)
+		weld(shin, foot, CFrame.new(0, -sh / 2, -0.18 * s))
+		p["leg" .. tag] = thigh
+		p["shin" .. tag] = shin
+	end
+	-- eyes with dark pupils
 	local eyeColor = o.eye or rgb(255, 230, 60)
 	for side = -1, 1, 2 do
 		local e = ball(model, "Eye", 0.28 * hs, eyeColor, MAT.Neon)
-		weld(head, e, CFrame.new(side * 0.22 * hs, 0.08 * hs, -0.48 * hs))
+		weld(head, e, CFrame.new(side * 0.22 * hs, 0.08 * hs, -0.45 * hs))
+		local pupil = ball(model, "Pupil", 0.12 * hs, rgb(20, 15, 15), MAT.SmoothPlastic)
+		weld(head, pupil, CFrame.new(side * 0.22 * hs, 0.08 * hs, -0.57 * hs))
 	end
-	return model, { root = root, body = body, head = head, armL = armL, armR = armR, legL = legL, legR = legR, s = s, hs = hs }
+	return model, p
 end
 
--- something held in the right hand (club, sword)
+-- something held in the right hand (club, sword), pointing forward and up
 local function holdInRight(model, p, size, color, mat, name)
-	local hand = mk(model, name or "Weapon", size, color, mat)
-	weld(p.armR, hand, CFrame.new(0, -p.armR.Size.Y / 2, -size.Z / 2 + 0.2 * p.s) * CFrame.Angles(math.rad(-10), 0, 0))
-	return hand
+	local weapon = mk(model, name or "Weapon", size, color, mat)
+	weld(p.handR, weapon, CFrame.Angles(math.rad(30), 0, 0) * CFrame.new(0, 0, -size.Z / 2 + 0.25 * p.s))
+	return weapon
 end
 
 local function ears(model, p, color, tall)
@@ -140,7 +178,9 @@ local function ears(model, p, color, tall)
 end
 
 ---------------------------------------------------------------------------
--- Four-legged body (lizards, scorpion, bear, dragon)
+-- Four-legged body (lizards, scorpion, bear, dragon). Legs have knees and
+-- paws; the head and tail hang off the body so they move with it.
+-- Joints: Body, Head, Tail, LegFL.. (hips), KneeFL.. (knees), WingL/R, ArmL/R
 ---------------------------------------------------------------------------
 local function quad(name, s, o)
 	local bw, bh, bl = (o.bw or 2.2) * s, (o.bh or 1.4) * s, (o.bl or 4) * s
@@ -149,37 +189,50 @@ local function quad(name, s, o)
 	model:SetAttribute("Kind", "quad")
 	local body = mk(model, "Body", Vector3.new(bw, bh, bl), o.body, o.bodyMat)
 	motor(root, body, "Body", CFrame.new())
+	local belly = mk(model, "Belly", Vector3.new(bw * 0.8, bh * 0.4, bl * 0.85), o.belly or o.limbs or o.body, o.bodyMat)
+	weld(body, belly, CFrame.new(0, -bh * 0.35, 0))
 	local lw = (o.legThick or 0.6) * s
 	local jointY = -bh / 2 + 0.1 * s
 	local fullLeg = legLen + 0.1 * s
+	local ul, ll = fullLeg * 0.5, fullLeg * 0.5
 	local legs = {}
 	local spots = {
-		{ "LegFL", -1, -1 }, { "LegFR", 1, -1 }, { "LegBL", -1, 1 }, { "LegBR", 1, 1 },
+		{ "FL", -1, -1 }, { "FR", 1, -1 }, { "BL", -1, 1 }, { "BR", 1, 1 },
 	}
 	if o.sixLegs then
-		table.insert(spots, { "LegML", -1, 0 })
-		table.insert(spots, { "LegMR", 1, 0 })
+		table.insert(spots, { "ML", -1, 0 })
+		table.insert(spots, { "MR", 1, 0 })
 	end
 	for _, sp in ipairs(spots) do
-		local leg = mk(model, sp[1], Vector3.new(lw, fullLeg, lw), o.limbs or o.body, o.bodyMat)
-		motor(root, leg, sp[1], CFrame.new(sp[2] * (bw / 2 - lw / 2), jointY, sp[3] * (bl / 2 - lw)), CFrame.new(0, fullLeg / 2, 0))
-		legs[sp[1]] = leg
+		local upper = mk(model, "Leg" .. sp[1], Vector3.new(lw * 1.15, ul, lw * 1.15), o.limbs or o.body, o.bodyMat)
+		motor(root, upper, "Leg" .. sp[1], CFrame.new(sp[2] * (bw / 2 - lw / 2), jointY, sp[3] * (bl / 2 - lw)), CFrame.new(0, ul / 2, 0))
+		local lower = mk(model, "Knee" .. sp[1], Vector3.new(lw * 0.85, ll, lw * 0.85), o.limbs or o.body, o.bodyMat)
+		motor(upper, lower, "Knee" .. sp[1], CFrame.new(0, -ul / 2, 0), CFrame.new(0, ll / 2, 0))
+		local paw = mk(model, "Paw", Vector3.new(lw * 1.2, 0.25 * s, lw * 1.5), o.paws or o.limbs or o.body, o.bodyMat)
+		weld(lower, paw, CFrame.new(0, -ll / 2 + 0.05 * s, -0.12 * s))
+		legs["Leg" .. sp[1]] = upper
 	end
-	-- head on a neck joint at the front
+	-- head on a neck joint at the front of the body
 	local hsz = o.headSize or Vector3.new(1.4, 1.1, 1.7)
 	local head = mk(model, "Head", hsz * s, o.skin or o.body, o.bodyMat)
-	motor(root, head, "Head", CFrame.new(0, (o.headUp or 0.25) * s, -bl / 2), CFrame.new(0, 0, hsz.Z * s / 2 - 0.2 * s))
+	motor(body, head, "Head", CFrame.new(0, (o.headUp or 0.25) * s, -bl / 2), CFrame.new(0, 0, hsz.Z * s / 2 - 0.2 * s))
+	local jaw = mk(model, "Jaw", Vector3.new(hsz.X * 0.8, hsz.Y * 0.3, hsz.Z * 0.85) * s, o.jaw or o.belly or o.limbs or o.body, o.bodyMat)
+	weld(head, jaw, CFrame.new(0, -hsz.Y * s * 0.45, -hsz.Z * s * 0.05))
 	-- tail
 	local tl = (o.tail or 3) * s
 	local tail
 	if tl > 0 then
 		tail = mk(model, "Tail", Vector3.new(0.6 * s, 0.5 * s, tl), o.limbs or o.body, o.bodyMat)
-		motor(root, tail, "Tail", CFrame.new(0, 0.1 * s, bl / 2), CFrame.new(0, 0, -tl / 2 + 0.2 * s))
+		motor(body, tail, "Tail", CFrame.new(0, 0.1 * s, bl / 2), CFrame.new(0, 0, -tl / 2 + 0.2 * s))
+		local tip = mk(model, "TailTip", Vector3.new(0.4 * s, 0.35 * s, tl * 0.4), o.limbs or o.body, o.bodyMat)
+		weld(tail, tip, CFrame.new(0, -0.05 * s, tl * 0.6))
 	end
 	local eyeColor = o.eye or rgb(255, 40, 40)
 	for side = -1, 1, 2 do
 		local e = ball(model, "Eye", 0.3 * s, eyeColor, MAT.Neon)
 		weld(head, e, CFrame.new(side * hsz.X * s * 0.32, hsz.Y * s * 0.3, -hsz.Z * s * 0.25))
+		local pupil = ball(model, "Pupil", 0.13 * s, rgb(20, 15, 15), MAT.SmoothPlastic)
+		weld(head, pupil, CFrame.new(side * hsz.X * s * 0.36, hsz.Y * s * 0.3, -hsz.Z * s * 0.32))
 	end
 	return model, { root = root, body = body, head = head, tail = tail, legs = legs, s = s, bw = bw, bh = bh, bl = bl, hsz = hsz * s }
 end
@@ -267,10 +320,10 @@ function LOOKS.werewolf(s, fur, eye)
 	ears(model, p, fur, 0.7)
 	local tail = mk(model, "Tail", Vector3.new(0.35, 0.35, 1.6) * s, fur)
 	weld(p.body, tail, CFrame.new(0, -0.7 * s, 1.1 * s) * CFrame.Angles(0.6, 0, 0))
-	for _, arm in ipairs({ p.armL, p.armR }) do
+	for _, hand in ipairs({ p.handL, p.handR }) do
 		for k = -1, 1 do
-			local claw = mk(model, "Claw", Vector3.new(0.08, 0.4, 0.08) * s, rgb(240, 240, 230))
-			weld(arm, claw, CFrame.new(k * 0.18 * s, -arm.Size.Y / 2 - 0.15 * s, -0.15 * s))
+			local claw = mk(model, "Claw", Vector3.new(0.08, 0.45, 0.08) * s, rgb(240, 240, 230))
+			weld(hand, claw, CFrame.new(k * 0.15 * s, -hand.Size.Y * 0.5, -0.12 * s))
 		end
 	end
 	return model, p
@@ -365,11 +418,11 @@ function LOOKS.scorpion(s)
 	end
 	-- curled tail with a glowing stinger
 	local t1 = mk(model, "Tail", Vector3.new(0.6, 0.6, 2.4) * p.s, rgb(200, 80, 30))
-	motor(p.root, t1, "Tail", CFrame.new(0, 0.3 * p.s, p.bl / 2) * CFrame.Angles(0.9, 0, 0), CFrame.new(0, 0, -1.1 * p.s))
+	motor(p.root, t1, "Tail", CFrame.new(0, 0.3 * p.s, p.bl / 2) * CFrame.Angles(-0.9, 0, 0), CFrame.new(0, 0, -1.1 * p.s))
 	local t2 = mk(model, "TailTip", Vector3.new(0.55, 0.55, 2.2) * p.s, rgb(200, 80, 30))
-	weld(t1, t2, CFrame.new(0, 0.9 * p.s, 1.6 * p.s) * CFrame.Angles(1.2, 0, 0))
+	weld(t1, t2, CFrame.new(0, 0.5 * p.s, 1.9 * p.s) * CFrame.Angles(-1.0, 0, 0))
 	local sting = mk(model, "Stinger", Vector3.new(0.4, 0.4, 1.0) * p.s, rgb(255, 200, 60), MAT.Neon)
-	weld(t2, sting, CFrame.new(0, 0.6 * p.s, 1.2 * p.s) * CFrame.Angles(1.4, 0, 0))
+	weld(t2, sting, CFrame.new(0, 0.3 * p.s, 1.4 * p.s) * CFrame.Angles(-1.2, 0, 0))
 	glow(sting, rgb(255, 160, 40), 18)
 	return model, p
 end
@@ -399,7 +452,7 @@ function LOOKS.dragon(s)
 	backSpikes(model, p, 6, rgb(255, 180, 40), MAT.SmoothPlastic, 1.0)
 	-- belly glow
 	local belly = mk(model, "Belly", Vector3.new(1.6, 0.1, 3.6) * s, rgb(255, 120, 40), MAT.Neon)
-	weld(p.body, belly, CFrame.new(0, -p.bh / 2 - 0.02, 0))
+	weld(p.body, belly, CFrame.new(0, -p.bh * 0.55 - 0.06 * s, 0))
 	glow(belly, rgb(255, 120, 40), 40)
 	-- wings
 	for side = -1, 1, 2 do
@@ -439,15 +492,19 @@ end
 
 function LOOKS.knight(s)
 	s = s or 1.1
-	local steel = rgb(170, 175, 185)
-	local model, p = biped("Rogue Knight", s, { skin = steel, body = rgb(120, 30, 30), legs = steel, limbs = steel, skinMat = MAT.Metal, eye = rgb(255, 80, 60) })
-	local visor = mk(model, "Visor", Vector3.new(0.8, 0.12, 0.05) * p.hs, rgb(20, 20, 25))
-	weld(p.head, visor, CFrame.new(0, 0.08 * p.hs, -0.51 * p.hs))
+	-- a skeleton in battered armor
+	local bone = rgb(235, 232, 215)
+	local steel = rgb(150, 155, 165)
+	local model, p = biped("Skeleton Knight", s, { round = true, skin = bone, body = steel, bodyMat = MAT.Metal, legs = bone, limbs = bone, armThick = 0.7, legThick = 0.7, eye = rgb(255, 60, 50) })
+	local helmet = mk(model, "Helmet", Vector3.new(1.08, 0.45, 1.08) * p.hs, steel, MAT.Metal)
+	weld(p.head, helmet, CFrame.new(0, 0.38 * p.hs, 0))
+	local jaw = mk(model, "Jaw", Vector3.new(0.55, 0.08, 0.05) * p.hs, rgb(40, 40, 40))
+	weld(p.head, jaw, CFrame.new(0, -0.27 * p.hs, -0.5 * p.hs))
 	local plume = mk(model, "Plume", Vector3.new(0.15, 0.45, 0.9) * p.hs, rgb(40, 40, 40), MAT.Fabric)
 	weld(p.head, plume, CFrame.new(0, 0.68 * p.hs, 0.05 * p.hs))
 	holdInRight(model, p, Vector3.new(0.2, 0.4, 3.2) * s, rgb(200, 205, 215), MAT.Metal, "Sword")
 	local shield = mk(model, "Shield", Vector3.new(0.2, 1.6, 1.3) * s, rgb(120, 30, 30), MAT.Metal)
-	weld(p.armL, shield, CFrame.new(-0.4 * s, -0.3 * s, 0))
+	weld(p.foreL, shield, CFrame.new(-0.35 * s, 0, 0))
 	return model, p
 end
 
@@ -457,7 +514,8 @@ function LOOKS.ghost(s)
 	local model, p = biped("Ghost", s, { round = true, skin = pale, body = pale, legs = pale, limbs = pale, head = 1.4, eye = rgb(40, 40, 80) })
 	for _, d in ipairs(model:GetDescendants()) do
 		if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" then
-			d.Transparency = (d == p.legL or d == p.legR) and 1 or 0.35
+			local legPart = d == p.legL or d == p.legR or d == p.shinL or d == p.shinR or d.Name == "Foot"
+			d.Transparency = legPart and 1 or 0.35
 			if d.Name == "Eye" then
 				d.Transparency = 0
 			end
@@ -485,7 +543,7 @@ end
 function LOOKS.ninja(s)
 	s = s or 1
 	local dark = rgb(30, 25, 40)
-	local model, p = biped("Shadow Ninja", s, { skin = dark, body = dark, legs = dark, limbs = dark, eye = rgb(190, 90, 255) })
+	local model, p = biped("Dark Ninja", s, { skin = dark, body = dark, legs = dark, limbs = dark, eye = rgb(190, 90, 255) })
 	local band = mk(model, "Band", Vector3.new(1.06, 0.15, 1.06) * p.hs, rgb(160, 60, 240), MAT.Neon)
 	weld(p.head, band, CFrame.new(0, 0.32 * p.hs, 0))
 	local scarf = mk(model, "Scarf", Vector3.new(0.35, 0.15, 1.4) * s, rgb(160, 60, 240), MAT.Fabric)
@@ -499,8 +557,8 @@ function LOOKS.mummy(s)
 	local wrap = rgb(220, 205, 165)
 	local model, p = biped("Mummy", s, { skin = wrap, body = wrap, legs = wrap, limbs = wrap, skinMat = MAT.Fabric, bodyMat = MAT.Fabric, eye = rgb(120, 255, 120) })
 	local darker = rgb(170, 155, 120)
-	for _, part in ipairs({ p.body, p.armL, p.armR, p.legL, p.legR, p.head }) do
-		stripes(model, part, part == p.body and 4 or 3, darker)
+	for _, part in ipairs({ p.body, p.armL, p.armR, p.foreL, p.foreR, p.legL, p.legR, p.shinL, p.shinR, p.head }) do
+		stripes(model, part, part == p.body and 4 or 2, darker)
 	end
 	return model, p
 end
@@ -565,12 +623,23 @@ function LOOKS.slime(s)
 end
 
 ---------------------------------------------------------------------------
+-- how each creature attacks (the client plays the matching animation)
+local STYLE = {
+	goblin = "smash", goblinking = "smash", troll = "smash", trollboss = "smash", pumpkin = "smash",
+	skeleton = "slash", knight = "slash", ninja = "slash", shadowknight = "slash",
+	werewolf = "claw", moonfang = "claw", ghost = "claw", mummy = "claw", lavaimp = "claw",
+	frostgolem = "slam", yeti = "slam", warden = "slam", bog = "slam", stormgiant = "slam",
+	jumper = "bite", jumperqueen = "bite", frostclaw = "bite", dragon = "bite",
+	scorpion = "sting", slime = "bounce",
+}
+
 function Models.build(look, scale)
 	local f = LOOKS[look]
 	if not f then
 		f = LOOKS.goblin
 	end
 	local model, p = f(scale)
+	model:SetAttribute("AttackStyle", STYLE[look] or "smash")
 	-- parts inside the model must not be anchored; root keeps collisions
 	for _, d in ipairs(model:GetDescendants()) do
 		if d:IsA("BasePart") then

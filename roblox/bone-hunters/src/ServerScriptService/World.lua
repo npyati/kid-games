@@ -473,39 +473,93 @@ function World.buildCamp(parent)
 	local _ = signPost
 	textSign(board, Enum.NormalId.Front, Config.GameName .. "\nHunt monsters for gold. Buy weapons, armor and morphs here. Beat the 10 bosses for their bones, then face the Eternal Dragon!", Color3.fromRGB(255, 240, 200))
 
-	-- wooden wall (palisade) with four gates
+	-- wooden fence (posts and rails) all the way around, with one big
+	-- entrance gate on the south side
 	local wallR = CAMP_R
-	local n = 72
-	for i = 1, n do
-		local a = i / n * math.pi * 2
-		local deg = math.deg(a) % 90
-		local nearGate = deg < 9 or deg > 81
-		if not nearGate then
-			local x, z = c.X + math.cos(a) * wallR, c.Z + math.sin(a) * wallR
+	local gateAng = math.rad(90) -- +Z side, in front of the spawn
+	local gateHalf = 10 / wallR -- 20-stud-wide opening
+	local postCount = 60
+	local function angDiff(a1, a2)
+		return math.abs(math.atan2(math.sin(a1 - a2), math.cos(a1 - a2)))
+	end
+	local posts = {}
+	for i = 0, postCount - 1 do
+		local ang = i / postCount * math.pi * 2
+		if angDiff(ang, gateAng) > gateHalf then
+			local x, z = c.X + math.cos(ang) * wallR, c.Z + math.sin(ang) * wallR
 			local y = World.groundY(x, z)
-			P(camp, { Name = "WallLog", Shape = Enum.PartType.Cylinder, Size = Vector3.new(11, 2.4, 2.4),
-				CFrame = CFrame.new(x, y + 4.5, z) * CFrame.Angles(0, 0, math.rad(90)), Color = WOOD, Material = MAT.Wood })
+			local post = P(camp, { Name = "FencePost", Shape = Enum.PartType.Cylinder, Size = Vector3.new(7, 1.4, 1.4),
+				CFrame = CFrame.new(x, y + 3.3, z) * CFrame.Angles(0, 0, math.rad(90)), Color = DARKWOOD, Material = MAT.Wood })
+			P(camp, { Name = "PostCap", Shape = Enum.PartType.Ball, Size = Vector3.new(1.6, 1.6, 1.6), CFrame = CFrame.new(x, y + 6.9, z), Color = WOOD, Material = MAT.Wood })
+			posts[#posts + 1] = { pos = Vector3.new(x, y, z), ang = ang, part = post }
+			-- a lantern on every sixth post for the night
+			if i % 6 == 0 then
+				local lamp = P(camp, { Name = "FenceLantern", Size = Vector3.new(0.8, 1, 0.8), CFrame = CFrame.new(x, y + 8.1, z), Color = Color3.fromRGB(255, 200, 110), Material = MAT.Neon, CanCollide = false })
+				local ll = Instance.new("PointLight")
+				ll.Range = 16
+				ll.Brightness = 1.2
+				ll.Color = Color3.fromRGB(255, 190, 110)
+				ll.Parent = lamp
+			end
 		end
 	end
-	-- torches at the gates
-	for g = 0, 3 do
-		for side = -1, 1, 2 do
-			local a = math.rad(g * 90 + side * 10)
-			local x, z = c.X + math.cos(a) * (wallR + 1), c.Z + math.sin(a) * (wallR + 1)
-			local y = World.groundY(x, z)
-			P(camp, { Name = "TorchPost", Size = Vector3.new(0.8, 8, 0.8), CFrame = CFrame.new(x, y + 4, z), Color = DARKWOOD, Material = MAT.Wood })
-			local flame = P(camp, { Name = "TorchFlame", Size = Vector3.new(1, 1, 1), CFrame = CFrame.new(x, y + 8.4, z), Color = Color3.fromRGB(255, 150, 50), Material = MAT.Neon, CanCollide = false })
-			local tf = Instance.new("Fire")
-			tf.Size = 3
-			tf.Heat = 6
-			tf.Parent = flame
-			local tl = Instance.new("PointLight")
-			tl.Range = 22
-			tl.Brightness = 1.6
-			tl.Color = Color3.fromRGB(255, 170, 90)
-			tl.Parent = flame
+	-- rails between neighbouring posts (not across the gate)
+	for k = 1, #posts do
+		local p1 = posts[k]
+		local p2 = posts[k % #posts + 1]
+		local step = math.pi * 2 / postCount
+		if angDiff(p1.ang, p2.ang) < step * 1.5 then
+			local len = (p2.pos - p1.pos).Magnitude
+			for _, h in ipairs({ 2.4, 4.9 }) do
+				local a1 = p1.pos + Vector3.new(0, h, 0)
+				local a2 = p2.pos + Vector3.new(0, h, 0)
+				P(camp, { Name = "FenceRail", Size = Vector3.new(0.45, 0.9, len + 0.6), CFrame = CFrame.lookAt((a1 + a2) / 2, a2), Color = WOOD, Material = MAT.WoodPlanks })
+			end
 		end
 	end
+	-- the entrance: two tall posts, a beam with a BASE CAMP sign, and torches
+	local gx, gz = c.X + math.cos(gateAng) * wallR, c.Z + math.sin(gateAng) * wallR
+	local gy = World.groundY(gx, gz)
+	local gateCF = CFrame.lookAt(Vector3.new(gx, gy, gz), Vector3.new(gx, gy, gz) + Vector3.new(math.cos(gateAng), 0, math.sin(gateAng)))
+	for side = -1, 1, 2 do
+		local pc = gateCF * CFrame.new(side * 11, 0, 0)
+		P(camp, { Name = "GatePost", Size = Vector3.new(2.4, 15, 2.4), CFrame = pc * CFrame.new(0, 7.5, 0), Color = DARKWOOD, Material = MAT.Wood })
+		P(camp, { Name = "GatePostCap", Size = Vector3.new(3, 1, 3), CFrame = pc * CFrame.new(0, 15.3, 0), Color = WOOD, Material = MAT.WoodPlanks })
+		local flame = P(camp, { Name = "TorchFlame", Shape = Enum.PartType.Ball, Size = Vector3.new(1.2, 1.2, 1.2), CFrame = pc * CFrame.new(0, 10, -1.8), Color = Color3.fromRGB(255, 150, 50), Material = MAT.Neon, CanCollide = false })
+		P(camp, { Name = "TorchHolder", Size = Vector3.new(0.5, 0.5, 1.6), CFrame = pc * CFrame.new(0, 9.4, -1.2), Color = Color3.fromRGB(60, 60, 65), Material = MAT.Metal })
+		local tf = Instance.new("Fire")
+		tf.Size = 3
+		tf.Heat = 6
+		tf.Parent = flame
+		local tl = Instance.new("PointLight")
+		tl.Range = 24
+		tl.Brightness = 1.8
+		tl.Color = Color3.fromRGB(255, 170, 90)
+		tl.Parent = flame
+	end
+	-- close the gaps between the gate posts and the fence
+	for _, post in ipairs(posts) do
+		local d = angDiff(post.ang, gateAng)
+		if d < gateHalf + math.pi * 2 / postCount * 1.2 then
+			-- join it to whichever gate post is closer
+			local gp = (gateCF * CFrame.new(11, 0, 0)).Position
+			local other = (gateCF * CFrame.new(-11, 0, 0)).Position
+			if (other - post.pos).Magnitude < (gp - post.pos).Magnitude then
+				gp = other
+			end
+			for _, h in ipairs({ 2.4, 4.9 }) do
+				local a1 = post.pos + Vector3.new(0, h, 0)
+				local a2 = Vector3.new(gp.X, post.pos.Y + h, gp.Z)
+				P(camp, { Name = "FenceRail", Size = Vector3.new(0.45, 0.9, (a2 - a1).Magnitude + 0.6), CFrame = CFrame.lookAt((a1 + a2) / 2, a2), Color = WOOD, Material = MAT.WoodPlanks })
+			end
+		end
+	end
+	P(camp, { Name = "GateBeam", Size = Vector3.new(26, 1.6, 1.8), CFrame = gateCF * CFrame.new(0, 13.6, 0), Color = WOOD, Material = MAT.Wood })
+	local gateSign = P(camp, { Name = "GateSign", Size = Vector3.new(14, 3, 0.5), CFrame = gateCF * CFrame.new(0, 11.3, 0), Color = Color3.fromRGB(45, 28, 18), Material = MAT.Wood })
+	-- the sign faces outward (Front) and inward (Back)
+	textSign(gateSign, Enum.NormalId.Front, "BASE CAMP", Color3.fromRGB(255, 225, 120))
+	textSign(gateSign, Enum.NormalId.Back, "TO THE WILDS", Color3.fromRGB(255, 225, 120))
+	World.GatePos = Vector3.new(gx, gy, gz)
 	-- tents for looks
 	for k = 1, 3 do
 		local a = math.rad(150 + k * 22)
