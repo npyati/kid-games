@@ -396,12 +396,12 @@ end
 
 local function updateHint()
 	if usingGamepad() then
-		hint.Text = "RT: attack   Left stick click: sprint   X: shop / open chest   Y: Peaceful"
+		hint.Text = "RT: attack   D-pad: spells   L-stick click: sprint   X: shop / chest   Y: Peaceful"
 	elseif UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
 		hint.Text = "Tap to attack   RUN to sprint   Tap the buttons on shops and chests"
 		runBtn.Visible = true
 	else
-		hint.Text = "Click: attack   Shift: sprint   E: shop / open chest   P: Peaceful"
+		hint.Text = "Click: attack   Q R F: spells   Shift: sprint   E: shop / chest   P: Peaceful"
 	end
 end
 UserInputService.LastInputTypeChanged:Connect(updateHint)
@@ -479,6 +479,16 @@ new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.Layou
 new("UIPadding", { PaddingRight = UDim.new(0, 12), PaddingTop = UDim.new(0, 2) }, list)
 
 local shopKind = nil
+local magicTab = "spells" -- the MAGIC shop has two pages: SPELLS (gold) and MORPHS (Robux)
+local tabBar = new("Frame", { Position = UDim2.fromOffset(14, 56), Size = UDim2.new(1, -28, 0, 38), BackgroundTransparency = 1, Visible = false, ZIndex = 11 }, shop)
+new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8) }, tabBar)
+local function tabButton(text)
+	local b = new("TextButton", { Size = UDim2.fromOffset(150, 36), BackgroundColor3 = C.panel2, Font = DISPLAY, TextSize = 20, TextColor3 = C.text, Text = text, ZIndex = 12 }, tabBar)
+	round(b, 10)
+	return b
+end
+local spellTabBtn = tabButton("SPELL BOOK")
+local morphTabBtn = tabButton("MORPHS")
 local busy = false
 
 local function row(order, title, info, swatch, btnText, btnColor, enabled, onClick)
@@ -586,6 +596,31 @@ renderShop = function(keepSelection)
 				equippedBtn = b
 			end
 		end
+	elseif magicTab == "spells" then
+		shopTitle.Text = "MAGIC"
+		local owned = ownedSet(data.spells)
+		local onBar = {}
+		for i = 1, Config.SpellSlots do
+			local id = data.slots and data.slots[i]
+			if id and id > 0 then
+				onBar[id] = i
+			end
+		end
+		for i, sp in ipairs(Config.Spells) do
+			local text, color, enabled
+			if onBar[i] then
+				text, color, enabled = "Key " .. Config.SpellKeys[onBar[i]] .. " (take off)", C.good, true
+			elseif owned[i] then
+				text, color, enabled = "Put on bar", Color3.fromRGB(70, 110, 200), true
+			else
+				local can = data.gold >= sp.price
+				text, color, enabled = commas(sp.price) .. " gold", can and Color3.fromRGB(200, 150, 30) or Color3.fromRGB(110, 90, 60), can
+			end
+			local b = row(i, sp.name, sp.desc .. "  -  every " .. sp.cooldown .. "s", sp.color, text, color, enabled, function()
+				act("spell", i)
+			end)
+			first = first or b
+		end
 	else
 		shopTitle.Text = "MAGIC"
 		local owned = ownedSet(data.morphOwned)
@@ -630,9 +665,34 @@ local function closeShop()
 	end
 end
 
+local function setMagicTab(tab)
+	magicTab = tab
+	spellTabBtn.BackgroundColor3 = tab == "spells" and Color3.fromRGB(140, 70, 200) or C.panel2
+	morphTabBtn.BackgroundColor3 = tab == "morphs" and Color3.fromRGB(140, 70, 200) or C.panel2
+	if shopKind == "morphs" then
+		shopMsg.Text = tab == "morphs" and "Morphs are bought with Robux and are yours forever." or "Learn spells with gold. Up to 3 go on your spell bar (keys Q, R, F)."
+		shopMsg.TextColor3 = C.text
+		list.CanvasPosition = Vector2.new()
+		renderShop(false)
+	end
+end
+spellTabBtn.Activated:Connect(function()
+	setMagicTab("spells")
+end)
+morphTabBtn.Activated:Connect(function()
+	setMagicTab("morphs")
+end)
+
 local function openShop(kind)
 	shopKind = kind
-	shopMsg.Text = kind == "morphs" and "Morphs are bought with Robux and are yours forever." or "Beat monsters and find treasure to earn gold."
+	local magic = kind == "morphs"
+	tabBar.Visible = magic
+	list.Position = UDim2.fromOffset(12, magic and 100 or 58)
+	list.Size = UDim2.new(1, -24, 1, magic and -146 or -104)
+	if magic then
+		setMagicTab(magicTab)
+	end
+	shopMsg.Text = magic and shopMsg.Text or "Beat monsters and find treasure to earn gold."
 	shopMsg.TextColor3 = C.text
 	shop.Visible = true
 	list.CanvasPosition = Vector2.new()
@@ -1018,6 +1078,9 @@ local function makeDust(root)
 	return dust
 end
 
+local speedBoostUntil = 0
+local dashUntil = 0
+
 local function stepSprint(dt)
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
@@ -1042,7 +1105,13 @@ local function stepSprint(dt)
 	end
 	localSprinting = want
 	local base = char:GetAttribute("BaseSpeed") or 16
-	hum.WalkSpeed = want and base * SPRINT_MULT or base
+	local boost = (os.clock() < speedBoostUntil) and 1.5 or 1
+	hum.WalkSpeed = (want and base * SPRINT_MULT or base) * boost
+	-- Wind Dash: zoom forward for a moment
+	if os.clock() < dashUntil then
+		local look = root.CFrame.LookVector
+		root.AssemblyLinearVelocity = Vector3.new(look.X * 110, math.max(root.AssemblyLinearVelocity.Y, 4), look.Z * 110)
+	end
 	if want ~= lastSprintSent then
 		lastSprintSent = want
 		Remotes.Sprint:FireServer(want)
@@ -1199,6 +1268,121 @@ if player.Character then
 end
 
 ---------------------------------------------------------------------------
+-- SPELL BAR: up to 3 spells, cast with Q, R, F (D-pad left/up/right on a
+-- controller, or tap the buttons). The dark overlay shows the cooldown.
+---------------------------------------------------------------------------
+local spellBar = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -104), Size = UDim2.fromOffset(3 * 74 - 8, 66), BackgroundTransparency = 1 }, gui)
+new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8) }, spellBar)
+local spellSlots = {}
+local spellReady = {} -- [spellId] = os.clock() when ready
+for i = 1, Config.SpellSlots do
+	local b = new("TextButton", { Size = UDim2.fromOffset(66, 66), BackgroundColor3 = C.panel, BackgroundTransparency = 0.15, Text = "", AutoButtonColor = true }, spellBar)
+	round(b, 12)
+	stroke(b)
+	local orb = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 6), Size = UDim2.fromOffset(30, 30), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1 }, b)
+	round(orb, 15)
+	local name = new("TextLabel", { Position = UDim2.new(0, 2, 1, -24), Size = UDim2.new(1, -4, 0, 20), BackgroundTransparency = 1, Font = BODY, TextScaled = true, TextColor3 = C.text, Text = "" }, b)
+	local key = new("TextLabel", { Position = UDim2.fromOffset(4, 2), Size = UDim2.fromOffset(18, 18), BackgroundTransparency = 1, Font = DISPLAY, TextSize = 16, TextColor3 = C.gold, Text = Config.SpellKeys[i] }, b)
+	local cool = new("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, ZIndex = 3 }, b)
+	round(cool, 12)
+	local _ = key
+	spellSlots[i] = { button = b, orb = orb, name = name, cool = cool }
+end
+
+local function nearestTargetPoint(root, range)
+	local m = nearestMonster(root.Position, range)
+	if m then
+		return m.Position
+	end
+	if usingGamepad() or (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled) then
+		return root.Position + camera.CFrame.LookVector * 40
+	end
+	return player:GetMouse().Hit.Position
+end
+
+local function castSlot(i)
+	if not data then
+		return
+	end
+	local id = data.slots and data.slots[i] or 0
+	if id == 0 then
+		toast("No spell on " .. Config.SpellKeys[i] .. ". Buy spells in the MAGIC shop!", Color3.fromRGB(200, 170, 255))
+		return
+	end
+	local spell = Config.Spells[id]
+	local t = os.clock()
+	if t < (spellReady[id] or 0) then
+		return
+	end
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not (root and hum and hum.Health > 0) then
+		return
+	end
+	-- face the closest monster, like attacks do
+	local target = nearestMonster(root.Position, 60)
+	if target then
+		local p = root.Position
+		root.CFrame = CFrame.lookAt(p, Vector3.new(target.Position.X, p.Y, target.Position.Z))
+	end
+	local aim = nearestTargetPoint(root, 90)
+	spellReady[id] = t + spell.cooldown
+	playSwing(char, "cast", 0.5)
+	playSound("swingBig", root, 0.5)
+	task.spawn(function()
+		local ok, res = pcall(function()
+			return Remotes.Cast:InvokeServer(i, aim)
+		end)
+		if not (ok and type(res) == "table" and res.ok) then
+			spellReady[id] = 0
+			if ok and type(res) == "table" and res.msg then
+				toast(res.msg)
+			end
+			return
+		end
+		if res.move == "Wind Dash" then
+			dashUntil = os.clock() + 0.22
+		elseif res.move == "Super Jump" then
+			local v = root.AssemblyLinearVelocity
+			root.AssemblyLinearVelocity = Vector3.new(v.X, 115, v.Z)
+		elseif res.move == "Speed Boost" then
+			speedBoostUntil = os.clock() + 8
+		end
+	end)
+end
+
+for i, sl in ipairs(spellSlots) do
+	sl.button.Activated:Connect(function()
+		castSlot(i)
+	end)
+end
+
+local function updateSpellBar()
+	local t = os.clock()
+	for i, sl in ipairs(spellSlots) do
+		local id = data and data.slots and data.slots[i] or 0
+		local spell = Config.Spells[id]
+		if spell then
+			sl.orb.BackgroundTransparency = 0
+			sl.orb.BackgroundColor3 = spell.color
+			sl.name.Text = spell.name
+			local left = (spellReady[id] or 0) - t
+			sl.cool.Size = UDim2.fromScale(1, math.clamp(left / spell.cooldown, 0, 1))
+		else
+			sl.orb.BackgroundTransparency = 1
+			sl.name.Text = "empty"
+			sl.cool.Size = UDim2.fromScale(1, 0)
+		end
+	end
+end
+
+local SPELL_KEYS = {
+	[Enum.KeyCode.Q] = 1, [Enum.KeyCode.R] = 2, [Enum.KeyCode.F] = 3,
+	[Enum.KeyCode.DPadLeft] = 1, [Enum.KeyCode.DPadUp] = 2, [Enum.KeyCode.DPadRight] = 3,
+}
+
+---------------------------------------------------------------------------
 -- Keys and buttons
 ---------------------------------------------------------------------------
 UserInputService.InputBegan:Connect(function(input, processed)
@@ -1215,7 +1399,9 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	if processed then
 		return
 	end
-	if input.KeyCode == Enum.KeyCode.ButtonL3 then
+	if SPELL_KEYS[input.KeyCode] and not shop.Visible then
+		castSlot(SPELL_KEYS[input.KeyCode])
+	elseif input.KeyCode == Enum.KeyCode.ButtonL3 then
 		sprintToggle = not sprintToggle
 	elseif (input.KeyCode == Enum.KeyCode.P or input.KeyCode == Enum.KeyCode.ButtonY) and data then
 		Remotes.Peaceful:FireServer(not data.peaceful)
@@ -1932,6 +2118,7 @@ RunService.RenderStepped:Connect(function(dt)
 	if h12 == 0 then
 		h12 = 12
 	end
+	updateSpellBar()
 	timeLabel.Text = (ReplicatedStorage:GetAttribute("Night") and "Night  " or "Day  ") .. h12 .. ":" .. string.format("%02d", math.floor((clock - h) * 60)) .. " " .. ampm
 	updateBossBar(root)
 	if shop.Visible and root then

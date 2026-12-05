@@ -233,6 +233,28 @@ Config.Morphs = {
 		skin = rgb(240, 130, 30), body = rgb(60, 45, 70), limbs = rgb(70, 110, 50), eye = rgb(255, 230, 80) },
 }
 
+---------------------------------------------------------------------------
+-- SPELLS (the spell book in the MAGIC shop). Bought with gold. Put up to 3
+-- on your spell bar and cast them with Q, R and F (D-pad on a controller).
+-- power = damage as a multiple of your weapon's damage, so spells get
+-- stronger as your weapons do. cooldown = seconds before you can cast again.
+---------------------------------------------------------------------------
+Config.Spells = {
+	{ id = 1, name = "Fireball", price = 150, cooldown = 4, power = 2.5, color = rgb(255, 120, 40), desc = "Shoots a fireball that explodes" },
+	{ id = 2, name = "Healing Light", price = 400, cooldown = 15, power = 0, color = rgb(120, 255, 140), desc = "Heals 40% of your health" },
+	{ id = 3, name = "Wind Dash", price = 800, cooldown = 5, power = 0, color = rgb(200, 240, 255), desc = "Dash forward super fast" },
+	{ id = 4, name = "Super Jump", price = 1200, cooldown = 6, power = 0, color = rgb(170, 220, 255), desc = "Jump way up high" },
+	{ id = 5, name = "Ice Blast", price = 2000, cooldown = 10, power = 1.0, color = rgb(150, 220, 255), desc = "Freezes monsters around you" },
+	{ id = 6, name = "Lightning Strike", price = 5000, cooldown = 8, power = 2.0, color = rgb(255, 255, 120), desc = "Zaps up to 4 monsters near you" },
+	{ id = 7, name = "Speed Boost", price = 9000, cooldown = 18, power = 0, color = rgb(255, 220, 90), desc = "Run 50% faster for 8 seconds" },
+	{ id = 8, name = "Stone Shield", price = 18000, cooldown = 20, power = 0, color = rgb(170, 160, 140), desc = "Take 70% less damage for 6 seconds" },
+	{ id = 9, name = "Poison Cloud", price = 35000, cooldown = 14, power = 0.6, color = rgb(140, 230, 80), desc = "A cloud that hurts monsters inside it" },
+	{ id = 10, name = "Meteor", price = 70000, cooldown = 16, power = 5, color = rgb(255, 90, 30), desc = "Calls down a giant meteor" },
+	{ id = 11, name = "Dragon's Breath", price = 150000, cooldown = 20, power = 0.9, color = rgb(255, 60, 20), desc = "Breathe fire in front of you" },
+}
+Config.SpellSlots = 3
+Config.SpellKeys = { "Q", "R", "F" }
+
 -- People who get every morph free (the game's owner always does).
 -- Add Roblox user ID numbers here, for example { 12345678, 87654321 }.
 Config.FreeMorphUsers = {}
@@ -437,6 +459,8 @@ local function fresh()
 		peaceful = false,
 		kills = 0,
 		chests = 0,
+		spells = {},
+		slots = { 0, 0, 0 },
 	}
 end
 
@@ -496,6 +520,19 @@ local function clean(raw)
 	d.peaceful = raw.peaceful == true
 	d.kills = num(raw.kills, 0, 1e9, 0)
 	d.chests = num(raw.chests, 0, 1e9, 0)
+	d.spells = toSet(raw.spells, #Config.Spells)
+	-- spell bar: only spells you own, each at most once
+	d.slots = { 0, 0, 0 }
+	if type(raw.slots) == "table" then
+		local used = {}
+		for i = 1, Config.SpellSlots do
+			local id = num(raw.slots[i], 0, #Config.Spells, 0)
+			if id > 0 and d.spells[id] and not used[id] then
+				d.slots[i] = id
+				used[id] = true
+			end
+		end
+	end
 	return d
 end
 
@@ -512,6 +549,8 @@ local function serialize(d)
 		peaceful = d.peaceful,
 		kills = d.kills,
 		chests = d.chests,
+		spells = toList(d.spells),
+		slots = { d.slots[1], d.slots[2], d.slots[3] },
 	}
 end
 
@@ -1177,6 +1216,7 @@ local World = require(script.Parent:WaitForChild("World"))
 local Data = require(script.Parent:WaitForChild("Data"))
 local Gear = require(script.Parent:WaitForChild("Gear"))
 local Monsters = require(script.Parent:WaitForChild("Monsters"))
+local Spells = require(script.Parent:WaitForChild("Spells"))
 
 Players.CharacterAutoLoads = false
 -- Shift is the sprint key, so turn off Roblox's Shift Lock
@@ -1205,6 +1245,7 @@ local R = {
 	Peaceful = remote("RemoteEvent", "Peaceful"), -- client -> server: toggle Peaceful
 	Sprint = remote("RemoteEvent", "Sprint"), -- client -> server: I started/stopped sprinting
 	Shop = remote("RemoteFunction", "Shop"), -- client -> server: buy / equip
+	Cast = remote("RemoteFunction", "Cast"), -- client -> server: cast the spell in a slot
 }
 remotes.Parent = ReplicatedStorage
 
@@ -1491,6 +1532,7 @@ Players.PlayerAdded:Connect(onPlayerAdded)
 Players.PlayerRemoving:Connect(function(player)
 	Data.release(player)
 	started[player] = nil
+	Spells.forget(player)
 	Gear.forget(player)
 	Monsters.forget(player)
 end)
@@ -1557,6 +1599,11 @@ R.Shop.OnServerInvoke = function(player, action, id)
 			Gear.applyArmor(char, d.armor)
 			Gear.applyStats(char, d, false)
 		end
+	elseif action == "spell" then
+		local res = Spells.shop(player, d, id)
+		push(player)
+		res.data = snapshotFor(player)
+		return res
 	elseif action == "morph" then
 		if id == 0 then
 			if d.morph ~= 0 then
@@ -1855,6 +1902,18 @@ Monsters.init({
 	onBossDefeated = onBossDefeated,
 	isNight = isNight,
 })
+
+Spells.init({
+	Data = Data,
+	R = R,
+	notify = notify,
+	popup = function(player, pos, text, color)
+		R.Popup:FireClient(player, pos, text, color)
+	end,
+})
+R.Cast.OnServerInvoke = function(player, slot, aim)
+	return Spells.cast(player, slot, aim)
+end
 
 worldReady = true
 ReplicatedStorage:SetAttribute("LoadStatus", "Ready!")
@@ -2817,6 +2876,11 @@ local function hurt(player, amount, bossMode)
 	if World.inCamp(root.Position, 0) then
 		return
 	end
+	-- Stone Shield spell: much less damage while it lasts
+	local shield = root.Parent:GetAttribute("ShieldUntil")
+	if shield and workspace:GetServerTimeNow() < shield then
+		amount = amount * 0.3
+	end
 	hum:TakeDamage(math.floor(amount + 0.5))
 end
 
@@ -3016,6 +3080,10 @@ end
 
 local function mobStep(st, t)
 	if st.busy then
+		return
+	end
+	if st.frozenUntil and t < st.frozenUntil then
+		st.hum:MoveTo(st.root.Position)
 		return
 	end
 	local pos = st.root.Position
@@ -3338,6 +3406,10 @@ local function bossStep(st, t)
 	if st.busy then
 		return
 	end
+	if st.frozenUntil and t < st.frozenUntil then
+		st.hum:MoveTo(st.root.Position)
+		return
+	end
 	local pos = st.root.Position
 	local target, dist, troot = nearestTarget(st.home, st.arena, true)
 	local fromHome = flat(pos - st.home).Magnitude
@@ -3487,6 +3559,20 @@ function Monsters.damage(st, amount, player)
 		end
 	end
 	return false
+end
+
+-- Ice Blast spell: frozen solid for a few seconds (bosses shake it off sooner)
+function Monsters.freeze(st, seconds)
+	if st.dead then
+		return
+	end
+	local dur = st.boss and seconds * 0.4 or seconds
+	st.frozenUntil = now() + dur
+	st.hum:MoveTo(st.root.Position)
+	local size = st.root.Size + Vector3.new(2, st.model:GetAttribute("RootHeight") or 3, 2)
+	local ice = fx({ Size = size, CFrame = st.root.CFrame - Vector3.new(0, (st.model:GetAttribute("RootHeight") or 3) * 0.35, 0), Color = Color3.fromRGB(170, 225, 255),
+		Material = Enum.Material.Ice, Transparency = 0.45 }, dur)
+	local _ = ice
 end
 
 -- monsters whose body is within range of a point
@@ -3733,6 +3819,330 @@ return Monsters
 			</Properties>
 		</Item>
 		<Item class="ModuleScript" referent="RBX0000000A">
+			<Properties>
+				<string name="Name">Spells</string>
+				<ProtectedString name="Source"><![CDATA[-- Spells: what each spell in the MAGIC shop's spell book does when cast.
+-- The client asks to cast (slot number + where it's aiming); the server
+-- checks the spell is on your bar and off cooldown, then does the magic.
+-- Moving spells (Wind Dash, Super Jump, Speed Boost) are done by the
+-- player's own screen once the server says yes.
+
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Debris = game:GetService("Debris")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local Monsters = require(script.Parent:WaitForChild("Monsters"))
+local World = require(script.Parent:WaitForChild("World"))
+
+local Spells = {}
+
+local ctx -- { Data, R (remotes), notify, popup }
+local cooldowns = {} -- [player] = { [spellId] = time it's ready again }
+
+local function flat(v)
+	return Vector3.new(v.X, 0, v.Z)
+end
+
+local function fxPart(props, life)
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Material = Enum.Material.Neon
+	for k, v in pairs(props) do
+		p[k] = v
+	end
+	p.Parent = workspace:FindFirstChild("Effects") or workspace
+	if life then
+		Debris:AddItem(p, life)
+	end
+	return p
+end
+
+local function hit(player, st, amount)
+	if st.dead then
+		return
+	end
+	local killed = Monsters.damage(st, amount, player)
+	ctx.popup(player, st.root.Position + Vector3.new(0, st.root.Size.Y * 0.5 + 2, 0), tostring(amount), killed and Color3.fromRGB(255, 120, 60) or Color3.fromRGB(200, 220, 255))
+end
+
+local function hitArea(player, center, radius, amount)
+	for _, st in ipairs(Monsters.near(center, radius)) do
+		hit(player, st, amount)
+	end
+end
+
+-- spell damage grows with your weapon
+local function power(d, spell)
+	local w = Config.Weapons[d.weapon] or Config.Weapons[1]
+	return math.max(10, w.damage) * spell.power
+end
+
+local function vary(x)
+	return math.floor(x * (0.9 + math.random() * 0.2) + 0.5)
+end
+
+---------------------------------------------------------------------------
+local CAST = {}
+
+CAST["Fireball"] = function(player, d, spell, root, aim)
+	local dir = (aim - root.Position)
+	dir = dir.Magnitude > 0.1 and dir.Unit or root.CFrame.LookVector
+	local pos = root.Position + Vector3.new(0, 1.5, 0) + dir * 3
+	local ball = fxPart({ Shape = Enum.PartType.Ball, Size = Vector3.new(2.6, 2.6, 2.6), CFrame = CFrame.new(pos), Color = spell.color })
+	local fire = Instance.new("Fire")
+	fire.Size = 5
+	fire.Heat = 6
+	fire.Parent = ball
+	local light = Instance.new("PointLight")
+	light.Color = spell.color
+	light.Range = 16
+	light.Parent = ball
+	local dmg = power(d, spell)
+	task.spawn(function()
+		local travelled = 0
+		while travelled < 110 do
+			local dt = RunService.Heartbeat:Wait()
+			local step = dir * 95 * dt
+			pos = pos + step
+			travelled = travelled + step.Magnitude
+			ball.CFrame = CFrame.new(pos)
+			local ground = World.groundY(pos.X, pos.Z)
+			if #Monsters.near(pos, 2.5) > 0 or pos.Y < ground + 0.5 then
+				break
+			end
+		end
+		Monsters.burst(pos, 9, spell.color)
+		hitArea(player, pos, 9, vary(dmg))
+		ball:Destroy()
+	end)
+end
+
+CAST["Healing Light"] = function(player, d, spell, root)
+	local hum = root.Parent:FindFirstChildOfClass("Humanoid")
+	if hum then
+		local amount = math.floor(hum.MaxHealth * 0.4)
+		hum.Health = math.min(hum.MaxHealth, hum.Health + amount)
+		ctx.popup(player, root.Position + Vector3.new(0, 4, 0), "+" .. amount, spell.color)
+	end
+	Monsters.burst(root.Position, 7, spell.color)
+	local col = fxPart({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(14, 6, 6), CFrame = CFrame.new(root.Position + Vector3.new(0, 4, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = spell.color, Transparency = 0.5 }, 0.8)
+	TweenService:Create(col, TweenInfo.new(0.8), { Transparency = 1, Size = Vector3.new(18, 1, 1) }):Play()
+end
+
+CAST["Ice Blast"] = function(player, d, spell, root)
+	local r = 18
+	local ring = fxPart({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.6, 4, 4), CFrame = CFrame.new(root.Position - Vector3.new(0, 2.5, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = spell.color, Transparency = 0.2 }, 0.6)
+	TweenService:Create(ring, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(0.6, r * 2, r * 2), Transparency = 1 }):Play()
+	local dmg = power(d, spell)
+	for _, st in ipairs(Monsters.near(root.Position, r)) do
+		hit(player, st, vary(dmg))
+		Monsters.freeze(st, 3.5)
+	end
+end
+
+CAST["Lightning Strike"] = function(player, d, spell, root)
+	local targets = Monsters.near(root.Position, 45)
+	table.sort(targets, function(a, b)
+		return (a.root.Position - root.Position).Magnitude < (b.root.Position - root.Position).Magnitude
+	end)
+	local dmg = power(d, spell)
+	for i = 1, math.min(4, #targets) do
+		local st = targets[i]
+		local top = st.root.Position + Vector3.new(0, 60, 0)
+		local bolt = fxPart({ Size = Vector3.new(1.2, 60, 1.2), CFrame = CFrame.new((top + st.root.Position) / 2), Color = spell.color }, 0.25)
+		local _ = bolt
+		Monsters.burst(st.root.Position, 5, spell.color)
+		hit(player, st, vary(dmg))
+	end
+	if #targets == 0 then
+		local spot = root.Position + root.CFrame.LookVector * 15
+		fxPart({ Size = Vector3.new(1.2, 60, 1.2), CFrame = CFrame.new(spot + Vector3.new(0, 30, 0)), Color = spell.color }, 0.25)
+	end
+end
+
+CAST["Stone Shield"] = function(player, d, spell, root)
+	local char = root.Parent
+	char:SetAttribute("ShieldUntil", workspace:GetServerTimeNow() + 6)
+	local bubble = Instance.new("Part")
+	bubble.Shape = Enum.PartType.Ball
+	bubble.Size = Vector3.new(9, 9, 9)
+	bubble.Material = Enum.Material.ForceField
+	bubble.Color = spell.color
+	bubble.CanCollide = false
+	bubble.CanQuery = false
+	bubble.CanTouch = false
+	bubble.Massless = true
+	bubble.CastShadow = false
+	bubble.CFrame = root.CFrame
+	local w = Instance.new("WeldConstraint")
+	w.Part0 = root
+	w.Part1 = bubble
+	w.Parent = bubble
+	bubble.Parent = char
+	Debris:AddItem(bubble, 6)
+end
+
+CAST["Poison Cloud"] = function(player, d, spell, root)
+	local center = root.Position
+	local r = 14
+	local cloud = fxPart({ Shape = Enum.PartType.Ball, Size = Vector3.new(r * 2, r * 2, r * 2), CFrame = CFrame.new(center), Color = spell.color, Material = Enum.Material.SmoothPlastic, Transparency = 0.7 }, 6.2)
+	local _ = cloud
+	local dmg = power(d, spell)
+	task.spawn(function()
+		for _ = 1, 12 do
+			task.wait(0.5)
+			hitArea(player, center, r, vary(dmg))
+		end
+	end)
+end
+
+CAST["Meteor"] = function(player, d, spell, root, aim)
+	local spot = aim
+	if flat(spot - root.Position).Magnitude > 80 then
+		spot = root.Position + flat(spot - root.Position).Unit * 80
+	end
+	local gy = World.groundY(spot.X, spot.Z)
+	spot = Vector3.new(spot.X, gy, spot.Z)
+	local r = 14
+	fxPart({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, r * 2, r * 2), CFrame = CFrame.new(spot + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(255, 160, 60), Transparency = 0.55 }, 1.2)
+	local rock = fxPart({ Shape = Enum.PartType.Ball, Size = Vector3.new(8, 8, 8), CFrame = CFrame.new(spot + Vector3.new(30, 90, 0)), Color = Color3.fromRGB(90, 40, 20), Material = Enum.Material.CrackedLava }, 1.3)
+	local fire = Instance.new("Fire")
+	fire.Size = 14
+	fire.Parent = rock
+	TweenService:Create(rock, TweenInfo.new(1.0, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = CFrame.new(spot + Vector3.new(0, 2, 0)) }):Play()
+	local dmg = power(d, spell)
+	task.delay(1.0, function()
+		Monsters.burst(spot + Vector3.new(0, 2, 0), r, Color3.fromRGB(255, 140, 50))
+		hitArea(player, spot + Vector3.new(0, 2, 0), r, vary(dmg))
+	end)
+end
+
+CAST["Dragon's Breath"] = function(player, d, spell, root)
+	local dmg = power(d, spell)
+	task.spawn(function()
+		for _ = 1, 8 do
+			if not root.Parent then
+				break
+			end
+			local look = flat(root.CFrame.LookVector).Unit
+			local from = root.Position + Vector3.new(0, 1.5, 0) + look * 2
+			for k = 1, 3 do
+				local side = Vector3.new(-look.Z, 0, look.X) * (math.random() - 0.5) * 8
+				local p = fxPart({ Shape = Enum.PartType.Ball, Size = Vector3.new(2, 2, 2), CFrame = CFrame.new(from), Color = Color3.fromRGB(255, 120 + k * 30, 30) }, 0.6)
+				TweenService:Create(p, TweenInfo.new(0.5), { CFrame = CFrame.new(from + look * 24 + side), Size = Vector3.new(6, 6, 6), Transparency = 0.7 }):Play()
+			end
+			for _, st in ipairs(Monsters.near(root.Position, 26)) do
+				local rel = flat(st.root.Position - root.Position)
+				if rel.Magnitude < 3 or rel.Unit:Dot(look) > 0.55 then
+					hit(player, st, vary(dmg))
+				end
+			end
+			task.wait(0.3)
+		end
+	end)
+end
+
+-- these move the player, which their own screen does
+local MOVE_SPELLS = { ["Wind Dash"] = true, ["Super Jump"] = true, ["Speed Boost"] = true }
+
+---------------------------------------------------------------------------
+function Spells.cast(player, slot, aim)
+	local d = ctx.Data.get(player)
+	if not d or type(slot) ~= "number" then
+		return { ok = false }
+	end
+	slot = math.floor(slot)
+	local id = d.slots[slot]
+	local spell = id and Config.Spells[id]
+	if not spell or not d.spells[id] then
+		return { ok = false, msg = "No spell in that slot. Buy spells in the MAGIC shop." }
+	end
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not (root and hum and hum.Health > 0) then
+		return { ok = false }
+	end
+	cooldowns[player] = cooldowns[player] or {}
+	local t = os.clock()
+	local ready = cooldowns[player][id] or 0
+	if t < ready - 0.2 then
+		return { ok = false, wait = ready - t }
+	end
+	cooldowns[player][id] = t + spell.cooldown
+	if typeof(aim) ~= "Vector3" or (aim - root.Position).Magnitude > 200 then
+		aim = root.Position + root.CFrame.LookVector * 30
+	end
+	ctx.R.Swing:FireAllClients(player, "cast", 0.5)
+	if not MOVE_SPELLS[spell.name] then
+		local f = CAST[spell.name]
+		if f then
+			local ok, err = pcall(f, player, d, spell, root, aim)
+			if not ok then
+				warn("[Bone Hunters] spell " .. spell.name .. " failed: " .. tostring(err))
+			end
+		end
+	end
+	return { ok = true, id = id, cooldown = spell.cooldown, move = MOVE_SPELLS[spell.name] and spell.name or nil }
+end
+
+-- the spell book: buy a spell, or put it on / take it off your spell bar
+function Spells.shop(player, d, id)
+	local spell = Config.Spells[id]
+	if not spell then
+		return { ok = false, msg = "?" }
+	end
+	local msg
+	if not d.spells[id] then
+		if d.gold < spell.price then
+			return { ok = false, msg = "You need " .. (spell.price - d.gold) .. " more gold." }
+		end
+		d.gold = d.gold - spell.price
+		d.spells[id] = true
+		msg = "You learned " .. spell.name .. "!"
+		-- put it on the bar if there's room
+		for i = 1, Config.SpellSlots do
+			if d.slots[i] == 0 then
+				d.slots[i] = id
+				msg = msg .. " It's on key " .. Config.SpellKeys[i] .. "."
+				break
+			end
+		end
+		return { ok = true, msg = msg }
+	end
+	for i = 1, Config.SpellSlots do
+		if d.slots[i] == id then
+			d.slots[i] = 0
+			return { ok = true, msg = spell.name .. " taken off your spell bar." }
+		end
+	end
+	for i = 1, Config.SpellSlots do
+		if d.slots[i] == 0 then
+			d.slots[i] = id
+			return { ok = true, msg = spell.name .. " is on key " .. Config.SpellKeys[i] .. "." }
+		end
+	end
+	return { ok = false, msg = "Your spell bar is full. Take a spell off first." }
+end
+
+function Spells.forget(player)
+	cooldowns[player] = nil
+end
+
+function Spells.init(c)
+	ctx = c
+end
+
+return Spells
+]]></ProtectedString>
+			</Properties>
+		</Item>
+		<Item class="ModuleScript" referent="RBX0000000B">
 			<Properties>
 				<string name="Name">World</string>
 				<ProtectedString name="Source"><![CDATA[-- World: builds the island when the server starts.
@@ -5286,15 +5696,15 @@ return World
 			</Properties>
 		</Item>
 	</Item>
-	<Item class="StarterPlayer" referent="RBX0000000B">
+	<Item class="StarterPlayer" referent="RBX0000000C">
 		<Properties>
 			<string name="Name">StarterPlayer</string>
 		</Properties>
-		<Item class="StarterPlayerScripts" referent="RBX0000000C">
+		<Item class="StarterPlayerScripts" referent="RBX0000000D">
 			<Properties>
 				<string name="Name">StarterPlayerScripts</string>
 			</Properties>
-			<Item class="LocalScript" referent="RBX0000000D">
+			<Item class="LocalScript" referent="RBX0000000E">
 				<Properties>
 					<string name="Name">Client</string>
 					<ProtectedString name="Source"><![CDATA[-- Bone Hunters: everything on the player's screen.
@@ -5695,12 +6105,12 @@ end
 
 local function updateHint()
 	if usingGamepad() then
-		hint.Text = "RT: attack   Left stick click: sprint   X: shop / open chest   Y: Peaceful"
+		hint.Text = "RT: attack   D-pad: spells   L-stick click: sprint   X: shop / chest   Y: Peaceful"
 	elseif UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
 		hint.Text = "Tap to attack   RUN to sprint   Tap the buttons on shops and chests"
 		runBtn.Visible = true
 	else
-		hint.Text = "Click: attack   Shift: sprint   E: shop / open chest   P: Peaceful"
+		hint.Text = "Click: attack   Q R F: spells   Shift: sprint   E: shop / chest   P: Peaceful"
 	end
 end
 UserInputService.LastInputTypeChanged:Connect(updateHint)
@@ -5778,6 +6188,16 @@ new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.Layou
 new("UIPadding", { PaddingRight = UDim.new(0, 12), PaddingTop = UDim.new(0, 2) }, list)
 
 local shopKind = nil
+local magicTab = "spells" -- the MAGIC shop has two pages: SPELLS (gold) and MORPHS (Robux)
+local tabBar = new("Frame", { Position = UDim2.fromOffset(14, 56), Size = UDim2.new(1, -28, 0, 38), BackgroundTransparency = 1, Visible = false, ZIndex = 11 }, shop)
+new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8) }, tabBar)
+local function tabButton(text)
+	local b = new("TextButton", { Size = UDim2.fromOffset(150, 36), BackgroundColor3 = C.panel2, Font = DISPLAY, TextSize = 20, TextColor3 = C.text, Text = text, ZIndex = 12 }, tabBar)
+	round(b, 10)
+	return b
+end
+local spellTabBtn = tabButton("SPELL BOOK")
+local morphTabBtn = tabButton("MORPHS")
 local busy = false
 
 local function row(order, title, info, swatch, btnText, btnColor, enabled, onClick)
@@ -5885,6 +6305,31 @@ renderShop = function(keepSelection)
 				equippedBtn = b
 			end
 		end
+	elseif magicTab == "spells" then
+		shopTitle.Text = "MAGIC"
+		local owned = ownedSet(data.spells)
+		local onBar = {}
+		for i = 1, Config.SpellSlots do
+			local id = data.slots and data.slots[i]
+			if id and id > 0 then
+				onBar[id] = i
+			end
+		end
+		for i, sp in ipairs(Config.Spells) do
+			local text, color, enabled
+			if onBar[i] then
+				text, color, enabled = "Key " .. Config.SpellKeys[onBar[i]] .. " (take off)", C.good, true
+			elseif owned[i] then
+				text, color, enabled = "Put on bar", Color3.fromRGB(70, 110, 200), true
+			else
+				local can = data.gold >= sp.price
+				text, color, enabled = commas(sp.price) .. " gold", can and Color3.fromRGB(200, 150, 30) or Color3.fromRGB(110, 90, 60), can
+			end
+			local b = row(i, sp.name, sp.desc .. "  -  every " .. sp.cooldown .. "s", sp.color, text, color, enabled, function()
+				act("spell", i)
+			end)
+			first = first or b
+		end
 	else
 		shopTitle.Text = "MAGIC"
 		local owned = ownedSet(data.morphOwned)
@@ -5929,9 +6374,34 @@ local function closeShop()
 	end
 end
 
+local function setMagicTab(tab)
+	magicTab = tab
+	spellTabBtn.BackgroundColor3 = tab == "spells" and Color3.fromRGB(140, 70, 200) or C.panel2
+	morphTabBtn.BackgroundColor3 = tab == "morphs" and Color3.fromRGB(140, 70, 200) or C.panel2
+	if shopKind == "morphs" then
+		shopMsg.Text = tab == "morphs" and "Morphs are bought with Robux and are yours forever." or "Learn spells with gold. Up to 3 go on your spell bar (keys Q, R, F)."
+		shopMsg.TextColor3 = C.text
+		list.CanvasPosition = Vector2.new()
+		renderShop(false)
+	end
+end
+spellTabBtn.Activated:Connect(function()
+	setMagicTab("spells")
+end)
+morphTabBtn.Activated:Connect(function()
+	setMagicTab("morphs")
+end)
+
 local function openShop(kind)
 	shopKind = kind
-	shopMsg.Text = kind == "morphs" and "Morphs are bought with Robux and are yours forever." or "Beat monsters and find treasure to earn gold."
+	local magic = kind == "morphs"
+	tabBar.Visible = magic
+	list.Position = UDim2.fromOffset(12, magic and 100 or 58)
+	list.Size = UDim2.new(1, -24, 1, magic and -146 or -104)
+	if magic then
+		setMagicTab(magicTab)
+	end
+	shopMsg.Text = magic and shopMsg.Text or "Beat monsters and find treasure to earn gold."
 	shopMsg.TextColor3 = C.text
 	shop.Visible = true
 	list.CanvasPosition = Vector2.new()
@@ -6317,6 +6787,9 @@ local function makeDust(root)
 	return dust
 end
 
+local speedBoostUntil = 0
+local dashUntil = 0
+
 local function stepSprint(dt)
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
@@ -6341,7 +6814,13 @@ local function stepSprint(dt)
 	end
 	localSprinting = want
 	local base = char:GetAttribute("BaseSpeed") or 16
-	hum.WalkSpeed = want and base * SPRINT_MULT or base
+	local boost = (os.clock() < speedBoostUntil) and 1.5 or 1
+	hum.WalkSpeed = (want and base * SPRINT_MULT or base) * boost
+	-- Wind Dash: zoom forward for a moment
+	if os.clock() < dashUntil then
+		local look = root.CFrame.LookVector
+		root.AssemblyLinearVelocity = Vector3.new(look.X * 110, math.max(root.AssemblyLinearVelocity.Y, 4), look.Z * 110)
+	end
 	if want ~= lastSprintSent then
 		lastSprintSent = want
 		Remotes.Sprint:FireServer(want)
@@ -6498,6 +6977,121 @@ if player.Character then
 end
 
 ---------------------------------------------------------------------------
+-- SPELL BAR: up to 3 spells, cast with Q, R, F (D-pad left/up/right on a
+-- controller, or tap the buttons). The dark overlay shows the cooldown.
+---------------------------------------------------------------------------
+local spellBar = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -104), Size = UDim2.fromOffset(3 * 74 - 8, 66), BackgroundTransparency = 1 }, gui)
+new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8) }, spellBar)
+local spellSlots = {}
+local spellReady = {} -- [spellId] = os.clock() when ready
+for i = 1, Config.SpellSlots do
+	local b = new("TextButton", { Size = UDim2.fromOffset(66, 66), BackgroundColor3 = C.panel, BackgroundTransparency = 0.15, Text = "", AutoButtonColor = true }, spellBar)
+	round(b, 12)
+	stroke(b)
+	local orb = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 6), Size = UDim2.fromOffset(30, 30), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1 }, b)
+	round(orb, 15)
+	local name = new("TextLabel", { Position = UDim2.new(0, 2, 1, -24), Size = UDim2.new(1, -4, 0, 20), BackgroundTransparency = 1, Font = BODY, TextScaled = true, TextColor3 = C.text, Text = "" }, b)
+	local key = new("TextLabel", { Position = UDim2.fromOffset(4, 2), Size = UDim2.fromOffset(18, 18), BackgroundTransparency = 1, Font = DISPLAY, TextSize = 16, TextColor3 = C.gold, Text = Config.SpellKeys[i] }, b)
+	local cool = new("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, ZIndex = 3 }, b)
+	round(cool, 12)
+	local _ = key
+	spellSlots[i] = { button = b, orb = orb, name = name, cool = cool }
+end
+
+local function nearestTargetPoint(root, range)
+	local m = nearestMonster(root.Position, range)
+	if m then
+		return m.Position
+	end
+	if usingGamepad() or (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled) then
+		return root.Position + camera.CFrame.LookVector * 40
+	end
+	return player:GetMouse().Hit.Position
+end
+
+local function castSlot(i)
+	if not data then
+		return
+	end
+	local id = data.slots and data.slots[i] or 0
+	if id == 0 then
+		toast("No spell on " .. Config.SpellKeys[i] .. ". Buy spells in the MAGIC shop!", Color3.fromRGB(200, 170, 255))
+		return
+	end
+	local spell = Config.Spells[id]
+	local t = os.clock()
+	if t < (spellReady[id] or 0) then
+		return
+	end
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not (root and hum and hum.Health > 0) then
+		return
+	end
+	-- face the closest monster, like attacks do
+	local target = nearestMonster(root.Position, 60)
+	if target then
+		local p = root.Position
+		root.CFrame = CFrame.lookAt(p, Vector3.new(target.Position.X, p.Y, target.Position.Z))
+	end
+	local aim = nearestTargetPoint(root, 90)
+	spellReady[id] = t + spell.cooldown
+	playSwing(char, "cast", 0.5)
+	playSound("swingBig", root, 0.5)
+	task.spawn(function()
+		local ok, res = pcall(function()
+			return Remotes.Cast:InvokeServer(i, aim)
+		end)
+		if not (ok and type(res) == "table" and res.ok) then
+			spellReady[id] = 0
+			if ok and type(res) == "table" and res.msg then
+				toast(res.msg)
+			end
+			return
+		end
+		if res.move == "Wind Dash" then
+			dashUntil = os.clock() + 0.22
+		elseif res.move == "Super Jump" then
+			local v = root.AssemblyLinearVelocity
+			root.AssemblyLinearVelocity = Vector3.new(v.X, 115, v.Z)
+		elseif res.move == "Speed Boost" then
+			speedBoostUntil = os.clock() + 8
+		end
+	end)
+end
+
+for i, sl in ipairs(spellSlots) do
+	sl.button.Activated:Connect(function()
+		castSlot(i)
+	end)
+end
+
+local function updateSpellBar()
+	local t = os.clock()
+	for i, sl in ipairs(spellSlots) do
+		local id = data and data.slots and data.slots[i] or 0
+		local spell = Config.Spells[id]
+		if spell then
+			sl.orb.BackgroundTransparency = 0
+			sl.orb.BackgroundColor3 = spell.color
+			sl.name.Text = spell.name
+			local left = (spellReady[id] or 0) - t
+			sl.cool.Size = UDim2.fromScale(1, math.clamp(left / spell.cooldown, 0, 1))
+		else
+			sl.orb.BackgroundTransparency = 1
+			sl.name.Text = "empty"
+			sl.cool.Size = UDim2.fromScale(1, 0)
+		end
+	end
+end
+
+local SPELL_KEYS = {
+	[Enum.KeyCode.Q] = 1, [Enum.KeyCode.R] = 2, [Enum.KeyCode.F] = 3,
+	[Enum.KeyCode.DPadLeft] = 1, [Enum.KeyCode.DPadUp] = 2, [Enum.KeyCode.DPadRight] = 3,
+}
+
+---------------------------------------------------------------------------
 -- Keys and buttons
 ---------------------------------------------------------------------------
 UserInputService.InputBegan:Connect(function(input, processed)
@@ -6514,7 +7108,9 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	if processed then
 		return
 	end
-	if input.KeyCode == Enum.KeyCode.ButtonL3 then
+	if SPELL_KEYS[input.KeyCode] and not shop.Visible then
+		castSlot(SPELL_KEYS[input.KeyCode])
+	elseif input.KeyCode == Enum.KeyCode.ButtonL3 then
 		sprintToggle = not sprintToggle
 	elseif (input.KeyCode == Enum.KeyCode.P or input.KeyCode == Enum.KeyCode.ButtonY) and data then
 		Remotes.Peaceful:FireServer(not data.peaceful)
@@ -7231,6 +7827,7 @@ RunService.RenderStepped:Connect(function(dt)
 	if h12 == 0 then
 		h12 = 12
 	end
+	updateSpellBar()
 	timeLabel.Text = (ReplicatedStorage:GetAttribute("Night") and "Night  " or "Day  ") .. h12 .. ":" .. string.format("%02d", math.floor((clock - h) * 60)) .. " " .. ampm
 	updateBossBar(root)
 	if shop.Visible and root then

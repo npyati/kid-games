@@ -14,6 +14,7 @@ local World = require(script.Parent:WaitForChild("World"))
 local Data = require(script.Parent:WaitForChild("Data"))
 local Gear = require(script.Parent:WaitForChild("Gear"))
 local Monsters = require(script.Parent:WaitForChild("Monsters"))
+local Spells = require(script.Parent:WaitForChild("Spells"))
 
 Players.CharacterAutoLoads = false
 -- Shift is the sprint key, so turn off Roblox's Shift Lock
@@ -42,6 +43,7 @@ local R = {
 	Peaceful = remote("RemoteEvent", "Peaceful"), -- client -> server: toggle Peaceful
 	Sprint = remote("RemoteEvent", "Sprint"), -- client -> server: I started/stopped sprinting
 	Shop = remote("RemoteFunction", "Shop"), -- client -> server: buy / equip
+	Cast = remote("RemoteFunction", "Cast"), -- client -> server: cast the spell in a slot
 }
 remotes.Parent = ReplicatedStorage
 
@@ -328,6 +330,7 @@ Players.PlayerAdded:Connect(onPlayerAdded)
 Players.PlayerRemoving:Connect(function(player)
 	Data.release(player)
 	started[player] = nil
+	Spells.forget(player)
 	Gear.forget(player)
 	Monsters.forget(player)
 end)
@@ -394,6 +397,11 @@ R.Shop.OnServerInvoke = function(player, action, id)
 			Gear.applyArmor(char, d.armor)
 			Gear.applyStats(char, d, false)
 		end
+	elseif action == "spell" then
+		local res = Spells.shop(player, d, id)
+		push(player)
+		res.data = snapshotFor(player)
+		return res
 	elseif action == "morph" then
 		if id == 0 then
 			if d.morph ~= 0 then
@@ -692,6 +700,18 @@ Monsters.init({
 	onBossDefeated = onBossDefeated,
 	isNight = isNight,
 })
+
+Spells.init({
+	Data = Data,
+	R = R,
+	notify = notify,
+	popup = function(player, pos, text, color)
+		R.Popup:FireClient(player, pos, text, color)
+	end,
+})
+R.Cast.OnServerInvoke = function(player, slot, aim)
+	return Spells.cast(player, slot, aim)
+end
 
 worldReady = true
 ReplicatedStorage:SetAttribute("LoadStatus", "Ready!")

@@ -13,7 +13,24 @@ Unlike the other games in this repo, this one isn't played in a browser. It's a 
 - **Base camp** (safe: monsters can't come in) with a wooden fence all around, one big entrance gate with a BASE CAMP sign and torches, lanterns on the fence, a campfire with log benches, tents, barrels, crates and hay, a stone path, banners, a weapon rack, an armor stand, a potion shelf, and three shacks, each with a **shopkeeper** (Grizzle the Smith counts his coins, Lila the Armorer writes in her ledger, Mystic Moe checks his potions; they look up, wave and say hello when you walk over):
   - **WEAPONS**: 50 weapons bought with gold: swords, daggers, axes, hammers, spears, katanas, scythes and magic staffs that shoot. Prices climb steeply (the Dragonslayer Greatsword costs 266,000), and glowing weapons and a few specials cost extra.
   - **ARMOR**: 10 armor sets bought with gold. They add health and show on your character.
-  - **MAGIC**: Mystic Moe's shop of morphs. 14 morphs bought with **Robux** (Goblin, Skeleton, Skeleton Knight, Werewolf, Ghost, Tree Jumper, Troll, Frost Golem, Dark Ninja, Mummy, Yeti, Lava Imp, Bog Slime, Pumpkin Head), each with a small bonus like speed, health or jumping. The 15th, the Eternal Dragon morph, is free for beating the Eternal Dragon. Every morph is also a creature you can fight somewhere on the island.
+  - **MAGIC**: Mystic Moe's shop, with two pages:
+    - **Spell Book**: 11 spells bought with gold. Put up to 3 on your spell bar and cast them with **Q, R, F** (D-pad left/up/right on a controller, or tap the spell buttons). Each spell has a cooldown, and damage spells get stronger as your weapon does.
+
+| Spell | Gold | What it does |
+|---|---|---|
+| Fireball | 150 | Shoots a fireball that explodes |
+| Healing Light | 400 | Heals 40% of your health |
+| Wind Dash | 800 | Dash forward super fast |
+| Super Jump | 1,200 | Jump way up high |
+| Ice Blast | 2,000 | Freezes monsters around you (bosses shake it off sooner) |
+| Lightning Strike | 5,000 | Zaps up to 4 monsters near you |
+| Speed Boost | 9,000 | Run 50% faster for 8 seconds |
+| Stone Shield | 18,000 | Take 70% less damage for 6 seconds |
+| Poison Cloud | 35,000 | A cloud that hurts monsters inside it |
+| Meteor | 70,000 | Calls down a giant meteor where you aim |
+| Dragon's Breath | 150,000 | Breathe fire in front of you |
+
+    - **Morphs**: 14 morphs bought with **Robux** (Goblin, Skeleton, Skeleton Knight, Werewolf, Ghost, Tree Jumper, Troll, Frost Golem, Dark Ninja, Mummy, Yeti, Lava Imp, Bog Slime, Pumpkin Head), each with a small bonus like speed, health or jumping. The 15th, the Eternal Dragon morph, is free for beating the Eternal Dragon. Every morph is also a creature you can fight somewhere on the island.
   - **Bone Altar**: shows which boss bones you have.
 - **Monsters** get tougher (level 1 to 10) the farther you go from camp, and each kind of land has its own:
 
@@ -68,6 +85,7 @@ Bosses closer to camp are easier. Their lairs are scattered around the island at
 | Sprint | Hold Shift | Click the left stick (toggles) | RUN button |
 | Open a shop or chest | E | X | Tap the prompt |
 | Close a shop | Esc or the X | B | X button |
+| Cast spells 1, 2, 3 | Q, R, F | D-pad left, up, right | Spell buttons |
 | Peaceful on/off | P | Y | Peaceful button |
 
 ## How to play it (Roblox Studio)
@@ -109,6 +127,7 @@ All the code is in `src/`. `python build.py` packs it into `BoneHunters.rbxlx`. 
 | `src/ServerScriptService/World.lua` | ModuleScript | Terrain (fixed seed, so the island is the same every time), camp, shacks, bone altar, boss lairs, trees, edge walls. |
 | `src/ServerScriptService/Models.lua` | ModuleScript | Builds monsters and bosses out of parts with jointed legs, arms, heads, tails and wings. |
 | `src/ServerScriptService/Monsters.lua` | ModuleScript | Spawning, chasing, attacks, tree-jumper ambushes, boss attacks, the dragon's flight. |
+| `src/ServerScriptService/Spells.lua` | ModuleScript | What every spell does when cast, cooldowns, and buying/equipping spells. |
 | `src/ServerScriptService/Gear.lua` | ModuleScript | Weapon models, armor you can see, morph bodies, stats, Game Pass checks. |
 | `src/ServerScriptService/Data.lua` | ModuleScript | Saving and loading (DataStore `BoneHunters_v1`, key `p_<userId>`). Every saved value is checked and cleaned on load. |
 | `src/StarterPlayer/StarterPlayerScripts/Client.client.lua` | LocalScript | Loading screen, HUD, shop windows, attack combos and swing animations, monster animations, damage numbers, boss health bar, guide marker. |

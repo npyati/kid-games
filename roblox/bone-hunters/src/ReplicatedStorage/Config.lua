@@ -217,6 +217,28 @@ Config.Morphs = {
 		skin = rgb(240, 130, 30), body = rgb(60, 45, 70), limbs = rgb(70, 110, 50), eye = rgb(255, 230, 80) },
 }
 
+---------------------------------------------------------------------------
+-- SPELLS (the spell book in the MAGIC shop). Bought with gold. Put up to 3
+-- on your spell bar and cast them with Q, R and F (D-pad on a controller).
+-- power = damage as a multiple of your weapon's damage, so spells get
+-- stronger as your weapons do. cooldown = seconds before you can cast again.
+---------------------------------------------------------------------------
+Config.Spells = {
+	{ id = 1, name = "Fireball", price = 150, cooldown = 4, power = 2.5, color = rgb(255, 120, 40), desc = "Shoots a fireball that explodes" },
+	{ id = 2, name = "Healing Light", price = 400, cooldown = 15, power = 0, color = rgb(120, 255, 140), desc = "Heals 40% of your health" },
+	{ id = 3, name = "Wind Dash", price = 800, cooldown = 5, power = 0, color = rgb(200, 240, 255), desc = "Dash forward super fast" },
+	{ id = 4, name = "Super Jump", price = 1200, cooldown = 6, power = 0, color = rgb(170, 220, 255), desc = "Jump way up high" },
+	{ id = 5, name = "Ice Blast", price = 2000, cooldown = 10, power = 1.0, color = rgb(150, 220, 255), desc = "Freezes monsters around you" },
+	{ id = 6, name = "Lightning Strike", price = 5000, cooldown = 8, power = 2.0, color = rgb(255, 255, 120), desc = "Zaps up to 4 monsters near you" },
+	{ id = 7, name = "Speed Boost", price = 9000, cooldown = 18, power = 0, color = rgb(255, 220, 90), desc = "Run 50% faster for 8 seconds" },
+	{ id = 8, name = "Stone Shield", price = 18000, cooldown = 20, power = 0, color = rgb(170, 160, 140), desc = "Take 70% less damage for 6 seconds" },
+	{ id = 9, name = "Poison Cloud", price = 35000, cooldown = 14, power = 0.6, color = rgb(140, 230, 80), desc = "A cloud that hurts monsters inside it" },
+	{ id = 10, name = "Meteor", price = 70000, cooldown = 16, power = 5, color = rgb(255, 90, 30), desc = "Calls down a giant meteor" },
+	{ id = 11, name = "Dragon's Breath", price = 150000, cooldown = 20, power = 0.9, color = rgb(255, 60, 20), desc = "Breathe fire in front of you" },
+}
+Config.SpellSlots = 3
+Config.SpellKeys = { "Q", "R", "F" }
+
 -- People who get every morph free (the game's owner always does).
 -- Add Roblox user ID numbers here, for example { 12345678, 87654321 }.
 Config.FreeMorphUsers = {}

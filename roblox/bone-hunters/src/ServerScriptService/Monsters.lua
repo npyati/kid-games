@@ -125,6 +125,11 @@ local function hurt(player, amount, bossMode)
 	if World.inCamp(root.Position, 0) then
 		return
 	end
+	-- Stone Shield spell: much less damage while it lasts
+	local shield = root.Parent:GetAttribute("ShieldUntil")
+	if shield and workspace:GetServerTimeNow() < shield then
+		amount = amount * 0.3
+	end
 	hum:TakeDamage(math.floor(amount + 0.5))
 end
 
@@ -324,6 +329,10 @@ end
 
 local function mobStep(st, t)
 	if st.busy then
+		return
+	end
+	if st.frozenUntil and t < st.frozenUntil then
+		st.hum:MoveTo(st.root.Position)
 		return
 	end
 	local pos = st.root.Position
@@ -646,6 +655,10 @@ local function bossStep(st, t)
 	if st.busy then
 		return
 	end
+	if st.frozenUntil and t < st.frozenUntil then
+		st.hum:MoveTo(st.root.Position)
+		return
+	end
 	local pos = st.root.Position
 	local target, dist, troot = nearestTarget(st.home, st.arena, true)
 	local fromHome = flat(pos - st.home).Magnitude
@@ -795,6 +808,20 @@ function Monsters.damage(st, amount, player)
 		end
 	end
 	return false
+end
+
+-- Ice Blast spell: frozen solid for a few seconds (bosses shake it off sooner)
+function Monsters.freeze(st, seconds)
+	if st.dead then
+		return
+	end
+	local dur = st.boss and seconds * 0.4 or seconds
+	st.frozenUntil = now() + dur
+	st.hum:MoveTo(st.root.Position)
+	local size = st.root.Size + Vector3.new(2, st.model:GetAttribute("RootHeight") or 3, 2)
+	local ice = fx({ Size = size, CFrame = st.root.CFrame - Vector3.new(0, (st.model:GetAttribute("RootHeight") or 3) * 0.35, 0), Color = Color3.fromRGB(170, 225, 255),
+		Material = Enum.Material.Ice, Transparency = 0.45 }, dur)
+	local _ = ice
 end
 
 -- monsters whose body is within range of a point

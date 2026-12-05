@@ -37,6 +37,8 @@ local function fresh()
 		peaceful = false,
 		kills = 0,
 		chests = 0,
+		spells = {},
+		slots = { 0, 0, 0 },
 	}
 end
 
@@ -96,6 +98,19 @@ local function clean(raw)
 	d.peaceful = raw.peaceful == true
 	d.kills = num(raw.kills, 0, 1e9, 0)
 	d.chests = num(raw.chests, 0, 1e9, 0)
+	d.spells = toSet(raw.spells, #Config.Spells)
+	-- spell bar: only spells you own, each at most once
+	d.slots = { 0, 0, 0 }
+	if type(raw.slots) == "table" then
+		local used = {}
+		for i = 1, Config.SpellSlots do
+			local id = num(raw.slots[i], 0, #Config.Spells, 0)
+			if id > 0 and d.spells[id] and not used[id] then
+				d.slots[i] = id
+				used[id] = true
+			end
+		end
+	end
 	return d
 end
 
@@ -112,6 +127,8 @@ local function serialize(d)
 		peaceful = d.peaceful,
 		kills = d.kills,
 		chests = d.chests,
+		spells = toList(d.spells),
+		slots = { d.slots[1], d.slots[2], d.slots[3] },
 	}
 end
 
