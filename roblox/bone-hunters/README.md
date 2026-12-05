@@ -105,6 +105,7 @@ Weapon swooshes, hits, gold and equipping use sounds built into Roblox. Monster 
 The game turns on glow, sun rays, clouds, stars, a color grade and soft shadows by itself. Two more settings make the biggest difference, and only you can change them in Studio:
 
 - **Lighting**: the place file already sets **Lighting > Technology** to **Future** (the best mode, with real shadows from torches and lamps). If it ever shows something else, set it back in the Lighting properties and publish again.
+- **High-detail meshes**: each player's screen builds its own detailed 3D shapes out of triangles (Roblox's EditableMesh) for lumpy leaf clumps, craggy rocks and bumpy bark, and swaps them in near you. This needs **Game Settings > Security > Allow Mesh / Image APIs** turned on (Roblox may also require the owner's account to be ID-verified to publish with it). If it's off, the game uses the plain smooth shapes and shows a one-time tip.
 - **Quality**: in Studio, **File > Studio Settings > Rendering** and set **Quality Level** (and **Edit Quality Level**) to the highest number. When playing on Roblox, players set it in the Roblox menu: **Settings > Graphics Mode: Manual**, then turn the **Graphics Quality** slider all the way up.
 
 ## Putting it on Roblox

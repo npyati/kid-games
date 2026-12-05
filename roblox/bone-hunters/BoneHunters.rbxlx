@@ -7778,6 +7778,265 @@ local function stepAmbience(dt)
 end
 
 ---------------------------------------------------------------------------
+-- HIGH-DETAIL MESHES
+-- Roblox's basic shapes have a fixed number of polygons, so this screen
+-- builds its own detailed 3D shapes out of triangles (EditableMesh):
+-- lumpy leaf clumps, craggy rocks and bumpy bark. They replace the plain
+-- shapes near you and switch back farther away to keep the game smooth.
+-- If Roblox doesn't allow it (Game Settings > Security > "Allow Mesh /
+-- Image APIs" off), everything just keeps the plain shapes.
+---------------------------------------------------------------------------
+local AssetService = game:GetService("AssetService")
+local hiPoly = { ok = false, templates = {} }
+
+-- a ball made of triangles (an icosphere), split `sub` times for more detail
+local function icosphere(sub)
+	local t = (1 + math.sqrt(5)) / 2
+	local verts = {}
+	for _, v in ipairs({ { -1, t, 0 }, { 1, t, 0 }, { -1, -t, 0 }, { 1, -t, 0 }, { 0, -1, t }, { 0, 1, t }, { 0, -1, -t }, { 0, 1, -t }, { t, 0, -1 }, { t, 0, 1 }, { -t, 0, -1 }, { -t, 0, 1 } }) do
+		table.insert(verts, Vector3.new(v[1], v[2], v[3]).Unit)
+	end
+	local faces = {
+		{ 1, 12, 6 }, { 1, 6, 2 }, { 1, 2, 8 }, { 1, 8, 11 }, { 1, 11, 12 }, { 2, 6, 10 }, { 6, 12, 5 }, { 12, 11, 3 }, { 11, 8, 7 }, { 8, 2, 9 },
+		{ 4, 10, 5 }, { 4, 5, 3 }, { 4, 3, 7 }, { 4, 7, 9 }, { 4, 9, 10 }, { 5, 10, 6 }, { 3, 5, 12 }, { 7, 3, 11 }, { 9, 7, 8 }, { 10, 9, 2 },
+	}
+	for _ = 1, sub do
+		local cache = {}
+		local function mid(a, b)
+			local key = a < b and (a .. "_" .. b) or (b .. "_" .. a)
+			if not cache[key] then
+				table.insert(verts, ((verts[a] + verts[b]) / 2).Unit)
+				cache[key] = #verts
+			end
+			return cache[key]
+		end
+		local nf = {}
+		for _, f in ipairs(faces) do
+			local a, b, c = f[1], f[2], f[3]
+			local ab, bc, ca = mid(a, b), mid(b, c), mid(c, a)
+			table.insert(nf, { a, ab, ca })
+			table.insert(nf, { b, bc, ab })
+			table.insert(nf, { c, ca, bc })
+			table.insert(nf, { ab, bc, ca })
+		end
+		faces = nf
+	end
+	return verts, faces
+end
+
+-- a log/branch made of rings of points along the X axis (like Roblox cylinders)
+local function tube(rings, around)
+	local verts, faces = {}, {}
+	for r = 0, rings do
+		local x = -0.5 + r / rings
+		for a = 0, around - 1 do
+			local ang = a / around * math.pi * 2
+			table.insert(verts, Vector3.new(x, math.cos(ang) * 0.5, math.sin(ang) * 0.5))
+		end
+	end
+	local function idx(r, a)
+		return r * around + (a % around) + 1
+	end
+	for r = 0, rings - 1 do
+		for a = 0, around - 1 do
+			table.insert(faces, { idx(r, a), idx(r + 1, a), idx(r + 1, a + 1) })
+			table.insert(faces, { idx(r, a), idx(r + 1, a + 1), idx(r, a + 1) })
+		end
+	end
+	-- end caps
+	for _, r in ipairs({ 0, rings }) do
+		table.insert(verts, Vector3.new(-0.5 + r / rings, 0, 0))
+		local c = #verts
+		for a = 0, around - 1 do
+			table.insert(faces, { c, idx(r, a + 1), idx(r, a) })
+		end
+	end
+	return verts, faces
+end
+
+-- turn points and triangles into a MeshPart (both windings, so it shows
+-- from outside whichever way Roblox expects; normals are smoothed)
+local function buildMesh(verts, faces)
+	local normals = {}
+	for i = 1, #verts do
+		normals[i] = Vector3.new()
+	end
+	for _, f in ipairs(faces) do
+		local a, b, c = verts[f[1]], verts[f[2]], verts[f[3]]
+		local n = (b - a):Cross(c - a)
+		for _, i in ipairs(f) do
+			normals[i] = normals[i] + n
+		end
+	end
+	local center = Vector3.new()
+	for _, v in ipairs(verts) do
+		center = center + v
+	end
+	center = center / #verts
+	local em = AssetService:CreateEditableMesh()
+	local vid, nid = {}, {}
+	for i, v in ipairs(verts) do
+		local n = normals[i]
+		if n.Magnitude < 1e-6 then
+			n = (v - center).Magnitude > 1e-6 and (v - center).Unit or Vector3.new(0, 1, 0)
+		else
+			n = n.Unit
+		end
+		-- point the normal outward
+		if n:Dot(v - center) < 0 then
+			n = -n
+		end
+		vid[i] = em:AddVertex(v)
+		nid[i] = em:AddNormal(n)
+	end
+	for _, f in ipairs(faces) do
+		local f1 = em:AddTriangle(vid[f[1]], vid[f[2]], vid[f[3]])
+		em:SetFaceNormals(f1, { nid[f[1]], nid[f[2]], nid[f[3]] })
+		local f2 = em:AddTriangle(vid[f[1]], vid[f[3]], vid[f[2]])
+		em:SetFaceNormals(f2, { nid[f[1]], nid[f[3]], nid[f[2]] })
+	end
+	local mp = AssetService:CreateMeshPartAsync(Content.fromObject(em))
+	mp.Anchored = true
+	mp.CanCollide = false
+	mp.CanQuery = false
+	mp.CanTouch = false
+	return mp
+end
+
+local function makeTemplates()
+	-- leaf clumps: soft lumpy blobs (3 different ones)
+	for k = 1, 3 do
+		local verts, faces = icosphere(2)
+		for i, v in ipairs(verts) do
+			local r = 1 + math.noise(v.X * 2.2 + k * 9, v.Y * 2.2, v.Z * 2.2) * 0.45 + math.noise(v.X * 5 + k, v.Y * 5, v.Z * 5 + k) * 0.18
+			verts[i] = v * r * 0.5
+		end
+		hiPoly.templates["leaves" .. k] = buildMesh(verts, faces)
+	end
+	-- rocks: craggy, with sharp ridges (2 different ones)
+	for k = 1, 2 do
+		local verts, faces = icosphere(3)
+		for i, v in ipairs(verts) do
+			local r = 1 + math.noise(v.X * 1.6 + k * 4, v.Y * 1.6, v.Z * 1.6) * 0.5 - math.abs(math.noise(v.X * 4.5, v.Y * 4.5 + k, v.Z * 4.5)) * 0.35
+			verts[i] = v * r * 0.5
+		end
+		hiPoly.templates["rock" .. k] = buildMesh(verts, faces)
+	end
+	-- bark: a bumpy, slightly twisting log
+	do
+		local verts, faces = tube(8, 16)
+		for i, v in ipairs(verts) do
+			if math.abs(v.Y) + math.abs(v.Z) > 0.01 then
+				local ang = math.atan2(v.Z, v.Y)
+				local bump = 1 + math.noise(v.X * 6, math.cos(ang) * 1.5, math.sin(ang) * 1.5) * 0.25 + math.sin(ang * 7 + v.X * 4) * 0.04
+				verts[i] = Vector3.new(v.X, v.Y * bump, v.Z * bump)
+			end
+		end
+		hiPoly.templates.bark = buildMesh(verts, faces)
+	end
+end
+
+task.spawn(function()
+	local ok, err = pcall(makeTemplates)
+	if ok then
+		hiPoly.ok = true
+	else
+		warn("[Bone Hunters] High-detail meshes are off, using plain shapes: " .. tostring(err))
+		task.wait(8)
+		toast("Tip for the game owner: turn on Game Settings > Security > Allow Mesh / Image APIs for more detailed trees and rocks.", Color3.fromRGB(200, 200, 220))
+	end
+end)
+
+-- which template replaces a part (nil = leave it alone)
+local function templateFor(part)
+	local n = part.Name
+	if n == "Leaves" and part.Shape == Enum.PartType.Block then
+		return "leaves" .. (math.floor(part.Position.X * 7 + part.Position.Z * 3) % 3 + 1)
+	elseif n == "Rock" then
+		return "rock" .. (math.floor(part.Position.X + part.Position.Z) % 2 + 1)
+	elseif (n == "Trunk" or n == "Branch" or n == "Roots" or n == "Twig" or n == "FallenLog") and part.Shape == Enum.PartType.Cylinder then
+		return "bark"
+	end
+	return nil
+end
+
+local hiFolder = new("Folder", { Name = "HighDetail" }, workspace)
+local hiTargets = {} -- [part] = template name
+local hiActive = {} -- [part] = mesh copy
+local hiWasTransparent = {} -- [part] = its transparency before we hid it
+local function watchNature(nat)
+	for _, d in ipairs(nat:GetDescendants()) do
+		if d:IsA("BasePart") then
+			hiTargets[d] = templateFor(d)
+		end
+	end
+	nat.DescendantAdded:Connect(function(d)
+		if d:IsA("BasePart") then
+			hiTargets[d] = templateFor(d)
+		end
+	end)
+end
+task.spawn(function()
+	local map = workspace:WaitForChild("Map", 120)
+	local nat = map and map:WaitForChild("Nature", 120)
+	if nat then
+		watchNature(nat)
+	end
+end)
+
+local HI_NEAR, HI_FAR = 150, 190
+task.spawn(function()
+	while true do
+		task.wait(0.4)
+		if hiPoly.ok then
+			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+			local center = root and root.Position or camera.CFrame.Position
+			local made = 0
+			for part, tname in pairs(hiTargets) do
+				if not part.Parent then
+					hiTargets[part] = nil
+					local m = hiActive[part]
+					if m then
+						m:Destroy()
+						hiActive[part] = nil
+					end
+				elseif tname then
+					local d = (part.Position - center).Magnitude
+					local m = hiActive[part]
+					if not m and d < HI_NEAR and made < 120 then
+						local tpl = hiPoly.templates[tname]
+						if tpl then
+							m = tpl:Clone()
+							m.Size = part.Size
+							m.CFrame = part.CFrame
+							m.Color = part.Color
+							m.Material = part.Material
+							m.CastShadow = part.CastShadow
+							m.Parent = hiFolder
+							hiWasTransparent[part] = part.Transparency
+							m.Transparency = part.Transparency
+							part.Transparency = 1 -- only on this screen
+							hiActive[part] = m
+							made = made + 1
+						end
+					elseif m and d > HI_FAR then
+						m:Destroy()
+						hiActive[part] = nil
+						part.Transparency = hiWasTransparent[part] or 0
+						hiWasTransparent[part] = nil
+					elseif m then
+						-- follow the part if it moved (shaking leaves)
+						if m.CFrame ~= part.CFrame then
+							m.CFrame = part.CFrame
+						end
+					end
+				end
+			end
+		end
+	end
+end)
+
+---------------------------------------------------------------------------
 -- Every frame
 ---------------------------------------------------------------------------
 local slow = 0
