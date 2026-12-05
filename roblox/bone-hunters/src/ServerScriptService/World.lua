@@ -794,7 +794,7 @@ function World.buildCamp(parent)
 	local shops = {
 		{ "WEAPONS", Color3.fromRGB(200, 60, 50), -60, "weapons" },
 		{ "ARMOR", Color3.fromRGB(60, 110, 200), 0, "armor" },
-		{ "MORPHS", Color3.fromRGB(140, 70, 200), 60, "morphs" },
+		{ "MAGIC", Color3.fromRGB(140, 70, 200), 60, "morphs" },
 	}
 	for _, s in ipairs(shops) do
 		local a = math.rad(s[3] - 90) -- -90 = north side of camp

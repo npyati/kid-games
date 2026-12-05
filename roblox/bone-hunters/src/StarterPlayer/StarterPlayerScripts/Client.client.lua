@@ -587,7 +587,7 @@ renderShop = function(keepSelection)
 			end
 		end
 	else
-		shopTitle.Text = "MORPHS"
+		shopTitle.Text = "MAGIC"
 		local owned = ownedSet(data.morphOwned)
 		local b0 = row(0, "Be yourself", "Your own avatar", Color3.fromRGB(255, 200, 160), data.morph == 0 and "Using" or "Change back", data.morph == 0 and C.good or Color3.fromRGB(70, 110, 200), data.morph ~= 0, function()
 			act("morph", 0)

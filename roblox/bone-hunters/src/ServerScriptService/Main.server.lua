@@ -594,7 +594,7 @@ local function onBossDefeated(player, cfg)
 		d.dragon = d.dragon + 1
 		notifyAll(player.DisplayName .. " defeated the ETERNAL DRAGON!", Color3.fromRGB(255, 120, 60))
 		if d.dragon == 1 then
-			notify(player, "You unlocked the Eternal Dragon morph! Visit the MORPHS shop.", Color3.fromRGB(255, 200, 90))
+			notify(player, "You unlocked the Eternal Dragon morph! Visit the MAGIC shop.", Color3.fromRGB(255, 200, 90))
 		end
 		notify(player, "+" .. cfg.gold .. " gold!", Color3.fromRGB(255, 215, 70))
 	elseif not d.bones[cfg.id] then
