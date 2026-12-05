@@ -14,6 +14,14 @@ Browser games for kids. No installs and no accounts: open the page and play.
 | [World Creator](world-creator/) | Pick one of ten 3D islands (tropical, forest, snowy mountains, desert, volcano, candy, swamp, cliffs, island chain, autumn) or a big map (Island Set, Pangea, Sky Islands, Endless Ocean, or Random) and fly a camera around it. Paint land types (forest, jungle, desert, swamp, corrupted land and more), raise mountains and dig lakes, and fill it with buildings, animals and mythical creatures like Wildwood's full-size dragon (up to 3 dragons, hydras and sea serpents per island). Put down 10 humans, elves, dwarves or orcs and they build their own town with a king or queen and an army, and go to war (or start one with the battle wand); tornadoes, tsunamis, bombs and earthquakes; zombies spread and ghosts scare everyone. Sharper than Wildwood, with real shadows. Each island saves by itself. Controller, mouse or touch. |
 | [Feed Freddy](feed-freddy/) | Freddy the monster is hungry. Put up to 5 foods in the bowl (over 50 to choose from), mix, bake, fry or blend them, and feed him. He pays coins depending on how much he likes it: nothing for "bleh", up to 35 for "best food ever". Find his secret favorite and yucky foods and the yum combos, buy new foods, hats and colors, and invent your own foods. Mouse or touch. |
 
+## Roblox games
+
+These aren't played in the browser. Each is a Roblox place file you open in Roblox Studio and publish to Roblox (see its README).
+
+| Game | What it is |
+|---|---|
+| [Bone Hunters](roblox/bone-hunters/) | Survive on a big island from a base camp with WEAPONS (50), ARMOR (10) and MORPHS (Robux) shops. Hunt goblins, trolls, werewolves at night, and tree jumpers that leap out of trees. Beat 10 bosses for their bones to open the Dragon Gate and fight the Eternal Dragon. Smooth combo attacks, Peaceful mode, gentle knockouts. |
+
 ## How it's organized
 
 ```

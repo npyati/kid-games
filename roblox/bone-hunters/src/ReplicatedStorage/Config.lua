@@ -1,0 +1,269 @@
+-- Config: every weapon, armor, morph, monster and boss in Bone Hunters.
+-- Shared by the server and the client (the shop windows read it too).
+
+local Config = {}
+
+Config.GameName = "Bone Hunters"
+
+-- Rounds a price to a friendly number (95, 240, 1,500, 62,000 ...)
+local function nice(n)
+	if n < 100 then
+		return math.floor(n / 5 + 0.5) * 5
+	elseif n < 1000 then
+		return math.floor(n / 10 + 0.5) * 10
+	elseif n < 10000 then
+		return math.floor(n / 100 + 0.5) * 100
+	else
+		return math.floor(n / 1000 + 0.5) * 1000
+	end
+end
+Config.nice = nice
+
+local function rgb(r, g, b)
+	return Color3.fromRGB(r, g, b)
+end
+
+---------------------------------------------------------------------------
+-- WEAPON KINDS: how each kind of weapon swings
+--   dmg     damage multiplier
+--   speed   swings per second multiplier (bigger = faster)
+--   range   how far it reaches (studs)
+--   arc     how wide the swing hits (dot product limit, -1 = all around)
+--   moves   the combo, in order. Each move: anim name, damage mult, wide
+---------------------------------------------------------------------------
+Config.Kinds = {
+	sword = { label = "Sword", dmg = 1.0, speed = 1.0, range = 8, arc = 0.25,
+		moves = { { anim = "slashL", mult = 1.0 }, { anim = "slashR", mult = 1.0 }, { anim = "chop", mult = 1.6 } } },
+	dagger = { label = "Dagger", dmg = 0.75, speed = 1.45, range = 6.5, arc = 0.3,
+		moves = { { anim = "stab", mult = 1.0 }, { anim = "slashR", mult = 1.0 }, { anim = "stab", mult = 1.0 }, { anim = "spin", mult = 1.5 } } },
+	axe = { label = "Axe", dmg = 1.2, speed = 0.85, range = 8, arc = 0.2,
+		moves = { { anim = "slashL", mult = 1.0 }, { anim = "chop", mult = 1.3 }, { anim = "spin", mult = 1.6 } } },
+	hammer = { label = "Hammer", dmg = 1.5, speed = 0.7, range = 8.5, arc = 0.15,
+		moves = { { anim = "slashL", mult = 1.0 }, { anim = "slashR", mult = 1.0 }, { anim = "slam", mult = 2.0 } } },
+	spear = { label = "Spear", dmg = 0.85, speed = 0.95, range = 12, arc = 0.6,
+		moves = { { anim = "stab", mult = 1.0 }, { anim = "stab", mult = 1.0 }, { anim = "slashL", mult = 1.2 }, { anim = "stab", mult = 1.8 } } },
+	katana = { label = "Katana", dmg = 0.9, speed = 1.2, range = 8.5, arc = 0.25,
+		moves = { { anim = "slashL", mult = 1.0 }, { anim = "slashR", mult = 1.0 }, { anim = "slashL", mult = 1.0 }, { anim = "spin", mult = 1.7 } } },
+	scythe = { label = "Scythe", dmg = 1.25, speed = 0.8, range = 10, arc = 0.1,
+		moves = { { anim = "slashL", mult = 1.0 }, { anim = "slashR", mult = 1.0 }, { anim = "spin", mult = 1.8 } } },
+	staff = { label = "Magic Staff", dmg = 1.15, speed = 0.9, range = 90, arc = 0, ranged = true,
+		moves = { { anim = "cast", mult = 1.0 }, { anim = "cast", mult = 1.0 }, { anim = "cast3", mult = 1.0 } } },
+}
+
+-- Animation timing (seconds at speed 1). Shared so client and server agree.
+Config.MoveTime = {
+	slashL = 0.42, slashR = 0.42, chop = 0.55, stab = 0.36, spin = 0.6, slam = 0.7, cast = 0.45, cast3 = 0.6,
+}
+
+---------------------------------------------------------------------------
+-- WEAPONS (50). color = blade, grip = handle, glow = neon + light
+---------------------------------------------------------------------------
+local weaponList = {
+	{ "Wooden Sword", "sword", rgb(160, 115, 70), rgb(110, 75, 45) },
+	{ "Rusty Dagger", "dagger", rgb(150, 95, 60), rgb(80, 60, 45) },
+	{ "Stone Axe", "axe", rgb(130, 130, 135), rgb(110, 75, 45) },
+	{ "Bronze Sword", "sword", rgb(205, 127, 50), rgb(90, 60, 40) },
+	{ "Hunter's Spear", "spear", rgb(170, 170, 175), rgb(120, 85, 50) },
+	{ "Iron Mace", "hammer", rgb(140, 145, 150), rgb(70, 55, 45) },
+	{ "Iron Sword", "sword", rgb(175, 180, 185), rgb(70, 55, 45) },
+	{ "Twin Fang Dagger", "dagger", rgb(235, 235, 220), rgb(60, 40, 35) },
+	{ "Oak Staff", "staff", rgb(120, 220, 120), rgb(120, 85, 50), true },
+	{ "Steel Axe", "axe", rgb(200, 205, 210), rgb(60, 50, 45) },
+	{ "Steel Longsword", "sword", rgb(205, 210, 215), rgb(40, 40, 60) },
+	{ "Silver Spear", "spear", rgb(225, 228, 235), rgb(60, 60, 80) },
+	{ "War Hammer", "hammer", rgb(110, 110, 120), rgb(60, 40, 30) },
+	{ "Silver Katana", "katana", rgb(230, 232, 240), rgb(30, 30, 40) },
+	{ "Reaper Scythe", "scythe", rgb(190, 195, 200), rgb(45, 35, 35) },
+	{ "Gold Sword", "sword", rgb(255, 200, 60), rgb(120, 40, 40) },
+	{ "Ember Staff", "staff", rgb(255, 120, 40), rgb(80, 40, 30), true },
+	{ "Gold Battle Axe", "axe", rgb(255, 195, 50), rgb(70, 40, 30) },
+	{ "Emerald Dagger", "dagger", rgb(60, 220, 120), rgb(40, 60, 40) },
+	{ "Emerald Blade", "sword", rgb(50, 210, 110), rgb(40, 50, 40) },
+	{ "Thunder Spear", "spear", rgb(255, 240, 90), rgb(40, 50, 90), true },
+	{ "Sapphire Katana", "katana", rgb(60, 120, 255), rgb(20, 30, 70) },
+	{ "Frost Hammer", "hammer", rgb(160, 230, 255), rgb(60, 80, 110), true },
+	{ "Ruby Sword", "sword", rgb(230, 40, 60), rgb(50, 20, 25) },
+	{ "Bone Cleaver", "axe", rgb(240, 235, 215), rgb(90, 70, 60) },
+	{ "Moon Scythe", "scythe", rgb(200, 210, 255), rgb(40, 40, 80), true },
+	{ "Crystal Staff", "staff", rgb(180, 120, 255), rgb(60, 50, 90), true },
+	{ "Obsidian Blade", "sword", rgb(45, 35, 60), rgb(120, 60, 160) },
+	{ "Venom Dagger", "dagger", rgb(140, 255, 60), rgb(40, 60, 20), true },
+	{ "Storm Hammer", "hammer", rgb(120, 200, 255), rgb(50, 50, 70), true },
+	{ "Flame Katana", "katana", rgb(255, 110, 30), rgb(60, 20, 10), true },
+	{ "Glacier Spear", "spear", rgb(170, 240, 255), rgb(200, 230, 255), true },
+	{ "Shadow Axe", "axe", rgb(90, 40, 140), rgb(20, 15, 30), true },
+	{ "Sunfire Sword", "sword", rgb(255, 220, 90), rgb(200, 90, 20), true },
+	{ "Starfall Staff", "staff", rgb(255, 255, 200), rgb(30, 30, 80), true },
+	{ "Night Reaper", "scythe", rgb(60, 20, 90), rgb(20, 10, 30), true },
+	{ "Titan Hammer", "hammer", rgb(160, 140, 110), rgb(90, 60, 30) },
+	{ "Phantom Katana", "katana", rgb(160, 255, 230), rgb(40, 60, 60), true },
+	{ "Dragonbone Spear", "spear", rgb(245, 240, 220), rgb(140, 30, 30) },
+	{ "Inferno Axe", "axe", rgb(255, 80, 20), rgb(50, 20, 10), true },
+	{ "Celestial Sword", "sword", rgb(150, 220, 255), rgb(240, 240, 255), true },
+	{ "Void Dagger", "dagger", rgb(130, 0, 255), rgb(10, 0, 20), true },
+	{ "Galaxy Staff", "staff", rgb(200, 90, 255), rgb(20, 10, 50), true },
+	{ "Thunder God Hammer", "hammer", rgb(255, 255, 120), rgb(70, 60, 110), true },
+	{ "Soul Scythe", "scythe", rgb(90, 255, 200), rgb(20, 40, 40), true },
+	{ "Rainbow Katana", "katana", rgb(255, 120, 220), rgb(80, 40, 120), true },
+	{ "Tidebreaker Spear", "spear", rgb(40, 200, 255), rgb(20, 60, 100), true },
+	{ "Doom Axe", "axe", rgb(200, 0, 30), rgb(15, 5, 5), true },
+	{ "Eternal Flame Staff", "staff", rgb(255, 160, 40), rgb(120, 10, 10), true },
+	{ "Dragonslayer Greatsword", "sword", rgb(255, 60, 40), rgb(40, 20, 20), true },
+}
+
+Config.Weapons = {}
+for i, w in ipairs(weaponList) do
+	local kind = Config.Kinds[w[2]]
+	local base = 10 * 1.085 ^ (i - 1)
+	local price = 0
+	if i > 1 then
+		price = nice(50 * 1.16 ^ (i - 2))
+	end
+	Config.Weapons[i] = {
+		id = i,
+		name = w[1],
+		kind = w[2],
+		color = w[3],
+		grip = w[4],
+		glow = w[5] == true,
+		damage = math.max(1, math.floor(base * kind.dmg + 0.5)),
+		price = price,
+		big = (i == 50),
+	}
+end
+
+---------------------------------------------------------------------------
+-- ARMOR (10). Adds max health.
+---------------------------------------------------------------------------
+local armorList = {
+	{ "Leather Armor", rgb(140, 95, 60), rgb(90, 60, 40) },
+	{ "Chainmail", rgb(160, 165, 170), rgb(110, 110, 115) },
+	{ "Iron Plate", rgb(130, 135, 145), rgb(90, 60, 40) },
+	{ "Knight's Steel", rgb(205, 210, 220), rgb(40, 60, 140) },
+	{ "Golden Armor", rgb(255, 200, 60), rgb(200, 50, 50) },
+	{ "Emerald Guard", rgb(50, 200, 110), rgb(230, 230, 230) },
+	{ "Frost Plate", rgb(170, 235, 255), rgb(70, 130, 200), true },
+	{ "Dragonscale Armor", rgb(170, 30, 30), rgb(255, 190, 60) },
+	{ "Shadow Plate", rgb(45, 30, 70), rgb(150, 60, 255), true },
+	{ "Eternal Armor", rgb(255, 235, 170), rgb(255, 120, 30), true },
+}
+
+Config.Armors = {}
+for j, a in ipairs(armorList) do
+	Config.Armors[j] = {
+		id = j,
+		name = a[1],
+		color = a[2],
+		trim = a[3],
+		glow = a[4] == true,
+		health = 100 + math.floor(60 * j ^ 1.35 / 10 + 0.5) * 10,
+		price = nice(1.5 * 50 * 1.16 ^ (5 * j - 2)),
+	}
+end
+
+---------------------------------------------------------------------------
+-- MORPHS (10). Change how you look, plus a small bonus.
+-- Morphs 1-9 are bought with Robux as Game Passes. After publishing,
+-- make one Game Pass per morph on the Creator Dashboard and paste its
+-- number into passId below (see README). passId = 0 means "not for sale yet".
+-- The real Robux price is whatever you set on the Game Pass; the game
+-- reads it from Roblox. The Eternal Dragon morph is free for beating
+-- the Eternal Dragon.
+---------------------------------------------------------------------------
+Config.Morphs = {
+	{ id = 1, name = "Goblin", passId = 0, perk = "+2 speed", speed = 2, health = 0, jump = 0, scale = 0.8,
+		skin = rgb(110, 170, 70), body = rgb(120, 85, 50), limbs = rgb(110, 170, 70), eye = rgb(255, 230, 40) },
+	{ id = 2, name = "Skeleton", passId = 0, perk = "Jump higher", speed = 0, health = 0, jump = 4, scale = 1,
+		skin = rgb(235, 232, 215), body = rgb(235, 232, 215), limbs = rgb(225, 222, 205), eye = rgb(40, 40, 40) },
+	{ id = 3, name = "Knight", passId = 0, perk = "+60 health", speed = 0, health = 60, jump = 0, scale = 1,
+		skin = rgb(190, 195, 205), body = rgb(40, 70, 160), limbs = rgb(170, 175, 185), eye = rgb(20, 20, 30) },
+	{ id = 4, name = "Werewolf", passId = 0, perk = "+5 speed", speed = 5, health = 0, jump = 2, scale = 1.1,
+		skin = rgb(110, 100, 95), body = rgb(90, 80, 75), limbs = rgb(100, 90, 85), eye = rgb(255, 220, 40) },
+	{ id = 5, name = "Ghost", passId = 0, perk = "+4 speed, +120 health", speed = 4, health = 120, jump = 3, scale = 1,
+		skin = rgb(235, 245, 255), body = rgb(220, 235, 250), limbs = rgb(225, 238, 252), eye = rgb(60, 60, 90), ghost = true },
+	{ id = 6, name = "Tree Jumper", passId = 0, perk = "Huge jumps", speed = 3, health = 0, jump = 10, scale = 0.9,
+		skin = rgb(80, 140, 60), body = rgb(60, 110, 50), limbs = rgb(80, 140, 60), eye = rgb(255, 40, 40) },
+	{ id = 7, name = "Troll", passId = 0, perk = "+300 health", speed = 0, health = 300, jump = 0, scale = 1.35,
+		skin = rgb(120, 140, 110), body = rgb(100, 80, 60), limbs = rgb(120, 140, 110), eye = rgb(255, 120, 40) },
+	{ id = 8, name = "Frost Golem", passId = 0, perk = "+500 health", speed = 0, health = 500, jump = 0, scale = 1.25,
+		skin = rgb(190, 235, 255), body = rgb(140, 200, 240), limbs = rgb(170, 225, 250), eye = rgb(40, 140, 255) },
+	{ id = 9, name = "Shadow Ninja", passId = 0, perk = "+7 speed, big jumps", speed = 7, health = 100, jump = 8, scale = 1,
+		skin = rgb(30, 25, 40), body = rgb(25, 20, 35), limbs = rgb(30, 25, 40), eye = rgb(180, 80, 255) },
+	{ id = 10, name = "Eternal Dragon", passId = 0, reward = true, perk = "+8 speed, +800 health (free for beating the Eternal Dragon)", speed = 8, health = 800, jump = 8, scale = 1.3,
+		skin = rgb(150, 20, 20), body = rgb(120, 15, 15), limbs = rgb(150, 20, 20), eye = rgb(255, 200, 40) },
+}
+
+-- People who get every morph free (the game's owner always does).
+-- Add Roblox user ID numbers here, for example { 12345678, 87654321 }.
+Config.FreeMorphUsers = {}
+
+---------------------------------------------------------------------------
+-- MONSTERS. Stats are for level 1. Level goes up the farther you are
+-- from camp (1 near camp, 10 at the edge of the island).
+---------------------------------------------------------------------------
+Config.Monsters = {
+	goblin = { name = "Goblin", hp = 40, dmg = 6, speed = 15, range = 4.5, cooldown = 1.2, gold = 15, aggro = 55, look = "goblin" },
+	troll = { name = "Troll", hp = 220, dmg = 20, speed = 10, range = 7.5, cooldown = 2.0, gold = 45, aggro = 50, look = "troll" },
+	werewolf = { name = "Werewolf", hp = 90, dmg = 12, speed = 15, range = 5, cooldown = 1.0, gold = 30, aggro = 75, look = "werewolf" },
+	jumper = { name = "Tree Jumper", hp = 30, dmg = 18, speed = 18, range = 4.5, cooldown = 1.0, gold = 20, aggro = 60, look = "jumper" },
+}
+Config.LevelHP = 1.3
+Config.LevelDmg = 1.28
+Config.LevelGold = 1.4
+
+---------------------------------------------------------------------------
+-- BOSSES. r/ang = where the lair is (distance from camp, angle in degrees).
+-- attacks: slam (ring around it), charge, volley (rocks/fireballs land
+-- on red circles), summon (calls helpers), leap (jumps onto you),
+-- breath (cone of fire in front).
+---------------------------------------------------------------------------
+Config.Bosses = {
+	{ id = 1, name = "Goblin King", look = "goblinking", theme = "forest", r = 115, ang = 10, scale = 2.4,
+		attacks = { "slam", "summon" }, minion = "goblin", speed = 13, bone = rgb(240, 220, 150) },
+	{ id = 2, name = "Mossback Troll", look = "trollboss", theme = "rock", r = 170, ang = 80, scale = 2.4,
+		attacks = { "slam", "volley" }, speed = 11, bone = rgb(200, 230, 160) },
+	{ id = 3, name = "Jawsnapper Queen", look = "jumperqueen", theme = "forest", r = 225, ang = 150, scale = 3.2,
+		attacks = { "leap", "summon" }, minion = "jumper", speed = 16, bone = rgb(150, 230, 120) },
+	{ id = 4, name = "Moonfang", look = "moonfang", theme = "dark", r = 285, ang = 215, scale = 2.4,
+		attacks = { "charge", "leap", "summon" }, minion = "werewolf", speed = 18, bone = rgb(220, 225, 255) },
+	{ id = 5, name = "Bog Horror", look = "bog", theme = "swamp", r = 345, ang = 325, scale = 2.8,
+		attacks = { "slam", "volley", "summon" }, minion = "goblin", speed = 10, bone = rgb(150, 160, 90) },
+	{ id = 6, name = "Stone Warden", look = "warden", theme = "rock", r = 405, ang = 30, scale = 3.0,
+		attacks = { "slam", "volley", "charge" }, speed = 11, bone = rgb(170, 170, 180) },
+	{ id = 7, name = "Ember Scorpion", look = "scorpion", theme = "desert", r = 465, ang = 110, scale = 3.0,
+		attacks = { "charge", "volley", "slam" }, speed = 15, bone = rgb(255, 140, 60) },
+	{ id = 8, name = "Frostclaw", look = "frostclaw", theme = "snow", r = 525, ang = 180, scale = 3.2,
+		attacks = { "charge", "slam", "volley" }, speed = 15, bone = rgb(170, 235, 255) },
+	{ id = 9, name = "Storm Giant", look = "stormgiant", theme = "storm", r = 575, ang = 235, scale = 4.0,
+		attacks = { "slam", "volley", "leap" }, speed = 12, bone = rgb(120, 200, 255) },
+	{ id = 10, name = "Shadow Knight", look = "shadowknight", theme = "dark", r = 590, ang = 320, scale = 2.6,
+		attacks = { "charge", "slam", "leap", "volley" }, speed = 17, bone = rgb(170, 90, 255) },
+}
+
+for b, boss in ipairs(Config.Bosses) do
+	boss.hp = nice(700 * 1.5 ^ (b - 1))
+	boss.dmg = math.floor(15 * 1.32 ^ (b - 1) + 0.5)
+	boss.gold = nice(250 * 1.6 ^ (b - 1))
+	boss.recommended = math.min(50, 5 * b) -- weapon number to bring
+	boss.level = b
+end
+
+Config.Dragon = {
+	id = 11, name = "Eternal Dragon", look = "dragon", theme = "volcano", r = 655, ang = 270, scale = 5.5,
+	attacks = { "breath", "volley", "slam", "leap" }, speed = 16, hp = 90000, dmg = 230, gold = 100000,
+	recommended = 50, level = 11, bone = rgb(255, 80, 40),
+}
+
+-- Day and night lengths (seconds)
+Config.DayLength = 360
+Config.NightLength = 180
+
+Config.CampRadius = 72
+
+-- Monster level for a spot: 1 near camp, up to 10 far away
+function Config.levelAt(pos)
+	local d = math.sqrt(pos.X * pos.X + pos.Z * pos.Z)
+	return math.clamp(math.ceil((d - Config.CampRadius) / 58), 1, 10)
+end
+
+return Config

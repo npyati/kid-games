@@ -1,0 +1,4779 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+	<External>null</External>
+	<External>nil</External>
+	<Item class="ReplicatedStorage" referent="RBX00000001">
+		<Properties>
+			<string name="Name">ReplicatedStorage</string>
+		</Properties>
+		<Item class="ModuleScript" referent="RBX00000002">
+			<Properties>
+				<string name="Name">Config</string>
+				<ProtectedString name="Source"><![CDATA[-- Config: every weapon, armor, morph, monster and boss in Bone Hunters.
+-- Shared by the server and the client (the shop windows read it too).
+
+local Config = {}
+
+Config.GameName = "Bone Hunters"
+
+-- Rounds a price to a friendly number (95, 240, 1,500, 62,000 ...)
+local function nice(n)
+	if n < 100 then
+		return math.floor(n / 5 + 0.5) * 5
+	elseif n < 1000 then
+		return math.floor(n / 10 + 0.5) * 10
+	elseif n < 10000 then
+		return math.floor(n / 100 + 0.5) * 100
+	else
+		return math.floor(n / 1000 + 0.5) * 1000
+	end
+end
+Config.nice = nice
+
+local function rgb(r, g, b)
+	return Color3.fromRGB(r, g, b)
+end
+
+---------------------------------------------------------------------------
+-- WEAPON KINDS: how each kind of weapon swings
+--   dmg     damage multiplier
+--   speed   swings per second multiplier (bigger = faster)
+--   range   how far it reaches (studs)
+--   arc     how wide the swing hits (dot product limit, -1 = all around)
+--   moves   the combo, in order. Each move: anim name, damage mult, wide
+---------------------------------------------------------------------------
+Config.Kinds = {
+	sword = { label = "Sword", dmg = 1.0, speed = 1.0, range = 8, arc = 0.25,
+		moves = { { anim = "slashL", mult = 1.0 }, { anim = "slashR", mult = 1.0 }, { anim = "chop", mult = 1.6 } } },
+	dagger = { label = "Dagger", dmg = 0.75, speed = 1.45, range = 6.5, arc = 0.3,
+		moves = { { anim = "stab", mult = 1.0 }, { anim = "slashR", mult = 1.0 }, { anim = "stab", mult = 1.0 }, { anim = "spin", mult = 1.5 } } },
+	axe = { label = "Axe", dmg = 1.2, speed = 0.85, range = 8, arc = 0.2,
+		moves = { { anim = "slashL", mult = 1.0 }, { anim = "chop", mult = 1.3 }, { anim = "spin", mult = 1.6 } } },
+	hammer = { label = "Hammer", dmg = 1.5, speed = 0.7, range = 8.5, arc = 0.15,
+		moves = { { anim = "slashL", mult = 1.0 }, { anim = "slashR", mult = 1.0 }, { anim = "slam", mult = 2.0 } } },
+	spear = { label = "Spear", dmg = 0.85, speed = 0.95, range = 12, arc = 0.6,
+		moves = { { anim = "stab", mult = 1.0 }, { anim = "stab", mult = 1.0 }, { anim = "slashL", mult = 1.2 }, { anim = "stab", mult = 1.8 } } },
+	katana = { label = "Katana", dmg = 0.9, speed = 1.2, range = 8.5, arc = 0.25,
+		moves = { { anim = "slashL", mult = 1.0 }, { anim = "slashR", mult = 1.0 }, { anim = "slashL", mult = 1.0 }, { anim = "spin", mult = 1.7 } } },
+	scythe = { label = "Scythe", dmg = 1.25, speed = 0.8, range = 10, arc = 0.1,
+		moves = { { anim = "slashL", mult = 1.0 }, { anim = "slashR", mult = 1.0 }, { anim = "spin", mult = 1.8 } } },
+	staff = { label = "Magic Staff", dmg = 1.15, speed = 0.9, range = 90, arc = 0, ranged = true,
+		moves = { { anim = "cast", mult = 1.0 }, { anim = "cast", mult = 1.0 }, { anim = "cast3", mult = 1.0 } } },
+}
+
+-- Animation timing (seconds at speed 1). Shared so client and server agree.
+Config.MoveTime = {
+	slashL = 0.42, slashR = 0.42, chop = 0.55, stab = 0.36, spin = 0.6, slam = 0.7, cast = 0.45, cast3 = 0.6,
+}
+
+---------------------------------------------------------------------------
+-- WEAPONS (50). color = blade, grip = handle, glow = neon + light
+---------------------------------------------------------------------------
+local weaponList = {
+	{ "Wooden Sword", "sword", rgb(160, 115, 70), rgb(110, 75, 45) },
+	{ "Rusty Dagger", "dagger", rgb(150, 95, 60), rgb(80, 60, 45) },
+	{ "Stone Axe", "axe", rgb(130, 130, 135), rgb(110, 75, 45) },
+	{ "Bronze Sword", "sword", rgb(205, 127, 50), rgb(90, 60, 40) },
+	{ "Hunter's Spear", "spear", rgb(170, 170, 175), rgb(120, 85, 50) },
+	{ "Iron Mace", "hammer", rgb(140, 145, 150), rgb(70, 55, 45) },
+	{ "Iron Sword", "sword", rgb(175, 180, 185), rgb(70, 55, 45) },
+	{ "Twin Fang Dagger", "dagger", rgb(235, 235, 220), rgb(60, 40, 35) },
+	{ "Oak Staff", "staff", rgb(120, 220, 120), rgb(120, 85, 50), true },
+	{ "Steel Axe", "axe", rgb(200, 205, 210), rgb(60, 50, 45) },
+	{ "Steel Longsword", "sword", rgb(205, 210, 215), rgb(40, 40, 60) },
+	{ "Silver Spear", "spear", rgb(225, 228, 235), rgb(60, 60, 80) },
+	{ "War Hammer", "hammer", rgb(110, 110, 120), rgb(60, 40, 30) },
+	{ "Silver Katana", "katana", rgb(230, 232, 240), rgb(30, 30, 40) },
+	{ "Reaper Scythe", "scythe", rgb(190, 195, 200), rgb(45, 35, 35) },
+	{ "Gold Sword", "sword", rgb(255, 200, 60), rgb(120, 40, 40) },
+	{ "Ember Staff", "staff", rgb(255, 120, 40), rgb(80, 40, 30), true },
+	{ "Gold Battle Axe", "axe", rgb(255, 195, 50), rgb(70, 40, 30) },
+	{ "Emerald Dagger", "dagger", rgb(60, 220, 120), rgb(40, 60, 40) },
+	{ "Emerald Blade", "sword", rgb(50, 210, 110), rgb(40, 50, 40) },
+	{ "Thunder Spear", "spear", rgb(255, 240, 90), rgb(40, 50, 90), true },
+	{ "Sapphire Katana", "katana", rgb(60, 120, 255), rgb(20, 30, 70) },
+	{ "Frost Hammer", "hammer", rgb(160, 230, 255), rgb(60, 80, 110), true },
+	{ "Ruby Sword", "sword", rgb(230, 40, 60), rgb(50, 20, 25) },
+	{ "Bone Cleaver", "axe", rgb(240, 235, 215), rgb(90, 70, 60) },
+	{ "Moon Scythe", "scythe", rgb(200, 210, 255), rgb(40, 40, 80), true },
+	{ "Crystal Staff", "staff", rgb(180, 120, 255), rgb(60, 50, 90), true },
+	{ "Obsidian Blade", "sword", rgb(45, 35, 60), rgb(120, 60, 160) },
+	{ "Venom Dagger", "dagger", rgb(140, 255, 60), rgb(40, 60, 20), true },
+	{ "Storm Hammer", "hammer", rgb(120, 200, 255), rgb(50, 50, 70), true },
+	{ "Flame Katana", "katana", rgb(255, 110, 30), rgb(60, 20, 10), true },
+	{ "Glacier Spear", "spear", rgb(170, 240, 255), rgb(200, 230, 255), true },
+	{ "Shadow Axe", "axe", rgb(90, 40, 140), rgb(20, 15, 30), true },
+	{ "Sunfire Sword", "sword", rgb(255, 220, 90), rgb(200, 90, 20), true },
+	{ "Starfall Staff", "staff", rgb(255, 255, 200), rgb(30, 30, 80), true },
+	{ "Night Reaper", "scythe", rgb(60, 20, 90), rgb(20, 10, 30), true },
+	{ "Titan Hammer", "hammer", rgb(160, 140, 110), rgb(90, 60, 30) },
+	{ "Phantom Katana", "katana", rgb(160, 255, 230), rgb(40, 60, 60), true },
+	{ "Dragonbone Spear", "spear", rgb(245, 240, 220), rgb(140, 30, 30) },
+	{ "Inferno Axe", "axe", rgb(255, 80, 20), rgb(50, 20, 10), true },
+	{ "Celestial Sword", "sword", rgb(150, 220, 255), rgb(240, 240, 255), true },
+	{ "Void Dagger", "dagger", rgb(130, 0, 255), rgb(10, 0, 20), true },
+	{ "Galaxy Staff", "staff", rgb(200, 90, 255), rgb(20, 10, 50), true },
+	{ "Thunder God Hammer", "hammer", rgb(255, 255, 120), rgb(70, 60, 110), true },
+	{ "Soul Scythe", "scythe", rgb(90, 255, 200), rgb(20, 40, 40), true },
+	{ "Rainbow Katana", "katana", rgb(255, 120, 220), rgb(80, 40, 120), true },
+	{ "Tidebreaker Spear", "spear", rgb(40, 200, 255), rgb(20, 60, 100), true },
+	{ "Doom Axe", "axe", rgb(200, 0, 30), rgb(15, 5, 5), true },
+	{ "Eternal Flame Staff", "staff", rgb(255, 160, 40), rgb(120, 10, 10), true },
+	{ "Dragonslayer Greatsword", "sword", rgb(255, 60, 40), rgb(40, 20, 20), true },
+}
+
+Config.Weapons = {}
+for i, w in ipairs(weaponList) do
+	local kind = Config.Kinds[w[2]]
+	local base = 10 * 1.085 ^ (i - 1)
+	local price = 0
+	if i > 1 then
+		price = nice(50 * 1.16 ^ (i - 2))
+	end
+	Config.Weapons[i] = {
+		id = i,
+		name = w[1],
+		kind = w[2],
+		color = w[3],
+		grip = w[4],
+		glow = w[5] == true,
+		damage = math.max(1, math.floor(base * kind.dmg + 0.5)),
+		price = price,
+		big = (i == 50),
+	}
+end
+
+---------------------------------------------------------------------------
+-- ARMOR (10). Adds max health.
+---------------------------------------------------------------------------
+local armorList = {
+	{ "Leather Armor", rgb(140, 95, 60), rgb(90, 60, 40) },
+	{ "Chainmail", rgb(160, 165, 170), rgb(110, 110, 115) },
+	{ "Iron Plate", rgb(130, 135, 145), rgb(90, 60, 40) },
+	{ "Knight's Steel", rgb(205, 210, 220), rgb(40, 60, 140) },
+	{ "Golden Armor", rgb(255, 200, 60), rgb(200, 50, 50) },
+	{ "Emerald Guard", rgb(50, 200, 110), rgb(230, 230, 230) },
+	{ "Frost Plate", rgb(170, 235, 255), rgb(70, 130, 200), true },
+	{ "Dragonscale Armor", rgb(170, 30, 30), rgb(255, 190, 60) },
+	{ "Shadow Plate", rgb(45, 30, 70), rgb(150, 60, 255), true },
+	{ "Eternal Armor", rgb(255, 235, 170), rgb(255, 120, 30), true },
+}
+
+Config.Armors = {}
+for j, a in ipairs(armorList) do
+	Config.Armors[j] = {
+		id = j,
+		name = a[1],
+		color = a[2],
+		trim = a[3],
+		glow = a[4] == true,
+		health = 100 + math.floor(60 * j ^ 1.35 / 10 + 0.5) * 10,
+		price = nice(1.5 * 50 * 1.16 ^ (5 * j - 2)),
+	}
+end
+
+---------------------------------------------------------------------------
+-- MORPHS (10). Change how you look, plus a small bonus.
+-- Morphs 1-9 are bought with Robux as Game Passes. After publishing,
+-- make one Game Pass per morph on the Creator Dashboard and paste its
+-- number into passId below (see README). passId = 0 means "not for sale yet".
+-- The real Robux price is whatever you set on the Game Pass; the game
+-- reads it from Roblox. The Eternal Dragon morph is free for beating
+-- the Eternal Dragon.
+---------------------------------------------------------------------------
+Config.Morphs = {
+	{ id = 1, name = "Goblin", passId = 0, perk = "+2 speed", speed = 2, health = 0, jump = 0, scale = 0.8,
+		skin = rgb(110, 170, 70), body = rgb(120, 85, 50), limbs = rgb(110, 170, 70), eye = rgb(255, 230, 40) },
+	{ id = 2, name = "Skeleton", passId = 0, perk = "Jump higher", speed = 0, health = 0, jump = 4, scale = 1,
+		skin = rgb(235, 232, 215), body = rgb(235, 232, 215), limbs = rgb(225, 222, 205), eye = rgb(40, 40, 40) },
+	{ id = 3, name = "Knight", passId = 0, perk = "+60 health", speed = 0, health = 60, jump = 0, scale = 1,
+		skin = rgb(190, 195, 205), body = rgb(40, 70, 160), limbs = rgb(170, 175, 185), eye = rgb(20, 20, 30) },
+	{ id = 4, name = "Werewolf", passId = 0, perk = "+5 speed", speed = 5, health = 0, jump = 2, scale = 1.1,
+		skin = rgb(110, 100, 95), body = rgb(90, 80, 75), limbs = rgb(100, 90, 85), eye = rgb(255, 220, 40) },
+	{ id = 5, name = "Ghost", passId = 0, perk = "+4 speed, +120 health", speed = 4, health = 120, jump = 3, scale = 1,
+		skin = rgb(235, 245, 255), body = rgb(220, 235, 250), limbs = rgb(225, 238, 252), eye = rgb(60, 60, 90), ghost = true },
+	{ id = 6, name = "Tree Jumper", passId = 0, perk = "Huge jumps", speed = 3, health = 0, jump = 10, scale = 0.9,
+		skin = rgb(80, 140, 60), body = rgb(60, 110, 50), limbs = rgb(80, 140, 60), eye = rgb(255, 40, 40) },
+	{ id = 7, name = "Troll", passId = 0, perk = "+300 health", speed = 0, health = 300, jump = 0, scale = 1.35,
+		skin = rgb(120, 140, 110), body = rgb(100, 80, 60), limbs = rgb(120, 140, 110), eye = rgb(255, 120, 40) },
+	{ id = 8, name = "Frost Golem", passId = 0, perk = "+500 health", speed = 0, health = 500, jump = 0, scale = 1.25,
+		skin = rgb(190, 235, 255), body = rgb(140, 200, 240), limbs = rgb(170, 225, 250), eye = rgb(40, 140, 255) },
+	{ id = 9, name = "Shadow Ninja", passId = 0, perk = "+7 speed, big jumps", speed = 7, health = 100, jump = 8, scale = 1,
+		skin = rgb(30, 25, 40), body = rgb(25, 20, 35), limbs = rgb(30, 25, 40), eye = rgb(180, 80, 255) },
+	{ id = 10, name = "Eternal Dragon", passId = 0, reward = true, perk = "+8 speed, +800 health (free for beating the Eternal Dragon)", speed = 8, health = 800, jump = 8, scale = 1.3,
+		skin = rgb(150, 20, 20), body = rgb(120, 15, 15), limbs = rgb(150, 20, 20), eye = rgb(255, 200, 40) },
+}
+
+-- People who get every morph free (the game's owner always does).
+-- Add Roblox user ID numbers here, for example { 12345678, 87654321 }.
+Config.FreeMorphUsers = {}
+
+---------------------------------------------------------------------------
+-- MONSTERS. Stats are for level 1. Level goes up the farther you are
+-- from camp (1 near camp, 10 at the edge of the island).
+---------------------------------------------------------------------------
+Config.Monsters = {
+	goblin = { name = "Goblin", hp = 40, dmg = 6, speed = 15, range = 4.5, cooldown = 1.2, gold = 15, aggro = 55, look = "goblin" },
+	troll = { name = "Troll", hp = 220, dmg = 20, speed = 10, range = 7.5, cooldown = 2.0, gold = 45, aggro = 50, look = "troll" },
+	werewolf = { name = "Werewolf", hp = 90, dmg = 12, speed = 15, range = 5, cooldown = 1.0, gold = 30, aggro = 75, look = "werewolf" },
+	jumper = { name = "Tree Jumper", hp = 30, dmg = 18, speed = 18, range = 4.5, cooldown = 1.0, gold = 20, aggro = 60, look = "jumper" },
+}
+Config.LevelHP = 1.3
+Config.LevelDmg = 1.28
+Config.LevelGold = 1.4
+
+---------------------------------------------------------------------------
+-- BOSSES. r/ang = where the lair is (distance from camp, angle in degrees).
+-- attacks: slam (ring around it), charge, volley (rocks/fireballs land
+-- on red circles), summon (calls helpers), leap (jumps onto you),
+-- breath (cone of fire in front).
+---------------------------------------------------------------------------
+Config.Bosses = {
+	{ id = 1, name = "Goblin King", look = "goblinking", theme = "forest", r = 115, ang = 10, scale = 2.4,
+		attacks = { "slam", "summon" }, minion = "goblin", speed = 13, bone = rgb(240, 220, 150) },
+	{ id = 2, name = "Mossback Troll", look = "trollboss", theme = "rock", r = 170, ang = 80, scale = 2.4,
+		attacks = { "slam", "volley" }, speed = 11, bone = rgb(200, 230, 160) },
+	{ id = 3, name = "Jawsnapper Queen", look = "jumperqueen", theme = "forest", r = 225, ang = 150, scale = 3.2,
+		attacks = { "leap", "summon" }, minion = "jumper", speed = 16, bone = rgb(150, 230, 120) },
+	{ id = 4, name = "Moonfang", look = "moonfang", theme = "dark", r = 285, ang = 215, scale = 2.4,
+		attacks = { "charge", "leap", "summon" }, minion = "werewolf", speed = 18, bone = rgb(220, 225, 255) },
+	{ id = 5, name = "Bog Horror", look = "bog", theme = "swamp", r = 345, ang = 325, scale = 2.8,
+		attacks = { "slam", "volley", "summon" }, minion = "goblin", speed = 10, bone = rgb(150, 160, 90) },
+	{ id = 6, name = "Stone Warden", look = "warden", theme = "rock", r = 405, ang = 30, scale = 3.0,
+		attacks = { "slam", "volley", "charge" }, speed = 11, bone = rgb(170, 170, 180) },
+	{ id = 7, name = "Ember Scorpion", look = "scorpion", theme = "desert", r = 465, ang = 110, scale = 3.0,
+		attacks = { "charge", "volley", "slam" }, speed = 15, bone = rgb(255, 140, 60) },
+	{ id = 8, name = "Frostclaw", look = "frostclaw", theme = "snow", r = 525, ang = 180, scale = 3.2,
+		attacks = { "charge", "slam", "volley" }, speed = 15, bone = rgb(170, 235, 255) },
+	{ id = 9, name = "Storm Giant", look = "stormgiant", theme = "storm", r = 575, ang = 235, scale = 4.0,
+		attacks = { "slam", "volley", "leap" }, speed = 12, bone = rgb(120, 200, 255) },
+	{ id = 10, name = "Shadow Knight", look = "shadowknight", theme = "dark", r = 590, ang = 320, scale = 2.6,
+		attacks = { "charge", "slam", "leap", "volley" }, speed = 17, bone = rgb(170, 90, 255) },
+}
+
+for b, boss in ipairs(Config.Bosses) do
+	boss.hp = nice(700 * 1.5 ^ (b - 1))
+	boss.dmg = math.floor(15 * 1.32 ^ (b - 1) + 0.5)
+	boss.gold = nice(250 * 1.6 ^ (b - 1))
+	boss.recommended = math.min(50, 5 * b) -- weapon number to bring
+	boss.level = b
+end
+
+Config.Dragon = {
+	id = 11, name = "Eternal Dragon", look = "dragon", theme = "volcano", r = 655, ang = 270, scale = 5.5,
+	attacks = { "breath", "volley", "slam", "leap" }, speed = 16, hp = 90000, dmg = 230, gold = 100000,
+	recommended = 50, level = 11, bone = rgb(255, 80, 40),
+}
+
+-- Day and night lengths (seconds)
+Config.DayLength = 360
+Config.NightLength = 180
+
+Config.CampRadius = 72
+
+-- Monster level for a spot: 1 near camp, up to 10 far away
+function Config.levelAt(pos)
+	local d = math.sqrt(pos.X * pos.X + pos.Z * pos.Z)
+	return math.clamp(math.ceil((d - Config.CampRadius) / 58), 1, 10)
+end
+
+return Config
+]]></ProtectedString>
+			</Properties>
+		</Item>
+	</Item>
+	<Item class="ServerScriptService" referent="RBX00000003">
+		<Properties>
+			<string name="Name">ServerScriptService</string>
+		</Properties>
+		<Item class="ModuleScript" referent="RBX00000004">
+			<Properties>
+				<string name="Name">Data</string>
+				<ProtectedString name="Source"><![CDATA[-- Data: each player's gold, gear, bones and settings, saved with DataStores.
+-- Saving only works in a published game with "Enable Studio Access to API
+-- Services" turned on (Game Settings > Security) when testing in Studio.
+-- If saving is off, the game still runs; progress just resets.
+
+local DataStoreService = game:GetService("DataStoreService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+
+local Data = {}
+
+local store
+do
+	local ok, result = pcall(function()
+		return DataStoreService:GetDataStore("BoneHunters_v1")
+	end)
+	if ok then
+		store = result
+	else
+		warn("[Bone Hunters] Saving is off: " .. tostring(result))
+	end
+end
+
+local profiles = {} -- [player] = data
+local loaded = {} -- [player] = true once load finished (so we never save over good data with blanks)
+
+local function fresh()
+	return {
+		gold = 0,
+		weapons = { [1] = true },
+		weapon = 1,
+		armors = {},
+		armor = 0,
+		morph = 0,
+		bones = {},
+		dragon = 0,
+		peaceful = false,
+		kills = 0,
+	}
+end
+
+-- turn a saved list like {1, 4, 7} into a set {[1]=true, [4]=true, [7]=true},
+-- keeping only whole numbers from 1 to max
+local function toSet(list, max)
+	local set = {}
+	if type(list) == "table" then
+		for _, v in pairs(list) do
+			if type(v) == "number" and v == math.floor(v) and v >= 1 and v <= max then
+				set[v] = true
+			end
+		end
+	end
+	return set
+end
+
+local function toList(set)
+	local list = {}
+	for k, v in pairs(set) do
+		if v then
+			table.insert(list, k)
+		end
+	end
+	table.sort(list)
+	return list
+end
+
+local function num(v, lo, hi, default)
+	if type(v) ~= "number" or v ~= v then
+		return default
+	end
+	return math.clamp(math.floor(v), lo, hi)
+end
+
+-- Checks every saved value and fixes anything broken.
+local function clean(raw)
+	local d = fresh()
+	if type(raw) ~= "table" then
+		return d
+	end
+	d.gold = num(raw.gold, 0, 1e12, 0)
+	d.weapons = toSet(raw.weapons, #Config.Weapons)
+	d.weapons[1] = true
+	d.weapon = num(raw.weapon, 1, #Config.Weapons, 1)
+	if not d.weapons[d.weapon] then
+		d.weapon = 1
+	end
+	d.armors = toSet(raw.armors, #Config.Armors)
+	d.armor = num(raw.armor, 0, #Config.Armors, 0)
+	if d.armor > 0 and not d.armors[d.armor] then
+		d.armor = 0
+	end
+	d.morph = num(raw.morph, 0, #Config.Morphs, 0) -- ownership is checked again on join
+	d.bones = toSet(raw.bones, #Config.Bosses)
+	d.dragon = num(raw.dragon, 0, 1e6, 0)
+	d.peaceful = raw.peaceful == true
+	d.kills = num(raw.kills, 0, 1e9, 0)
+	return d
+end
+
+local function serialize(d)
+	return {
+		gold = d.gold,
+		weapons = toList(d.weapons),
+		weapon = d.weapon,
+		armors = toList(d.armors),
+		armor = d.armor,
+		morph = d.morph,
+		bones = toList(d.bones),
+		dragon = d.dragon,
+		peaceful = d.peaceful,
+		kills = d.kills,
+	}
+end
+
+function Data.load(player)
+	local d
+	if store then
+		local ok, raw = pcall(function()
+			return store:GetAsync("p_" .. player.UserId)
+		end)
+		if ok then
+			d = clean(raw)
+			loaded[player] = true
+		else
+			warn("[Bone Hunters] Could not load save: " .. tostring(raw))
+			d = fresh()
+		end
+	else
+		d = fresh()
+	end
+	profiles[player] = d
+	return d
+end
+
+function Data.get(player)
+	return profiles[player]
+end
+
+function Data.save(player)
+	local d = profiles[player]
+	if not (store and d and loaded[player]) then
+		return
+	end
+	local payload = serialize(d)
+	local ok, err = pcall(function()
+		store:SetAsync("p_" .. player.UserId, payload)
+	end)
+	if not ok then
+		warn("[Bone Hunters] Could not save: " .. tostring(err))
+	end
+end
+
+function Data.release(player)
+	Data.save(player)
+	profiles[player] = nil
+	loaded[player] = nil
+end
+
+function Data.boneCount(d)
+	local n = 0
+	for i = 1, #Config.Bosses do
+		if d.bones[i] then
+			n = n + 1
+		end
+	end
+	return n
+end
+
+-- What the client needs to draw the HUD and shops
+function Data.snapshot(d)
+	local s = serialize(d)
+	s.boneCount = Data.boneCount(d)
+	return s
+end
+
+-- autosave every 2 minutes
+task.spawn(function()
+	while true do
+		task.wait(120)
+		for player in pairs(profiles) do
+			task.spawn(Data.save, player)
+		end
+	end
+end)
+
+return Data
+]]></ProtectedString>
+			</Properties>
+		</Item>
+		<Item class="ModuleScript" referent="RBX00000005">
+			<Properties>
+				<string name="Name">Gear</string>
+				<ProtectedString name="Source"><![CDATA[-- Gear: weapon tools, armor you can see, morphs, and the stats they give.
+
+local RunService = game:GetService("RunService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+
+local Gear = {}
+
+local MAT = Enum.Material
+
+local function piece(parent, name, size, color, mat, shape)
+	local p = Instance.new("Part")
+	p.Name = name
+	if shape then
+		p.Shape = shape
+	end
+	p.Size = size
+	p.Color = color
+	p.Material = mat or MAT.SmoothPlastic
+	p.Anchored = false
+	p.CanCollide = false
+	p.CanTouch = false
+	p.CanQuery = false
+	p.Massless = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Parent = parent
+	return p
+end
+
+local function attach(base, part, offset)
+	part.CFrame = base.CFrame * offset
+	local w = Instance.new("WeldConstraint")
+	w.Part0 = base
+	w.Part1 = part
+	w.Parent = part
+	return part
+end
+
+local function light(part, color, range)
+	local l = Instance.new("PointLight")
+	l.Color = color
+	l.Range = range or 8
+	l.Brightness = 1.2
+	l.Parent = part
+end
+
+---------------------------------------------------------------------------
+-- WEAPONS. The weapon points along the Handle's +Z (forward out of the fist).
+---------------------------------------------------------------------------
+function Gear.buildTool(w)
+	local tool = Instance.new("Tool")
+	tool.Name = w.name
+	tool.ToolTip = w.name
+	tool.CanBeDropped = false
+	tool.RequiresHandle = true
+	tool.Grip = CFrame.new(0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0)
+	tool:SetAttribute("WeaponId", w.id)
+
+	local k = w.big and 1.4 or 1
+	local bladeMat = w.glow and MAT.Neon or MAT.Metal
+	if w.id == 1 then
+		bladeMat = MAT.Wood
+	elseif w.id == 3 then
+		bladeMat = MAT.Slate
+	end
+	local gripMat = MAT.Wood
+
+	local handle = piece(tool, "Handle", Vector3.new(0.35, 0.35, 1.4) * k, w.grip, gripMat)
+	handle.CFrame = CFrame.new()
+	local function add(name, size, color, mat, offset, shape)
+		return attach(handle, piece(tool, name, size * k, color, mat, shape), CFrame.new(offset.Position * k) * (offset - offset.Position))
+	end
+
+	local kind = w.kind
+	if kind == "sword" or kind == "dagger" or kind == "katana" then
+		local len = (kind == "dagger" and 1.6) or (kind == "katana" and 3.6) or 3.2
+		local wid = (kind == "katana" and 0.28) or (kind == "dagger" and 0.4) or 0.5
+		add("Pommel", Vector3.new(0.5, 0.5, 0.5), w.color, MAT.Metal, CFrame.new(0, 0, -0.85), Enum.PartType.Ball)
+		if kind == "katana" then
+			add("Guard", Vector3.new(0.15, 1, 1), w.grip, MAT.Metal, CFrame.new(0, 0, 0.78) * CFrame.Angles(0, math.pi / 2, 0), Enum.PartType.Cylinder)
+		else
+			add("Guard", Vector3.new(1.5, 0.3, 0.3), w.grip, MAT.Metal, CFrame.new(0, 0, 0.8))
+		end
+		local blade = add("Blade", Vector3.new(wid, 0.12, len), w.color, bladeMat, CFrame.new(0, 0, 0.9 + len / 2))
+		add("Tip", Vector3.new(wid * 0.6, 0.1, 0.5), w.color, bladeMat, CFrame.new(0, 0, 0.9 + len + 0.2))
+		if w.glow then
+			light(blade, w.color, 10)
+		end
+	elseif kind == "axe" or kind == "hammer" then
+		add("Shaft", Vector3.new(0.28, 0.28, 2.8), w.grip, gripMat, CFrame.new(0, 0, 2.0))
+		local head
+		if kind == "axe" then
+			head = add("AxeHead", Vector3.new(1.5, 0.25, 1.3), w.color, bladeMat, CFrame.new(0.7, 0, 3.0))
+			add("Back", Vector3.new(0.5, 0.35, 0.6), w.color, bladeMat, CFrame.new(-0.35, 0, 3.0))
+		else
+			head = add("HammerHead", Vector3.new(1.9, 1.0, 1.0), w.color, bladeMat, CFrame.new(0, 0, 3.4))
+		end
+		if w.glow then
+			light(head, w.color, 10)
+		end
+	elseif kind == "spear" then
+		add("Shaft", Vector3.new(0.25, 0.25, 5), w.grip, gripMat, CFrame.new(0, 0, 3.1))
+		local tip = add("SpearTip", Vector3.new(0.45, 0.12, 1.3), w.color, bladeMat, CFrame.new(0, 0, 6.2))
+		add("Collar", Vector3.new(0.4, 0.4, 0.3), w.color, MAT.Metal, CFrame.new(0, 0, 5.5))
+		if w.glow then
+			light(tip, w.color, 10)
+		end
+	elseif kind == "scythe" then
+		add("Shaft", Vector3.new(0.25, 0.25, 4.4), w.grip, gripMat, CFrame.new(0, 0, 2.8))
+		local blade = add("ScytheBlade", Vector3.new(2.6, 0.12, 0.5), w.color, bladeMat, CFrame.new(1.25, 0, 4.85))
+		add("ScytheTip", Vector3.new(0.9, 0.1, 0.4), w.color, bladeMat, CFrame.new(2.6, 0, 4.55) * CFrame.Angles(0, -0.5, 0))
+		if w.glow then
+			light(blade, w.color, 10)
+		end
+	elseif kind == "staff" then
+		add("Shaft", Vector3.new(0.3, 0.3, 4), w.grip, gripMat, CFrame.new(0, 0, 2.6))
+		add("Claw", Vector3.new(0.7, 0.7, 0.3), w.grip, MAT.Wood, CFrame.new(0, 0, 4.6))
+		local orb = add("Orb", Vector3.new(0.9, 0.9, 0.9), w.color, MAT.Neon, CFrame.new(0, 0, 5.1), Enum.PartType.Ball)
+		light(orb, w.color, 12)
+	end
+	return tool
+end
+
+---------------------------------------------------------------------------
+-- Character helpers (work for R15 and R6 avatars)
+---------------------------------------------------------------------------
+local function torsoOf(char)
+	return char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso")
+end
+
+local function armsOf(char)
+	local r = char:FindFirstChild("RightUpperArm") or char:FindFirstChild("Right Arm")
+	local l = char:FindFirstChild("LeftUpperArm") or char:FindFirstChild("Left Arm")
+	return l, r
+end
+
+local function clearFolder(char, name)
+	local f = char:FindFirstChild(name)
+	if f then
+		f:Destroy()
+	end
+	f = Instance.new("Folder")
+	f.Name = name
+	f.Parent = char
+	return f
+end
+
+---------------------------------------------------------------------------
+-- ARMOR you can see
+---------------------------------------------------------------------------
+function Gear.applyArmor(char, armorId)
+	local f = clearFolder(char, "ArmorParts")
+	local a = Config.Armors[armorId]
+	if not a then
+		return
+	end
+	local torso = torsoOf(char)
+	if not torso then
+		return
+	end
+	local mat = MAT.Metal
+	if armorId == 1 then
+		mat = MAT.Leather
+	elseif armorId == 2 then
+		mat = MAT.DiamondPlate
+	elseif a.name == "Frost Plate" then
+		mat = MAT.Ice
+	end
+	local trimMat = a.glow and MAT.Neon or MAT.SmoothPlastic
+	local ts = torso.Size
+	attach(torso, piece(f, "Chest", Vector3.new(ts.X * 1.1, ts.Y * 0.88, ts.Z * 1.3), a.color, mat), CFrame.new(0, ts.Y * 0.04, 0))
+	attach(torso, piece(f, "Trim", Vector3.new(ts.X * 0.3, ts.Y * 0.7, 0.1), a.trim, trimMat), CFrame.new(0, 0, -ts.Z * 0.66))
+	local lower = char:FindFirstChild("LowerTorso")
+	if lower then
+		attach(lower, piece(f, "Belt", Vector3.new(lower.Size.X * 1.12, lower.Size.Y * 0.5, lower.Size.Z * 1.3), a.trim, trimMat), CFrame.new(0, lower.Size.Y * 0.1, 0))
+	else
+		attach(torso, piece(f, "Belt", Vector3.new(ts.X * 1.12, 0.35, ts.Z * 1.32), a.trim, trimMat), CFrame.new(0, -ts.Y * 0.42, 0))
+	end
+	local l, r = armsOf(char)
+	for _, arm in ipairs({ l, r }) do
+		if arm then
+			attach(arm, piece(f, "Shoulder", Vector3.new(arm.Size.X * 1.4, 0.5, arm.Size.Z * 1.4), a.color, mat), CFrame.new(0, arm.Size.Y / 2 - 0.1, 0))
+		end
+	end
+	local head = char:FindFirstChild("Head")
+	if head and armorId >= 3 then
+		local hy = math.min(head.Size.Y, 1.3)
+		attach(head, piece(f, "Helmet", Vector3.new(hy * 1.15, hy * 0.5, hy * 1.15), a.color, mat), CFrame.new(0, hy * 0.38, 0))
+		if armorId >= 6 then
+			attach(head, piece(f, "Crest", Vector3.new(0.15, hy * 0.45, hy * 0.9), a.trim, trimMat), CFrame.new(0, hy * 0.75, 0))
+		end
+	end
+	if a.glow then
+		light(f:FindFirstChild("Trim") or torso, a.trim, 8)
+	end
+end
+
+---------------------------------------------------------------------------
+-- MORPHS: cover the avatar with a new body that moves with its limbs
+---------------------------------------------------------------------------
+local function hidePart(d)
+	if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" then
+		d.Transparency = 1
+	elseif d:IsA("Decal") then
+		d.Transparency = 1
+	end
+end
+
+local function partGroup(name)
+	if name == "Head" then
+		return "head"
+	elseif name == "UpperTorso" or name == "LowerTorso" or name == "Torso" then
+		return "body"
+	elseif string.find(name, "Arm") or string.find(name, "Hand") then
+		return "arm"
+	elseif string.find(name, "Leg") or string.find(name, "Foot") then
+		return "leg"
+	end
+	return nil
+end
+
+function Gear.applyMorph(char, morphId)
+	local m = Config.Morphs[morphId]
+	local old = char:FindFirstChild("MorphParts")
+	if old then
+		old:Destroy()
+	end
+	if not m then
+		return
+	end
+	-- hide the avatar's own body, face and accessories (now and later)
+	local skinFolder = Instance.new("Folder")
+	skinFolder.Name = "MorphParts"
+	for _, d in ipairs(char:GetDescendants()) do
+		hidePart(d)
+	end
+	char.DescendantAdded:Connect(function(d)
+		if not d:IsDescendantOf(skinFolder) and not (char:FindFirstChild("ArmorParts") and d:IsDescendantOf(char.ArmorParts)) then
+			local tool = d:FindFirstAncestorOfClass("Tool")
+			if not tool then
+				hidePart(d)
+			end
+		end
+	end)
+	skinFolder.Parent = char
+
+	local mat = MAT.SmoothPlastic
+	if m.name == "Frost Golem" then
+		mat = MAT.Ice
+	elseif m.name == "Knight" then
+		mat = MAT.Metal
+	elseif m.name == "Troll" or m.name == "Werewolf" then
+		mat = MAT.Fabric
+	end
+	local trans = m.ghost and 0.35 or 0
+
+	local head
+	for _, part in ipairs(char:GetChildren()) do
+		if part:IsA("BasePart") then
+			local g = partGroup(part.Name)
+			if g then
+				local col = (g == "head" and m.skin) or (g == "body" and m.body) or m.limbs
+				local size
+				if g == "head" then
+					local hs = math.min(part.Size.Y, 1.3) * 1.2
+					size = Vector3.new(hs, hs, hs)
+				else
+					size = part.Size * 1.06 + Vector3.new(0.04, 0.04, 0.04)
+				end
+				local p = attach(part, piece(skinFolder, "Skin", size, col, mat), CFrame.new())
+				p.Transparency = (m.ghost and g == "leg") and 0.75 or trans
+				if g == "head" then
+					head = p
+				end
+			end
+		end
+	end
+	if not head then
+		return
+	end
+	local hs = head.Size.Y
+	local torso = torsoOf(char)
+	local function onHead(name, size, color, cf, pmat, shape)
+		return attach(head, piece(skinFolder, name, size * hs, color, pmat or mat, shape), cf)
+	end
+	local function onBody(name, size, color, cf, pmat)
+		if torso then
+			return attach(torso, piece(skinFolder, name, size, color, pmat or mat), cf)
+		end
+	end
+	-- eyes
+	for side = -1, 1, 2 do
+		onHead("Eye", Vector3.new(0.18, 0.18, 0.18), m.eye, CFrame.new(side * 0.22 * hs, 0.1 * hs, -0.5 * hs), m.ghost and MAT.SmoothPlastic or MAT.Neon, Enum.PartType.Ball)
+	end
+	local n = m.name
+	if n == "Goblin" then
+		for side = -1, 1, 2 do
+			onHead("Ear", Vector3.new(0.12, 0.45, 0.4), m.skin, CFrame.new(side * 0.58 * hs, 0.3 * hs, 0) * CFrame.Angles(0, 0, -side * 0.7))
+		end
+		onHead("Nose", Vector3.new(0.2, 0.2, 0.35), m.skin, CFrame.new(0, -0.08 * hs, -0.6 * hs))
+	elseif n == "Skeleton" then
+		for k = 1, 3 do
+			onBody("Rib", Vector3.new(1.6, 0.12, 0.1), Color3.fromRGB(60, 55, 50), CFrame.new(0, 0.55 - k * 0.35, -(torso and torso.Size.Z or 1) * 0.56))
+		end
+		onHead("Mouth", Vector3.new(0.5, 0.08, 0.05), Color3.fromRGB(40, 40, 40), CFrame.new(0, -0.25 * hs, -0.51 * hs))
+	elseif n == "Knight" then
+		onHead("Visor", Vector3.new(0.75, 0.1, 0.05), Color3.fromRGB(20, 20, 30), CFrame.new(0, 0.1 * hs, -0.52 * hs))
+		onHead("Plume", Vector3.new(0.12, 0.45, 0.8), Color3.fromRGB(200, 40, 40), CFrame.new(0, 0.68 * hs, 0.05 * hs), MAT.Fabric)
+	elseif n == "Werewolf" then
+		onHead("Snout", Vector3.new(0.45, 0.38, 0.55), m.skin, CFrame.new(0, -0.15 * hs, -0.7 * hs))
+		onHead("Nose", Vector3.new(0.16, 0.12, 0.08), Color3.fromRGB(25, 25, 25), CFrame.new(0, -0.02 * hs, -0.98 * hs))
+		for side = -1, 1, 2 do
+			onHead("Ear", Vector3.new(0.12, 0.5, 0.3), m.skin, CFrame.new(side * 0.35 * hs, 0.65 * hs, 0) * CFrame.Angles(0, 0, -side * 0.25))
+		end
+		onBody("Tail", Vector3.new(0.35, 0.35, 1.6), m.body, CFrame.new(0, -0.8, 0.9) * CFrame.Angles(0.6, 0, 0))
+	elseif n == "Ghost" then
+		onHead("Mouth", Vector3.new(0.25, 0.3, 0.05), Color3.fromRGB(60, 60, 90), CFrame.new(0, -0.22 * hs, -0.51 * hs))
+		local tail = onBody("GhostTail", Vector3.new(1.6, 1.2, 0.9), m.body, CFrame.new(0, -1.4, 0.15))
+		if tail then
+			tail.Transparency = 0.45
+		end
+		light(head, Color3.fromRGB(200, 230, 255), 10)
+	elseif n == "Tree Jumper" then
+		onHead("Snout", Vector3.new(0.6, 0.35, 0.7), m.skin, CFrame.new(0, -0.2 * hs, -0.75 * hs))
+		for k = -1, 1, 2 do
+			onHead("Tooth", Vector3.new(0.08, 0.18, 0.08), Color3.fromRGB(250, 250, 240), CFrame.new(k * 0.18 * hs, -0.42 * hs, -0.95 * hs))
+		end
+		for k = 1, 3 do
+			onBody("Spike", Vector3.new(0.15, 0.6, 0.5), Color3.fromRGB(200, 60, 40), CFrame.new(0, 0.9 - k * 0.5, 0.6) * CFrame.Angles(-0.4, 0, 0))
+		end
+		onBody("Tail", Vector3.new(0.45, 0.4, 2.2), m.body, CFrame.new(0, -0.9, 1.3) * CFrame.Angles(0.5, 0, 0))
+	elseif n == "Troll" then
+		onHead("Nose", Vector3.new(0.3, 0.4, 0.5), m.skin, CFrame.new(0, -0.05 * hs, -0.65 * hs))
+		for side = -1, 1, 2 do
+			onHead("Tusk", Vector3.new(0.1, 0.3, 0.1), Color3.fromRGB(240, 235, 210), CFrame.new(side * 0.25 * hs, -0.38 * hs, -0.52 * hs))
+		end
+	elseif n == "Frost Golem" then
+		local l, r = armsOf(char)
+		for _, arm in ipairs({ l, r }) do
+			if arm then
+				attach(arm, piece(skinFolder, "IceSpike", Vector3.new(0.4, 1.2, 0.4), Color3.fromRGB(150, 220, 255), MAT.Ice), CFrame.new(0, arm.Size.Y / 2 + 0.4, 0))
+			end
+		end
+	elseif n == "Shadow Ninja" then
+		onHead("Mask", Vector3.new(1.04, 0.35, 1.04), Color3.fromRGB(15, 10, 20), CFrame.new(0, -0.25 * hs, 0))
+		onHead("Band", Vector3.new(1.06, 0.15, 1.06), Color3.fromRGB(160, 60, 240), CFrame.new(0, 0.32 * hs, 0), MAT.Neon)
+		local scarf = onBody("Scarf", Vector3.new(0.4, 0.15, 1.4), Color3.fromRGB(160, 60, 240), CFrame.new(0.3, 0.9, 0.9) * CFrame.Angles(0.3, 0, 0), MAT.Fabric)
+		local _ = scarf
+	elseif n == "Eternal Dragon" then
+		onHead("Snout", Vector3.new(0.6, 0.4, 0.7), m.skin, CFrame.new(0, -0.15 * hs, -0.75 * hs))
+		for side = -1, 1, 2 do
+			onHead("Horn", Vector3.new(0.12, 0.12, 0.9), Color3.fromRGB(40, 30, 25), CFrame.new(side * 0.3 * hs, 0.55 * hs, 0.35 * hs) * CFrame.Angles(0.6, side * 0.3, 0))
+			onBody("Wing", Vector3.new(3.2, 0.1, 1.8), Color3.fromRGB(110, 15, 20), CFrame.new(side * 2.2, 0.5, 0.7) * CFrame.Angles(0, 0, side * 0.35))
+		end
+		onBody("Tail", Vector3.new(0.5, 0.45, 2.8), m.body, CFrame.new(0, -0.9, 1.5) * CFrame.Angles(0.45, 0, 0))
+		local belly = onBody("Belly", Vector3.new(1.2, 1.2, 0.1), Color3.fromRGB(255, 140, 40), CFrame.new(0, 0, -0.62), MAT.Neon)
+		if belly then
+			light(belly, Color3.fromRGB(255, 140, 40), 12)
+		end
+	end
+end
+
+---------------------------------------------------------------------------
+-- Robux morphs (Game Passes)
+---------------------------------------------------------------------------
+local passOwned = {} -- [player] = { [morphId] = true/false }
+Gear.prices = {} -- [morphId] = Robux price read from Roblox
+
+function Gear.isFree(player)
+	if RunService:IsStudio() then
+		return true -- test everything in Studio
+	end
+	if game.CreatorType == Enum.CreatorType.User and player.UserId == game.CreatorId then
+		return true
+	end
+	for _, id in ipairs(Config.FreeMorphUsers) do
+		if id == player.UserId then
+			return true
+		end
+	end
+	return false
+end
+
+function Gear.ownsMorph(player, d, id)
+	local m = Config.Morphs[id]
+	if not m then
+		return false
+	end
+	if m.reward then
+		return d.dragon > 0 or Gear.isFree(player)
+	end
+	if Gear.isFree(player) then
+		return true
+	end
+	passOwned[player] = passOwned[player] or {}
+	local cached = passOwned[player][id]
+	if cached ~= nil then
+		return cached
+	end
+	if m.passId == 0 then
+		return false
+	end
+	local ok, owns = pcall(function()
+		return MarketplaceService:UserOwnsGamePassAsync(player.UserId, m.passId)
+	end)
+	if ok then
+		passOwned[player][id] = owns == true
+		return owns == true
+	end
+	return false
+end
+
+function Gear.markOwned(player, id)
+	passOwned[player] = passOwned[player] or {}
+	passOwned[player][id] = true
+end
+
+function Gear.morphIdForPass(passId)
+	for _, m in ipairs(Config.Morphs) do
+		if m.passId ~= 0 and m.passId == passId then
+			return m.id
+		end
+	end
+	return nil
+end
+
+function Gear.forget(player)
+	passOwned[player] = nil
+end
+
+-- read the Robux prices once at startup
+task.spawn(function()
+	for _, m in ipairs(Config.Morphs) do
+		if m.passId ~= 0 then
+			local ok, info = pcall(function()
+				return MarketplaceService:GetProductInfo(m.passId, Enum.InfoType.GamePass)
+			end)
+			if ok and type(info) == "table" and type(info.PriceInRobux) == "number" then
+				Gear.prices[m.id] = info.PriceInRobux
+			end
+		end
+	end
+end)
+
+---------------------------------------------------------------------------
+-- Stats from armor + morph
+---------------------------------------------------------------------------
+function Gear.stats(d)
+	local hp = 100
+	local a = Config.Armors[d.armor]
+	if a then
+		hp = a.health
+	end
+	local speed, jump = 16, 0
+	local m = Config.Morphs[d.morph]
+	if m then
+		hp = hp + m.health
+		speed = speed + m.speed
+		jump = m.jump
+	end
+	return hp, speed, jump
+end
+
+function Gear.applyStats(char, d, refill)
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if not hum then
+		return
+	end
+	local hp, speed, jump = Gear.stats(d)
+	local frac = hum.MaxHealth > 0 and hum.Health / hum.MaxHealth or 1
+	hum.MaxHealth = hp
+	hum.Health = refill and hp or math.max(1, hp * frac)
+	hum.WalkSpeed = speed
+	if hum.UseJumpPower then
+		hum.JumpPower = 50 + jump * 5
+	else
+		hum.JumpHeight = 7.2 + jump
+	end
+end
+
+-- Put the equipped weapon in the backpack and hold it
+function Gear.giveWeapon(player, d)
+	local char = player.Character
+	local backpack = player:FindFirstChildOfClass("Backpack")
+	if not (char and backpack) then
+		return
+	end
+	for _, t in ipairs(backpack:GetChildren()) do
+		if t:IsA("Tool") then
+			t:Destroy()
+		end
+	end
+	for _, t in ipairs(char:GetChildren()) do
+		if t:IsA("Tool") then
+			t:Destroy()
+		end
+	end
+	local w = Config.Weapons[d.weapon] or Config.Weapons[1]
+	local tool = Gear.buildTool(w)
+	tool.Parent = backpack
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum:EquipTool(tool)
+	end
+end
+
+return Gear
+]]></ProtectedString>
+			</Properties>
+		</Item>
+		<Item class="Script" referent="RBX00000006">
+			<Properties>
+				<string name="Name">Main</string>
+				<ProtectedString name="Source"><![CDATA[-- Bone Hunters: main server script.
+-- Builds the island, loads players, runs the shops, combat, day/night,
+-- the Dragon Gate and boss rewards.
+
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local World = require(script.Parent:WaitForChild("World"))
+local Data = require(script.Parent:WaitForChild("Data"))
+local Gear = require(script.Parent:WaitForChild("Gear"))
+local Monsters = require(script.Parent:WaitForChild("Monsters"))
+
+Players.CharacterAutoLoads = false
+
+---------------------------------------------------------------------------
+-- Remotes
+---------------------------------------------------------------------------
+local remotes = Instance.new("Folder")
+remotes.Name = "Remotes"
+local function remote(class, name)
+	local r = Instance.new(class)
+	r.Name = name
+	r.Parent = remotes
+	return r
+end
+local R = {
+	Data = remote("RemoteEvent", "Data"), -- server -> client: save snapshot
+	Notify = remote("RemoteEvent", "Notify"), -- server -> client: message
+	Popup = remote("RemoteEvent", "Popup"), -- server -> client: floating number/text
+	OpenShop = remote("RemoteEvent", "OpenShop"), -- server -> client: open a shop window
+	Swing = remote("RemoteEvent", "Swing"), -- server -> all: someone swung a weapon
+	Attack = remote("RemoteEvent", "Attack"), -- client -> server: I swung
+	Peaceful = remote("RemoteEvent", "Peaceful"), -- client -> server: toggle Peaceful
+	Shop = remote("RemoteFunction", "Shop"), -- client -> server: buy / equip
+}
+remotes.Parent = ReplicatedStorage
+
+ReplicatedStorage:SetAttribute("Ready", false)
+ReplicatedStorage:SetAttribute("LoadStatus", "Getting ready...")
+
+---------------------------------------------------------------------------
+-- Messages
+---------------------------------------------------------------------------
+local function notify(player, text, color)
+	R.Notify:FireClient(player, text, color)
+end
+
+local function notifyAll(text, color)
+	R.Notify:FireAllClients(text, color)
+end
+
+local function notifyNear(pos, range, text, color)
+	for _, pl in ipairs(Players:GetPlayers()) do
+		local char = pl.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		if root and (root.Position - pos).Magnitude < range then
+			notify(pl, text, color)
+		end
+	end
+end
+
+---------------------------------------------------------------------------
+-- Player data -> client
+---------------------------------------------------------------------------
+local function snapshotFor(player)
+	local d = Data.get(player)
+	if not d then
+		return nil
+	end
+	local s = Data.snapshot(d)
+	s.morphOwned = {}
+	for _, m in ipairs(Config.Morphs) do
+		if Gear.ownsMorph(player, d, m.id) then
+			table.insert(s.morphOwned, m.id)
+		end
+	end
+	s.robux = {}
+	for id, price in pairs(Gear.prices) do
+		s.robux[tostring(id)] = price
+	end
+	return s
+end
+
+local function push(player)
+	local d = Data.get(player)
+	if not d then
+		return
+	end
+	local ls = player:FindFirstChild("leaderstats")
+	if ls then
+		ls.Gold.Value = d.gold
+		ls.Bones.Value = Data.boneCount(d)
+	end
+	R.Data:FireClient(player, snapshotFor(player))
+end
+
+local function giveGold(player, amount, pos)
+	local d = Data.get(player)
+	if not d then
+		return
+	end
+	d.gold = d.gold + amount
+	d.kills = d.kills + 1
+	R.Popup:FireClient(player, pos, "+" .. amount .. " gold", Color3.fromRGB(255, 215, 70))
+	push(player)
+end
+
+---------------------------------------------------------------------------
+-- Day and night
+---------------------------------------------------------------------------
+local cycle = 20 -- seconds into the day
+local night = false
+local function isNight()
+	return night
+end
+
+local function updateSky()
+	local day, nightLen = Config.DayLength, Config.NightLength
+	local clock
+	if cycle < day then
+		clock = 6 + 12 * cycle / day
+	else
+		clock = (18 + 12 * (cycle - day) / nightLen) % 24
+	end
+	Lighting.ClockTime = clock
+	local nowNight = cycle >= day
+	if nowNight ~= night then
+		night = nowNight
+		ReplicatedStorage:SetAttribute("Night", night)
+		local info = TweenInfo.new(6)
+		if night then
+			notifyAll("Night falls... the WEREWOLVES are coming out!", Color3.fromRGB(180, 160, 255))
+			TweenService:Create(Lighting, info, { OutdoorAmbient = Color3.fromRGB(85, 85, 125), Ambient = Color3.fromRGB(45, 45, 70), Brightness = 1 }):Play()
+		else
+			notifyAll("The sun is up. The werewolves run away!", Color3.fromRGB(255, 230, 140))
+			TweenService:Create(Lighting, info, { OutdoorAmbient = Color3.fromRGB(135, 135, 135), Ambient = Color3.fromRGB(80, 80, 90), Brightness = 2.2 }):Play()
+		end
+		Monsters.setNight(night)
+	end
+	ReplicatedStorage:SetAttribute("Clock", clock)
+end
+
+local function setupLighting()
+	Lighting.Brightness = 2.2
+	Lighting.OutdoorAmbient = Color3.fromRGB(135, 135, 135)
+	Lighting.Ambient = Color3.fromRGB(80, 80, 90)
+	Lighting.GlobalShadows = true
+	if not Lighting:FindFirstChildOfClass("Atmosphere") then
+		local atmo = Instance.new("Atmosphere")
+		atmo.Density = 0.25
+		atmo.Haze = 1
+		atmo.Parent = Lighting
+	end
+	ReplicatedStorage:SetAttribute("Night", false)
+	updateSky()
+end
+
+---------------------------------------------------------------------------
+-- Characters
+---------------------------------------------------------------------------
+local worldReady = false
+
+local function waitForAppearance(player)
+	if player:HasAppearanceLoaded() then
+		return
+	end
+	local done = false
+	local conn = player.CharacterAppearanceLoaded:Connect(function()
+		done = true
+	end)
+	local t0 = os.clock()
+	while not done and os.clock() - t0 < 4 do
+		task.wait(0.1)
+	end
+	conn:Disconnect()
+end
+
+local function dressCharacter(player, char)
+	local d = Data.get(player)
+	if not d then
+		return
+	end
+	local hum = char:WaitForChild("Humanoid", 10)
+	if not hum then
+		return
+	end
+	waitForAppearance(player)
+	if char.Parent == nil then
+		return
+	end
+	if d.morph > 0 and not Gear.ownsMorph(player, d, d.morph) then
+		d.morph = 0
+	end
+	local m = Config.Morphs[d.morph]
+	if m then
+		if m.scale ~= 1 then
+			pcall(function()
+				char:ScaleTo(m.scale)
+			end)
+		end
+		Gear.applyMorph(char, d.morph)
+	end
+	Gear.applyArmor(char, d.armor)
+	Gear.applyStats(char, d, true)
+	Gear.giveWeapon(player, d)
+end
+
+local function onCharacter(player, char)
+	local hum = char:WaitForChild("Humanoid", 10)
+	if not hum then
+		return
+	end
+	hum.BreakJointsOnDeath = false
+	hum.Died:Connect(function()
+		notify(player, "You got knocked out! Waking up at camp...", Color3.fromRGB(255, 150, 150))
+		task.delay(3, function()
+			if player.Parent then
+				player:LoadCharacter()
+			end
+		end)
+	end)
+	task.spawn(dressCharacter, player, char)
+end
+
+-- reload the character but keep it where it was (for morph changes)
+local function reloadInPlace(player)
+	local old = player.Character
+	local cf = old and old:GetPivot()
+	player:LoadCharacter()
+	local char = player.Character
+	if cf and char then
+		char:PivotTo(cf)
+	end
+end
+
+local started = {}
+local function onPlayerAdded(player)
+	if started[player] then
+		return
+	end
+	started[player] = true
+	local d = Data.load(player)
+	local ls = Instance.new("Folder")
+	ls.Name = "leaderstats"
+	local gold = Instance.new("IntValue")
+	gold.Name = "Gold"
+	gold.Value = d.gold
+	gold.Parent = ls
+	local bones = Instance.new("IntValue")
+	bones.Name = "Bones"
+	bones.Value = Data.boneCount(d)
+	bones.Parent = ls
+	ls.Parent = player
+
+	player.CharacterAdded:Connect(function(char)
+		onCharacter(player, char)
+	end)
+	push(player)
+	while not worldReady do
+		task.wait(0.25)
+	end
+	if player.Parent then
+		player:LoadCharacter()
+		push(player)
+	end
+end
+
+Players.PlayerAdded:Connect(onPlayerAdded)
+Players.PlayerRemoving:Connect(function(player)
+	Data.release(player)
+	started[player] = nil
+	Gear.forget(player)
+	Monsters.forget(player)
+end)
+
+game:BindToClose(function()
+	for _, pl in ipairs(Players:GetPlayers()) do
+		Data.save(pl)
+	end
+end)
+
+---------------------------------------------------------------------------
+-- Shops (gold for weapons and armor, Robux for morphs)
+---------------------------------------------------------------------------
+R.Shop.OnServerInvoke = function(player, action, id)
+	local d = Data.get(player)
+	if not d then
+		return { ok = false, msg = "Still loading..." }
+	end
+	if type(action) ~= "string" or type(id) ~= "number" or id ~= id then
+		return { ok = false, msg = "?" }
+	end
+	id = math.floor(id)
+	local msg
+	if action == "weapon" then
+		local w = Config.Weapons[id]
+		if not w then
+			return { ok = false, msg = "?" }
+		end
+		if not d.weapons[id] then
+			if d.gold < w.price then
+				return { ok = false, msg = "You need " .. (w.price - d.gold) .. " more gold." }
+			end
+			d.gold = d.gold - w.price
+			d.weapons[id] = true
+			msg = "You bought the " .. w.name .. "!"
+		else
+			msg = "Equipped the " .. w.name .. "."
+		end
+		d.weapon = id
+		Gear.giveWeapon(player, d)
+	elseif action == "armor" then
+		if id == 0 then
+			d.armor = 0
+			msg = "Took off your armor."
+		else
+			local a = Config.Armors[id]
+			if not a then
+				return { ok = false, msg = "?" }
+			end
+			if not d.armors[id] then
+				if d.gold < a.price then
+					return { ok = false, msg = "You need " .. (a.price - d.gold) .. " more gold." }
+				end
+				d.gold = d.gold - a.price
+				d.armors[id] = true
+				msg = "You bought " .. a.name .. "!"
+			else
+				msg = "Now wearing " .. a.name .. "."
+			end
+			d.armor = id
+		end
+		local char = player.Character
+		if char then
+			Gear.applyArmor(char, d.armor)
+			Gear.applyStats(char, d, false)
+		end
+	elseif action == "morph" then
+		if id == 0 then
+			if d.morph ~= 0 then
+				d.morph = 0
+				task.spawn(reloadInPlace, player)
+			end
+			msg = "You're back to yourself."
+		else
+			local m = Config.Morphs[id]
+			if not m then
+				return { ok = false, msg = "?" }
+			end
+			if Gear.ownsMorph(player, d, id) then
+				if d.morph ~= id then
+					d.morph = id
+					task.spawn(reloadInPlace, player)
+				end
+				msg = "You are now a " .. m.name .. "!"
+			elseif m.reward then
+				return { ok = false, msg = "Beat the Eternal Dragon to unlock this morph." }
+			elseif m.passId == 0 then
+				return { ok = false, msg = "This morph isn't for sale yet. (The game owner needs to make its Game Pass.)" }
+			else
+				MarketplaceService:PromptGamePassPurchase(player, m.passId)
+				return { ok = true, msg = "Look for the Robux window to buy " .. m.name .. ".", data = snapshotFor(player) }
+			end
+		end
+	else
+		return { ok = false, msg = "?" }
+	end
+	push(player)
+	return { ok = true, msg = msg, data = snapshotFor(player) }
+end
+
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, purchased)
+	if not purchased then
+		return
+	end
+	local id = Gear.morphIdForPass(passId)
+	local d = Data.get(player)
+	if id and d then
+		Gear.markOwned(player, id)
+		d.morph = id
+		notify(player, "Thanks! You unlocked the " .. Config.Morphs[id].name .. " morph!", Color3.fromRGB(190, 140, 255))
+		task.spawn(reloadInPlace, player)
+		push(player)
+	end
+end)
+
+R.Peaceful.OnServerEvent:Connect(function(player, on)
+	local d = Data.get(player)
+	if d and type(on) == "boolean" then
+		d.peaceful = on
+		notify(player, on and "Peaceful mode ON: roaming monsters leave you alone. Bosses still fight!" or "Peaceful mode OFF: monsters will hunt you!", Color3.fromRGB(170, 230, 255))
+		push(player)
+	end
+end)
+
+---------------------------------------------------------------------------
+-- Combat
+---------------------------------------------------------------------------
+local lastAttack = {}
+
+local function flat(v)
+	return Vector3.new(v.X, 0, v.Z)
+end
+
+local function hitMonster(player, st, amount)
+	local killed = Monsters.damage(st, amount, player)
+	R.Popup:FireClient(player, st.root.Position + Vector3.new(0, st.root.Size.Y * 0.5 + 2, 0), tostring(amount), killed and Color3.fromRGB(255, 120, 60) or Color3.new(1, 1, 1))
+end
+
+local function shootBolt(player, from, dir, damage, color)
+	local bolt = Instance.new("Part")
+	bolt.Shape = Enum.PartType.Ball
+	bolt.Size = Vector3.new(1.4, 1.4, 1.4)
+	bolt.Material = Enum.Material.Neon
+	bolt.Color = color
+	bolt.Anchored = true
+	bolt.CanCollide = false
+	bolt.CanQuery = false
+	bolt.CanTouch = false
+	bolt.CFrame = CFrame.new(from)
+	local light = Instance.new("PointLight")
+	light.Color = color
+	light.Range = 10
+	light.Parent = bolt
+	bolt.Parent = workspace:FindFirstChild("Effects") or workspace
+	task.spawn(function()
+		local pos = from
+		local travelled = 0
+		while travelled < 95 do
+			local dt = RunService.Heartbeat:Wait()
+			local step = dir * 110 * dt
+			pos = pos + step
+			travelled = travelled + step.Magnitude
+			bolt.CFrame = CFrame.new(pos)
+			local hits = Monsters.near(pos, 2)
+			if #hits > 0 then
+				hitMonster(player, hits[1], damage)
+				Monsters.burst(pos, 4, color)
+				break
+			end
+		end
+		bolt:Destroy()
+	end)
+end
+
+R.Attack.OnServerEvent:Connect(function(player, moveIndex, aim)
+	if type(moveIndex) ~= "number" or moveIndex ~= moveIndex then
+		return
+	end
+	local d = Data.get(player)
+	local char = player.Character
+	if not (d and char) then
+		return
+	end
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	local root = char:FindFirstChild("HumanoidRootPart")
+	local tool = char:FindFirstChildOfClass("Tool")
+	if not (hum and root and tool and hum.Health > 0) then
+		return
+	end
+	local w = Config.Weapons[d.weapon]
+	local kind = Config.Kinds[w.kind]
+	moveIndex = math.clamp(math.floor(moveIndex), 1, #kind.moves)
+	local move = kind.moves[moveIndex]
+	local dur = Config.MoveTime[move.anim] / kind.speed
+	local t = os.clock()
+	if t - (lastAttack[player] or 0) < dur * 0.7 then
+		return
+	end
+	lastAttack[player] = t
+	R.Swing:FireAllClients(player, move.anim, dur)
+	local damage = w.damage * move.mult
+
+	if kind.ranged then
+		local dir = root.CFrame.LookVector
+		if typeof(aim) == "Vector3" and aim.Magnitude > 0.01 and aim.Magnitude < 1e4 then
+			dir = aim.Unit
+		end
+		local from = root.Position + Vector3.new(0, 1.5, 0) + dir * 3
+		local spread = (move.anim == "cast3") and { -0.18, 0, 0.18 } or { 0 }
+		task.delay(dur * 0.4, function()
+			for _, a in ipairs(spread) do
+				local rot = CFrame.Angles(0, a, 0):VectorToWorldSpace(dir)
+				shootBolt(player, from, rot, math.floor(damage * (0.9 + math.random() * 0.2) + 0.5), w.color)
+			end
+		end)
+		return
+	end
+
+	task.delay(dur * 0.4, function()
+		if not root.Parent then
+			return
+		end
+		local look = flat(root.CFrame.LookVector).Unit
+		local around = (move.anim == "spin" or move.anim == "slam")
+		local range = kind.range + ((move.anim == "slam") and 2 or 0)
+		for _, st in ipairs(Monsters.near(root.Position, range + 2)) do
+			local rel = flat(st.root.Position - root.Position)
+			local radius = math.max(st.root.Size.X, st.root.Size.Z) * 0.5
+			if rel.Magnitude - radius <= range then
+				local facing = rel.Magnitude < 0.5 or rel.Unit:Dot(look) >= kind.arc
+				if around or facing or rel.Magnitude - radius < 2 then
+					hitMonster(player, st, math.floor(damage * (0.9 + math.random() * 0.2) + 0.5))
+				end
+			end
+		end
+	end)
+end)
+
+---------------------------------------------------------------------------
+-- Bosses beaten
+---------------------------------------------------------------------------
+local function onBossDefeated(player, cfg)
+	local d = Data.get(player)
+	if not d then
+		return
+	end
+	d.gold = d.gold + cfg.gold
+	if cfg.id == 11 then
+		d.dragon = d.dragon + 1
+		notifyAll(player.DisplayName .. " defeated the ETERNAL DRAGON!", Color3.fromRGB(255, 120, 60))
+		if d.dragon == 1 then
+			notify(player, "You unlocked the Eternal Dragon morph! Visit the MORPHS shop.", Color3.fromRGB(255, 200, 90))
+		end
+		notify(player, "+" .. cfg.gold .. " gold!", Color3.fromRGB(255, 215, 70))
+	elseif not d.bones[cfg.id] then
+		d.bones[cfg.id] = true
+		local n = Data.boneCount(d)
+		notify(player, "You got the " .. cfg.name .. "'s BONE! (" .. n .. "/10)  +" .. cfg.gold .. " gold", Color3.fromRGB(255, 230, 160))
+		if n >= #Config.Bosses then
+			notify(player, "ALL 10 BONES! The Dragon Gate is open to you. Face the Eternal Dragon!", Color3.fromRGB(255, 120, 60))
+		end
+	else
+		notify(player, "You beat the " .. cfg.name .. " again! +" .. cfg.gold .. " gold", Color3.fromRGB(255, 230, 160))
+	end
+	push(player)
+end
+
+---------------------------------------------------------------------------
+-- Start up
+---------------------------------------------------------------------------
+setupLighting()
+World.build(function(text)
+	ReplicatedStorage:SetAttribute("LoadStatus", text)
+end)
+
+-- lair positions for the client's guide marker
+for i, L in ipairs(World.Lairs) do
+	ReplicatedStorage:SetAttribute("Lair" .. i, L.pos)
+end
+
+for kind, prompt in pairs(World.ShopPrompts) do
+	prompt.Triggered:Connect(function(player)
+		R.OpenShop:FireClient(player, kind)
+	end)
+end
+
+Monsters.init({
+	Data = Data,
+	notify = notify,
+	notifyNear = notifyNear,
+	giveGold = giveGold,
+	onBossDefeated = onBossDefeated,
+	isNight = isNight,
+})
+
+worldReady = true
+ReplicatedStorage:SetAttribute("LoadStatus", "Ready!")
+ReplicatedStorage:SetAttribute("Ready", true)
+
+-- day/night clock
+RunService.Heartbeat:Connect(function(dt)
+	cycle = (cycle + dt) % (Config.DayLength + Config.NightLength)
+end)
+task.spawn(function()
+	while true do
+		updateSky()
+		task.wait(0.5)
+	end
+end)
+
+-- Dragon Gate: only players with all 10 bones may enter the volcano
+task.spawn(function()
+	local D = World.Lairs[11]
+	local center = Vector3.new(D.x, 0, D.z)
+	local out = flat(-center).Unit
+	while true do
+		task.wait(0.4)
+		for _, pl in ipairs(Players:GetPlayers()) do
+			local d = Data.get(pl)
+			local char = pl.Character
+			local root = char and char:FindFirstChild("HumanoidRootPart")
+			if d and root and Data.boneCount(d) < #Config.Bosses then
+				if flat(root.Position - center).Magnitude < World.DragonGateRadius then
+					local spot = center + out * (World.DragonGateRadius + 25)
+					local y = World.groundY(spot.X, spot.Z)
+					char:PivotTo(CFrame.lookAt(Vector3.new(spot.X, y + 4, spot.Z), Vector3.new(0, y + 4, 0)))
+					notify(pl, "The Dragon Gate pushes you back! You need all 10 bones (" .. Data.boneCount(d) .. "/10).", Color3.fromRGB(255, 140, 80))
+				end
+			end
+		end
+	end
+end)
+
+-- players who joined while the island was building
+for _, pl in ipairs(Players:GetPlayers()) do
+	if not started[pl] then
+		task.spawn(onPlayerAdded, pl)
+	end
+end
+]]></ProtectedString>
+			</Properties>
+		</Item>
+		<Item class="ModuleScript" referent="RBX00000007">
+			<Properties>
+				<string name="Name">Models</string>
+				<ProtectedString name="Source"><![CDATA[-- Models: builds every monster and boss out of simple shapes.
+-- Each model has an invisible HumanoidRootPart, a Humanoid, and body parts
+-- joined to the root with Motor6Ds named Body, Head, ArmL, ArmR, LegL, LegR
+-- (bipeds) or LegFL, LegFR, LegBL, LegBR, Tail, WingL, WingR (four-legged).
+-- The client script animates those joints so walking and attacking look smooth.
+
+local Models = {}
+
+local MAT = Enum.Material
+local function rgb(r, g, b)
+	return Color3.fromRGB(r, g, b)
+end
+
+local function mk(model, name, size, color, mat, shape)
+	local p = Instance.new("Part")
+	p.Name = name
+	if shape then
+		p.Shape = shape
+	end
+	p.Size = size
+	p.Color = color
+	p.Material = mat or MAT.SmoothPlastic
+	p.Anchored = false
+	p.CanCollide = false
+	p.CanTouch = false
+	p.CanQuery = false
+	p.Massless = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Parent = model
+	return p
+end
+
+local function ball(model, name, d, color, mat)
+	return mk(model, name, Vector3.new(d, d, d), color, mat, Enum.PartType.Ball)
+end
+
+local function motor(root, part, name, c0, c1)
+	c1 = c1 or CFrame.new()
+	part.CFrame = root.CFrame * c0 * c1:Inverse()
+	local m = Instance.new("Motor6D")
+	m.Name = name
+	m.Part0 = root
+	m.Part1 = part
+	m.C0 = c0
+	m.C1 = c1
+	m.Parent = root
+	return m
+end
+
+local function weld(base, part, offset)
+	part.CFrame = base.CFrame * offset
+	local w = Instance.new("WeldConstraint")
+	w.Part0 = base
+	w.Part1 = part
+	w.Parent = part
+	return part
+end
+
+local function glow(part, color, range)
+	local l = Instance.new("PointLight")
+	l.Color = color
+	l.Range = range or 10
+	l.Brightness = 1.5
+	l.Parent = part
+end
+
+local function newModel(name, rootSize, hipHeight)
+	local model = Instance.new("Model")
+	model.Name = name
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic -- players get the whole monster at once
+	local root = Instance.new("Part")
+	root.Name = "HumanoidRootPart"
+	root.Size = rootSize
+	root.Transparency = 1
+	root.CanCollide = true
+	root.CanTouch = false
+	root.Anchored = false
+	root.CFrame = CFrame.new(0, hipHeight + rootSize.Y / 2, 0)
+	root.Parent = model
+	model.PrimaryPart = root
+	local hum = Instance.new("Humanoid")
+	hum.RigType = Enum.HumanoidRigType.R15
+	hum.AutomaticScalingEnabled = false
+	hum.HipHeight = hipHeight
+	hum.RequiresNeck = false
+	hum.BreakJointsOnDeath = false
+	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	hum.Parent = model
+	model:SetAttribute("RootHeight", hipHeight + rootSize.Y / 2)
+	return model, root, hum
+end
+
+---------------------------------------------------------------------------
+-- Two-legged body. s = scale, opts = colors and shape tweaks.
+---------------------------------------------------------------------------
+local function biped(name, s, o)
+	local wide = o.wide or 1
+	local model, root = newModel(name, Vector3.new(2 * wide, 2, 1.2) * s, 2 * s)
+	model:SetAttribute("Kind", "biped")
+	local body = mk(model, "Body", Vector3.new(2 * wide, 2, 1) * s, o.body, o.bodyMat)
+	motor(root, body, "Body", CFrame.new())
+	local hs = (o.head or 1.2) * s
+	local head = mk(model, "Head", Vector3.new(hs, hs, hs), o.skin, o.skinMat)
+	motor(root, head, "Head", CFrame.new(0, 1 * s + hs / 2, 0))
+	local armLen = (o.arm or 1.9) * s
+	local aw = 0.65 * s * (o.armThick or 1)
+	local ax = (1 * wide + 0.35 * (o.armThick or 1)) * s
+	local armL = mk(model, "ArmL", Vector3.new(aw, armLen, aw), o.limbs or o.skin, o.skinMat)
+	motor(root, armL, "ArmL", CFrame.new(-ax, 0.8 * s, 0), CFrame.new(0, armLen / 2 - 0.15 * s, 0))
+	local armR = mk(model, "ArmR", Vector3.new(aw, armLen, aw), o.limbs or o.skin, o.skinMat)
+	motor(root, armR, "ArmR", CFrame.new(ax, 0.8 * s, 0), CFrame.new(0, armLen / 2 - 0.15 * s, 0))
+	local lw = 0.8 * s * (o.legThick or 1)
+	local legL = mk(model, "LegL", Vector3.new(lw, 2 * s, lw), o.legs or o.body, o.bodyMat)
+	motor(root, legL, "LegL", CFrame.new(-0.5 * s * wide, -1 * s, 0), CFrame.new(0, 1 * s, 0))
+	local legR = mk(model, "LegR", Vector3.new(lw, 2 * s, lw), o.legs or o.body, o.bodyMat)
+	motor(root, legR, "LegR", CFrame.new(0.5 * s * wide, -1 * s, 0), CFrame.new(0, 1 * s, 0))
+	-- eyes
+	local eyeColor = o.eye or rgb(255, 230, 60)
+	for side = -1, 1, 2 do
+		local e = ball(model, "Eye", 0.28 * hs, eyeColor, MAT.Neon)
+		weld(head, e, CFrame.new(side * 0.22 * hs, 0.08 * hs, -0.48 * hs))
+	end
+	return model, { root = root, body = body, head = head, armL = armL, armR = armR, legL = legL, legR = legR, s = s, hs = hs }
+end
+
+-- something held in the right hand (club, sword)
+local function holdInRight(model, p, size, color, mat, name)
+	local hand = mk(model, name or "Weapon", size, color, mat)
+	weld(p.armR, hand, CFrame.new(0, -p.armR.Size.Y / 2, -size.Z / 2 + 0.2 * p.s) * CFrame.Angles(math.rad(-10), 0, 0))
+	return hand
+end
+
+local function ears(model, p, color, tall)
+	for side = -1, 1, 2 do
+		local ear = mk(model, "Ear", Vector3.new(0.15, tall or 0.6, 0.5) * p.hs, color, MAT.SmoothPlastic)
+		weld(p.head, ear, CFrame.new(side * 0.55 * p.hs, 0.35 * p.hs, 0) * CFrame.Angles(0, 0, -side * 0.6))
+	end
+end
+
+---------------------------------------------------------------------------
+-- Four-legged body (lizards, scorpion, bear, dragon)
+---------------------------------------------------------------------------
+local function quad(name, s, o)
+	local bw, bh, bl = (o.bw or 2.2) * s, (o.bh or 1.4) * s, (o.bl or 4) * s
+	local legLen = (o.leg or 1.4) * s
+	local model, root = newModel(name, Vector3.new(bw, bh, bl), legLen)
+	model:SetAttribute("Kind", "quad")
+	local body = mk(model, "Body", Vector3.new(bw, bh, bl), o.body, o.bodyMat)
+	motor(root, body, "Body", CFrame.new())
+	local lw = (o.legThick or 0.6) * s
+	local jointY = -bh / 2 + 0.1 * s
+	local fullLeg = legLen + 0.1 * s
+	local legs = {}
+	local spots = {
+		{ "LegFL", -1, -1 }, { "LegFR", 1, -1 }, { "LegBL", -1, 1 }, { "LegBR", 1, 1 },
+	}
+	if o.sixLegs then
+		table.insert(spots, { "LegML", -1, 0 })
+		table.insert(spots, { "LegMR", 1, 0 })
+	end
+	for _, sp in ipairs(spots) do
+		local leg = mk(model, sp[1], Vector3.new(lw, fullLeg, lw), o.limbs or o.body, o.bodyMat)
+		motor(root, leg, sp[1], CFrame.new(sp[2] * (bw / 2 - lw / 2), jointY, sp[3] * (bl / 2 - lw)), CFrame.new(0, fullLeg / 2, 0))
+		legs[sp[1]] = leg
+	end
+	-- head on a neck joint at the front
+	local hsz = o.headSize or Vector3.new(1.4, 1.1, 1.7)
+	local head = mk(model, "Head", hsz * s, o.skin or o.body, o.bodyMat)
+	motor(root, head, "Head", CFrame.new(0, (o.headUp or 0.25) * s, -bl / 2), CFrame.new(0, 0, hsz.Z * s / 2 - 0.2 * s))
+	-- tail
+	local tl = (o.tail or 3) * s
+	local tail
+	if tl > 0 then
+		tail = mk(model, "Tail", Vector3.new(0.6 * s, 0.5 * s, tl), o.limbs or o.body, o.bodyMat)
+		motor(root, tail, "Tail", CFrame.new(0, 0.1 * s, bl / 2), CFrame.new(0, 0, -tl / 2 + 0.2 * s))
+	end
+	local eyeColor = o.eye or rgb(255, 40, 40)
+	for side = -1, 1, 2 do
+		local e = ball(model, "Eye", 0.3 * s, eyeColor, MAT.Neon)
+		weld(head, e, CFrame.new(side * hsz.X * s * 0.32, hsz.Y * s * 0.3, -hsz.Z * s * 0.25))
+	end
+	return model, { root = root, body = body, head = head, tail = tail, legs = legs, s = s, bw = bw, bh = bh, bl = bl, hsz = hsz * s }
+end
+
+local function teeth(model, p, count, color)
+	local hz = p.hsz
+	for k = 1, count do
+		local t = (k - 0.5) / count
+		for side = -1, 1, 2 do
+			local tooth = mk(model, "Tooth", Vector3.new(0.12, 0.35, 0.12) * p.s, color or rgb(250, 250, 240), MAT.SmoothPlastic)
+			weld(p.head, tooth, CFrame.new(side * hz.X * 0.42, -hz.Y * 0.5, -hz.Z * 0.5 + t * hz.Z * 0.6) * CFrame.Angles(math.pi, 0, 0))
+		end
+	end
+end
+
+local function backSpikes(model, p, count, color, mat, size)
+	for k = 1, count do
+		local z = -p.bl / 2 + (k - 0.5) / count * p.bl
+		local sp = mk(model, "Spike", Vector3.new(0.2, size or 0.8, 0.8) * p.s, color, mat or MAT.SmoothPlastic)
+		weld(p.body, sp, CFrame.new(0, p.bh / 2 + (size or 0.8) * p.s * 0.35, z) * CFrame.Angles(0.5, 0, 0))
+	end
+end
+
+---------------------------------------------------------------------------
+-- LOOKS
+---------------------------------------------------------------------------
+local LOOKS = {}
+
+function LOOKS.goblin(s)
+	s = s or 0.8
+	local model, p = biped("Goblin", s, { skin = rgb(110, 170, 70), body = rgb(120, 85, 50), legs = rgb(90, 65, 40), head = 1.3 })
+	ears(model, p, rgb(100, 160, 60), 0.5)
+	local nose = mk(model, "Nose", Vector3.new(0.25, 0.25, 0.4) * p.hs, rgb(95, 150, 60))
+	weld(p.head, nose, CFrame.new(0, -0.1 * p.hs, -0.6 * p.hs))
+	holdInRight(model, p, Vector3.new(0.4, 0.4, 2.2) * s, rgb(110, 80, 50), MAT.Wood, "Club")
+	return model, p
+end
+
+function LOOKS.goblinking(s)
+	local model, p = LOOKS.goblin(s)
+	model.Name = "Goblin King"
+	local crown = mk(model, "Crown", Vector3.new(1.0, 0.45, 1.0) * p.hs, rgb(255, 200, 40), MAT.Metal)
+	weld(p.head, crown, CFrame.new(0, 0.7 * p.hs, 0))
+	for k = 1, 4 do
+		local a = k * math.pi / 2
+		local pt = mk(model, "CrownPoint", Vector3.new(0.18, 0.35, 0.18) * p.hs, rgb(255, 200, 40), MAT.Metal)
+		weld(p.head, pt, CFrame.new(math.cos(a) * 0.4 * p.hs, 1.0 * p.hs, math.sin(a) * 0.4 * p.hs))
+	end
+	local cape = mk(model, "Cape", Vector3.new(2.2, 2.6, 0.15) * p.s, rgb(170, 30, 40), MAT.Fabric)
+	weld(p.body, cape, CFrame.new(0, -0.3 * p.s, 0.6 * p.s))
+	return model, p
+end
+
+function LOOKS.troll(s)
+	s = s or 1.6
+	local model, p = biped("Troll", s, { skin = rgb(120, 140, 110), body = rgb(100, 80, 60), legs = rgb(110, 125, 100), wide = 1.4, head = 1.1, armThick = 1.4, legThick = 1.3, arm = 2.2 })
+	local nose = mk(model, "Nose", Vector3.new(0.35, 0.45, 0.6) * p.hs, rgb(110, 130, 100))
+	weld(p.head, nose, CFrame.new(0, -0.05 * p.hs, -0.65 * p.hs))
+	for side = -1, 1, 2 do
+		local tusk = mk(model, "Tusk", Vector3.new(0.12, 0.35, 0.12) * p.hs, rgb(240, 235, 210))
+		weld(p.head, tusk, CFrame.new(side * 0.25 * p.hs, -0.35 * p.hs, -0.5 * p.hs))
+	end
+	holdInRight(model, p, Vector3.new(0.8, 0.8, 3.2) * s, rgb(90, 70, 50), MAT.Wood, "Club")
+	return model, p
+end
+
+function LOOKS.trollboss(s)
+	local model, p = LOOKS.troll(s)
+	model.Name = "Mossback Troll"
+	for _, part in ipairs({ p.body, p.armL, p.armR, p.head }) do
+		local moss = mk(model, "Moss", Vector3.new(part.Size.X * 0.9, 0.3 * p.s, part.Size.Z * 0.9), rgb(70, 130, 50), MAT.Grass)
+		weld(part, moss, CFrame.new(0, part.Size.Y / 2, 0))
+	end
+	return model, p
+end
+
+function LOOKS.werewolf(s, fur, eye)
+	s = s or 1.15
+	fur = fur or rgb(110, 100, 95)
+	local model, p = biped("Werewolf", s, { skin = fur, body = fur, legs = fur, limbs = fur, eye = eye or rgb(255, 220, 40), arm = 2.2 })
+	local snout = mk(model, "Snout", Vector3.new(0.5, 0.45, 0.7) * p.hs, fur)
+	weld(p.head, snout, CFrame.new(0, -0.18 * p.hs, -0.75 * p.hs))
+	local nose = mk(model, "Nose", Vector3.new(0.2, 0.15, 0.1) * p.hs, rgb(30, 30, 30))
+	weld(p.head, nose, CFrame.new(0, -0.02 * p.hs, -1.1 * p.hs))
+	ears(model, p, fur, 0.7)
+	local tail = mk(model, "Tail", Vector3.new(0.35, 0.35, 1.6) * s, fur)
+	weld(p.body, tail, CFrame.new(0, -0.7 * s, 1.1 * s) * CFrame.Angles(0.6, 0, 0))
+	for _, arm in ipairs({ p.armL, p.armR }) do
+		for k = -1, 1 do
+			local claw = mk(model, "Claw", Vector3.new(0.08, 0.4, 0.08) * s, rgb(240, 240, 230))
+			weld(arm, claw, CFrame.new(k * 0.18 * s, -arm.Size.Y / 2 - 0.15 * s, -0.15 * s))
+		end
+	end
+	return model, p
+end
+
+function LOOKS.moonfang(s)
+	local model, p = LOOKS.werewolf(s, rgb(205, 210, 225), rgb(80, 180, 255))
+	model.Name = "Moonfang"
+	local moon = mk(model, "MoonMark", Vector3.new(0.9, 0.9, 0.1) * p.s, rgb(170, 220, 255), MAT.Neon)
+	weld(p.body, moon, CFrame.new(0, 0.3 * p.s, -0.52 * p.s))
+	glow(moon, rgb(150, 200, 255), 20)
+	return model, p
+end
+
+local function golem(name, s, stone, accent, accentMat)
+	local model, p = biped(name, s, { skin = stone, body = stone, legs = stone, limbs = stone, bodyMat = MAT.Slate, skinMat = MAT.Slate, wide = 1.3, armThick = 1.5, legThick = 1.3, arm = 2.1, eye = accent })
+	for _, part in ipairs({ p.body, p.armL, p.armR }) do
+		local rune = mk(model, "Rune", Vector3.new(0.15, part.Size.Y * 0.6, 0.15), accent, accentMat or MAT.Neon)
+		weld(part, rune, CFrame.new(0, 0, -part.Size.Z / 2 - 0.02))
+	end
+	return model, p
+end
+
+function LOOKS.warden(s)
+	local model, p = golem("Stone Warden", s, rgb(140, 140, 150), rgb(60, 220, 255))
+	glow(p.body, rgb(60, 220, 255), 24)
+	return model, p
+end
+
+function LOOKS.bog(s)
+	local model, p = golem("Bog Horror", s, rgb(85, 95, 60), rgb(150, 255, 80))
+	for k = 1, 6 do
+		local drip = mk(model, "Drip", Vector3.new(0.3, 1.2, 0.3) * p.s * 0.6, rgb(60, 80, 40), MAT.Mud)
+		weld(p.body, drip, CFrame.new((k - 3.5) * 0.4 * p.s, -1.1 * p.s, -0.5 * p.s))
+	end
+	return model, p
+end
+
+function LOOKS.stormgiant(s)
+	local model, p = golem("Storm Giant", s, rgb(100, 115, 140), rgb(130, 210, 255))
+	local beard = mk(model, "Beard", Vector3.new(0.8, 0.7, 0.3) * p.hs, rgb(235, 240, 250))
+	weld(p.head, beard, CFrame.new(0, -0.5 * p.hs, -0.45 * p.hs))
+	glow(p.head, rgb(130, 210, 255), 30)
+	return model, p
+end
+
+function LOOKS.shadowknight(s)
+	local dark = rgb(35, 30, 45)
+	local model, p = biped("Shadow Knight", s, { skin = dark, body = dark, legs = dark, limbs = rgb(50, 45, 65), bodyMat = MAT.Metal, skinMat = MAT.Metal, eye = rgb(190, 90, 255) })
+	local visor = mk(model, "Visor", Vector3.new(0.8, 0.12, 0.05) * p.hs, rgb(190, 90, 255), MAT.Neon)
+	weld(p.head, visor, CFrame.new(0, 0.05 * p.hs, -0.51 * p.hs))
+	local plume = mk(model, "Plume", Vector3.new(0.15, 0.5, 0.9) * p.hs, rgb(120, 40, 200), MAT.Fabric)
+	weld(p.head, plume, CFrame.new(0, 0.7 * p.hs, 0.1 * p.hs))
+	local cape = mk(model, "Cape", Vector3.new(2, 2.8, 0.12) * p.s, rgb(60, 20, 90), MAT.Fabric)
+	weld(p.body, cape, CFrame.new(0, -0.4 * p.s, 0.56 * p.s))
+	local blade = holdInRight(model, p, Vector3.new(0.15, 0.5, 4) * p.s, rgb(170, 100, 255), MAT.Neon, "Sword")
+	glow(blade, rgb(170, 100, 255), 16)
+	for side = -1, 1, 2 do
+		local pad = mk(model, "Pauldron", Vector3.new(0.9, 0.5, 0.9) * p.s, rgb(60, 55, 80), MAT.Metal)
+		weld(side < 0 and p.armL or p.armR, pad, CFrame.new(0, p.armL.Size.Y / 2, 0))
+	end
+	return model, p
+end
+
+function LOOKS.jumper(s)
+	s = s or 0.7
+	local model, p = quad("Tree Jumper", s, { body = rgb(80, 130, 60), limbs = rgb(70, 115, 50), skin = rgb(85, 140, 65), bh = 1.0, bw = 1.6, bl = 3.4, leg = 1.0, tail = 3.5, headSize = Vector3.new(1.2, 0.9, 1.8), headUp = 0.2 })
+	teeth(model, p, 4)
+	backSpikes(model, p, 5, rgb(200, 60, 40))
+	return model, p
+end
+
+function LOOKS.jumperqueen(s)
+	local model, p = LOOKS.jumper(s)
+	model.Name = "Jawsnapper Queen"
+	for side = -1, 1, 2 do
+		local frill = mk(model, "Frill", Vector3.new(0.1, 1.4, 1.2) * p.s, rgb(230, 70, 50), MAT.SmoothPlastic)
+		weld(p.head, frill, CFrame.new(side * p.hsz.X * 0.6, p.hsz.Y * 0.3, p.hsz.Z * 0.3) * CFrame.Angles(0, 0, side * 0.6))
+	end
+	return model, p
+end
+
+function LOOKS.scorpion(s)
+	local model, p = quad("Ember Scorpion", s, { body = rgb(200, 80, 30), limbs = rgb(170, 60, 25), skin = rgb(210, 90, 35), bh = 1.0, bw = 2.4, bl = 3.6, leg = 1.0, tail = 0, sixLegs = true, headSize = Vector3.new(1.6, 0.8, 1.0), eye = rgb(255, 230, 60), legThick = 0.4 })
+	-- pincers on arm joints
+	for side = -1, 1, 2 do
+		local claw = mk(model, side < 0 and "ArmL" or "ArmR", Vector3.new(0.6, 0.6, 2.2) * p.s, rgb(220, 90, 35))
+		motor(p.root, claw, side < 0 and "ArmL" or "ArmR", CFrame.new(side * p.bw * 0.45, 0, -p.bl / 2), CFrame.new(0, 0, 1.0 * p.s))
+		local pinch = mk(model, "Pinch", Vector3.new(1.0, 0.5, 1.0) * p.s, rgb(240, 110, 40))
+		weld(claw, pinch, CFrame.new(0, 0, -1.3 * p.s))
+	end
+	-- curled tail with a glowing stinger
+	local t1 = mk(model, "Tail", Vector3.new(0.6, 0.6, 2.4) * p.s, rgb(200, 80, 30))
+	motor(p.root, t1, "Tail", CFrame.new(0, 0.3 * p.s, p.bl / 2) * CFrame.Angles(0.9, 0, 0), CFrame.new(0, 0, -1.1 * p.s))
+	local t2 = mk(model, "TailTip", Vector3.new(0.55, 0.55, 2.2) * p.s, rgb(200, 80, 30))
+	weld(t1, t2, CFrame.new(0, 0.9 * p.s, 1.6 * p.s) * CFrame.Angles(1.2, 0, 0))
+	local sting = mk(model, "Stinger", Vector3.new(0.4, 0.4, 1.0) * p.s, rgb(255, 200, 60), MAT.Neon)
+	weld(t2, sting, CFrame.new(0, 0.6 * p.s, 1.2 * p.s) * CFrame.Angles(1.4, 0, 0))
+	glow(sting, rgb(255, 160, 40), 18)
+	return model, p
+end
+
+function LOOKS.frostclaw(s)
+	local model, p = quad("Frostclaw", s, { body = rgb(230, 240, 250), limbs = rgb(215, 228, 240), skin = rgb(235, 242, 250), bh = 1.8, bw = 2.6, bl = 3.8, leg = 1.5, tail = 0.6, legThick = 0.9, headSize = Vector3.new(1.5, 1.3, 1.5), eye = rgb(60, 160, 255), headUp = 0.5 })
+	backSpikes(model, p, 5, rgb(150, 220, 255), MAT.Ice, 1.4)
+	for side = -1, 1, 2 do
+		local ear = ball(model, "Ear", 0.5 * p.s, rgb(220, 232, 245))
+		weld(p.head, ear, CFrame.new(side * 0.55 * p.s, 0.65 * p.s, 0.2 * p.s))
+	end
+	return model, p
+end
+
+function LOOKS.dragon(s)
+	local red = rgb(150, 20, 20)
+	local model, p = quad("Eternal Dragon", s, { body = red, limbs = rgb(125, 15, 15), skin = rgb(165, 25, 20), bh = 1.6, bw = 2.2, bl = 4.6, leg = 1.6, tail = 5, legThick = 0.7, headSize = Vector3.new(1.2, 0.9, 1.9), eye = rgb(255, 210, 40), headUp = 1.4 })
+	model:SetAttribute("Kind", "dragon")
+	-- neck between body and head (welded to the head so it moves with it)
+	local neck = mk(model, "Neck", Vector3.new(0.8, 0.8, 1.6) * s, red)
+	weld(p.head, neck, CFrame.new(0, -0.35 * s, 1.1 * s) * CFrame.Angles(-0.6, 0, 0))
+	teeth(model, p, 4)
+	for side = -1, 1, 2 do
+		local horn = mk(model, "Horn", Vector3.new(0.2, 0.2, 1.4) * s, rgb(40, 30, 25))
+		weld(p.head, horn, CFrame.new(side * 0.4 * s, 0.5 * s, 0.8 * s) * CFrame.Angles(0.5, side * 0.3, 0))
+	end
+	backSpikes(model, p, 6, rgb(255, 180, 40), MAT.SmoothPlastic, 1.0)
+	-- belly glow
+	local belly = mk(model, "Belly", Vector3.new(1.6, 0.1, 3.6) * s, rgb(255, 120, 40), MAT.Neon)
+	weld(p.body, belly, CFrame.new(0, -p.bh / 2 - 0.02, 0))
+	glow(belly, rgb(255, 120, 40), 40)
+	-- wings
+	for side = -1, 1, 2 do
+		local nm = side < 0 and "WingL" or "WingR"
+		local wing = mk(model, nm, Vector3.new(6, 0.15, 3.4) * s, rgb(110, 15, 20))
+		motor(p.root, wing, nm, CFrame.new(side * p.bw / 2, p.bh / 2, -0.6 * s), CFrame.new(-side * 3 * s, 0, 0))
+		local bone = mk(model, "WingBone", Vector3.new(6, 0.3, 0.3) * s, rgb(60, 10, 10))
+		weld(wing, bone, CFrame.new(0, 0.1 * s, -1.6 * s))
+	end
+	return model, p
+end
+
+---------------------------------------------------------------------------
+function Models.build(look, scale)
+	local f = LOOKS[look]
+	if not f then
+		f = LOOKS.goblin
+	end
+	local model, p = f(scale)
+	-- parts inside the model must not be anchored; root keeps collisions
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("BasePart") then
+			d.Anchored = false
+		end
+	end
+	return model, p
+end
+
+Models.weld = weld
+Models.mk = mk
+Models.ball = ball
+Models.glow = glow
+
+return Models
+]]></ProtectedString>
+			</Properties>
+		</Item>
+		<Item class="ModuleScript" referent="RBX00000008">
+			<Properties>
+				<string name="Name">Monsters</string>
+				<ProtectedString name="Source"><![CDATA[-- Monsters: spawning, chasing, attacking, tree-jumper ambushes and bosses.
+-- Every attack has a short wind-up (and bosses show red warning areas)
+-- so players can see it coming and dodge.
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Debris = game:GetService("Debris")
+local TweenService = game:GetService("TweenService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local Models = require(script.Parent:WaitForChild("Models"))
+local World = require(script.Parent:WaitForChild("World"))
+
+local Monsters = {}
+
+local ctx -- set in init: { Data, notify, giveGold, onBossDefeated, isNight }
+local folder
+local fxFolder
+local list = {} -- [model] = state
+local bosses = {} -- [lairIndex] = state
+
+local MAX_MOBS = 45
+
+local function now()
+	return os.clock()
+end
+
+local function flat(v)
+	return Vector3.new(v.X, 0, v.Z)
+end
+
+-- unanchor and give the physics back to the server (anchoring resets it)
+local function release(root)
+	root.Anchored = false
+	pcall(function()
+		root:SetNetworkOwner(nil)
+	end)
+end
+
+---------------------------------------------------------------------------
+-- Effects
+---------------------------------------------------------------------------
+local function fx(props, life)
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Material = Enum.Material.Neon
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	for k, v in pairs(props) do
+		p[k] = v
+	end
+	p.Parent = fxFolder
+	if life then
+		Debris:AddItem(p, life)
+	end
+	return p
+end
+
+-- red circle on the ground that warns where something will hit
+local function warnCircle(pos, radius, life)
+	local y = World.groundY(pos.X, pos.Z)
+	local p = fx({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, radius * 2, radius * 2), CFrame = CFrame.new(pos.X, y + 0.25, pos.Z) * CFrame.Angles(0, 0, math.rad(90)),
+		Color = Color3.fromRGB(255, 40, 40), Transparency = 0.55 }, life)
+	return p
+end
+
+local function warnBox(cf, size, life)
+	return fx({ Size = size, CFrame = cf, Color = Color3.fromRGB(255, 40, 40), Transparency = 0.55 }, life)
+end
+
+local function burst(pos, radius, color)
+	local p = fx({ Shape = Enum.PartType.Ball, Size = Vector3.new(2, 2, 2), CFrame = CFrame.new(pos), Color = color, Transparency = 0.3 }, 0.5)
+	TweenService:Create(p, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(radius * 2, radius * 2, radius * 2), Transparency = 1 }):Play()
+end
+Monsters.burst = burst
+
+---------------------------------------------------------------------------
+-- Players as targets
+---------------------------------------------------------------------------
+local function playerRoot(player)
+	local char = player.Character
+	if not char then
+		return nil
+	end
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	local root = char:FindFirstChild("HumanoidRootPart")
+	if hum and root and hum.Health > 0 then
+		return root, hum
+	end
+	return nil
+end
+
+local function isPeaceful(player)
+	local d = ctx.Data.get(player)
+	return d and d.peaceful
+end
+
+-- nearest player in range. bossMode = bosses ignore Peaceful
+local function nearestTarget(pos, range, bossMode)
+	local best, bestD, bestRoot
+	for _, pl in ipairs(Players:GetPlayers()) do
+		local root = playerRoot(pl)
+		if root and (bossMode or not isPeaceful(pl)) and not World.inCamp(root.Position, 2) then
+			local d = (root.Position - pos).Magnitude
+			if d < range and (not bestD or d < bestD) then
+				best, bestD, bestRoot = pl, d, root
+			end
+		end
+	end
+	return best, bestD, bestRoot
+end
+
+local function hurt(player, amount, bossMode)
+	local root, hum = playerRoot(player)
+	if not root then
+		return
+	end
+	if not bossMode and isPeaceful(player) then
+		return
+	end
+	if World.inCamp(root.Position, 0) then
+		return
+	end
+	hum:TakeDamage(math.floor(amount + 0.5))
+end
+
+local function hurtArea(center, radius, amount, bossMode, height)
+	for _, pl in ipairs(Players:GetPlayers()) do
+		local root = playerRoot(pl)
+		if root then
+			local dv = root.Position - center
+			if flat(dv).Magnitude <= radius and math.abs(dv.Y) < (height or 14) then
+				hurt(pl, amount, bossMode)
+			end
+		end
+	end
+end
+
+---------------------------------------------------------------------------
+-- Health bar over a monster
+---------------------------------------------------------------------------
+local function healthBar(model, root, label, isBoss)
+	local g = Instance.new("BillboardGui")
+	g.Name = "HealthBar"
+	g.Size = isBoss and UDim2.fromOffset(220, 44) or UDim2.fromOffset(130, 34)
+	g.StudsOffsetWorldSpace = Vector3.new(0, root.Size.Y * 0.5 + (isBoss and root.Size.Y * 0.6 or 2) + 1.5, 0)
+	g.MaxDistance = isBoss and 160 or 90
+	g.LightInfluence = 0
+	g.Adornee = root
+	g.Parent = root
+	local name = Instance.new("TextLabel")
+	name.Size = UDim2.fromScale(1, 0.55)
+	name.BackgroundTransparency = 1
+	name.TextScaled = true
+	name.Font = Enum.Font.FredokaOne
+	name.TextColor3 = isBoss and Color3.fromRGB(255, 200, 90) or Color3.new(1, 1, 1)
+	name.TextStrokeTransparency = 0.3
+	name.Text = label
+	name.Parent = g
+	local back = Instance.new("Frame")
+	back.Position = UDim2.fromScale(0.05, 0.62)
+	back.Size = UDim2.fromScale(0.9, 0.3)
+	back.BackgroundColor3 = Color3.fromRGB(30, 20, 30)
+	back.BorderSizePixel = 0
+	back.Parent = g
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0.5, 0)
+	corner.Parent = back
+	local fill = Instance.new("Frame")
+	fill.Size = UDim2.fromScale(1, 1)
+	fill.BackgroundColor3 = Color3.fromRGB(230, 60, 60)
+	fill.BorderSizePixel = 0
+	fill.Parent = back
+	local c2 = corner:Clone()
+	c2.Parent = fill
+	local hum = model:FindFirstChildOfClass("Humanoid")
+	hum.HealthChanged:Connect(function(h)
+		fill.Size = UDim2.fromScale(math.clamp(h / math.max(1, hum.MaxHealth), 0, 1), 1)
+	end)
+end
+
+---------------------------------------------------------------------------
+-- Spawning
+---------------------------------------------------------------------------
+local function setupHumanoid(hum)
+	hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+	hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+	hum:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
+	hum:SetStateEnabled(Enum.HumanoidStateType.Climbing, false)
+end
+
+local function place(model, root, pos)
+	local rh = model:GetAttribute("RootHeight") or 3
+	model:PivotTo(CFrame.new(pos + Vector3.new(0, rh + 0.3, 0)) * CFrame.Angles(0, math.random() * math.pi * 2, 0))
+	model.Parent = folder
+	root.RootPriority = 10
+	pcall(function()
+		root:SetNetworkOwner(nil)
+	end)
+end
+
+function Monsters.spawnMob(typeName, pos, level, minionOf)
+	local def = Config.Monsters[typeName]
+	if not def then
+		return nil
+	end
+	local model, p = Models.build(def.look)
+	local hum = model:FindFirstChildOfClass("Humanoid")
+	setupHumanoid(hum)
+	local hp = math.floor(def.hp * Config.LevelHP ^ (level - 1))
+	hum.MaxHealth = hp
+	hum.Health = hp
+	hum.WalkSpeed = def.speed
+	model:SetAttribute("DisplayName", def.name)
+	model:SetAttribute("Level", level)
+	place(model, p.root, pos)
+	healthBar(model, p.root, def.name .. "  Lv " .. level, false)
+	local st = {
+		model = model, root = p.root, hum = hum, def = def, type = typeName, level = level,
+		dmg = def.dmg * Config.LevelDmg ^ (level - 1),
+		gold = math.floor(def.gold * Config.LevelGold ^ (level - 1)),
+		nextAttack = now() + 1, home = pos, nextWander = 0, damagers = {}, minionOf = minionOf,
+		reach = def.range + p.root.Size.Z * 0.3,
+	}
+	list[model] = st
+	return st
+end
+
+local function mobCount()
+	local n = 0
+	for _, st in pairs(list) do
+		if not st.boss then
+			n = n + 1
+		end
+	end
+	return n
+end
+
+local function remove(st)
+	list[st.model] = nil
+	st.dead = true
+	if st.model.Parent then
+		st.model:Destroy()
+	end
+end
+
+-- fade away (used for deaths and werewolves at sunrise)
+local function poof(st, color)
+	st.dead = true
+	list[st.model] = nil
+	local pos = st.root.Position
+	burst(pos, 6 + st.root.Size.Y, color or Color3.fromRGB(255, 255, 200))
+	for _, d in ipairs(st.model:GetDescendants()) do
+		if d:IsA("BasePart") and d ~= st.root then
+			TweenService:Create(d, TweenInfo.new(0.5), { Transparency = 1 }):Play()
+		elseif d:IsA("BillboardGui") then
+			d.Enabled = false
+		end
+	end
+	st.root.Anchored = true
+	Debris:AddItem(st.model, 0.6)
+end
+
+---------------------------------------------------------------------------
+-- Leaping (tree jumpers and bosses): an arc that ends where the player was
+---------------------------------------------------------------------------
+local function leapTo(st, target, duration, height, onLand)
+	st.busy = true
+	local root = st.root
+	local from = root.Position
+	local rh = st.model:GetAttribute("RootHeight") or 3
+	local gy = World.groundY(target.X, target.Z)
+	local to = Vector3.new(target.X, gy + rh, target.Z)
+	local dir = flat(to - from)
+	if dir.Magnitude < 0.1 then
+		dir = Vector3.new(0, 0, -1)
+	end
+	root.Anchored = true
+	local t0 = now()
+	while true do
+		local a = math.clamp((now() - t0) / duration, 0, 1)
+		local pos = from:Lerp(to, a) + Vector3.new(0, 4 * height * a * (1 - a), 0)
+		root.CFrame = CFrame.lookAt(pos, pos + dir.Unit)
+		if a >= 1 or st.dead then
+			break
+		end
+		RunService.Heartbeat:Wait()
+	end
+	if st.dead then
+		return
+	end
+	release(root)
+	if onLand then
+		onLand(to)
+	end
+	st.busy = false
+end
+
+---------------------------------------------------------------------------
+-- Regular monsters
+---------------------------------------------------------------------------
+local function attackAnim(st)
+	st.model:SetAttribute("AttackT", workspace:GetServerTimeNow())
+end
+
+local function mobStep(st, t)
+	if st.busy then
+		return
+	end
+	local pos = st.root.Position
+	if pos.Y < -60 then
+		remove(st)
+		return
+	end
+	-- stay out of camp
+	if World.inCamp(pos, 4) then
+		local out = flat(pos).Magnitude > 0.1 and flat(pos).Unit or Vector3.new(1, 0, 0)
+		st.hum:MoveTo(out * (Config.CampRadius + 25))
+		return
+	end
+	local range = st.def.aggro
+	if st.minionOf then
+		range = 90
+	end
+	local target, dist, troot = nearestTarget(pos, range, st.minionOf ~= nil)
+	if target then
+		if dist > st.reach then
+			st.hum:MoveTo(troot.Position)
+		elseif t >= st.nextAttack then
+			st.nextAttack = t + st.def.cooldown
+			st.hum:MoveTo(pos)
+			st.root.CFrame = CFrame.lookAt(pos, Vector3.new(troot.Position.X, pos.Y, troot.Position.Z))
+			attackAnim(st)
+			task.delay(0.4, function()
+				if st.dead then
+					return
+				end
+				local r2 = playerRoot(target)
+				if r2 and (r2.Position - st.root.Position).Magnitude <= st.reach + 2.5 then
+					hurt(target, st.dmg, st.minionOf ~= nil)
+				end
+			end)
+		end
+	elseif t >= st.nextWander then
+		st.nextWander = t + math.random(3, 7)
+		local a = math.random() * math.pi * 2
+		local goal = st.home + Vector3.new(math.cos(a) * 20, 0, math.sin(a) * 20)
+		if not World.inCamp(goal, 10) then
+			st.hum:MoveTo(goal)
+		end
+	end
+end
+
+---------------------------------------------------------------------------
+-- Bosses
+---------------------------------------------------------------------------
+local function bossReach(st)
+	return 5 + st.root.Size.X * 0.6
+end
+
+local THEME_SHOT = {
+	rock = Color3.fromRGB(120, 115, 110), forest = Color3.fromRGB(110, 85, 50), dark = Color3.fromRGB(150, 70, 255),
+	swamp = Color3.fromRGB(90, 140, 40), desert = Color3.fromRGB(255, 120, 30), snow = Color3.fromRGB(160, 230, 255),
+	storm = Color3.fromRGB(140, 210, 255), volcano = Color3.fromRGB(255, 90, 20),
+}
+
+local ATTACKS = {}
+
+function ATTACKS.slam(st)
+	local r = 9 + st.root.Size.X * 0.9
+	local pos = st.root.Position
+	st.hum:MoveTo(pos)
+	warnCircle(pos, r, 1.2)
+	attackAnim(st)
+	task.wait(1.1)
+	if st.dead then return end
+	burst(Vector3.new(pos.X, pos.Y - 2, pos.Z), r, Color3.fromRGB(255, 200, 120))
+	hurtArea(pos, r, st.dmg * 1.2, true, 16 + st.root.Size.Y)
+end
+
+function ATTACKS.charge(st, target, troot)
+	local pos = st.root.Position
+	local dir = flat(troot.Position - pos)
+	if dir.Magnitude < 1 then return end
+	dir = dir.Unit
+	local len = 50
+	local w = st.root.Size.X + 4
+	st.hum:MoveTo(pos)
+	local mid = pos + dir * (len / 2)
+	local gy = World.groundY(mid.X, mid.Z)
+	warnBox(CFrame.lookAt(Vector3.new(mid.X, gy + 0.3, mid.Z), Vector3.new(mid.X, gy + 0.3, mid.Z) + dir), Vector3.new(w, 0.3, len), 1.0)
+	st.root.CFrame = CFrame.lookAt(pos, pos + dir)
+	task.wait(0.9)
+	if st.dead then return end
+	attackAnim(st)
+	local hit = {}
+	st.root.Anchored = true
+	local t0 = now()
+	local dur = 0.6
+	local rh = st.model:GetAttribute("RootHeight") or 3
+	while true do
+		local a = math.clamp((now() - t0) / dur, 0, 1)
+		local p = pos + dir * (len * a)
+		local y = World.groundY(p.X, p.Z) + rh
+		st.root.CFrame = CFrame.lookAt(Vector3.new(p.X, y, p.Z), Vector3.new(p.X, y, p.Z) + dir)
+		for _, pl in ipairs(Players:GetPlayers()) do
+			local r = playerRoot(pl)
+			if r and not hit[pl] and flat(r.Position - st.root.Position).Magnitude < w / 2 + 3 then
+				hit[pl] = true
+				hurt(pl, st.dmg * 1.3, true)
+			end
+		end
+		if a >= 1 or st.dead then
+			break
+		end
+		RunService.Heartbeat:Wait()
+	end
+	if not st.dead then
+		release(st.root)
+	end
+end
+
+local function dropShot(st, spot, color, radius)
+	warnCircle(spot, radius, 1.5)
+	local gy = World.groundY(spot.X, spot.Z)
+	task.delay(0.4, function()
+		local isBolt = st.cfg.theme == "storm"
+		local p
+		if isBolt then
+			task.wait(0.9)
+			p = fx({ Size = Vector3.new(1.5, 80, 1.5), CFrame = CFrame.new(spot.X, gy + 40, spot.Z), Color = color, Transparency = 0.1 }, 0.25)
+		else
+			p = fx({ Shape = Enum.PartType.Ball, Size = Vector3.new(4, 4, 4), CFrame = CFrame.new(spot.X, gy + 70, spot.Z), Color = color }, 1.2)
+			local fire
+			if st.cfg.theme == "volcano" or st.cfg.theme == "desert" then
+				fire = Instance.new("Fire")
+				fire.Size = 6
+				fire.Parent = p
+			end
+			TweenService:Create(p, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = CFrame.new(spot.X, gy + 1, spot.Z) }):Play()
+			task.wait(0.9)
+		end
+		if st.dead and not isBolt then
+			return
+		end
+		burst(Vector3.new(spot.X, gy + 1, spot.Z), radius, color)
+		hurtArea(Vector3.new(spot.X, gy + 2, spot.Z), radius, st.dmg * 0.9, true)
+	end)
+end
+
+function ATTACKS.volley(st)
+	local color = THEME_SHOT[st.cfg.theme] or Color3.fromRGB(255, 120, 40)
+	attackAnim(st)
+	st.hum:MoveTo(st.root.Position)
+	local count = 3 + math.floor(st.cfg.level / 3)
+	local spots = {}
+	for _, pl in ipairs(Players:GetPlayers()) do
+		local r = playerRoot(pl)
+		if r and (r.Position - st.home).Magnitude < 90 then
+			table.insert(spots, r.Position)
+		end
+	end
+	for i = 1, count do
+		local base = spots[((i - 1) % math.max(1, #spots)) + 1] or st.root.Position
+		local off = i <= #spots and Vector3.new() or Vector3.new(math.random(-14, 14), 0, math.random(-14, 14))
+		dropShot(st, base + off, color, 6)
+		task.wait(0.25)
+	end
+	task.wait(0.8)
+end
+
+function ATTACKS.summon(st)
+	local alive = 0
+	for _, m in pairs(list) do
+		if m.minionOf == st then
+			alive = alive + 1
+		end
+	end
+	if alive >= 4 or not st.cfg.minion then
+		return ATTACKS.slam(st)
+	end
+	attackAnim(st)
+	st.hum:MoveTo(st.root.Position)
+	ctx.notifyNear(st.home, 120, st.cfg.name .. " calls for help!")
+	for i = 1, 3 do
+		local a = math.random() * math.pi * 2
+		local p = st.root.Position + Vector3.new(math.cos(a) * 12, 0, math.sin(a) * 12)
+		local gy = World.groundY(p.X, p.Z)
+		burst(Vector3.new(p.X, gy + 2, p.Z), 4, Color3.fromRGB(255, 255, 255))
+		Monsters.spawnMob(st.cfg.minion, Vector3.new(p.X, gy, p.Z), math.max(1, st.cfg.level), st)
+	end
+	task.wait(0.8)
+end
+
+function ATTACKS.leap(st, target, troot)
+	local spot = troot.Position
+	local r = 8 + st.root.Size.X * 0.6
+	warnCircle(spot, r, 1.4)
+	attackAnim(st)
+	leapTo(st, spot, 1.1, 18 + st.root.Size.Y, function(landed)
+		burst(landed, r, Color3.fromRGB(255, 220, 150))
+		hurtArea(landed, r, st.dmg * 1.2, true)
+	end)
+	st.busy = true -- leapTo clears it; the attack runner clears it at the end
+end
+
+function ATTACKS.breath(st, target, troot)
+	local pos = st.root.Position
+	local dir = flat(troot.Position - pos)
+	if dir.Magnitude < 1 then return end
+	dir = dir.Unit
+	st.hum:MoveTo(pos)
+	st.root.CFrame = CFrame.lookAt(pos, pos + dir)
+	local len, w = 55, 30
+	local mid = pos + dir * (len / 2 + st.root.Size.Z * 0.3)
+	local gy = World.groundY(mid.X, mid.Z)
+	warnBox(CFrame.lookAt(Vector3.new(mid.X, gy + 0.3, mid.Z), Vector3.new(mid.X, gy + 0.3, mid.Z) + dir), Vector3.new(w, 0.3, len), 1.2)
+	attackAnim(st)
+	task.wait(1.1)
+	if st.dead then return end
+	-- fire balls streaming forward
+	for k = 1, 10 do
+		local start = pos + dir * (st.root.Size.Z * 0.5) + Vector3.new(0, 4, 0)
+		local side = Vector3.new(-dir.Z, 0, dir.X) * math.random(-10, 10)
+		local p = fx({ Shape = Enum.PartType.Ball, Size = Vector3.new(4, 4, 4), CFrame = CFrame.new(start), Color = Color3.fromRGB(255, 120 + k * 10, 30) }, 0.7)
+		TweenService:Create(p, TweenInfo.new(0.6), { CFrame = CFrame.new(start + dir * len + side + Vector3.new(0, -4, 0)), Size = Vector3.new(9, 9, 9), Transparency = 0.6 }):Play()
+		task.wait(0.04)
+	end
+	for _, pl in ipairs(Players:GetPlayers()) do
+		local r = playerRoot(pl)
+		if r then
+			local rel = flat(r.Position - pos)
+			local along = rel:Dot(dir)
+			local across = math.abs(rel:Dot(Vector3.new(-dir.Z, 0, dir.X)))
+			if along > 0 and along < len + st.root.Size.Z * 0.5 and across < w / 2 + 2 then
+				hurt(pl, st.dmg * 1.3, true)
+			end
+		end
+	end
+	task.wait(0.4)
+end
+
+-- the dragon flies up and rains fire, once, at half health
+local function dragonFlight(st)
+	st.busy = true
+	ctx.notifyNear(st.home, 200, "The Eternal Dragon takes to the sky!")
+	local root = st.root
+	root.Anchored = true
+	local base = root.Position
+	local up = base + Vector3.new(0, 35, 0)
+	local t0 = now()
+	while now() - t0 < 1.2 and not st.dead do
+		local a = (now() - t0) / 1.2
+		root.CFrame = CFrame.new(base:Lerp(up, a)) * (root.CFrame - root.CFrame.Position)
+		RunService.Heartbeat:Wait()
+	end
+	st.model:SetAttribute("Flying", true)
+	local t1 = now()
+	local nextShot = 0
+	while now() - t1 < 9 and not st.dead do
+		local a = (now() - t1) / 9 * math.pi * 2
+		local p = st.home + Vector3.new(math.cos(a) * 28, 35, math.sin(a) * 28)
+		local look = st.home + Vector3.new(math.cos(a + 0.3) * 28, 35, math.sin(a + 0.3) * 28)
+		root.CFrame = CFrame.lookAt(Vector3.new(p.X, st.home.Y + 35, p.Z), Vector3.new(look.X, st.home.Y + 35, look.Z))
+		if now() >= nextShot then
+			nextShot = now() + 1.2
+			for _, pl in ipairs(Players:GetPlayers()) do
+				local r = playerRoot(pl)
+				if r and (r.Position - st.home).Magnitude < 100 then
+					dropShot(st, r.Position, Color3.fromRGB(255, 90, 20), 7)
+				end
+			end
+		end
+		RunService.Heartbeat:Wait()
+	end
+	-- land in the middle
+	local from = root.Position
+	local rh = st.model:GetAttribute("RootHeight") or 3
+	local to = Vector3.new(st.home.X, st.home.Y + rh, st.home.Z)
+	t0 = now()
+	while now() - t0 < 1.2 and not st.dead do
+		local a = (now() - t0) / 1.2
+		root.CFrame = CFrame.new(from:Lerp(to, a)) * (root.CFrame - root.CFrame.Position)
+		RunService.Heartbeat:Wait()
+	end
+	st.model:SetAttribute("Flying", false)
+	if not st.dead then
+		release(root)
+		burst(to, 20, Color3.fromRGB(255, 150, 60))
+		hurtArea(to, 20, st.dmg, true)
+	end
+	st.busy = false
+end
+
+local function bossStep(st, t)
+	if st.busy then
+		return
+	end
+	local pos = st.root.Position
+	local target, dist, troot = nearestTarget(st.home, st.arena, true)
+	local fromHome = flat(pos - st.home).Magnitude
+	if not target then
+		if fromHome > 6 then
+			st.hum:MoveTo(st.home)
+		end
+		if t - (st.lastSeen or 0) > 6 and st.hum.Health < st.hum.MaxHealth then
+			st.hum.Health = st.hum.MaxHealth
+			st.damagers = {}
+			st.flew = false
+		end
+		return
+	end
+	st.lastSeen = t
+	dist = (troot.Position - pos).Magnitude
+	if fromHome > st.arena then
+		st.hum:MoveTo(st.home)
+		return
+	end
+	-- dragon flight at half health
+	if st.cfg.id == 11 and not st.flew and st.hum.Health < st.hum.MaxHealth * 0.5 then
+		st.flew = true
+		task.spawn(dragonFlight, st)
+		return
+	end
+	if t >= st.nextSpecial then
+		local enraged = st.hum.Health < st.hum.MaxHealth * 0.5
+		st.nextSpecial = t + (enraged and 3 or 4.5) + math.random() * 1.5
+		local name = st.cfg.attacks[math.random(1, #st.cfg.attacks)]
+		st.busy = true
+		task.spawn(function()
+			local ok, err = pcall(ATTACKS[name], st, target, troot)
+			if not ok then
+				warn("[Bone Hunters] boss attack " .. name .. " failed: " .. tostring(err))
+			end
+			if not st.dead then
+				if st.root.Anchored and not st.model:GetAttribute("Flying") then
+					release(st.root)
+				end
+				st.busy = false
+			end
+		end)
+		return
+	end
+	local reach = bossReach(st)
+	if dist > reach then
+		st.hum:MoveTo(troot.Position)
+	elseif t >= st.nextAttack then
+		st.nextAttack = t + 1.6
+		st.hum:MoveTo(pos)
+		st.root.CFrame = CFrame.lookAt(pos, Vector3.new(troot.Position.X, pos.Y, troot.Position.Z))
+		attackAnim(st)
+		task.delay(0.55, function()
+			if st.dead then
+				return
+			end
+			local r2 = playerRoot(target)
+			if r2 and (r2.Position - st.root.Position).Magnitude <= reach + 3 then
+				hurt(target, st.dmg, true)
+			end
+		end)
+	end
+end
+
+function Monsters.spawnBoss(i)
+	local L = World.Lairs[i]
+	local cfg = L.boss
+	local model, p = Models.build(cfg.look, cfg.scale)
+	model.Name = cfg.name
+	local hum = model:FindFirstChildOfClass("Humanoid")
+	setupHumanoid(hum)
+	hum.MaxHealth = cfg.hp
+	hum.Health = cfg.hp
+	hum.WalkSpeed = cfg.speed
+	model:SetAttribute("DisplayName", cfg.name)
+	model:SetAttribute("Boss", true)
+	model:SetAttribute("BossId", cfg.id)
+	place(model, p.root, L.pos)
+	healthBar(model, p.root, cfg.name, true)
+	local st = {
+		model = model, root = p.root, hum = hum, cfg = cfg, boss = true, home = L.pos, arena = L.radius + 22,
+		dmg = cfg.dmg, nextAttack = 0, nextSpecial = now() + 3, damagers = {}, lair = i,
+	}
+	list[model] = st
+	bosses[i] = st
+	return st
+end
+
+local function bossDied(st)
+	local cfg = st.cfg
+	for player in pairs(st.damagers) do
+		if player.Parent then
+			ctx.onBossDefeated(player, cfg)
+		end
+	end
+	-- minions vanish too
+	for _, m in pairs(list) do
+		if m.minionOf == st then
+			poof(m)
+		end
+	end
+	poof(st, cfg.bone)
+	local respawn = cfg.id == 11 and 90 or 45
+	task.delay(respawn, function()
+		Monsters.spawnBoss(st.lair)
+	end)
+end
+
+---------------------------------------------------------------------------
+-- Damage from players
+---------------------------------------------------------------------------
+function Monsters.damage(st, amount, player)
+	if st.dead then
+		return false
+	end
+	st.damagers[player] = true
+	local hum = st.hum
+	hum.Health = math.max(0, hum.Health - amount)
+	if hum.Health <= 0 then
+		if st.boss then
+			st.dead = true
+			list[st.model] = nil
+			bossDied(st)
+		else
+			poof(st)
+			ctx.giveGold(player, st.gold, st.root.Position)
+		end
+		return true
+	end
+	-- getting hit makes a monster turn on you
+	if not st.boss then
+		st.nextAttack = math.max(st.nextAttack, now() + 0.25)
+	end
+	return false
+end
+
+-- monsters whose body is within range of a point
+function Monsters.near(pos, range)
+	local out = {}
+	for _, st in pairs(list) do
+		if not st.dead then
+			local d = (st.root.Position - pos).Magnitude - st.root.Size.Magnitude * 0.3
+			if d <= range then
+				table.insert(out, st)
+			end
+		end
+	end
+	return out
+end
+
+function Monsters.all()
+	return list
+end
+
+---------------------------------------------------------------------------
+-- Spawner: keeps a few monsters around each player outside camp
+---------------------------------------------------------------------------
+local function pickType(level)
+	local r = math.random()
+	if ctx.isNight() then
+		if r < 0.55 then
+			return "werewolf"
+		elseif r < 0.8 or level < 2 then
+			return "goblin"
+		end
+		return "troll"
+	end
+	if r < 0.7 or level < 2 then
+		return "goblin"
+	end
+	return "troll"
+end
+
+local function spawnAround(player, root)
+	local pos = root.Position
+	if World.inCamp(pos, 25) then
+		return
+	end
+	local near = 0
+	for _, st in pairs(list) do
+		if not st.boss and not st.minionOf and (st.root.Position - pos).Magnitude < 150 then
+			near = near + 1
+		end
+	end
+	local cap = ctx.isNight() and 6 or 4
+	if near >= cap or mobCount() >= MAX_MOBS then
+		return
+	end
+	for _ = 1, 6 do
+		local a = math.random() * math.pi * 2
+		local d = math.random(55, 95)
+		local x, z = pos.X + math.cos(a) * d, pos.Z + math.sin(a) * d
+		local spot = Vector3.new(x, 0, z)
+		if flat(spot).Magnitude < World.Edge - 60 and not World.inCamp(spot, 15) and not World.nearLair(x, z, 15) then
+			local y, mat = World.groundY(x, z)
+			if y > 1 and mat ~= Enum.Material.Water then
+				local level = World.levelAt(spot)
+				Monsters.spawnMob(pickType(level), Vector3.new(x, y, z), level)
+				return
+			end
+		end
+	end
+end
+
+-- Tree jumpers: sometimes a lizard leaps out of a tree you walk past
+local lastAmbush = {}
+local function treeAmbush(player, root)
+	local t = now()
+	if (lastAmbush[player] or 0) > t or isPeaceful(player) or World.inCamp(root.Position, 20) then
+		return
+	end
+	if math.random() > 0.08 then
+		return
+	end
+	local pos = root.Position
+	local best
+	for _, tree in ipairs(World.Trees) do
+		if (tree.next or 0) < t then
+			local d = flat(tree.pos - pos).Magnitude
+			if d > 8 and d < 24 then
+				best = tree
+				break
+			end
+		end
+	end
+	if not best then
+		return
+	end
+	lastAmbush[player] = t + 15
+	best.next = t + 90
+	-- warning: the leaves shake and a "!" pops up
+	local leaf = best.leaf
+	if leaf and leaf.Parent then
+		local orig = leaf.CFrame
+		local g, label = World.billboard(leaf, "!", Color3.fromRGB(255, 60, 60), UDim2.fromOffset(60, 60), Vector3.new(0, 3, 0), 120)
+		label.TextStrokeTransparency = 0
+		Debris:AddItem(g, 1.2)
+		task.spawn(function()
+			for k = 1, 8 do
+				if not leaf.Parent then
+					break
+				end
+				leaf.CFrame = orig * CFrame.new(math.sin(k * 2.1) * 0.5, 0, math.cos(k * 1.7) * 0.5)
+				task.wait(0.08)
+			end
+			if leaf.Parent then
+				leaf.CFrame = orig
+			end
+		end)
+	end
+	task.delay(0.8, function()
+		local r = playerRoot(player)
+		if not r then
+			return
+		end
+		local level = World.levelAt(best.pos)
+		local st = Monsters.spawnMob("jumper", best.canopy, level)
+		if not st then
+			return
+		end
+		attackAnim(st)
+		local target = r.Position
+		leapTo(st, target, 0.75, 6, function(landed)
+			local r2 = playerRoot(player)
+			if r2 and flat(r2.Position - landed).Magnitude < 6 then
+				hurt(player, st.dmg, false)
+			end
+			st.nextAttack = now() + 1.0
+		end)
+	end)
+end
+
+---------------------------------------------------------------------------
+function Monsters.setNight(isNight)
+	if not isNight then
+		for _, st in pairs(list) do
+			if st.type == "werewolf" and not st.minionOf then
+				poof(st, Color3.fromRGB(200, 200, 255))
+			end
+		end
+	end
+end
+
+function Monsters.init(c)
+	ctx = c
+	folder = Instance.new("Folder")
+	folder.Name = "Monsters"
+	folder.Parent = workspace
+	fxFolder = Instance.new("Folder")
+	fxFolder.Name = "Effects"
+	fxFolder.Parent = workspace
+
+	for i = 1, #World.Lairs do
+		Monsters.spawnBoss(i)
+	end
+
+	-- brains
+	local acc = 0
+	RunService.Heartbeat:Connect(function(dt)
+		acc = acc + dt
+		if acc < 0.15 then
+			return
+		end
+		acc = 0
+		local t = now()
+		local snapshot = {}
+		for _, st in pairs(list) do
+			table.insert(snapshot, st)
+		end
+		for _, st in ipairs(snapshot) do
+			if not st.dead and st.model.Parent then
+				local ok, err = pcall(st.boss and bossStep or mobStep, st, t)
+				if not ok then
+					warn("[Bone Hunters] monster error: " .. tostring(err))
+				end
+			end
+		end
+	end)
+
+	-- spawner, despawner, ambushes
+	task.spawn(function()
+		while true do
+			task.wait(0.5)
+			local roots = {}
+			for _, pl in ipairs(Players:GetPlayers()) do
+				local r = playerRoot(pl)
+				if r then
+					roots[pl] = r
+					treeAmbush(pl, r)
+				end
+			end
+			if math.random() < 0.3 then
+				for pl, r in pairs(roots) do
+					spawnAround(pl, r)
+				end
+				-- remove monsters nobody is near
+				for _, st in pairs(list) do
+					if not st.boss and not st.busy then
+						local close = false
+						for _, r in pairs(roots) do
+							if (r.Position - st.root.Position).Magnitude < 260 then
+								close = true
+								break
+							end
+						end
+						if not close then
+							remove(st)
+						end
+					end
+				end
+			end
+		end
+	end)
+end
+
+function Monsters.forget(player)
+	lastAmbush[player] = nil
+end
+
+return Monsters
+]]></ProtectedString>
+			</Properties>
+		</Item>
+		<Item class="ModuleScript" referent="RBX00000009">
+			<Properties>
+				<string name="Name">World</string>
+				<ProtectedString name="Source"><![CDATA[-- World: builds the island when the server starts.
+-- Terrain (hills, beaches, snow, desert, swamp, volcano), the base camp
+-- with its three shops and the bone altar, the boss lairs and the trees.
+-- The island is the same every time (fixed noise seeds).
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+
+local World = {}
+
+local CAMP_R = Config.CampRadius
+local SEA = 0
+local VOX = 4
+local YMIN = -28
+local YMAX = 152
+local EXTENT = 840 -- terrain goes from -EXTENT to +EXTENT
+World.Edge = 800 -- invisible wall radius
+
+World.Lairs = {} -- [1..10] bosses, [11] dragon
+World.Trees = {} -- trees that tree jumpers can hide in
+World.CampCenter = Vector3.new(0, 8, 0)
+
+local function smooth(a, b, x)
+	local t = math.clamp((x - a) / (b - a), 0, 1)
+	return t * t * (3 - 2 * t)
+end
+
+---------------------------------------------------------------------------
+-- Lair positions (worked out before the terrain so it can flatten arenas)
+---------------------------------------------------------------------------
+local function lairXZ(r, angDeg)
+	local a = math.rad(angDeg)
+	return r * math.cos(a), r * math.sin(a)
+end
+
+for i, b in ipairs(Config.Bosses) do
+	local x, z = lairXZ(b.r, b.ang)
+	World.Lairs[i] = { x = x, z = z, theme = b.theme, radius = 38, boss = b }
+end
+do
+	local d = Config.Dragon
+	local x, z = lairXZ(d.r, d.ang)
+	World.Lairs[11] = { x = x, z = z, theme = "volcano", radius = 52, boss = d }
+end
+
+---------------------------------------------------------------------------
+-- Height
+---------------------------------------------------------------------------
+local THEME_H = {
+	plains = function(x, z) return 0 end,
+	forest = function(x, z) return 3 + math.noise(x / 40, z / 40, 11.3) * 6 end,
+	rock = function(x, z) return 14 + math.abs(math.noise(x / 70, z / 70, 21.7)) * 34 end,
+	swamp = function(x, z) return -5.5 + math.noise(x / 30, z / 30, 5.1) * 3 end,
+	desert = function(x, z) return 3 + math.sin(x / 23 + math.noise(x / 90, z / 90, 2.2) * 4) * 3 end,
+	snow = function(x, z) return 26 + math.abs(math.noise(x / 80, z / 80, 31.9)) * 40 end,
+	dark = function(x, z) return 5 + math.noise(x / 50, z / 50, 41.4) * 9 end,
+	storm = function(x, z) return 22 + math.abs(math.noise(x / 60, z / 60, 51.2)) * 40 end,
+	volcano = function(x, z) return 10 end,
+}
+
+local SIGMA2 = 165 * 165
+
+-- Height of the land before arenas and camp are flattened.
+-- Also returns which theme is strongest here.
+local function baseHeight(x, z)
+	local d = math.sqrt(x * x + z * z)
+	local ang = math.atan2(z, x)
+	local coast = 700 + math.noise(math.cos(ang) * 2.3, math.sin(ang) * 2.3, 1.7) * 80
+	local land = smooth(coast, coast - 120, d)
+
+	local h = 7 + math.noise(x / 170, z / 170, 3.1) * 14 + math.noise(x / 55, z / 55, 8.3) * 4
+
+	local wsum, hm = 1.0, 0
+	local best, bestW = "plains", 0.55 + math.noise(x / 40, z / 40, 7.7) * 0.3
+	for _, L in ipairs(World.Lairs) do
+		local dx, dz = x - L.x, z - L.z
+		local dd2 = dx * dx + dz * dz
+		if dd2 < 200 * 200 then
+			-- every lair stands on land, even near the coast
+			land = math.max(land, smooth(190, 110, math.sqrt(dd2)))
+		end
+		local w = math.exp(-dd2 / SIGMA2) * 3
+		if w > 0.02 then
+			hm = hm + w * THEME_H[L.theme](x, z)
+			wsum = wsum + w
+			local jitter = w + math.noise(x / 35, z / 35, 9.9) * 0.4
+			if jitter > bestW then
+				bestW = jitter
+				best = L.theme
+			end
+		end
+	end
+	h = h + hm / wsum
+
+	-- Volcano: a ring-shaped mountain around the dragon lair, with a gap
+	-- (the Dragon Gate) facing camp.
+	local V = World.Lairs[11]
+	local vx, vz = x - V.x, z - V.z
+	local vd = math.sqrt(vx * vx + vz * vz)
+	if vd < 200 then
+		local ridge = 75 * math.exp(-((vd - 78) / 30) ^ 2)
+		local toCamp = math.atan2(-V.z, -V.x)
+		local here = math.atan2(vz, vx)
+		local diff = math.abs(math.atan2(math.sin(here - toCamp), math.cos(here - toCamp)))
+		local gap = smooth(0.18, 0.32, diff) -- 0 inside the gap
+		h = h + ridge * gap
+		if vd < 120 then
+			best = "volcano"
+		end
+	end
+
+	h = h * land + (-22) * (1 - land)
+	if land < 0.5 then
+		best = "sea"
+	end
+	return h, best
+end
+
+for _, L in ipairs(World.Lairs) do
+	local h = baseHeight(L.x, L.z)
+	L.floor = math.max(6, math.floor(h + 0.5))
+end
+World.Lairs[11].floor = 34
+
+function World.height(x, z)
+	local h, theme = baseHeight(x, z)
+	local d = math.sqrt(x * x + z * z)
+	-- flat camp
+	local cf = smooth(CAMP_R + 45, CAMP_R + 5, d)
+	h = h * (1 - cf) + 8 * cf
+	if d < CAMP_R + 8 then
+		theme = "camp"
+	end
+	-- flat arenas
+	for _, L in ipairs(World.Lairs) do
+		local dx, dz = x - L.x, z - L.z
+		local ad = math.sqrt(dx * dx + dz * dz)
+		if ad < L.radius + 40 then
+			local f = smooth(L.radius + 36, L.radius + 2, ad)
+			h = h * (1 - f) + L.floor * f
+		end
+	end
+	return h, theme
+end
+
+local MAT = Enum.Material
+local function surfaceMaterial(theme, h, x, z)
+	local n = math.noise(x / 18, z / 18, 61.3)
+	if theme == "sea" then
+		return MAT.Sand
+	end
+	if h < 2.5 and theme ~= "swamp" then
+		return MAT.Sand
+	end
+	if theme == "camp" then
+		return MAT.Grass
+	elseif theme == "forest" then
+		return n > 0.15 and MAT.Ground or MAT.LeafyGrass
+	elseif theme == "rock" or theme == "storm" then
+		if h > 30 or n > 0.1 then
+			return theme == "storm" and MAT.Slate or MAT.Rock
+		end
+		return MAT.Grass
+	elseif theme == "swamp" then
+		return n > 0 and MAT.Mud or MAT.Ground
+	elseif theme == "desert" then
+		return n > 0.25 and MAT.Sandstone or MAT.Sand
+	elseif theme == "snow" then
+		if h > 22 or n > -0.1 then
+			return n > 0.35 and MAT.Glacier or MAT.Snow
+		end
+		return MAT.Grass
+	elseif theme == "dark" then
+		return n > 0 and MAT.Slate or MAT.Ground
+	elseif theme == "volcano" then
+		return n > 0.2 and MAT.CrackedLava or MAT.Basalt
+	end
+	if h > 40 then
+		return MAT.Rock
+	end
+	return MAT.Grass
+end
+
+---------------------------------------------------------------------------
+-- Terrain
+---------------------------------------------------------------------------
+function World.buildTerrain(onProgress)
+	local terrain = workspace.Terrain
+	terrain:Clear()
+	local CH = 60 -- columns per chunk side
+	local nY = (YMAX - YMIN) / VOX
+	local total = math.ceil(2 * EXTENT / (CH * VOX)) ^ 2
+	local done = 0
+	local x0 = -EXTENT
+	while x0 < EXTENT do
+		local z0 = -EXTENT
+		while z0 < EXTENT do
+			local mats, occ = {}, {}
+			for ix = 1, CH do
+				local mx, ox = {}, {}
+				mats[ix] = mx
+				occ[ix] = ox
+				local wx = x0 + (ix - 0.5) * VOX
+				for iy = 1, nY do
+					mx[iy] = {}
+					ox[iy] = {}
+				end
+				for iz = 1, CH do
+					local wz = z0 + (iz - 0.5) * VOX
+					local h, theme = World.height(wx, wz)
+					local top = surfaceMaterial(theme, h, wx, wz)
+					local under = (top == MAT.Sand or top == MAT.Snow or top == MAT.Sandstone) and top or MAT.Rock
+					if top == MAT.Basalt or top == MAT.CrackedLava then
+						under = MAT.Basalt
+					elseif top == MAT.Grass or top == MAT.LeafyGrass or top == MAT.Mud or top == MAT.Ground then
+						under = MAT.Ground
+					end
+					for iy = 1, nY do
+						local yb = YMIN + (iy - 1) * VOX -- bottom of voxel
+						local o = math.clamp((h - yb) / VOX, 0, 1)
+						if o > 0.02 and (o >= 0.5 or yb >= SEA) then
+							mx[iy][iz] = (h - yb < VOX * 2) and top or under
+							ox[iy][iz] = o
+						elseif yb < SEA then
+							mx[iy][iz] = MAT.Water
+							ox[iy][iz] = 1
+						else
+							mx[iy][iz] = MAT.Air
+							ox[iy][iz] = 0
+						end
+					end
+				end
+			end
+			local region = Region3.new(Vector3.new(x0, YMIN, z0), Vector3.new(x0 + CH * VOX, YMAX, z0 + CH * VOX))
+			terrain:WriteVoxels(region, VOX, mats, occ)
+			done = done + 1
+			if onProgress then
+				onProgress(done / total)
+			end
+			task.wait()
+			z0 = z0 + CH * VOX
+		end
+		x0 = x0 + CH * VOX
+	end
+end
+
+---------------------------------------------------------------------------
+-- Part helpers
+---------------------------------------------------------------------------
+local function P(parent, props)
+	local p = Instance.new(props.class or "Part")
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	for k, v in pairs(props) do
+		if k ~= "class" then
+			p[k] = v
+		end
+	end
+	p.Parent = parent
+	return p
+end
+World.P = P
+
+local function folder(name, parent)
+	local f = Instance.new("Folder")
+	f.Name = name
+	f.Parent = parent
+	return f
+end
+
+local rayParams = RaycastParams.new()
+rayParams.FilterType = Enum.RaycastFilterType.Include
+rayParams.FilterDescendantsInstances = { workspace.Terrain }
+
+-- Ground height using a raycast (falls back to the formula)
+function World.groundY(x, z)
+	local hit = workspace:Raycast(Vector3.new(x, YMAX + 50, z), Vector3.new(0, -(YMAX - YMIN + 80), 0), rayParams)
+	if hit then
+		return hit.Position.Y, hit.Material
+	end
+	return (World.height(x, z)), nil
+end
+
+local function textSign(part, face, text, color, bg)
+	local g = Instance.new("SurfaceGui")
+	g.Face = face
+	g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	g.PixelsPerStud = 40
+	g.LightInfluence = 0
+	g.Parent = part
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(1, 1)
+	t.BackgroundColor3 = bg or Color3.fromRGB(40, 25, 15)
+	t.BackgroundTransparency = bg and 0 or 1
+	t.TextColor3 = color or Color3.new(1, 1, 1)
+	t.TextScaled = true
+	t.Font = Enum.Font.FredokaOne
+	t.Text = text
+	t.Parent = g
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop = UDim.new(0.08, 0)
+	pad.PaddingBottom = UDim.new(0.08, 0)
+	pad.PaddingLeft = UDim.new(0.04, 0)
+	pad.PaddingRight = UDim.new(0.04, 0)
+	pad.Parent = t
+	return t
+end
+World.textSign = textSign
+
+local function billboard(adornee, text, color, size, offset, maxDist)
+	local g = Instance.new("BillboardGui")
+	g.Size = size or UDim2.fromOffset(260, 60)
+	g.StudsOffset = offset or Vector3.new(0, 4, 0)
+	g.MaxDistance = maxDist or 150
+	g.LightInfluence = 0
+	g.Adornee = adornee
+	g.Parent = adornee
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(1, 1)
+	t.BackgroundTransparency = 1
+	t.TextColor3 = color or Color3.new(1, 1, 1)
+	t.TextStrokeTransparency = 0.2
+	t.TextScaled = true
+	t.Font = Enum.Font.FredokaOne
+	t.Text = text
+	t.Parent = g
+	return g, t
+end
+World.billboard = billboard
+
+local WOOD = Color3.fromRGB(120, 82, 50)
+local DARKWOOD = Color3.fromRGB(85, 58, 38)
+
+---------------------------------------------------------------------------
+-- Base camp
+---------------------------------------------------------------------------
+local function buildShack(parent, cf, title, accent, icon)
+	local m = Instance.new("Model")
+	m.Name = title .. " Shack"
+	m.Parent = parent
+	local function at(x, y, z)
+		return cf * CFrame.new(x, y, z)
+	end
+	P(m, { Name = "Floor", Size = Vector3.new(16, 1, 13), CFrame = at(0, 0.5, 0), Color = DARKWOOD, Material = MAT.WoodPlanks })
+	P(m, { Name = "Back", Size = Vector3.new(16, 10, 1), CFrame = at(0, 6, 6), Color = WOOD, Material = MAT.WoodPlanks })
+	P(m, { Name = "Left", Size = Vector3.new(1, 10, 13), CFrame = at(-7.5, 6, 0), Color = WOOD, Material = MAT.WoodPlanks })
+	P(m, { Name = "Right", Size = Vector3.new(1, 10, 13), CFrame = at(7.5, 6, 0), Color = WOOD, Material = MAT.WoodPlanks })
+	-- roof: two wedges meeting in the middle
+	P(m, { class = "WedgePart", Size = Vector3.new(18, 3, 7.5), CFrame = at(0, 12.5, -3.25), Color = accent, Material = MAT.Fabric })
+	P(m, { class = "WedgePart", Size = Vector3.new(18, 3, 7.5), CFrame = at(0, 12.5, 3.25) * CFrame.Angles(0, math.pi, 0), Color = accent, Material = MAT.Fabric })
+	local counter = P(m, { Name = "Counter", Size = Vector3.new(14, 3.5, 2), CFrame = at(0, 2.75, -5.5), Color = DARKWOOD, Material = MAT.Wood })
+	P(m, { Name = "CounterTop", Size = Vector3.new(14.4, 0.4, 2.4), CFrame = at(0, 4.7, -5.5), Color = accent, Material = MAT.SmoothPlastic })
+	-- posts at the front corners
+	P(m, { Name = "Post", Size = Vector3.new(1, 11, 1), CFrame = at(-7.5, 6, -6), Color = DARKWOOD, Material = MAT.Wood })
+	P(m, { Name = "Post", Size = Vector3.new(1, 11, 1), CFrame = at(7.5, 6, -6), Color = DARKWOOD, Material = MAT.Wood })
+	-- big sign over the front
+	local sign = P(m, { Name = "Sign", Size = Vector3.new(14, 3.2, 0.5), CFrame = at(0, 9.8, -6.4), Color = Color3.fromRGB(40, 25, 15), Material = MAT.Wood })
+	textSign(sign, Enum.NormalId.Front, title, Color3.fromRGB(255, 230, 120))
+	textSign(sign, Enum.NormalId.Back, title, Color3.fromRGB(255, 230, 120))
+	-- lantern
+	local lamp = P(m, { Name = "Lamp", Size = Vector3.new(0.8, 1, 0.8), CFrame = at(0, 7.5, -5), Color = Color3.fromRGB(255, 200, 100), Material = MAT.Neon, CanCollide = false })
+	local light = Instance.new("PointLight")
+	light.Range = 18
+	light.Brightness = 1.5
+	light.Color = Color3.fromRGB(255, 200, 130)
+	light.Parent = lamp
+	-- shop prompt on the counter
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "Open Shop"
+	prompt.ObjectText = title
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = 12
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = counter
+	-- decorations on the counter
+	if icon then
+		icon(m, cf)
+	end
+	return m, prompt
+end
+
+function World.buildCamp(parent)
+	local camp = folder("Camp", parent)
+	local c = World.CampCenter
+	World.ShopPrompts = {}
+
+	-- stone plaza and spawn
+	P(camp, { class = "Part", Name = "Plaza", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1, 44, 44),
+		CFrame = CFrame.new(c.X, 7.6, c.Z) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(150, 145, 135), Material = MAT.Cobblestone })
+	local spawn = Instance.new("SpawnLocation")
+	spawn.Name = "CampSpawn"
+	spawn.Anchored = true
+	spawn.Size = Vector3.new(8, 1, 8)
+	spawn.CFrame = CFrame.new(c.X, 8.2, c.Z + 12)
+	spawn.Transparency = 1
+	spawn.CanCollide = false
+	spawn.Neutral = true
+	spawn.Duration = 3 -- a few seconds of shield after waking up
+	spawn.Parent = camp
+	local decal = spawn:FindFirstChildOfClass("Decal")
+	if decal then
+		decal:Destroy()
+	end
+
+	-- campfire
+	for i = 1, 8 do
+		local a = i / 8 * math.pi * 2
+		P(camp, { Name = "FireStone", Size = Vector3.new(1.6, 1.2, 1.6), CFrame = CFrame.new(c.X + math.cos(a) * 3, 8.6, c.Z + math.sin(a) * 3) * CFrame.Angles(0, a, 0),
+			Color = Color3.fromRGB(110, 110, 115), Material = MAT.Slate })
+	end
+	for i = 1, 3 do
+		P(camp, { Name = "Log", Size = Vector3.new(4.5, 0.8, 0.8), CFrame = CFrame.new(c.X, 8.5, c.Z) * CFrame.Angles(0, i * math.pi / 3, 0.2), Color = DARKWOOD, Material = MAT.Wood })
+	end
+	local ember = P(camp, { Name = "Embers", Size = Vector3.new(1.5, 0.5, 1.5), CFrame = CFrame.new(c.X, 8.6, c.Z), Color = Color3.fromRGB(255, 120, 30), Material = MAT.Neon, CanCollide = false })
+	local fire = Instance.new("Fire")
+	fire.Size = 7
+	fire.Heat = 12
+	fire.Parent = ember
+	local fl = Instance.new("PointLight")
+	fl.Range = 40
+	fl.Brightness = 2.5
+	fl.Color = Color3.fromRGB(255, 170, 90)
+	fl.Parent = ember
+
+	-- three shops in a half circle facing the fire
+	local shops = {
+		{ "WEAPONS", Color3.fromRGB(200, 60, 50), -60, "weapons" },
+		{ "ARMOR", Color3.fromRGB(60, 110, 200), 0, "armor" },
+		{ "MORPHS", Color3.fromRGB(140, 70, 200), 60, "morphs" },
+	}
+	for _, s in ipairs(shops) do
+		local a = math.rad(s[3] - 90) -- -90 = north side of camp
+		local pos = Vector3.new(c.X + math.cos(a) * 34, 8, c.Z + math.sin(a) * 34)
+		local cf = CFrame.lookAt(pos, Vector3.new(c.X, 8, c.Z))
+		local _, prompt = buildShack(camp, cf, s[1], s[2], function(m, base)
+			-- little display on the counter
+			if s[4] == "weapons" then
+				for k = -1, 1 do
+					P(m, { Name = "Blade", Size = Vector3.new(0.3, 3, 0.15), CFrame = base * CFrame.new(k * 3, 6.4, -5.5) * CFrame.Angles(0, 0, math.rad(k * 15)), Color = Color3.fromRGB(200, 205, 215), Material = MAT.Metal, CanCollide = false })
+				end
+			elseif s[4] == "armor" then
+				P(m, { Name = "Chestplate", Size = Vector3.new(2.4, 2.4, 1.2), CFrame = base * CFrame.new(0, 6.1, -5.5), Color = Color3.fromRGB(190, 195, 205), Material = MAT.Metal, CanCollide = false })
+				P(m, { Name = "Helmet", Shape = Enum.PartType.Ball, Size = Vector3.new(1.6, 1.6, 1.6), CFrame = base * CFrame.new(3.5, 5.7, -5.5), Color = Color3.fromRGB(190, 195, 205), Material = MAT.Metal, CanCollide = false })
+			else
+				P(m, { Name = "Potion", Shape = Enum.PartType.Ball, Size = Vector3.new(1.5, 1.5, 1.5), CFrame = base * CFrame.new(-3, 5.6, -5.5), Color = Color3.fromRGB(190, 90, 255), Material = MAT.Neon, CanCollide = false, Transparency = 0.2 })
+				P(m, { Name = "Potion", Shape = Enum.PartType.Ball, Size = Vector3.new(1.2, 1.2, 1.2), CFrame = base * CFrame.new(3, 5.5, -5.5), Color = Color3.fromRGB(90, 255, 160), Material = MAT.Neon, CanCollide = false, Transparency = 0.2 })
+			end
+		end)
+		World.ShopPrompts[s[4]] = prompt
+	end
+
+	-- bone altar on the south side: 10 pedestals, bones light up per player
+	local altarFolder = folder("BoneAltar", camp)
+	local ac = Vector3.new(c.X, 8, c.Z + 30)
+	P(altarFolder, { Name = "AltarBase", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.4, 16, 16),
+		CFrame = CFrame.new(ac.X, 8.2, ac.Z) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(90, 85, 95), Material = MAT.Slate })
+	local dragonStone = P(altarFolder, { Name = "DragonStone", Size = Vector3.new(2.5, 4, 2.5), CFrame = CFrame.new(ac.X, 11, ac.Z), Color = Color3.fromRGB(60, 30, 30), Material = MAT.Basalt })
+	billboard(dragonStone, "BONE ALTAR\nBring all 10 boss bones to open the Dragon Gate", Color3.fromRGB(255, 220, 160), UDim2.fromOffset(300, 70), Vector3.new(0, 5, 0), 60)
+	for i = 1, 10 do
+		local a = (i - 1) / 10 * math.pi * 2
+		local pp = Vector3.new(ac.X + math.cos(a) * 6.2, 9.9, ac.Z + math.sin(a) * 6.2)
+		P(altarFolder, { Name = "Pedestal" .. i, Size = Vector3.new(1.4, 2, 1.4), CFrame = CFrame.new(pp), Color = Color3.fromRGB(120, 115, 125), Material = MAT.Slate })
+		local bone = P(altarFolder, { Name = "Bone" .. i, Size = Vector3.new(0.6, 0.6, 2.2), CFrame = CFrame.new(pp + Vector3.new(0, 1.5, 0)) * CFrame.Angles(0, a, math.rad(20)),
+			Color = Config.Bosses[i].bone, Material = MAT.SmoothPlastic, Transparency = 0.85, CanCollide = false })
+		bone:SetAttribute("BossId", i)
+	end
+	World.AltarCenter = ac
+
+	-- welcome sign by the spawn
+	local signPost = P(camp, { Name = "SignPost", Size = Vector3.new(0.8, 6, 0.8), CFrame = CFrame.new(c.X + 14, 11, c.Z + 16), Color = DARKWOOD, Material = MAT.Wood })
+	local board = P(camp, { Name = "WelcomeSign", Size = Vector3.new(9, 5, 0.4), CFrame = CFrame.lookAt(Vector3.new(c.X + 14, 14, c.Z + 16), Vector3.new(c.X, 14, c.Z + 30)), Color = Color3.fromRGB(60, 40, 25), Material = MAT.Wood })
+	local _ = signPost
+	textSign(board, Enum.NormalId.Front, Config.GameName .. "\nHunt monsters for gold. Buy weapons, armor and morphs here. Beat the 10 bosses for their bones, then face the Eternal Dragon!", Color3.fromRGB(255, 240, 200))
+
+	-- wooden wall (palisade) with four gates
+	local wallR = CAMP_R
+	local n = 72
+	for i = 1, n do
+		local a = i / n * math.pi * 2
+		local deg = math.deg(a) % 90
+		local nearGate = deg < 9 or deg > 81
+		if not nearGate then
+			local x, z = c.X + math.cos(a) * wallR, c.Z + math.sin(a) * wallR
+			local y = World.groundY(x, z)
+			P(camp, { Name = "WallLog", Shape = Enum.PartType.Cylinder, Size = Vector3.new(11, 2.4, 2.4),
+				CFrame = CFrame.new(x, y + 4.5, z) * CFrame.Angles(0, 0, math.rad(90)), Color = WOOD, Material = MAT.Wood })
+		end
+	end
+	-- torches at the gates
+	for g = 0, 3 do
+		for side = -1, 1, 2 do
+			local a = math.rad(g * 90 + side * 10)
+			local x, z = c.X + math.cos(a) * (wallR + 1), c.Z + math.sin(a) * (wallR + 1)
+			local y = World.groundY(x, z)
+			P(camp, { Name = "TorchPost", Size = Vector3.new(0.8, 8, 0.8), CFrame = CFrame.new(x, y + 4, z), Color = DARKWOOD, Material = MAT.Wood })
+			local flame = P(camp, { Name = "TorchFlame", Size = Vector3.new(1, 1, 1), CFrame = CFrame.new(x, y + 8.4, z), Color = Color3.fromRGB(255, 150, 50), Material = MAT.Neon, CanCollide = false })
+			local tf = Instance.new("Fire")
+			tf.Size = 3
+			tf.Heat = 6
+			tf.Parent = flame
+			local tl = Instance.new("PointLight")
+			tl.Range = 22
+			tl.Brightness = 1.6
+			tl.Color = Color3.fromRGB(255, 170, 90)
+			tl.Parent = flame
+		end
+	end
+	-- tents for looks
+	for k = 1, 3 do
+		local a = math.rad(150 + k * 22)
+		local x, z = c.X + math.cos(a) * 52, c.Z + math.sin(a) * 52
+		local cf = CFrame.lookAt(Vector3.new(x, 8, z), Vector3.new(c.X, 8, c.Z))
+		local col = ({ Color3.fromRGB(190, 170, 120), Color3.fromRGB(150, 90, 60), Color3.fromRGB(100, 130, 90) })[k]
+		P(camp, { class = "WedgePart", Name = "Tent", Size = Vector3.new(8, 6, 4), CFrame = cf * CFrame.new(0, 3, -2), Color = col, Material = MAT.Fabric })
+		P(camp, { class = "WedgePart", Name = "Tent", Size = Vector3.new(8, 6, 4), CFrame = cf * CFrame.new(0, 3, 2) * CFrame.Angles(0, math.pi, 0), Color = col, Material = MAT.Fabric })
+	end
+	return camp
+end
+
+---------------------------------------------------------------------------
+-- Boss lairs
+---------------------------------------------------------------------------
+local THEME_LOOK = {
+	forest = { Color3.fromRGB(95, 80, 60), MAT.Wood },
+	rock = { Color3.fromRGB(120, 120, 125), MAT.Rock },
+	dark = { Color3.fromRGB(60, 50, 75), MAT.Slate },
+	swamp = { Color3.fromRGB(80, 90, 60), MAT.Ground },
+	desert = { Color3.fromRGB(210, 170, 110), MAT.Sandstone },
+	snow = { Color3.fromRGB(190, 230, 255), MAT.Ice },
+	storm = { Color3.fromRGB(90, 100, 120), MAT.Slate },
+	volcano = { Color3.fromRGB(45, 35, 35), MAT.Basalt },
+}
+
+function World.buildLairs(parent)
+	local lairs = folder("Lairs", parent)
+	for i, L in ipairs(World.Lairs) do
+		local lf = folder("Lair" .. i, lairs)
+		local look = THEME_LOOK[L.theme] or THEME_LOOK.rock
+		local center = Vector3.new(L.x, L.floor, L.z)
+		L.pos = center
+		L.folder = lf
+		local count = (i == 11) and 0 or 10
+		-- ring of standing stones / logs / ice spikes
+		for k = 1, count do
+			local a = k / count * math.pi * 2 + i
+			local x, z = L.x + math.cos(a) * (L.radius + 3), L.z + math.sin(a) * (L.radius + 3)
+			local y = World.groundY(x, z)
+			local hgt = 9 + (k % 3) * 3
+			if L.theme == "snow" then
+				P(lf, { class = "WedgePart", Name = "IceSpike", Size = Vector3.new(3, hgt + 4, 3), CFrame = CFrame.new(x, y + (hgt + 4) / 2 - 1, z) * CFrame.Angles(0, a, 0), Color = look[1], Material = look[2], Transparency = 0.15 })
+			elseif L.theme == "forest" then
+				P(lf, { Name = "Stake", Size = Vector3.new(1.6, hgt, 1.6), CFrame = CFrame.new(x, y + hgt / 2 - 1, z) * CFrame.Angles(0.1, a, 0), Color = look[1], Material = look[2] })
+			else
+				P(lf, { Name = "Pillar", Size = Vector3.new(3.5, hgt, 3.5), CFrame = CFrame.new(x, y + hgt / 2 - 1, z) * CFrame.Angles(0, a, 0.05), Color = look[1], Material = look[2] })
+			end
+		end
+		-- themed extras
+		if L.boss.look == "goblinking" then
+			-- goblin huts and a throne
+			for k = 1, 4 do
+				local a = k * 1.6
+				local hx, hz = L.x + math.cos(a) * 22, L.z + math.sin(a) * 22
+				local cf = CFrame.lookAt(Vector3.new(hx, L.floor, hz), center)
+				P(lf, { class = "WedgePart", Name = "Hut", Size = Vector3.new(7, 6, 4), CFrame = cf * CFrame.new(0, 3, -2), Color = Color3.fromRGB(130, 100, 60), Material = MAT.Fabric })
+				P(lf, { class = "WedgePart", Name = "Hut", Size = Vector3.new(7, 6, 4), CFrame = cf * CFrame.new(0, 3, 2) * CFrame.Angles(0, math.pi, 0), Color = Color3.fromRGB(130, 100, 60), Material = MAT.Fabric })
+			end
+			P(lf, { Name = "Throne", Size = Vector3.new(6, 8, 2), CFrame = CFrame.new(L.x, L.floor + 4, L.z + 14), Color = Color3.fromRGB(200, 160, 40), Material = MAT.Wood })
+		elseif L.theme == "swamp" then
+			for k = 1, 6 do
+				local a = k * 1.05
+				local dx, dz = L.x + math.cos(a) * 26, L.z + math.sin(a) * 26
+				P(lf, { Name = "DeadTree", Size = Vector3.new(1.5, 14, 1.5), CFrame = CFrame.new(dx, L.floor + 6, dz) * CFrame.Angles(0.2, a, 0.15), Color = Color3.fromRGB(70, 60, 45), Material = MAT.Wood })
+			end
+			P(lf, { Name = "BogPool", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.4, 18, 18), CFrame = CFrame.new(L.x + 10, L.floor + 0.1, L.z - 8) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(70, 90, 40), Material = MAT.Mud, CanCollide = false })
+		elseif L.theme == "desert" then
+			for k = 1, 3 do
+				local a = k * 2.1
+				local ax, az = L.x + math.cos(a) * 25, L.z + math.sin(a) * 25
+				local cf = CFrame.lookAt(Vector3.new(ax, L.floor, az), center)
+				P(lf, { Name = "ArchL", Size = Vector3.new(3, 14, 3), CFrame = cf * CFrame.new(-5, 7, 0), Color = Color3.fromRGB(210, 160, 100), Material = MAT.Sandstone })
+				P(lf, { Name = "ArchR", Size = Vector3.new(3, 14, 3), CFrame = cf * CFrame.new(5, 7, 0), Color = Color3.fromRGB(210, 160, 100), Material = MAT.Sandstone })
+				P(lf, { Name = "ArchTop", Size = Vector3.new(14, 3, 3.4), CFrame = cf * CFrame.new(0, 15, 0), Color = Color3.fromRGB(200, 150, 90), Material = MAT.Sandstone })
+			end
+		elseif L.theme == "storm" then
+			for k = 1, 4 do
+				local a = k * 1.57 + 0.4
+				local sx, sz = L.x + math.cos(a) * 30, L.z + math.sin(a) * 30
+				P(lf, { Name = "Spire", Size = Vector3.new(4, 30, 4), CFrame = CFrame.new(sx, L.floor + 14, sz) * CFrame.Angles(0, a, 0.08), Color = Color3.fromRGB(80, 90, 110), Material = MAT.Slate })
+				local orb = P(lf, { Name = "StormOrb", Shape = Enum.PartType.Ball, Size = Vector3.new(3, 3, 3), CFrame = CFrame.new(sx, L.floor + 31, sz), Color = Color3.fromRGB(120, 200, 255), Material = MAT.Neon, CanCollide = false })
+				local ol = Instance.new("PointLight")
+				ol.Range = 30
+				ol.Color = Color3.fromRGB(120, 200, 255)
+				ol.Parent = orb
+			end
+		elseif L.boss.look == "shadowknight" then
+			-- ruined castle walls
+			for k = 1, 5 do
+				local a = k * 1.25
+				local wx, wz = L.x + math.cos(a) * 30, L.z + math.sin(a) * 30
+				local cf = CFrame.lookAt(Vector3.new(wx, L.floor, wz), center)
+				P(lf, { Name = "RuinWall", Size = Vector3.new(14, 6 + (k % 3) * 5, 3), CFrame = cf * CFrame.new(0, 3 + (k % 3) * 2.5, 0), Color = Color3.fromRGB(70, 65, 80), Material = MAT.Cobblestone })
+			end
+			local crystal = P(lf, { Name = "VoidCrystal", Size = Vector3.new(2.5, 7, 2.5), CFrame = CFrame.new(L.x, L.floor + 4, L.z - 18) * CFrame.Angles(0.3, 0.5, 0.2), Color = Color3.fromRGB(150, 60, 255), Material = MAT.Neon, CanCollide = false })
+			local cl = Instance.new("PointLight")
+			cl.Range = 30
+			cl.Color = Color3.fromRGB(150, 60, 255)
+			cl.Parent = crystal
+		elseif L.boss.look == "moonfang" then
+			for k = 1, 8 do
+				local a = k * 0.8
+				P(lf, { Name = "OldBone", Size = Vector3.new(0.6, 0.6, 3), CFrame = CFrame.new(L.x + math.cos(a) * 15, L.floor + 0.3, L.z + math.sin(a) * 15) * CFrame.Angles(0, a * 3, 0), Color = Color3.fromRGB(230, 225, 210), Material = MAT.SmoothPlastic, CanCollide = false })
+			end
+		elseif L.theme == "volcano" then
+			-- lava pools and glowing rocks in the crater
+			for k = 1, 5 do
+				local a = k * 1.25 + 0.3
+				local px, pz = L.x + math.cos(a) * 34, L.z + math.sin(a) * 34
+				local pool = P(lf, { Name = "LavaPool", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.5, 12, 12), CFrame = CFrame.new(px, L.floor + 0.15, pz) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(255, 90, 20), Material = MAT.Neon, CanCollide = false })
+				local pl = Instance.new("PointLight")
+				pl.Range = 26
+				pl.Color = Color3.fromRGB(255, 120, 40)
+				pl.Parent = pool
+			end
+		end
+		-- name banner on a post at the arena edge (the side facing camp)
+		local toCamp = Vector3.new(-L.x, 0, -L.z).Unit
+		local bx, bz = L.x + toCamp.X * (L.radius + 6), L.z + toCamp.Z * (L.radius + 6)
+		local by = World.groundY(bx, bz)
+		local post = P(lf, { Name = "BannerPost", Size = Vector3.new(1, 12, 1), CFrame = CFrame.new(bx, by + 6, bz), Color = DARKWOOD, Material = MAT.Wood })
+		local weaponName = Config.Weapons[L.boss.recommended].name
+		local label
+		if i == 11 then
+			label = "ETERNAL DRAGON\nNeeds all 10 bones"
+		else
+			label = string.upper(L.boss.name) .. "\nBoss " .. i .. "  -  bring: " .. weaponName
+		end
+		billboard(post, label, Color3.fromRGB(255, 200, 120), UDim2.fromOffset(320, 70), Vector3.new(0, 9, 0), 220)
+		L.entrance = Vector3.new(bx, by, bz)
+	end
+
+	-- Dragon Gate: a glowing curtain across the gap in the volcano wall
+	local D = World.Lairs[11]
+	local toCamp = Vector3.new(-D.x, 0, -D.z).Unit
+	local gatePos = Vector3.new(D.x, 0, D.z) + toCamp * 78
+	local gy = World.groundY(gatePos.X, gatePos.Z)
+	local gateCF = CFrame.lookAt(Vector3.new(gatePos.X, gy + 15, gatePos.Z), Vector3.new(D.x, gy + 15, D.z))
+	local gate = P(D.folder, { Name = "DragonGate", Size = Vector3.new(60, 30, 1), CFrame = gateCF, Color = Color3.fromRGB(255, 80, 30), Material = MAT.ForceField, CanCollide = false, Transparency = 0.3 })
+	billboard(gate, "DRAGON GATE\nOnly hunters with all 10 bones may pass", Color3.fromRGB(255, 140, 80), UDim2.fromOffset(340, 70), Vector3.new(0, 18, 0), 250)
+	World.DragonGate = gate
+	World.DragonGateRadius = 70
+end
+
+---------------------------------------------------------------------------
+-- Trees and rocks
+---------------------------------------------------------------------------
+local LEAF = {
+	Color3.fromRGB(70, 140, 60), Color3.fromRGB(60, 125, 55), Color3.fromRGB(90, 155, 65),
+}
+
+local function oak(parent, pos, s, rng)
+	local m = Instance.new("Model")
+	m.Name = "Tree"
+	local trunkH = 10 * s
+	P(m, { Name = "Trunk", Shape = Enum.PartType.Cylinder, Size = Vector3.new(trunkH, 1.8 * s, 1.8 * s),
+		CFrame = CFrame.new(pos + Vector3.new(0, trunkH / 2 - 0.5, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = WOOD, Material = MAT.Wood })
+	local leaves = {}
+	for k = 1, 3 do
+		local r = (7 - k) * s * 1.1
+		local off = Vector3.new(rng:NextNumber(-2, 2) * s, trunkH + (k - 1) * 2.5 * s - 1, rng:NextNumber(-2, 2) * s)
+		leaves[k] = P(m, { Name = "Leaves", Shape = Enum.PartType.Ball, Size = Vector3.new(r, r, r), CFrame = CFrame.new(pos + off),
+			Color = LEAF[rng:NextInteger(1, 3)], Material = MAT.Grass, CanCollide = false })
+	end
+	m.Parent = parent
+	return m, pos + Vector3.new(0, trunkH + 1, 0), leaves[1]
+end
+
+local function pine(parent, pos, s, rng, snowy)
+	local m = Instance.new("Model")
+	m.Name = "Pine"
+	local trunkH = 6 * s
+	P(m, { Name = "Trunk", Size = Vector3.new(1.4 * s, trunkH, 1.4 * s), CFrame = CFrame.new(pos + Vector3.new(0, trunkH / 2 - 0.5, 0)), Color = DARKWOOD, Material = MAT.Wood })
+	local col = snowy and Color3.fromRGB(230, 240, 245) or Color3.fromRGB(40, 95, 55)
+	local first
+	for k = 1, 3 do
+		local w = (8 - k * 2) * s
+		local p = P(m, { Name = "Leaves", Size = Vector3.new(w, 3.5 * s, w), CFrame = CFrame.new(pos + Vector3.new(0, trunkH + (k - 1) * 3 * s, 0)) * CFrame.Angles(0, k * 0.7 + rng:NextNumber(0, 1), 0),
+			Color = col, Material = snowy and MAT.Snow or MAT.Grass, CanCollide = false })
+		first = first or p
+	end
+	m.Parent = parent
+	return m, pos + Vector3.new(0, trunkH + 2, 0), first
+end
+
+local function deadTree(parent, pos, s, rng)
+	local m = Instance.new("Model")
+	m.Name = "DeadTree"
+	local h = 11 * s
+	local trunk = P(m, { Name = "Trunk", Size = Vector3.new(1.3 * s, h, 1.3 * s), CFrame = CFrame.new(pos + Vector3.new(0, h / 2 - 0.5, 0)) * CFrame.Angles(rng:NextNumber(-0.1, 0.1), 0, rng:NextNumber(-0.1, 0.1)),
+		Color = Color3.fromRGB(80, 70, 60), Material = MAT.Wood })
+	for k = 1, 2 do
+		P(m, { Name = "Branch", Size = Vector3.new(0.7 * s, 5 * s, 0.7 * s), CFrame = trunk.CFrame * CFrame.new(0, h * (0.1 + k * 0.15), 0) * CFrame.Angles(0, k * 2.5, 0.8) * CFrame.new(0, 2.5 * s, 0),
+			Color = Color3.fromRGB(80, 70, 60), Material = MAT.Wood, CanCollide = false })
+	end
+	m.Parent = parent
+	return m, pos + Vector3.new(0, h, 0), trunk
+end
+
+local function cactus(parent, pos, s)
+	local m = Instance.new("Model")
+	m.Name = "Cactus"
+	local green = Color3.fromRGB(70, 140, 70)
+	P(m, { Name = "Stem", Size = Vector3.new(1.6 * s, 8 * s, 1.6 * s), CFrame = CFrame.new(pos + Vector3.new(0, 4 * s - 0.5, 0)), Color = green, Material = MAT.Grass })
+	P(m, { Name = "Arm", Size = Vector3.new(1.1 * s, 3 * s, 1.1 * s), CFrame = CFrame.new(pos + Vector3.new(1.6 * s, 5 * s, 0)), Color = green, Material = MAT.Grass })
+	P(m, { Name = "ArmLink", Size = Vector3.new(1.4 * s, 1 * s, 1 * s), CFrame = CFrame.new(pos + Vector3.new(1 * s, 3.8 * s, 0)), Color = green, Material = MAT.Grass })
+	m.Parent = parent
+end
+
+local function rock(parent, pos, s, rng, color)
+	P(parent, { Name = "Rock", Size = Vector3.new(4, 3, 4) * s * rng:NextNumber(0.7, 1.4), CFrame = CFrame.new(pos + Vector3.new(0, s, 0)) * CFrame.Angles(rng:NextNumber(0, 1), rng:NextNumber(0, 6), rng:NextNumber(0, 1)),
+		Color = color or Color3.fromRGB(125, 125, 130), Material = MAT.Rock })
+end
+
+local DENSITY = { forest = 0.5, plains = 0.07, swamp = 0.22, snow = 0.25, dark = 0.2, rock = 0.06, desert = 0.05, storm = 0.03, volcano = 0, camp = 0, sea = 0 }
+
+local function nearLair(x, z, pad)
+	for _, L in ipairs(World.Lairs) do
+		local dx, dz = x - L.x, z - L.z
+		if dx * dx + dz * dz < (L.radius + pad) ^ 2 then
+			return true
+		end
+	end
+	return false
+end
+World.nearLair = nearLair
+
+function World.buildNature(parent)
+	local nat = folder("Nature", parent)
+	local rng = Random.new(12345)
+	local STEP = 15
+	local count = 0
+	for gx = -EXTENT + STEP, EXTENT - STEP, STEP do
+		for gz = -EXTENT + STEP, EXTENT - STEP, STEP do
+			local x = gx + rng:NextNumber(-6, 6)
+			local z = gz + rng:NextNumber(-6, 6)
+			local roll = rng:NextNumber()
+			local d = math.sqrt(x * x + z * z)
+			if d > CAMP_R + 14 and d < 760 and not nearLair(x, z, 10) then
+				local h, theme = World.height(x, z)
+				local dens = DENSITY[theme] or 0
+				if h > 2.5 and roll < dens then
+					local y, mat = World.groundY(x, z)
+					if mat ~= Enum.Material.Water then
+						local pos = Vector3.new(x, y, z)
+						local s = rng:NextNumber(0.8, 1.3)
+						if theme == "desert" then
+							cactus(nat, pos, s)
+						elseif theme == "snow" then
+							pine(nat, pos, s, rng, true)
+						elseif theme == "swamp" or theme == "dark" then
+							local _, canopy, leaf = deadTree(nat, pos, s, rng)
+							table.insert(World.Trees, { pos = pos, canopy = canopy, leaf = leaf, theme = theme })
+						elseif theme == "forest" and rng:NextNumber() < 0.35 then
+							local _, canopy, leaf = pine(nat, pos, s, rng, false)
+							table.insert(World.Trees, { pos = pos, canopy = canopy, leaf = leaf, theme = theme })
+						else
+							local _, canopy, leaf = oak(nat, pos, s, rng)
+							table.insert(World.Trees, { pos = pos, canopy = canopy, leaf = leaf, theme = theme })
+						end
+						count = count + 1
+					end
+				elseif h > 2.5 and roll > 0.985 then
+					local y = World.groundY(x, z)
+					local col = (theme == "desert") and Color3.fromRGB(200, 160, 110) or (theme == "volcano" and Color3.fromRGB(40, 35, 35)) or nil
+					rock(nat, Vector3.new(x, y, z), rng:NextNumber(0.8, 1.8), rng, col)
+				end
+			end
+		end
+		if gx % 120 == 0 then
+			task.wait()
+		end
+	end
+	return count
+end
+
+---------------------------------------------------------------------------
+-- Invisible walls at the edge of the sea
+---------------------------------------------------------------------------
+function World.buildEdge(parent)
+	local f = folder("Edge", parent)
+	local n = 48
+	for i = 1, n do
+		local a = i / n * math.pi * 2
+		local len = 2 * math.pi * World.Edge / n + 4
+		P(f, { Name = "EdgeWall", Size = Vector3.new(len, 400, 4), CFrame = CFrame.new(math.cos(a) * World.Edge, 150, math.sin(a) * World.Edge) * CFrame.Angles(0, -a + math.pi / 2, 0),
+			Transparency = 1, CanCollide = true, CanQuery = false })
+	end
+end
+
+-- Monster level for a spot: 1 near camp, up to 10 far away
+World.levelAt = Config.levelAt
+
+function World.inCamp(pos, pad)
+	local d = math.sqrt(pos.X * pos.X + pos.Z * pos.Z)
+	return d < CAMP_R + (pad or 0)
+end
+
+function World.build(onStatus)
+	local map = folder("Map", workspace)
+	if onStatus then onStatus("Shaping the island...") end
+	World.buildTerrain(function(f)
+		if onStatus then onStatus(string.format("Shaping the island... %d%%", math.floor(f * 100))) end
+	end)
+	if onStatus then onStatus("Building base camp...") end
+	World.buildCamp(map)
+	if onStatus then onStatus("Building the boss lairs...") end
+	World.buildLairs(map)
+	if onStatus then onStatus("Growing trees...") end
+	World.buildNature(map)
+	World.buildEdge(map)
+	return map
+end
+
+return World
+]]></ProtectedString>
+			</Properties>
+		</Item>
+	</Item>
+	<Item class="StarterPlayer" referent="RBX0000000A">
+		<Properties>
+			<string name="Name">StarterPlayer</string>
+		</Properties>
+		<Item class="StarterPlayerScripts" referent="RBX0000000B">
+			<Properties>
+				<string name="Name">StarterPlayerScripts</string>
+			</Properties>
+			<Item class="LocalScript" referent="RBX0000000C">
+				<Properties>
+					<string name="Name">Client</string>
+					<ProtectedString name="Source"><![CDATA[-- Bone Hunters: everything on the player's screen.
+-- Loading screen, HUD, shop windows, attack combos with smooth swings,
+-- monster animations, damage numbers, boss health bar and the guide marker.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
+local TweenService = game:GetService("TweenService")
+local StarterGui = game:GetService("StarterGui")
+
+local player = Players.LocalPlayer
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+
+local data = nil -- latest snapshot from the server
+
+---------------------------------------------------------------------------
+-- Look
+---------------------------------------------------------------------------
+local C = {
+	panel = Color3.fromRGB(32, 26, 66),
+	panel2 = Color3.fromRGB(48, 40, 95),
+	gold = Color3.fromRGB(255, 210, 80),
+	text = Color3.fromRGB(245, 240, 255),
+	dim = Color3.fromRGB(170, 160, 210),
+	good = Color3.fromRGB(80, 200, 120),
+	bad = Color3.fromRGB(220, 80, 80),
+	robux = Color3.fromRGB(0, 176, 111),
+}
+local DISPLAY = Enum.Font.FredokaOne
+local BODY = Enum.Font.GothamMedium
+
+local function new(class, props, parent)
+	local o = Instance.new(class)
+	for k, v in pairs(props) do
+		o[k] = v
+	end
+	if parent then
+		o.Parent = parent
+	end
+	return o
+end
+
+local function round(o, r)
+	new("UICorner", { CornerRadius = UDim.new(0, r or 10) }, o)
+end
+
+local function stroke(o, color, th)
+	new("UIStroke", { Color = color or Color3.fromRGB(90, 75, 160), Thickness = th or 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, o)
+end
+
+local function commas(n)
+	local s = tostring(math.floor(n))
+	local out = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()
+	if out:sub(1, 1) == "," then
+		out = out:sub(2)
+	end
+	return out
+end
+
+local gui = new("ScreenGui", { Name = "BoneHuntersHUD", ResetOnSpawn = false, IgnoreGuiInset = true, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
+
+task.spawn(function()
+	for _ = 1, 10 do
+		local ok = pcall(function()
+			StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
+		end)
+		if ok then
+			break
+		end
+		task.wait(1)
+	end
+end)
+
+---------------------------------------------------------------------------
+-- Loading screen
+---------------------------------------------------------------------------
+local loading = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(20, 16, 44), ZIndex = 50 }, gui)
+new("TextLabel", { Size = UDim2.new(1, 0, 0, 90), Position = UDim2.new(0, 0, 0.36, 0), BackgroundTransparency = 1, Text = Config.GameName, Font = DISPLAY,
+	TextColor3 = C.gold, TextScaled = true, ZIndex = 51 }, loading)
+local loadText = new("TextLabel", { Size = UDim2.new(1, 0, 0, 34), Position = UDim2.new(0, 0, 0.36, 100), BackgroundTransparency = 1, Text = "Getting ready...", Font = BODY,
+	TextColor3 = C.dim, TextScaled = true, ZIndex = 51 }, loading)
+
+task.spawn(function()
+	while true do
+		loadText.Text = ReplicatedStorage:GetAttribute("LoadStatus") or "Getting ready..."
+		if ReplicatedStorage:GetAttribute("Ready") and player.Character and data then
+			TweenService:Create(loading, TweenInfo.new(0.8), { BackgroundTransparency = 1 }):Play()
+			for _, d in ipairs(loading:GetChildren()) do
+				if d:IsA("TextLabel") then
+					TweenService:Create(d, TweenInfo.new(0.8), { TextTransparency = 1 }):Play()
+				end
+			end
+			task.wait(0.9)
+			loading.Visible = false
+			break
+		end
+		task.wait(0.2)
+	end
+end)
+
+---------------------------------------------------------------------------
+-- HUD
+---------------------------------------------------------------------------
+local stats = new("Frame", { Size = UDim2.fromOffset(210, 116), Position = UDim2.fromOffset(12, 60), BackgroundColor3 = C.panel, BackgroundTransparency = 0.15 }, gui)
+round(stats, 12)
+stroke(stats)
+new("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingTop = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }, stats)
+new("UIListLayout", { Padding = UDim.new(0, 2) }, stats)
+local function statLine(color)
+	return new("TextLabel", { Size = UDim2.new(1, 0, 0, 24), BackgroundTransparency = 1, Font = DISPLAY, TextSize = 21, TextColor3 = color, TextXAlignment = Enum.TextXAlignment.Left, Text = "" }, stats)
+end
+local goldLabel = statLine(C.gold)
+local boneLabel = statLine(Color3.fromRGB(240, 230, 210))
+local zoneLabel = statLine(Color3.fromRGB(255, 150, 130))
+local timeLabel = statLine(Color3.fromRGB(180, 200, 255))
+
+-- health bar
+local hpBack = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -62), Size = UDim2.fromOffset(320, 26), BackgroundColor3 = Color3.fromRGB(40, 20, 30) }, gui)
+round(hpBack, 13)
+stroke(hpBack, Color3.fromRGB(20, 10, 20), 2)
+local hpFill = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(80, 210, 100) }, hpBack)
+round(hpFill, 13)
+local hpText = new("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Font = DISPLAY, TextSize = 18, TextColor3 = Color3.new(1, 1, 1), TextStrokeTransparency = 0.4, Text = "" }, hpBack)
+
+local hint = new("TextLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -30), Size = UDim2.fromOffset(600, 24), BackgroundTransparency = 1, Font = BODY, TextSize = 16,
+	TextColor3 = C.text, TextStrokeTransparency = 0.5, Text = "" }, gui)
+
+local peaceBtn = new("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 60), Size = UDim2.fromOffset(170, 40), BackgroundColor3 = C.panel2, Font = DISPLAY, TextSize = 18,
+	TextColor3 = C.text, Text = "Peaceful: OFF" }, gui)
+round(peaceBtn, 10)
+stroke(peaceBtn)
+
+-- red flash when hurt
+local hurtFlash = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(255, 0, 0), BackgroundTransparency = 1, ZIndex = 0 }, gui)
+
+-- boss bar
+local bossBar = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 56), Size = UDim2.fromOffset(460, 52), BackgroundTransparency = 1, Visible = false }, gui)
+local bossName = new("TextLabel", { Size = UDim2.new(1, 0, 0, 26), BackgroundTransparency = 1, Font = DISPLAY, TextSize = 24, TextColor3 = C.gold, TextStrokeTransparency = 0.3, Text = "" }, bossBar)
+local bossBack = new("Frame", { Position = UDim2.fromOffset(0, 28), Size = UDim2.new(1, 0, 0, 20), BackgroundColor3 = Color3.fromRGB(40, 20, 30) }, bossBar)
+round(bossBack, 10)
+stroke(bossBack, Color3.fromRGB(20, 10, 20), 2)
+local bossFill = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(220, 50, 60) }, bossBack)
+round(bossFill, 10)
+local bossHp = new("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Font = DISPLAY, TextSize = 15, TextColor3 = Color3.new(1, 1, 1), TextStrokeTransparency = 0.4, Text = "" }, bossBack)
+
+-- messages
+local msgArea = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 118), Size = UDim2.fromOffset(640, 200), BackgroundTransparency = 1 }, gui)
+new("UIListLayout", { Padding = UDim.new(0, 6), HorizontalAlignment = Enum.HorizontalAlignment.Center }, msgArea)
+
+local function toast(text, color)
+	local box = new("TextLabel", { Size = UDim2.new(0, 0, 0, 36), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = C.panel, BackgroundTransparency = 0.1, Font = DISPLAY, TextSize = 20,
+		TextColor3 = color or C.text, Text = text }, msgArea)
+	round(box, 10)
+	new("UIPadding", { PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 14) }, box)
+	task.delay(4.5, function()
+		TweenService:Create(box, TweenInfo.new(0.5), { TextTransparency = 1, BackgroundTransparency = 1 }):Play()
+		task.wait(0.5)
+		box:Destroy()
+	end)
+	local kids = {}
+	for _, k in ipairs(msgArea:GetChildren()) do
+		if k:IsA("TextLabel") then
+			table.insert(kids, k)
+		end
+	end
+	if #kids > 4 then
+		kids[1]:Destroy()
+	end
+end
+
+---------------------------------------------------------------------------
+-- Input type hints
+---------------------------------------------------------------------------
+local function usingGamepad()
+	local last = UserInputService:GetLastInputType()
+	return last == Enum.UserInputType.Gamepad1 or last == Enum.UserInputType.Gamepad2
+end
+
+local function updateHint()
+	if usingGamepad() then
+		hint.Text = "RT: attack (hold for combos)   X: open shop   Y: Peaceful"
+	elseif UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
+		hint.Text = "Tap to attack   Walk up to a shop and tap the button"
+	else
+		hint.Text = "Click to attack (hold for combos)   E: open shop   P: Peaceful"
+	end
+end
+UserInputService.LastInputTypeChanged:Connect(updateHint)
+updateHint()
+
+---------------------------------------------------------------------------
+-- HUD updates
+---------------------------------------------------------------------------
+local function ownedSet(list)
+	local s = {}
+	if list then
+		for _, v in ipairs(list) do
+			s[v] = true
+		end
+	end
+	return s
+end
+
+local function updateAltar()
+	if not data then
+		return
+	end
+	local map = workspace:FindFirstChild("Map")
+	local altar = map and map:FindFirstChild("Camp") and map.Camp:FindFirstChild("BoneAltar")
+	if not altar then
+		return
+	end
+	local have = ownedSet(data.bones)
+	for i = 1, #Config.Bosses do
+		local b = altar:FindFirstChild("Bone" .. i)
+		if b then
+			b.Transparency = have[i] and 0 or 0.85
+			b.Material = have[i] and Enum.Material.Neon or Enum.Material.SmoothPlastic
+		end
+	end
+end
+
+local function updateHUD()
+	if not data then
+		return
+	end
+	goldLabel.Text = "Gold: " .. commas(data.gold)
+	boneLabel.Text = "Bones: " .. (data.boneCount or 0) .. " / " .. #Config.Bosses
+	peaceBtn.Text = data.peaceful and "Peaceful: ON" or "Peaceful: OFF"
+	peaceBtn.BackgroundColor3 = data.peaceful and Color3.fromRGB(40, 120, 90) or C.panel2
+end
+
+peaceBtn.Activated:Connect(function()
+	if data then
+		Remotes.Peaceful:FireServer(not data.peaceful)
+	end
+end)
+
+---------------------------------------------------------------------------
+-- SHOP WINDOW
+---------------------------------------------------------------------------
+local shop = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), Size = UDim2.fromScale(0.62, 0.74), BackgroundColor3 = C.panel, Visible = false, ZIndex = 10 }, gui)
+round(shop, 16)
+stroke(shop, Color3.fromRGB(120, 100, 220), 3)
+new("UISizeConstraint", { MaxSize = Vector2.new(680, 560), MinSize = Vector2.new(320, 300) }, shop)
+local shopTitle = new("TextLabel", { Position = UDim2.fromOffset(18, 10), Size = UDim2.new(1, -150, 0, 40), BackgroundTransparency = 1, Font = DISPLAY, TextSize = 32, TextColor3 = C.gold,
+	TextXAlignment = Enum.TextXAlignment.Left, Text = "SHOP", ZIndex = 11 }, shop)
+local shopGold = new("TextLabel", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -66, 0, 14), Size = UDim2.fromOffset(160, 32), BackgroundTransparency = 1, Font = DISPLAY, TextSize = 20,
+	TextColor3 = C.gold, TextXAlignment = Enum.TextXAlignment.Right, Text = "", ZIndex = 11 }, shop)
+local closeBtn = new("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 10), Size = UDim2.fromOffset(44, 40), BackgroundColor3 = C.bad, Font = DISPLAY, TextSize = 24,
+	TextColor3 = Color3.new(1, 1, 1), Text = "X", ZIndex = 11 }, shop)
+round(closeBtn, 10)
+local shopMsg = new("TextLabel", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 18, 1, -8), Size = UDim2.new(1, -36, 0, 30), BackgroundTransparency = 1, Font = BODY, TextSize = 17,
+	TextColor3 = C.text, TextXAlignment = Enum.TextXAlignment.Left, Text = "", TextWrapped = true, ZIndex = 11 }, shop)
+local list = new("ScrollingFrame", { Position = UDim2.fromOffset(12, 58), Size = UDim2.new(1, -24, 1, -104), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 8,
+	AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), ZIndex = 11, ScrollingDirection = Enum.ScrollingDirection.Y }, shop)
+new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, list)
+new("UIPadding", { PaddingRight = UDim.new(0, 12), PaddingTop = UDim.new(0, 2) }, list)
+
+local shopKind = nil
+local busy = false
+
+local function row(order, title, info, swatch, btnText, btnColor, enabled, onClick)
+	local r = new("Frame", { Size = UDim2.new(1, 0, 0, 58), BackgroundColor3 = C.panel2, LayoutOrder = order, ZIndex = 12 }, list)
+	round(r, 10)
+	if swatch then
+		local sw = new("Frame", { Position = UDim2.fromOffset(10, 14), Size = UDim2.fromOffset(30, 30), BackgroundColor3 = swatch, ZIndex = 13 }, r)
+		round(sw, 8)
+	end
+	new("TextLabel", { Position = UDim2.fromOffset(50, 6), Size = UDim2.new(1, -230, 0, 26), BackgroundTransparency = 1, Font = DISPLAY, TextSize = 21, TextColor3 = C.text,
+		TextXAlignment = Enum.TextXAlignment.Left, Text = title, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 13 }, r)
+	new("TextLabel", { Position = UDim2.fromOffset(50, 31), Size = UDim2.new(1, -230, 0, 20), BackgroundTransparency = 1, Font = BODY, TextSize = 15, TextColor3 = C.dim,
+		TextXAlignment = Enum.TextXAlignment.Left, Text = info, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 13 }, r)
+	local b = new("TextButton", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.fromOffset(168, 42), BackgroundColor3 = btnColor, Font = DISPLAY, TextSize = 18,
+		TextColor3 = Color3.new(1, 1, 1), Text = btnText, AutoButtonColor = enabled, ZIndex = 13 }, r)
+	round(b, 10)
+	if not enabled then
+		b.BackgroundTransparency = 0.35
+	end
+	b.Activated:Connect(function()
+		if enabled and onClick and not busy then
+			onClick()
+		end
+	end)
+	return b
+end
+
+local renderShop
+
+local function act(kind, id)
+	busy = true
+	shopMsg.Text = "..."
+	local ok, res = pcall(function()
+		return Remotes.Shop:InvokeServer(kind, id)
+	end)
+	busy = false
+	if ok and type(res) == "table" then
+		shopMsg.Text = res.msg or ""
+		shopMsg.TextColor3 = res.ok and C.good or Color3.fromRGB(255, 150, 150)
+		if res.data then
+			data = res.data
+			updateHUD()
+		end
+	else
+		shopMsg.Text = "Something went wrong. Try again."
+	end
+	renderShop(true)
+end
+
+renderShop = function(keepSelection)
+	if not (shopKind and data) then
+		return
+	end
+	for _, c in ipairs(list:GetChildren()) do
+		if c:IsA("Frame") then
+			c:Destroy()
+		end
+	end
+	shopGold.Text = commas(data.gold) .. " gold"
+	local first, equippedBtn
+	if shopKind == "weapons" then
+		shopTitle.Text = "WEAPONS"
+		local owned = ownedSet(data.weapons)
+		for i, w in ipairs(Config.Weapons) do
+			local kind = Config.Kinds[w.kind]
+			local info = kind.label .. "  -  Damage " .. w.damage .. (kind.ranged and "  (shoots magic)" or "")
+			local text, color, enabled
+			if data.weapon == i then
+				text, color, enabled = "Equipped", C.good, false
+			elseif owned[i] then
+				text, color, enabled = "Equip", Color3.fromRGB(70, 110, 200), true
+			else
+				local can = data.gold >= w.price
+				text, color, enabled = commas(w.price) .. " gold", can and Color3.fromRGB(200, 150, 30) or Color3.fromRGB(110, 90, 60), can
+			end
+			local b = row(i, i .. ". " .. w.name, info, w.color, text, color, enabled, function()
+				act("weapon", i)
+			end)
+			first = first or b
+			if data.weapon == i then
+				equippedBtn = b
+			end
+		end
+	elseif shopKind == "armor" then
+		shopTitle.Text = "ARMOR"
+		local owned = ownedSet(data.armors)
+		local b0 = row(0, "No armor", "100 health", Color3.fromRGB(120, 110, 140), data.armor == 0 and "Wearing" or "Take off", data.armor == 0 and C.good or Color3.fromRGB(70, 110, 200), data.armor ~= 0, function()
+			act("armor", 0)
+		end)
+		first = b0
+		for i, a in ipairs(Config.Armors) do
+			local text, color, enabled
+			if data.armor == i then
+				text, color, enabled = "Wearing", C.good, false
+			elseif owned[i] then
+				text, color, enabled = "Wear", Color3.fromRGB(70, 110, 200), true
+			else
+				local can = data.gold >= a.price
+				text, color, enabled = commas(a.price) .. " gold", can and Color3.fromRGB(200, 150, 30) or Color3.fromRGB(110, 90, 60), can
+			end
+			local b = row(i, a.name, commas(a.health) .. " health", a.color, text, color, enabled, function()
+				act("armor", i)
+			end)
+			if data.armor == i then
+				equippedBtn = b
+			end
+		end
+	else
+		shopTitle.Text = "MORPHS"
+		local owned = ownedSet(data.morphOwned)
+		local b0 = row(0, "Be yourself", "Your own avatar", Color3.fromRGB(255, 200, 160), data.morph == 0 and "Using" or "Change back", data.morph == 0 and C.good or Color3.fromRGB(70, 110, 200), data.morph ~= 0, function()
+			act("morph", 0)
+		end)
+		first = b0
+		for i, m in ipairs(Config.Morphs) do
+			local text, color, enabled
+			if data.morph == i then
+				text, color, enabled = "Using", C.good, false
+			elseif owned[i] then
+				text, color, enabled = "Become", Color3.fromRGB(70, 110, 200), true
+			elseif m.reward then
+				text, color, enabled = "Beat the Dragon", Color3.fromRGB(110, 60, 60), false
+			elseif m.passId == 0 then
+				text, color, enabled = "Coming soon", Color3.fromRGB(90, 90, 110), false
+			else
+				local price = data.robux and data.robux[tostring(i)]
+				text, color, enabled = price and ("R$ " .. commas(price)) or "Buy with Robux", C.robux, true
+			end
+			local b = row(i, m.name, m.perk, m.skin, text, color, enabled, function()
+				act("morph", i)
+			end)
+			if data.morph == i then
+				equippedBtn = b
+			end
+		end
+	end
+	if usingGamepad() and not keepSelection then
+		GuiService.SelectedObject = first or closeBtn
+	elseif usingGamepad() and keepSelection and not (GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(shop)) then
+		GuiService.SelectedObject = equippedBtn or first or closeBtn
+	end
+end
+
+local function closeShop()
+	shop.Visible = false
+	shopKind = nil
+	if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(shop) then
+		GuiService.SelectedObject = nil
+	end
+end
+
+local function openShop(kind)
+	shopKind = kind
+	shopMsg.Text = kind == "morphs" and "Morphs are bought with Robux and are yours forever." or "Beat monsters to earn gold."
+	shopMsg.TextColor3 = C.text
+	shop.Visible = true
+	list.CanvasPosition = Vector2.new()
+	renderShop(false)
+end
+
+closeBtn.Activated:Connect(closeShop)
+Remotes.OpenShop.OnClientEvent:Connect(openShop)
+
+---------------------------------------------------------------------------
+-- Server messages
+---------------------------------------------------------------------------
+Remotes.Data.OnClientEvent:Connect(function(snap)
+	if type(snap) ~= "table" then
+		return
+	end
+	data = snap
+	updateHUD()
+	updateAltar()
+	if shop.Visible then
+		renderShop(true)
+	end
+end)
+
+Remotes.Notify.OnClientEvent:Connect(function(text, color)
+	toast(tostring(text), typeof(color) == "Color3" and color or nil)
+end)
+
+-- floating numbers ("23", "+15 gold")
+local popFolder = new("Folder", { Name = "Popups" }, workspace)
+Remotes.Popup.OnClientEvent:Connect(function(pos, text, color)
+	if typeof(pos) ~= "Vector3" then
+		return
+	end
+	local anchor = new("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.new(0.2, 0.2, 0.2), CFrame = CFrame.new(pos) }, popFolder)
+	local bb = new("BillboardGui", { Size = UDim2.fromOffset(160, 40), AlwaysOnTop = true, LightInfluence = 0, Adornee = anchor, StudsOffset = Vector3.new(math.random(-10, 10) / 10, 0, 0) }, anchor)
+	local label = new("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Font = DISPLAY, TextScaled = true, TextColor3 = color or Color3.new(1, 1, 1),
+		TextStrokeTransparency = 0.2, Text = tostring(text) }, bb)
+	TweenService:Create(bb, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { StudsOffset = bb.StudsOffset + Vector3.new(0, 3, 0) }):Play()
+	TweenService:Create(label, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+	task.delay(1, function()
+		anchor:Destroy()
+	end)
+end)
+
+---------------------------------------------------------------------------
+-- SWING ANIMATIONS (smooth arm and body movement on top of Roblox's own)
+-- Keyframes: { time 0-1, arm pitch, arm yaw, arm roll, body twist } in degrees
+---------------------------------------------------------------------------
+local ANIMS = {
+	slashL = { { 0, 0, 0, 0, 0 }, { 0.28, 20, -75, 0, -28 }, { 0.62, -5, 85, 0, 32 }, { 1, 0, 0, 0, 0 } },
+	slashR = { { 0, 0, 0, 0, 0 }, { 0.28, 25, 75, 0, 28 }, { 0.62, -8, -85, 0, -32 }, { 1, 0, 0, 0, 0 } },
+	chop = { { 0, 0, 0, 0, 0 }, { 0.35, 90, 10, 0, -12 }, { 0.62, -55, 0, 0, 12 }, { 1, 0, 0, 0, 0 } },
+	stab = { { 0, 0, 0, 0, 0 }, { 0.3, 18, -30, 0, -22 }, { 0.55, -12, 6, 0, 28 }, { 1, 0, 0, 0, 0 } },
+	spin = { { 0, 0, 0, 0, 0 }, { 0.18, 0, -85, 0, 0 }, { 0.82, 0, -85, 0, 360 }, { 1, 0, 0, 0, 360 } },
+	slam = { { 0, 0, 0, 0, 0 }, { 0.38, 125, 0, 0, -8 }, { 0.6, -60, 0, 0, 8 }, { 1, 0, 0, 0, 0 } },
+	cast = { { 0, 0, 0, 0, 0 }, { 0.3, 45, 0, 0, 0 }, { 0.55, -12, 0, 0, 0 }, { 1, 0, 0, 0, 0 } },
+	cast3 = { { 0, 0, 0, 0, 0 }, { 0.2, 45, -30, 0, -15 }, { 0.4, -10, 0, 0, 0 }, { 0.6, 45, 30, 0, 15 }, { 0.8, -10, 0, 0, 0 }, { 1, 0, 0, 0, 0 } },
+}
+
+local function ease(t)
+	return t * t * (3 - 2 * t)
+end
+
+local function sample(keys, a)
+	for i = 1, #keys - 1 do
+		local k0, k1 = keys[i], keys[i + 1]
+		if a <= k1[1] then
+			local f = ease((a - k0[1]) / math.max(1e-3, k1[1] - k0[1]))
+			return k0[2] + (k1[2] - k0[2]) * f, k0[3] + (k1[3] - k0[3]) * f, k0[4] + (k1[4] - k0[4]) * f, k0[5] + (k1[5] - k0[5]) * f
+		end
+	end
+	local k = keys[#keys]
+	return k[2], k[3], k[4], k[5]
+end
+
+local function jointsOf(char)
+	local shoulder, waist
+	local rua = char:FindFirstChild("RightUpperArm")
+	if rua then
+		shoulder = rua:FindFirstChild("RightShoulder")
+		local ut = char:FindFirstChild("UpperTorso")
+		waist = ut and ut:FindFirstChild("Waist")
+	else
+		local torso = char:FindFirstChild("Torso")
+		shoulder = torso and torso:FindFirstChild("Right Shoulder")
+		local hrp = char:FindFirstChild("HumanoidRootPart")
+		waist = hrp and hrp:FindFirstChild("RootJoint")
+	end
+	return shoulder, waist
+end
+
+local swings = {} -- [character] = { anim, start, dur, shoulder, waist, s0, w0 }
+
+local function playSwing(char, anim, dur)
+	if not (char and ANIMS[anim]) then
+		return
+	end
+	local old = swings[char]
+	local shoulder, waist
+	local s0, w0
+	if old then
+		-- keep the resting positions from the swing already playing
+		shoulder, waist, s0, w0 = old.shoulder, old.waist, old.s0, old.w0
+	else
+		shoulder, waist = jointsOf(char)
+		s0 = shoulder and shoulder.C0
+		w0 = waist and waist.C0
+	end
+	swings[char] = { anim = anim, start = os.clock(), dur = dur, shoulder = shoulder, waist = waist, s0 = s0, w0 = w0 }
+end
+
+local function rotateAt(c0, rot)
+	return CFrame.new(c0.Position) * rot * c0.Rotation
+end
+
+local function stepSwings()
+	local t = os.clock()
+	for char, s in pairs(swings) do
+		local a = (t - s.start) / s.dur
+		if a >= 1 or not char.Parent then
+			if s.shoulder and s.shoulder.Parent then
+				s.shoulder.C0 = s.s0
+			end
+			if s.waist and s.waist.Parent then
+				s.waist.C0 = s.w0
+			end
+			swings[char] = nil
+		else
+			local pitch, yaw, roll, twist = sample(ANIMS[s.anim], a)
+			if s.shoulder and s.shoulder.Parent then
+				s.shoulder.C0 = rotateAt(s.s0, CFrame.Angles(0, math.rad(yaw), 0) * CFrame.Angles(math.rad(pitch), 0, math.rad(roll)))
+			end
+			if s.waist and s.waist.Parent then
+				s.waist.C0 = rotateAt(s.w0, CFrame.Angles(0, math.rad(twist), 0))
+			end
+		end
+	end
+end
+
+-- other players' swings
+Remotes.Swing.OnClientEvent:Connect(function(who, anim, dur)
+	if who ~= player and typeof(who) == "Instance" and who.Character and type(dur) == "number" then
+		playSwing(who.Character, anim, math.clamp(dur, 0.1, 2))
+	end
+end)
+
+---------------------------------------------------------------------------
+-- ATTACKING
+---------------------------------------------------------------------------
+local combo, comboUntil, busyUntil = 0, 0, 0
+local holding = false
+
+local function monstersFolder()
+	return workspace:FindFirstChild("Monsters")
+end
+
+local function nearestMonster(pos, range)
+	local f = monstersFolder()
+	if not f then
+		return nil
+	end
+	local best, bestD
+	for _, m in ipairs(f:GetChildren()) do
+		local r = m:FindFirstChild("HumanoidRootPart")
+		local h = m:FindFirstChildOfClass("Humanoid")
+		if r and h and h.Health > 0 then
+			local d = (r.Position - pos).Magnitude - math.max(r.Size.X, r.Size.Z) * 0.5
+			if d < range and (not bestD or d < bestD) then
+				best, bestD = r, d
+			end
+		end
+	end
+	return best
+end
+
+local function attack()
+	if not data then
+		return
+	end
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not (root and hum and hum.Health > 0 and char:FindFirstChildOfClass("Tool")) then
+		return
+	end
+	local w = Config.Weapons[data.weapon] or Config.Weapons[1]
+	local kind = Config.Kinds[w.kind]
+	local t = os.clock()
+	if t < busyUntil then
+		return
+	end
+	if t > comboUntil then
+		combo = 0
+	end
+	combo = combo % #kind.moves + 1
+	local move = kind.moves[combo]
+	local dur = Config.MoveTime[move.anim] / kind.speed
+	busyUntil = t + dur
+	comboUntil = t + dur + 0.6
+
+	-- turn to face the closest monster (makes hitting easy)
+	local aim
+	local target = nearestMonster(root.Position, kind.ranged and 70 or kind.range + 6)
+	if target then
+		local p = root.Position
+		root.CFrame = CFrame.lookAt(p, Vector3.new(target.Position.X, p.Y, target.Position.Z))
+	end
+	if kind.ranged then
+		local from = root.Position + Vector3.new(0, 1.5, 0)
+		if target then
+			aim = (target.Position - from).Unit
+		elseif usingGamepad() or UserInputService.TouchEnabled then
+			aim = workspace.CurrentCamera.CFrame.LookVector
+		else
+			aim = (player:GetMouse().Hit.Position - from).Unit
+		end
+	elseif hum.FloorMaterial ~= Enum.Material.Air then
+		-- a small step forward with each swing
+		local look = root.CFrame.LookVector
+		root.AssemblyLinearVelocity = root.AssemblyLinearVelocity + Vector3.new(look.X, 0, look.Z) * (move.anim == "stab" and 26 or 16)
+	end
+	Remotes.Attack:FireServer(combo, aim)
+	playSwing(char, move.anim, dur)
+end
+
+local function hookTool(tool)
+	if not tool:IsA("Tool") or tool:GetAttribute("Hooked") then
+		return
+	end
+	tool:SetAttribute("Hooked", true)
+	tool.Activated:Connect(function()
+		holding = true
+		attack()
+	end)
+	tool.Deactivated:Connect(function()
+		holding = false
+	end)
+	tool.Unequipped:Connect(function()
+		holding = false
+	end)
+end
+
+local function onCharacter(char)
+	holding = false
+	combo = 0
+	char.ChildAdded:Connect(hookTool)
+	for _, c in ipairs(char:GetChildren()) do
+		hookTool(c)
+	end
+	local hum = char:WaitForChild("Humanoid", 10)
+	if hum then
+		local last = hum.Health
+		hum.HealthChanged:Connect(function(h)
+			if h < last - 0.5 then
+				hurtFlash.BackgroundTransparency = 0.6
+				TweenService:Create(hurtFlash, TweenInfo.new(0.4), { BackgroundTransparency = 1 }):Play()
+			end
+			last = h
+		end)
+	end
+end
+player.CharacterAdded:Connect(onCharacter)
+if player.Character then
+	onCharacter(player.Character)
+end
+
+---------------------------------------------------------------------------
+-- Keys and buttons
+---------------------------------------------------------------------------
+UserInputService.InputBegan:Connect(function(input, processed)
+	if input.KeyCode == Enum.KeyCode.ButtonB or input.KeyCode == Enum.KeyCode.Escape then
+		if shop.Visible then
+			closeShop()
+		end
+		return
+	end
+	if processed then
+		return
+	end
+	if (input.KeyCode == Enum.KeyCode.P or input.KeyCode == Enum.KeyCode.ButtonY) and data then
+		Remotes.Peaceful:FireServer(not data.peaceful)
+	end
+end)
+
+---------------------------------------------------------------------------
+-- MONSTER ANIMATION (legs walk, tails sway, wings flap, attacks lunge)
+---------------------------------------------------------------------------
+local monsterRigs = {} -- [model] = { motors = {name = {motor, c0}}, phase, s }
+
+local function rigOf(model)
+	local rig = monsterRigs[model]
+	if rig then
+		return rig
+	end
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if not root then
+		return nil
+	end
+	rig = { motors = {}, phase = math.random() * 6, root = root, kind = model:GetAttribute("Kind") or "biped", s = root.Size.Y / 2 }
+	for _, m in ipairs(root:GetChildren()) do
+		if m:IsA("Motor6D") then
+			rig.motors[m.Name] = { m, m.C0 }
+		end
+	end
+	monsterRigs[model] = rig
+	return rig
+end
+
+local function pose(rig, name, cf)
+	local j = rig.motors[name]
+	if j and j[1].Parent then
+		j[1].C0 = j[2] * cf
+	end
+end
+
+local function animateMonsters(dt)
+	local f = monstersFolder()
+	if not f then
+		return
+	end
+	local serverNow = workspace:GetServerTimeNow()
+	local t = os.clock()
+	for _, model in ipairs(f:GetChildren()) do
+		local rig = rigOf(model)
+		if rig then
+			local v = rig.root.AssemblyLinearVelocity
+			local speed = Vector3.new(v.X, 0, v.Z).Magnitude
+			local moving = math.clamp(speed / 8, 0, 1)
+			rig.phase = rig.phase + dt * (3 + speed * 0.35) / math.max(0.6, rig.s * 0.8)
+			local swing = math.sin(rig.phase) * 0.7 * moving
+			local atkT = model:GetAttribute("AttackT")
+			local e = atkT and (serverNow - atkT) or 99
+			local raise, lunge = 0, 0
+			if e >= 0 and e < 0.4 then
+				raise = ease(e / 0.4)
+			elseif e >= 0.4 and e < 0.75 then
+				raise = 1 - ease((e - 0.4) / 0.35)
+				lunge = math.sin((e - 0.4) / 0.35 * math.pi)
+			end
+			if rig.kind == "biped" then
+				pose(rig, "LegL", CFrame.Angles(swing, 0, 0))
+				pose(rig, "LegR", CFrame.Angles(-swing, 0, 0))
+				local armA = -swing * 0.8
+				pose(rig, "ArmL", CFrame.Angles(-armA + raise * 2.2 - lunge * 1.2, 0, 0))
+				pose(rig, "ArmR", CFrame.Angles(armA + raise * 2.6 - lunge * 1.6, 0, 0))
+				pose(rig, "Body", CFrame.new(0, math.abs(math.sin(rig.phase)) * 0.12 * rig.s * moving, 0) * CFrame.Angles(-lunge * 0.25, 0, 0))
+				pose(rig, "Head", CFrame.Angles(math.sin(t * 1.3) * 0.06 - lunge * 0.2, math.sin(t * 0.7) * 0.15, 0))
+			else
+				local flying = model:GetAttribute("Flying")
+				pose(rig, "LegFL", CFrame.Angles(swing, 0, 0))
+				pose(rig, "LegBR", CFrame.Angles(swing, 0, 0))
+				pose(rig, "LegFR", CFrame.Angles(-swing, 0, 0))
+				pose(rig, "LegBL", CFrame.Angles(-swing, 0, 0))
+				pose(rig, "LegML", CFrame.Angles(-swing, 0, 0))
+				pose(rig, "LegMR", CFrame.Angles(swing, 0, 0))
+				pose(rig, "Head", CFrame.new(0, 0, -lunge * rig.s * 0.5) * CFrame.Angles(raise * 0.35 - lunge * 0.4 + math.sin(t * 1.5) * 0.05, math.sin(t * 0.8) * 0.12, 0))
+				pose(rig, "Tail", CFrame.Angles(-lunge * 0.8, math.sin(t * 2.5 + rig.phase) * 0.3, 0))
+				pose(rig, "ArmL", CFrame.Angles(0, raise * 0.5 - lunge * 0.6, 0))
+				pose(rig, "ArmR", CFrame.Angles(0, -raise * 0.5 + lunge * 0.6, 0))
+				local flap = flying and math.sin(t * 6) * 0.7 or math.sin(t * 1.5) * 0.12 + raise * 0.4
+				pose(rig, "WingL", CFrame.Angles(0, 0, -flap))
+				pose(rig, "WingR", CFrame.Angles(0, 0, flap))
+			end
+		end
+	end
+	-- forget models that are gone
+	for model in pairs(monsterRigs) do
+		if not model.Parent then
+			monsterRigs[model] = nil
+		end
+	end
+end
+
+---------------------------------------------------------------------------
+-- Guide marker to the next boss, and the boss health bar
+---------------------------------------------------------------------------
+local guidePart = new("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.new(1, 1, 1) }, workspace)
+local guide = new("BillboardGui", { Size = UDim2.fromOffset(240, 56), AlwaysOnTop = true, LightInfluence = 0, Adornee = guidePart, Enabled = false }, guidePart)
+local guideText = new("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Font = DISPLAY, TextScaled = true, TextColor3 = Color3.fromRGB(255, 220, 120),
+	TextStrokeTransparency = 0.2, Text = "" }, guide)
+
+local function nextBoss()
+	if not data then
+		return nil
+	end
+	local have = ownedSet(data.bones)
+	for i, b in ipairs(Config.Bosses) do
+		if not have[i] then
+			return i, b
+		end
+	end
+	return 11, Config.Dragon
+end
+
+local function updateGuide(root)
+	local i, b = nextBoss()
+	local pos = i and ReplicatedStorage:GetAttribute("Lair" .. i)
+	if not (pos and root) then
+		guide.Enabled = false
+		return
+	end
+	guidePart.CFrame = CFrame.new(pos + Vector3.new(0, 25, 0))
+	local dist = (root.Position - pos).Magnitude
+	guide.Enabled = dist > 70
+	guideText.Text = (i == 11 and "THE ETERNAL DRAGON" or ("NEXT BOSS: " .. b.name)) .. "\n" .. math.floor(dist) .. " studs"
+end
+
+local function updateBossBar(root)
+	local f = monstersFolder()
+	local best, bestD
+	if f and root then
+		for _, m in ipairs(f:GetChildren()) do
+			if m:GetAttribute("Boss") then
+				local r = m:FindFirstChild("HumanoidRootPart")
+				if r then
+					local d = (r.Position - root.Position).Magnitude
+					if d < 110 and (not bestD or d < bestD) then
+						best, bestD = m, d
+					end
+				end
+			end
+		end
+	end
+	if best then
+		local h = best:FindFirstChildOfClass("Humanoid")
+		if h then
+			bossBar.Visible = true
+			bossName.Text = best:GetAttribute("DisplayName") or best.Name
+			bossFill.Size = UDim2.fromScale(math.clamp(h.Health / math.max(1, h.MaxHealth), 0, 1), 1)
+			bossHp.Text = commas(math.max(0, h.Health)) .. " / " .. commas(h.MaxHealth)
+			return
+		end
+	end
+	bossBar.Visible = false
+end
+
+---------------------------------------------------------------------------
+-- Every frame
+---------------------------------------------------------------------------
+local slow = 0
+RunService.RenderStepped:Connect(function(dt)
+	stepSwings()
+	animateMonsters(dt)
+	if holding and os.clock() >= busyUntil then
+		attack()
+	end
+	slow = slow + dt
+	if slow < 0.2 then
+		return
+	end
+	slow = 0
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if hum then
+		local frac = math.clamp(hum.Health / math.max(1, hum.MaxHealth), 0, 1)
+		hpFill.Size = UDim2.fromScale(frac, 1)
+		hpFill.BackgroundColor3 = frac > 0.5 and Color3.fromRGB(80, 210, 100) or (frac > 0.25 and Color3.fromRGB(240, 190, 60) or Color3.fromRGB(230, 70, 60))
+		hpText.Text = commas(math.max(0, hum.Health)) .. " / " .. commas(hum.MaxHealth)
+	end
+	if root then
+		local d = Vector3.new(root.Position.X, 0, root.Position.Z).Magnitude
+		if d < Config.CampRadius then
+			zoneLabel.Text = "Safe in camp"
+			zoneLabel.TextColor3 = Color3.fromRGB(140, 230, 150)
+		else
+			zoneLabel.Text = "Danger level " .. Config.levelAt(root.Position)
+			zoneLabel.TextColor3 = Color3.fromRGB(255, 150, 130)
+		end
+	end
+	local clock = ReplicatedStorage:GetAttribute("Clock") or 12
+	local h = math.floor(clock)
+	local ampm = h >= 12 and "PM" or "AM"
+	local h12 = h % 12
+	if h12 == 0 then
+		h12 = 12
+	end
+	timeLabel.Text = (ReplicatedStorage:GetAttribute("Night") and "Night  " or "Day  ") .. h12 .. ":" .. string.format("%02d", math.floor((clock - h) * 60)) .. " " .. ampm
+	updateGuide(root)
+	updateBossBar(root)
+	if shop.Visible and root then
+		-- close the shop if you walk away from camp
+		if Vector3.new(root.Position.X, 0, root.Position.Z).Magnitude > Config.CampRadius then
+			closeShop()
+		end
+	end
+	updateAltar()
+end)
+]]></ProtectedString>
+				</Properties>
+			</Item>
+		</Item>
+	</Item>
+</roblox>

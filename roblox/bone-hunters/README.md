@@ -1,0 +1,90 @@
+# Bone Hunters (Roblox)
+
+A monster-hunting survival game for Roblox. You start at a base camp in the middle of a big island. Go out, fight monsters for gold, and spend it at the camp's shops. Ten bosses live in lairs around the island; each one drops its bone. Bring all 10 bones and the Dragon Gate opens so you can fight the strongest monster of all, the **Eternal Dragon**.
+
+Unlike the other games in this repo, this one isn't played in a browser. It's a Roblox place file you open in Roblox Studio and publish to Roblox.
+
+## What's in it
+
+- **Base camp** (safe: monsters can't come in) with a wooden wall, campfire, tents and three shacks:
+  - **WEAPONS**: 50 weapons bought with gold: swords, daggers, axes, hammers, spears, katanas, scythes and magic staffs that shoot.
+  - **ARMOR**: 10 armor sets bought with gold. They add health and show on your character.
+  - **MORPHS**: 9 morphs bought with **Robux** (Goblin, Skeleton, Knight, Werewolf, Ghost, Tree Jumper, Troll, Frost Golem, Shadow Ninja), each with a small bonus like speed, health or jumping. The 10th, the Eternal Dragon morph, is free for beating the Eternal Dragon.
+  - **Bone Altar**: shows which boss bones you have.
+- **Monsters** get tougher (level 1 to 10) the farther you go from camp:
+  - Goblins and trolls roam in the day.
+  - **Werewolves** come out at night (6-minute days, 3-minute nights).
+  - **Tree jumpers**: lizards with sharp teeth that leap out of trees at you. The leaves shake and a red "!" shows just before they jump. They hit hard.
+- **Combat**: click (or hold) to attack. Attacks chain into a combo (for a sword: slash, backhand slash, big overhead chop), with smooth swing animations. You turn to face the closest monster automatically.
+- **10 bosses**, each with its own lair and attacks (ground slams, charges, falling rocks or fireballs, leaps, summoning helpers). Every special attack shows a **red area** on the ground first so you can dodge. Bosses come back 45 seconds after being beaten, so you can beat them again for more gold.
+
+| # | Boss | Lair | Bring (weapon #) |
+|---|---|---|---|
+| 1 | Goblin King | Goblin camp in the forest | 5 |
+| 2 | Mossback Troll | Rocky hills | 10 |
+| 3 | Jawsnapper Queen | Forest | 15 |
+| 4 | Moonfang (alpha werewolf) | Dark woods | 20 |
+| 5 | Bog Horror | Swamp | 25 |
+| 6 | Stone Warden | Rocky hills | 30 |
+| 7 | Ember Scorpion | Desert | 35 |
+| 8 | Frostclaw | Snowy mountains | 40 |
+| 9 | Storm Giant | Storm peaks | 45 |
+| 10 | Shadow Knight | Castle ruins | 50 |
+| ★ | Eternal Dragon | Inside the volcano (needs all 10 bones) | 50 |
+
+A floating marker always points to the next boss you still need.
+
+- **Gentle rules**: if you get knocked out, you wake up at camp after 3 seconds with everything you had. **Peaceful mode** (button at the top right, or P / Y on a controller) makes roaming monsters leave you alone. Bosses still fight back if you walk into their lair.
+
+## Controls
+
+| | Keyboard and mouse | Controller | Touch |
+|---|---|---|---|
+| Move / jump | WASD / Space | Left stick / A | Thumbstick / jump button |
+| Attack (hold for combos) | Click | RT | Tap |
+| Open a shop | E at the counter | X | Tap the prompt |
+| Close a shop | Esc or the X | B | X button |
+| Peaceful on/off | P | Y | Peaceful button |
+
+## How to play it (Roblox Studio)
+
+1. Install **Roblox Studio** from https://create.roblox.com and sign in.
+2. Download [`BoneHunters.rbxlx`](BoneHunters.rbxlx) and open it in Studio (File > Open from File).
+3. Press **Play**. The island builds itself first (a loading screen shows the progress, about 10 to 20 seconds), then you appear at camp.
+4. In Studio, every morph is unlocked so you can try them all, and saving is off unless you turn it on (below).
+
+## Putting it on Roblox
+
+1. In Studio: **File > Publish to Roblox**, give it a name and description, and choose who can play it in Game Settings > Permissions (private, friends, or public).
+2. **Saving progress**: Game Settings > Security > turn on **Enable Studio Access to API Services**. The published game saves gold, gear, bones and settings automatically. (Without this the game still works, but progress resets.)
+3. **Robux morphs**: go to https://create.roblox.com, open the game, then **Monetization > Passes**. Make one Game Pass per morph (Goblin, Skeleton, Knight, Werewolf, Ghost, Tree Jumper, Troll, Frost Golem, Shadow Ninja), give it a picture, and set a Robux price under its Sales tab. Copy each pass's ID number into `passId` for that morph in **ReplicatedStorage > Config** (in Studio), then publish again. Morphs without a pass ID show "Coming soon". The shop reads each price from Roblox, so the price you set is the one players see.
+4. **Free morphs**: the account that owns the game always gets every morph free. To give them free to other accounts (brothers, sisters, friends), add their Roblox user ID numbers to `Config.FreeMorphUsers`.
+
+Robux spent on Game Passes goes to the game's owner (Roblox keeps a share). Roblox has its own rules about selling items and about accounts under 13, so check those before turning sales on.
+
+## How it's built
+
+All the code is in `src/`. `python build.py` packs it into `BoneHunters.rbxlx`. The island, camp, lairs, trees and monsters are all built from code when the server starts, so the place file only holds scripts.
+
+| File | Kind | What it does |
+|---|---|---|
+| `src/ReplicatedStorage/Config.lua` | ModuleScript | Every weapon, armor, morph, monster and boss, with prices and stats. Edit this to change the game's balance or names (`Config.GameName`). |
+| `src/ServerScriptService/Main.server.lua` | Script | Starts everything: loading, players, shops, combat, day/night, the Dragon Gate, boss rewards. |
+| `src/ServerScriptService/World.lua` | ModuleScript | Terrain (fixed seed, so the island is the same every time), camp, shacks, bone altar, boss lairs, trees, edge walls. |
+| `src/ServerScriptService/Models.lua` | ModuleScript | Builds monsters and bosses out of parts with jointed legs, arms, heads, tails and wings. |
+| `src/ServerScriptService/Monsters.lua` | ModuleScript | Spawning, chasing, attacks, tree-jumper ambushes, boss attacks, the dragon's flight. |
+| `src/ServerScriptService/Gear.lua` | ModuleScript | Weapon models, armor you can see, morph bodies, stats, Game Pass checks. |
+| `src/ServerScriptService/Data.lua` | ModuleScript | Saving and loading (DataStore `BoneHunters_v1`, key `p_<userId>`). Every saved value is checked and cleaned on load. |
+| `src/StarterPlayer/StarterPlayerScripts/Client.client.lua` | LocalScript | Loading screen, HUD, shop windows, attack combos and swing animations, monster animations, damage numbers, boss health bar, guide marker. |
+
+If you change scripts inside Studio, copy them back into `src/` (or tell Claude what changed) so the files here stay up to date.
+
+### Numbers
+
+- Weapon damage grows about 8.5% per weapon (10 for the Wooden Sword, 545 for the Dragonslayer Greatsword). Each weapon kind has its own swing speed, reach and combo.
+- With the recommended weapon, each boss takes about 20 seconds of hitting (the Eternal Dragon about a minute), and the matching armor survives 8 to 14 boss hits.
+- Monster health, damage and gold go up with their level, so better weapons come from hunting farther out.
+
+### Not tested yet
+
+The code was checked by a Lua parser, a Lua test of the island shape and the balance numbers, and a careful read-through, but not run inside Roblox Studio. The first Play in Studio is the real test. If something breaks, the **Output** window (View > Output) shows the error. Send that to Claude to fix.
