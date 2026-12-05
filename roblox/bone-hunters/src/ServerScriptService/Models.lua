@@ -312,7 +312,7 @@ end
 function LOOKS.werewolf(s, fur, eye)
 	s = s or 1.15
 	fur = fur or rgb(110, 100, 95)
-	local model, p = biped("Werewolf", s, { round = true, skin = fur, body = fur, legs = fur, limbs = fur, eye = eye or rgb(255, 220, 40), arm = 2.2 })
+	local model, p = biped("Werewolf", s, { round = true, skin = fur, body = fur, legs = fur, limbs = fur, skinMat = MAT.Fabric, bodyMat = MAT.Fabric, eye = eye or rgb(255, 220, 40), arm = 2.2 })
 	local snout = mk(model, "Snout", Vector3.new(0.5, 0.45, 0.7) * p.hs, fur)
 	weld(p.head, snout, CFrame.new(0, -0.18 * p.hs, -0.75 * p.hs))
 	local nose = mk(model, "Nose", Vector3.new(0.2, 0.15, 0.1) * p.hs, rgb(30, 30, 30))
@@ -391,7 +391,7 @@ end
 
 function LOOKS.jumper(s)
 	s = s or 0.7
-	local model, p = quad("Tree Jumper", s, { body = rgb(80, 130, 60), limbs = rgb(70, 115, 50), skin = rgb(85, 140, 65), bh = 1.0, bw = 1.6, bl = 3.4, leg = 1.0, tail = 3.5, headSize = Vector3.new(1.2, 0.9, 1.8), headUp = 0.2 })
+	local model, p = quad("Tree Jumper", s, { bodyMat = MAT.Pebble, belly = rgb(170, 190, 120), body = rgb(80, 130, 60), limbs = rgb(70, 115, 50), skin = rgb(85, 140, 65), bh = 1.0, bw = 1.6, bl = 3.4, leg = 1.0, tail = 3.5, headSize = Vector3.new(1.2, 0.9, 1.8), headUp = 0.2 })
 	teeth(model, p, 4)
 	backSpikes(model, p, 5, rgb(200, 60, 40))
 	return model, p
@@ -428,7 +428,7 @@ function LOOKS.scorpion(s)
 end
 
 function LOOKS.frostclaw(s)
-	local model, p = quad("Frostclaw", s, { body = rgb(230, 240, 250), limbs = rgb(215, 228, 240), skin = rgb(235, 242, 250), bh = 1.8, bw = 2.6, bl = 3.8, leg = 1.5, tail = 0.6, legThick = 0.9, headSize = Vector3.new(1.5, 1.3, 1.5), eye = rgb(60, 160, 255), headUp = 0.5 })
+	local model, p = quad("Frostclaw", s, { bodyMat = MAT.Fabric, body = rgb(230, 240, 250), limbs = rgb(215, 228, 240), skin = rgb(235, 242, 250), bh = 1.8, bw = 2.6, bl = 3.8, leg = 1.5, tail = 0.6, legThick = 0.9, headSize = Vector3.new(1.5, 1.3, 1.5), eye = rgb(60, 160, 255), headUp = 0.5 })
 	backSpikes(model, p, 5, rgb(150, 220, 255), MAT.Ice, 1.4)
 	for side = -1, 1, 2 do
 		local ear = ball(model, "Ear", 0.5 * p.s, rgb(220, 232, 245))
@@ -439,7 +439,7 @@ end
 
 function LOOKS.dragon(s)
 	local red = rgb(150, 20, 20)
-	local model, p = quad("Eternal Dragon", s, { body = red, limbs = rgb(125, 15, 15), skin = rgb(165, 25, 20), bh = 1.6, bw = 2.2, bl = 4.6, leg = 1.6, tail = 5, legThick = 0.7, headSize = Vector3.new(1.2, 0.9, 1.9), eye = rgb(255, 210, 40), headUp = 1.4 })
+	local model, p = quad("Eternal Dragon", s, { bodyMat = MAT.Pebble, belly = rgb(200, 120, 60), body = red, limbs = rgb(125, 15, 15), skin = rgb(165, 25, 20), bh = 1.6, bw = 2.2, bl = 4.6, leg = 1.6, tail = 5, legThick = 0.7, headSize = Vector3.new(1.2, 0.9, 1.9), eye = rgb(255, 210, 40), headUp = 1.4 })
 	model:SetAttribute("Kind", "dragon")
 	-- neck between body and head (welded to the head so it moves with it)
 	local neck = mk(model, "Neck", Vector3.new(0.8, 0.8, 1.6) * s, red)
@@ -633,10 +633,19 @@ local STYLE = {
 	scorpion = "sting", slime = "bounce",
 }
 
-function Models.build(look, scale)
+-- normal size of each creature (variants are a bit bigger or smaller)
+Models.DefaultScale = {
+	goblin = 0.8, troll = 1.6, werewolf = 1.15, jumper = 0.7, skeleton = 1, knight = 1.1, ghost = 1, frostgolem = 1.5,
+	ninja = 1, mummy = 1, yeti = 1.5, lavaimp = 0.8, slime = 1.3, pumpkin = 1,
+}
+
+function Models.build(look, scale, variant)
 	local f = LOOKS[look]
 	if not f then
 		f = LOOKS.goblin
+	end
+	if not scale and variant then
+		scale = (Models.DefaultScale[look] or 1) * variant
 	end
 	local model, p = f(scale)
 	model:SetAttribute("AttackStyle", STYLE[look] or "smash")

@@ -19,7 +19,7 @@ local fxFolder
 local list = {} -- [model] = state
 local bosses = {} -- [lairIndex] = state
 
-local MAX_MOBS = 45
+local MAX_MOBS = 24
 
 local function now()
 	return os.clock()
@@ -208,21 +208,24 @@ function Monsters.spawnMob(typeName, pos, level, minionOf)
 	if not def then
 		return nil
 	end
-	local model, p = Models.build(def.look)
+	-- every monster is a little different in size; big ones are tougher
+	local variant = minionOf and 1 or (0.85 + math.random() * 0.4)
+	local model, p = Models.build(def.look, nil, variant)
 	local hum = model:FindFirstChildOfClass("Humanoid")
 	setupHumanoid(hum)
-	local hp = math.floor(def.hp * Config.LevelHP ^ (level - 1))
+	local hp = math.floor(def.hp * Config.LevelHP ^ (level - 1) * variant * variant)
 	hum.MaxHealth = hp
 	hum.Health = hp
 	hum.WalkSpeed = def.speed
-	model:SetAttribute("DisplayName", def.name)
+	local title = (variant > 1.12 and "Big " or (variant < 0.92 and "Small " or "")) .. def.name
+	model:SetAttribute("DisplayName", title)
 	model:SetAttribute("Level", level)
 	place(model, p.root, pos)
-	healthBar(model, p.root, def.name .. "  Lv " .. level, false)
+	healthBar(model, p.root, title .. "  Lv " .. level, false)
 	local st = {
 		model = model, root = p.root, hum = hum, def = def, type = typeName, level = level,
-		dmg = def.dmg * Config.LevelDmg ^ (level - 1),
-		gold = math.floor(def.gold * Config.LevelGold ^ (level - 1)),
+		dmg = def.dmg * Config.LevelDmg ^ (level - 1) * variant,
+		gold = math.floor(def.gold * Config.LevelGold ^ (level - 1) * variant * variant),
 		nextAttack = now() + 1, home = pos, nextWander = 0, damagers = {}, minionOf = minionOf,
 		reach = def.range + p.root.Size.Z * 0.3,
 	}
@@ -773,9 +776,23 @@ function Monsters.damage(st, amount, player)
 		end
 		return true
 	end
-	-- getting hit makes a monster turn on you
+	-- getting hit knocks a monster back a little and makes it pause
 	if not st.boss then
 		st.nextAttack = math.max(st.nextAttack, now() + 0.25)
+		local proot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if proot and not st.root.Anchored then
+			local away = flat(st.root.Position - proot.Position)
+			if away.Magnitude > 0.1 then
+				-- let physics take over for a moment so the push really shows
+				st.hum:ChangeState(Enum.HumanoidStateType.Physics)
+				st.root.AssemblyLinearVelocity = away.Unit * 34 + Vector3.new(0, 12, 0)
+				task.delay(0.3, function()
+					if not st.dead and st.hum.Parent then
+						st.hum:ChangeState(Enum.HumanoidStateType.GettingUp)
+					end
+				end)
+			end
+		end
 	end
 	return false
 end
@@ -839,13 +856,13 @@ local function spawnAround(player, root)
 			near = near + 1
 		end
 	end
-	local cap = ctx.isNight() and 6 or 4
+	local cap = ctx.isNight() and 3 or 2 -- only a few monsters near you at a time
 	if near >= cap or mobCount() >= MAX_MOBS then
 		return
 	end
 	for _ = 1, 6 do
 		local a = math.random() * math.pi * 2
-		local d = math.random(55, 95)
+		local d = math.random(70, 120)
 		local x, z = pos.X + math.cos(a) * d, pos.Z + math.sin(a) * d
 		local spot = Vector3.new(x, 0, z)
 		local fromCamp = flat(spot).Magnitude
@@ -868,7 +885,7 @@ local function treeAmbush(player, root)
 	if (lastAmbush[player] or 0) > t or isPeaceful(player) or flat(root.Position).Magnitude < Config.SafeRadius then
 		return
 	end
-	if math.random() > 0.08 then
+	if math.random() > 0.035 then
 		return
 	end
 	local pos = root.Position
@@ -885,7 +902,7 @@ local function treeAmbush(player, root)
 	if not best then
 		return
 	end
-	lastAmbush[player] = t + 15
+	lastAmbush[player] = t + 40
 	best.next = t + 90
 	-- warning: the leaves shake and a "!" pops up
 	local leaf = best.leaf
@@ -988,9 +1005,12 @@ function Monsters.init(c)
 					treeAmbush(pl, r)
 				end
 			end
-			if math.random() < 0.3 then
+			local spawnTick = math.random() < 0.3
+			if spawnTick then
 				for pl, r in pairs(roots) do
-					spawnAround(pl, r)
+					if math.random() < 0.4 then -- monsters show up now and then, not all the time
+						spawnAround(pl, r)
+					end
 				end
 				-- remove monsters nobody is near
 				for _, st in pairs(list) do

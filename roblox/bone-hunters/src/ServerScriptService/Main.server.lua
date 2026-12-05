@@ -146,7 +146,7 @@ local function updateSky()
 				TweenService:Create(cc, info, { TintColor = Color3.fromRGB(190, 200, 255), Saturation = -0.1, Contrast = 0.12 }):Play()
 			end
 			if atmo then
-				TweenService:Create(atmo, info, { Color = Color3.fromRGB(60, 70, 120), Decay = Color3.fromRGB(30, 30, 70), Density = 0.33 }):Play()
+				TweenService:Create(atmo, info, { Color = Color3.fromRGB(60, 70, 120), Decay = Color3.fromRGB(30, 30, 70) }):Play() -- each screen sets the fog thickness itself
 			end
 		else
 			TweenService:Create(Lighting, info, { OutdoorAmbient = Color3.fromRGB(135, 135, 140), Ambient = Color3.fromRGB(80, 80, 90), Brightness = 2.6 }):Play()
@@ -154,7 +154,7 @@ local function updateSky()
 				TweenService:Create(cc, info, { TintColor = Color3.fromRGB(255, 250, 240), Saturation = 0.12, Contrast = 0.08 }):Play()
 			end
 			if atmo then
-				TweenService:Create(atmo, info, { Color = Color3.fromRGB(200, 215, 235), Decay = Color3.fromRGB(110, 120, 150), Density = 0.28 }):Play()
+				TweenService:Create(atmo, info, { Color = Color3.fromRGB(200, 215, 235), Decay = Color3.fromRGB(110, 120, 150) }):Play()
 			end
 		end
 		Monsters.setNight(night)
@@ -698,6 +698,27 @@ task.spawn(function()
 	while true do
 		updateSky()
 		task.wait(0.5)
+	end
+end)
+
+-- Weather: clear most of the time, sometimes rain, now and then a storm.
+-- Every screen draws the rain, lightning and darker skies itself.
+ReplicatedStorage:SetAttribute("Weather", "clear")
+task.spawn(function()
+	while true do
+		task.wait(math.random(150, 260))
+		local r = math.random()
+		local w = (r < 0.55 and "clear") or (r < 0.85 and "rain") or "storm"
+		if w ~= ReplicatedStorage:GetAttribute("Weather") then
+			ReplicatedStorage:SetAttribute("Weather", w)
+			if w == "rain" then
+				notifyAll("It's starting to rain.", Color3.fromRGB(170, 200, 230))
+			elseif w == "storm" then
+				notifyAll("A thunderstorm is rolling in!", Color3.fromRGB(200, 200, 255))
+			else
+				notifyAll("The sky is clearing up.", Color3.fromRGB(255, 240, 180))
+			end
+		end
 	end
 end)
 

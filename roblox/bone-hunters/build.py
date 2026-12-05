@@ -84,7 +84,16 @@ def folder_item(path, indent):
 
 
 def main():
-    body = ""
+    # Lighting with the best lighting mode ("Future": real shadows from
+    # torches and lamps). Scripts can't change this, so it's set in the file.
+    body = (
+        f'\t<Item class="Lighting" referent="{ref()}">\n'
+        "\t\t<Properties>\n"
+        '\t\t\t<string name="Name">Lighting</string>\n'
+        '\t\t\t<token name="Technology">4</token>\n'
+        "\t\t</Properties>\n"
+        "\t</Item>\n"
+    )
     for service in sorted(os.listdir(SRC)):
         full = os.path.join(SRC, service)
         if os.path.isdir(full):

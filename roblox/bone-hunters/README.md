@@ -6,6 +6,10 @@ Unlike the other games in this repo, this one isn't played in a browser. It's a 
 
 ## What's in it
 
+- **The island**: rolling green hills around camp, big rocky **mountain ranges** with snowy peaks (up to about 190 studs high) farther out, valleys that always lead to every boss lair, about 10 **lakes**, beaches, swamp, desert, snowfields, dark woods and a volcano. Steep slopes are bare rock and the peaks are covered in snow.
+- **Trees and plants**: tall oaks with thick trunks, branches and leafy crowns, white birches, layered pine trees (snow-covered in the mountains), twisted dead trees in the swamp and dark woods, cactuses in the desert. Bushes, flowers, mushrooms (glowing ones in the dark woods), fallen logs and boulders. No trees above the tree line.
+- **Weather and wildlife**: clear days, rain, and thunderstorms with lightning and darker skies. Snow falls in the mountains, fog hangs in the swamp, fireflies come out at night, and butterflies and birds fly by during the day.
+
 - **Base camp** (safe: monsters can't come in) with a wooden fence all around, one big entrance gate with a BASE CAMP sign and torches, lanterns on the fence, a campfire, tents and three shacks:
   - **WEAPONS**: 50 weapons bought with gold: swords, daggers, axes, hammers, spears, katanas, scythes and magic staffs that shoot. Prices climb steeply (the Dragonslayer Greatsword costs 266,000), and glowing weapons and a few specials cost extra.
   - **ARMOR**: 10 armor sets bought with gold. They add health and show on your character.
@@ -23,6 +27,8 @@ Unlike the other games in this repo, this one isn't played in a browser. It's a 
 | Snowy mountains | Yetis, Frost Golems | Yetis, Frost Golems, werewolves |
 | Around the volcano | Lava Imps | Lava Imps, werewolves |
 
+  - Monsters aren't everywhere: only a couple are around you at a time (a few more at night), so exploring is calm between fights. Each one is a little different in size; **Big** ones are tougher and drop more gold, **Small** ones are easier.
+  - Hitting a monster sends sparks flying and knocks it back a bit; when you get hit, the screen shakes.
   - Night monsters (werewolves, ghosts, Pumpkin Heads) vanish at sunrise. Days last 5 minutes and nights a bit over 3. Night is darker and bluer, with stars and a moon, and a big "NIGHT FALLS" banner.
   - No monsters show up in the **safe lands** around camp (about 165 studs from the middle). They start appearing past that, and get stronger the farther out you go.
   - Trolls, Skeleton Knights, Frost Golems and Yetis only show up a bit farther out (level 2 and up).
@@ -71,11 +77,15 @@ Bosses closer to camp are easier. Their lairs are scattered around the island at
 4. In Studio, every morph is unlocked so you can try them all, and saving is off unless you turn it on (below).
 5. Before you press Play, the 3D view is just sky. That's normal: the island only exists while the game runs.
 
+### Sounds
+
+Weapon swooshes, hits, gold and equipping use sounds built into Roblox. Monster growls, boss roars, thunder, rain, wind, crickets, birds and music are empty slots in `Config.Sounds` (ReplicatedStorage > Config): in Studio open the **Toolbox**, choose **Audio**, find a free sound you like, right-click it, **Copy Asset ID**, and paste it into the matching slot as `"rbxassetid://12345"`. Empty slots are skipped.
+
 ### Best graphics
 
 The game turns on glow, sun rays, clouds, stars, a color grade and soft shadows by itself. Two more settings make the biggest difference, and only you can change them in Studio:
 
-- **Lighting**: in the Explorer panel click **Lighting**, then in Properties set **Technology** to **Future**. Then publish again so the real game uses it too.
+- **Lighting**: the place file already sets **Lighting > Technology** to **Future** (the best mode, with real shadows from torches and lamps). If it ever shows something else, set it back in the Lighting properties and publish again.
 - **Quality**: in Studio, **File > Studio Settings > Rendering** and set **Quality Level** (and **Edit Quality Level**) to the highest number. When playing on Roblox, players set it in the Roblox menu: **Settings > Graphics Mode: Manual**, then turn the **Graphics Quality** slider all the way up.
 
 ## Putting it on Roblox

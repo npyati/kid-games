@@ -66,6 +66,48 @@ local function ease(t)
 	return t * t * (3 - 2 * t)
 end
 
+---------------------------------------------------------------------------
+-- Sounds (see Config.Sounds; empty ones are skipped)
+---------------------------------------------------------------------------
+local SoundService = game:GetService("SoundService")
+local function playSound(name, where, volume, pitch)
+	local id = Config.Sounds[name]
+	if not id or id == "" then
+		return
+	end
+	local snd = Instance.new("Sound")
+	snd.SoundId = id
+	snd.Volume = volume or 0.6
+	snd.PlaybackSpeed = pitch or (0.92 + math.random() * 0.16)
+	if typeof(where) == "Instance" then
+		snd.RollOffMaxDistance = 120
+		snd.Parent = where
+	else
+		snd.Parent = SoundService
+	end
+	snd:Play()
+	Debris:AddItem(snd, 6)
+end
+
+local loops = {}
+local function loopSound(name, volume)
+	local id = Config.Sounds[name]
+	if not id or id == "" then
+		return
+	end
+	local snd = loops[name]
+	if not snd then
+		snd = Instance.new("Sound")
+		snd.SoundId = id
+		snd.Looped = true
+		snd.Volume = 0
+		snd.Parent = SoundService
+		snd:Play()
+		loops[name] = snd
+	end
+	snd.Volume = snd.Volume + (volume - snd.Volume) * 0.05
+end
+
 local gui = new("ScreenGui", { Name = "BoneHuntersHUD", ResetOnSpawn = false, IgnoreGuiInset = true, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
 
 task.spawn(function()
@@ -631,9 +673,35 @@ local function popup(pos, text, color, size)
 	Debris:AddItem(anchor, 1)
 end
 
+-- little sparks flying out where a hit lands
+local fxFolder = new("Folder", { Name = "LocalEffects" }, workspace)
+local function sparks(pos, color, count)
+	for _ = 1, count or 8 do
+		local p = new("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Material = Enum.Material.Neon,
+			Size = Vector3.new(0.25, 0.25, 0.9), Color = color or Color3.fromRGB(255, 230, 150), CFrame = CFrame.new(pos) }, fxFolder)
+		local dir = Vector3.new(math.random() - 0.5, math.random() * 0.8, math.random() - 0.5).Unit
+		local goal = CFrame.lookAt(pos + dir * (3 + math.random() * 3), pos + dir * 10)
+		p.CFrame = CFrame.lookAt(pos, pos + dir)
+		TweenService:Create(p, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = goal, Size = Vector3.new(0.1, 0.1, 0.3), Transparency = 1 }):Play()
+		Debris:AddItem(p, 0.4)
+	end
+end
+
 Remotes.Popup.OnClientEvent:Connect(function(pos, text, color)
-	if typeof(pos) == "Vector3" then
-		popup(pos, text, color)
+	if typeof(pos) ~= "Vector3" then
+		return
+	end
+	popup(pos, text, color)
+	local myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if myRoot and (myRoot.Position - pos).Magnitude > 90 then
+		return
+	end
+	if tonumber(text) then
+		-- a hit on a monster
+		sparks(pos - Vector3.new(0, 1.5, 0), Color3.fromRGB(255, 220, 140), 8)
+		playSound("hit", nil, 0.5)
+	elseif string.find(tostring(text), "gold") then
+		playSound("coin", nil, 0.4)
 	end
 end)
 
@@ -779,6 +847,7 @@ end
 Remotes.Swing.OnClientEvent:Connect(function(who, anim, dur)
 	if who ~= player and typeof(who) == "Instance" and who.Character and type(dur) == "number" then
 		playSwing(who.Character, anim, math.clamp(dur, 0.1, 2))
+		playSound("swing", who.Character:FindFirstChild("HumanoidRootPart"), 0.4)
 	end
 end)
 
@@ -864,6 +933,7 @@ end)
 -- ATTACKING
 ---------------------------------------------------------------------------
 local combo, comboUntil, busyUntil = 0, 0, 0
+local shake = 0 -- camera shake strength
 local holding = false
 
 local function monstersFolder()
@@ -937,6 +1007,7 @@ local function attack()
 	end
 	Remotes.Attack:FireServer(combo, aim)
 	playSwing(char, move.anim, dur)
+	playSound(combo == #kind.moves and "swingBig" or "swing", root, 0.5)
 end
 
 local function hookTool(tool)
@@ -973,8 +1044,18 @@ local function onCharacter(char)
 			if h < last - 0.5 then
 				hurtFlash.BackgroundTransparency = 0.6
 				TweenService:Create(hurtFlash, TweenInfo.new(0.4), { BackgroundTransparency = 1 }):Play()
+				-- the screen shakes, harder for bigger hits
+				shake = math.max(shake, math.clamp((last - h) / math.max(1, hum.MaxHealth) * 4, 0.25, 1.2))
 			end
 			last = h
+		end)
+		hum.Died:Connect(function()
+			playSound("knockout", nil, 0.7, 1)
+		end)
+		char.ChildAdded:Connect(function(c)
+			if c:IsA("Tool") then
+				playSound("equip", nil, 0.4)
+			end
 		end)
 	end
 end
@@ -1185,6 +1266,7 @@ local function animateMonsters(dt)
 				rig.spotted = spottedT
 				if myRoot and (myRoot.Position - rig.root.Position).Magnitude < 120 and serverNow - spottedT < 1 then
 					alert(rig.root)
+					playSound(model:GetAttribute("Boss") and "roar" or "growl", rig.root, 0.7, 0.8 + math.random() * 0.4)
 				end
 			end
 			local P = {}
@@ -1366,6 +1448,203 @@ local function updateBossBar(root)
 end
 
 ---------------------------------------------------------------------------
+-- WEATHER AND WILDLIFE (all drawn on this screen only)
+-- Rain and thunderstorms, snow up in the mountains, fog in the swamp,
+-- fireflies at night, butterflies and birds in the day.
+---------------------------------------------------------------------------
+local ambFolder = new("Folder", { Name = "Ambience" }, camera)
+local weatherCC = new("ColorCorrectionEffect", { Name = "WeatherColor" }, camera)
+
+local function nearestTheme(pos)
+	local best, bestD = "plains", 230
+	for i = 1, #Config.Bosses + 1 do
+		local lp = ReplicatedStorage:GetAttribute("Lair" .. i)
+		if typeof(lp) == "Vector3" then
+			local d = (Vector3.new(lp.X, 0, lp.Z) - Vector3.new(pos.X, 0, pos.Z)).Magnitude
+			if d < bestD then
+				bestD = d
+				best = (i == 11) and Config.Dragon.theme or Config.Bosses[i].theme
+			end
+		end
+	end
+	return best
+end
+
+-- rain and snow come from a big invisible sheet above your head
+local sky = new("Part", { Name = "WeatherSheet", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.new(140, 1, 140) }, ambFolder)
+local rain = new("ParticleEmitter", {
+	Rate = 0, Lifetime = NumberRange.new(0.9, 1.1), Speed = NumberRange.new(85, 100), EmissionDirection = Enum.NormalId.Bottom,
+	Size = NumberSequence.new(0.12), Transparency = NumberSequence.new(0.35), Color = ColorSequence.new(Color3.fromRGB(190, 210, 235)),
+	Orientation = Enum.ParticleOrientation.VelocityParallel, LightInfluence = 0.6, SpreadAngle = Vector2.new(3, 3),
+}, sky)
+local snow = new("ParticleEmitter", {
+	Rate = 0, Lifetime = NumberRange.new(5, 7), Speed = NumberRange.new(6, 10), EmissionDirection = Enum.NormalId.Bottom,
+	Size = NumberSequence.new(0.35), Transparency = NumberSequence.new(0.1), Color = ColorSequence.new(Color3.new(1, 1, 1)),
+	LightInfluence = 0.8, SpreadAngle = Vector2.new(25, 25), RotSpeed = NumberRange.new(-60, 60),
+}, sky)
+
+-- fireflies
+local fireflies = {}
+for i = 1, 24 do
+	local f = new("Part", { Name = "Firefly", Shape = Enum.PartType.Ball, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false,
+		Material = Enum.Material.Neon, Color = Color3.fromRGB(220, 255, 120), Size = Vector3.new(0.3, 0.3, 0.3), Transparency = 1 }, ambFolder)
+	if i % 4 == 0 then
+		new("PointLight", { Color = Color3.fromRGB(200, 255, 120), Range = 6, Brightness = 0.8 }, f)
+	end
+	fireflies[i] = { part = f, home = nil, seed = math.random() * 100 }
+end
+
+-- butterflies: a body and two flapping wings
+local BUTTERFLY_COLORS = { Color3.fromRGB(255, 170, 40), Color3.fromRGB(120, 180, 255), Color3.fromRGB(255, 120, 200), Color3.fromRGB(255, 255, 140) }
+local butterflies = {}
+for i = 1, 10 do
+	local c = BUTTERFLY_COLORS[(i % #BUTTERFLY_COLORS) + 1]
+	local wingL = new("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = Vector3.new(0.5, 0.05, 0.45), Color = c, Transparency = 1 }, ambFolder)
+	local wingR = wingL:Clone()
+	wingR.Parent = ambFolder
+	butterflies[i] = { l = wingL, r = wingR, home = nil, seed = math.random() * 100 }
+end
+
+-- birds circling high up
+local birds = {}
+for i = 1, 6 do
+	local body = new("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = Vector3.new(0.6, 0.5, 1.6), Color = Color3.fromRGB(40, 40, 45), Transparency = 1 }, ambFolder)
+	local wl = new("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = Vector3.new(2.2, 0.1, 0.9), Color = Color3.fromRGB(40, 40, 45), Transparency = 1 }, ambFolder)
+	local wr = wl:Clone()
+	wr.Parent = ambFolder
+	birds[i] = { body = body, l = wl, r = wr, radius = 25 + i * 9, speed = 0.15 + math.random() * 0.15, phase = math.random() * 6, height = 45 + i * 4 }
+end
+
+local groundRay = RaycastParams.new()
+groundRay.FilterType = Enum.RaycastFilterType.Include
+groundRay.FilterDescendantsInstances = { workspace.Terrain }
+
+local flash = 0
+local nextFlash = 0
+local weatherBlend = 0 -- 0 clear .. 1 storm
+local fogExtra = 0
+
+local function stepAmbience(dt)
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	local camPos = camera.CFrame.Position
+	local center = root and root.Position or camPos
+	local t = os.clock()
+	local night = ReplicatedStorage:GetAttribute("Night") == true
+	local weather = ReplicatedStorage:GetAttribute("Weather") or "clear"
+	local theme = nearestTheme(center)
+	local high = center.Y > 95
+	local snowy = theme == "snow" or high
+	local dry = theme == "desert" or theme == "volcano"
+
+	-- weather: rain (or snow where it's cold), darker sky, lightning in storms
+	local target = (weather == "storm" and 1) or (weather == "rain" and 0.55) or 0
+	weatherBlend = weatherBlend + (target - weatherBlend) * math.min(1, dt * 0.5)
+	sky.CFrame = CFrame.new(camPos + Vector3.new(0, 45, 0))
+	local wet = weatherBlend > 0.05 and not dry
+	rain.Rate = (wet and not snowy) and (700 * weatherBlend + 150) or 0
+	snow.Rate = (snowy and not dry) and (60 + 300 * weatherBlend) or 0
+	if weather == "storm" and t > nextFlash then
+		nextFlash = t + 4 + math.random() * 8
+		flash = 1
+		task.delay(0.8 + math.random() * 1.5, function()
+			playSound("thunder", nil, 0.9, 0.8 + math.random() * 0.3)
+		end)
+	end
+	flash = math.max(0, flash - dt * 4)
+	weatherCC.Brightness = -0.08 * weatherBlend + 0.5 * flash
+	weatherCC.Saturation = -0.25 * weatherBlend
+	weatherCC.Contrast = 0.05 * weatherBlend
+	weatherCC.TintColor = Color3.fromRGB(255, 255, 255):Lerp(Color3.fromRGB(200, 210, 225), weatherBlend)
+
+	-- fog: thick in the swamp, thicker in bad weather
+	local atmo = game:GetService("Lighting"):FindFirstChild("BoneHuntersAtmosphere")
+	if atmo then
+		local wantFog = (theme == "swamp" and 0.22 or 0) + 0.12 * weatherBlend
+		fogExtra = fogExtra + (wantFog - fogExtra) * math.min(1, dt * 0.6)
+		atmo.Density = (night and 0.33 or 0.28) + fogExtra
+	end
+
+	-- fireflies at night in green places
+	local fireflyOn = night and not snowy and not dry and weatherBlend < 0.5
+	for _, f in ipairs(fireflies) do
+		if fireflyOn then
+			if not f.home or (f.home - center).Magnitude > 60 then
+				f.home = center + Vector3.new(math.random(-40, 40), 0, math.random(-40, 40))
+				local hit = workspace:Raycast(f.home + Vector3.new(0, 80, 0), Vector3.new(0, -200, 0), groundRay)
+				f.home = hit and hit.Position or f.home
+			end
+			local k = t * 0.6 + f.seed
+			f.part.Position = f.home + Vector3.new(math.sin(k) * 3, 2 + math.sin(k * 1.7) * 1.5, math.cos(k * 0.8) * 3)
+			f.part.Transparency = 0.1 + (math.sin(t * 3 + f.seed) + 1) * 0.4
+		else
+			f.part.Transparency = 1
+			f.home = nil
+		end
+	end
+
+	-- butterflies in the day on grassy land
+	local bfOn = not night and weatherBlend < 0.3 and (theme == "plains" or theme == "forest") and not high
+	for _, b in ipairs(butterflies) do
+		if bfOn then
+			if not b.home or (b.home - center).Magnitude > 50 then
+				b.home = center + Vector3.new(math.random(-30, 30), 0, math.random(-30, 30))
+				local hit = workspace:Raycast(b.home + Vector3.new(0, 80, 0), Vector3.new(0, -200, 0), groundRay)
+				b.home = hit and hit.Position or b.home
+			end
+			local k = t * 0.5 + b.seed
+			local pos = b.home + Vector3.new(math.sin(k) * 4, 2.5 + math.sin(k * 2.3) * 1, math.cos(k * 1.3) * 4)
+			local look = CFrame.lookAt(pos, pos + Vector3.new(math.cos(k), 0, -math.sin(k * 1.3)))
+			local flap = math.sin(t * 18 + b.seed) * 0.9
+			b.l.CFrame = look * CFrame.Angles(0, 0, flap) * CFrame.new(-0.25, 0, 0)
+			b.r.CFrame = look * CFrame.Angles(0, 0, -flap) * CFrame.new(0.25, 0, 0)
+			b.l.Transparency = 0
+			b.r.Transparency = 0
+		else
+			b.l.Transparency = 1
+			b.r.Transparency = 1
+			b.home = nil
+		end
+	end
+
+	-- birds circling overhead in the day
+	local birdsOn = not night and weatherBlend < 0.6
+	for _, b in ipairs(birds) do
+		if birdsOn then
+			local a = t * b.speed + b.phase
+			local pos = center + Vector3.new(math.cos(a) * b.radius, b.height, math.sin(a) * b.radius)
+			local ahead = center + Vector3.new(math.cos(a + 0.1) * b.radius, b.height, math.sin(a + 0.1) * b.radius)
+			local cf = CFrame.lookAt(pos, ahead)
+			local flap = math.sin(t * 7 + b.phase) * 0.5
+			b.body.CFrame = cf
+			b.l.CFrame = cf * CFrame.new(-0.3, 0, 0) * CFrame.Angles(0, 0, flap) * CFrame.new(-1.1, 0, 0)
+			b.r.CFrame = cf * CFrame.new(0.3, 0, 0) * CFrame.Angles(0, 0, -flap) * CFrame.new(1.1, 0, 0)
+			b.body.Transparency, b.l.Transparency, b.r.Transparency = 0, 0, 0
+		else
+			b.body.Transparency, b.l.Transparency, b.r.Transparency = 1, 1, 1
+		end
+	end
+
+	-- background sounds
+	loopSound("rain", wet and not snowy and 0.5 * weatherBlend + 0.1 or 0)
+	loopSound("wind", (high or snowy) and 0.4 or 0.05)
+	loopSound("crickets", (night and not snowy and not dry) and 0.3 or 0)
+	loopSound("birds", (not night and weatherBlend < 0.4 and not snowy) and 0.25 or 0)
+	loopSound("music", 0.18)
+
+	-- camera shake when you get hit
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if hum then
+		if shake > 0.01 then
+			hum.CameraOffset = Vector3.new((math.random() - 0.5) * shake, (math.random() - 0.5) * shake, 0)
+			shake = shake * math.max(0, 1 - dt * 9)
+		elseif hum.CameraOffset.Magnitude > 0 then
+			hum.CameraOffset = Vector3.new()
+			shake = 0
+		end
+	end
+end
+
+---------------------------------------------------------------------------
 -- Every frame
 ---------------------------------------------------------------------------
 local slow = 0
@@ -1373,6 +1652,7 @@ RunService.RenderStepped:Connect(function(dt)
 	stepSprint(dt)
 	stepPoses(dt)
 	animateMonsters(dt)
+	stepAmbience(dt)
 	if holding and os.clock() >= busyUntil then
 		attack()
 	end

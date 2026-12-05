@@ -330,6 +330,29 @@ Config.Dragon = {
 	recommended = 50, level = 11, bone = rgb(255, 80, 40),
 }
 
+---------------------------------------------------------------------------
+-- SOUNDS. The ones starting with rbxasset:// come built into Roblox.
+-- The empty ones ("") are slots for free sounds from Roblox's Creator
+-- Store: in Studio open the Toolbox, pick Audio, find a sound you like,
+-- right-click it, Copy Asset ID, and paste it here as "rbxassetid://12345".
+---------------------------------------------------------------------------
+Config.Sounds = {
+	swing = "rbxasset://sounds/swordslash.wav", -- weapon swoosh
+	swingBig = "rbxasset://sounds/swordlunge.wav", -- combo finisher
+	equip = "rbxasset://sounds/unsheath.wav", -- drawing your weapon
+	hit = "rbxasset://sounds/collide.wav", -- hitting a monster
+	coin = "rbxasset://sounds/electronicpingshort.wav", -- gold, chests
+	knockout = "", -- you got knocked out (Roblox already plays its own sound)
+	growl = "", -- a monster spots you
+	roar = "", -- a boss spots you
+	thunder = "", -- lightning in a storm
+	rain = "", -- rain (loops)
+	wind = "", -- wind high in the mountains (loops)
+	crickets = "", -- night time (loops)
+	birds = "", -- day time (loops)
+	music = "", -- background music (loops)
+}
+
 -- Day and night lengths (seconds)
 Config.DayLength = 300
 Config.NightLength = 200

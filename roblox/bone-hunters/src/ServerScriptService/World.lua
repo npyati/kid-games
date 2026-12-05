@@ -12,7 +12,7 @@ local CAMP_R = Config.CampRadius
 local SEA = 0
 local VOX = 4
 local YMIN = -28
-local YMAX = 152
+local YMAX = 284
 local EXTENT = 840 -- terrain goes from -EXTENT to +EXTENT
 World.Edge = 800 -- invisible wall radius
 
@@ -44,33 +44,70 @@ do
 end
 
 ---------------------------------------------------------------------------
--- Height
+-- Height: rolling hills, big mountain ranges with snowy peaks, valleys
+-- that lead from camp to every lair (so mountains never block the way),
+-- lakes, beaches and the volcano.
 ---------------------------------------------------------------------------
-local THEME_H = {
+local THEME_H = { -- a little extra shaping for each kind of land
 	plains = function(x, z) return 0 end,
-	forest = function(x, z) return 3 + math.noise(x / 40, z / 40, 11.3) * 6 end,
-	rock = function(x, z) return 14 + math.abs(math.noise(x / 70, z / 70, 21.7)) * 34 end,
-	swamp = function(x, z) return -5.5 + math.noise(x / 30, z / 30, 5.1) * 3 end,
+	forest = function(x, z) return 2 + math.noise(x / 40, z / 40, 11.3) * 5 end,
+	rock = function(x, z) return 6 + math.abs(math.noise(x / 70, z / 70, 21.7)) * 14 end,
+	swamp = function(x, z) return -6 + math.noise(x / 30, z / 30, 5.1) * 3 end,
 	desert = function(x, z) return 3 + math.sin(x / 23 + math.noise(x / 90, z / 90, 2.2) * 4) * 3 end,
-	snow = function(x, z) return 26 + math.abs(math.noise(x / 80, z / 80, 31.9)) * 40 end,
-	dark = function(x, z) return 5 + math.noise(x / 50, z / 50, 41.4) * 9 end,
-	storm = function(x, z) return 22 + math.abs(math.noise(x / 60, z / 60, 51.2)) * 40 end,
+	snow = function(x, z) return 10 + math.abs(math.noise(x / 80, z / 80, 31.9)) * 16 end,
+	dark = function(x, z) return 4 + math.noise(x / 50, z / 50, 41.4) * 7 end,
+	storm = function(x, z) return 8 + math.abs(math.noise(x / 60, z / 60, 51.2)) * 16 end,
 	volcano = function(x, z) return 10 end,
 }
+-- how mountainous each kind of land is
+local THEME_MTN = { plains = 0, forest = 0.05, rock = 0.45, swamp = -0.45, desert = -0.25, snow = 0.6, dark = 0.15, storm = 0.5, volcano = -0.3 }
 
 local SIGMA2 = 165 * 165
 
--- Height of the land before arenas and camp are flattened.
--- Also returns which theme is strongest here.
+-- smooth noise with detail (several layers added together)
+local function fbm(x, z, seed)
+	local v, amp, f = 0, 1, 1
+	for i = 1, 4 do
+		v = v + amp * math.noise(x * f, z * f, seed + i * 7.31)
+		amp = amp * 0.5
+		f = f * 2.03
+	end
+	return v
+end
+
+-- sharp ridges for mountain ranges (0 = valley, 1 = ridge top)
+local function ridged(x, z, seed)
+	local v, amp, f, sum = 0, 1, 1, 0
+	for i = 1, 4 do
+		local n = math.max(0, 1 - math.abs(math.noise(x * f, z * f, seed + i * 3.17) * 1.7))
+		v = v + amp * n * n
+		sum = sum + amp
+		amp = amp * 0.5
+		f = f * 2.1
+	end
+	return v / sum
+end
+
+-- distance from a point to the line from (ax, az) to (bx, bz)
+local function segDist(px, pz, ax, az, bx, bz)
+	local dx, dz = bx - ax, bz - az
+	local len2 = dx * dx + dz * dz
+	local t = len2 > 0 and math.clamp(((px - ax) * dx + (pz - az) * dz) / len2, 0, 1) or 0
+	local cx, cz = ax + dx * t - px, az + dz * t - pz
+	return math.sqrt(cx * cx + cz * cz)
+end
+
+-- Height of the land before lakes, arenas and camp are shaped.
+-- Also returns which kind of land is strongest here.
 local function baseHeight(x, z)
 	local d = math.sqrt(x * x + z * z)
 	local ang = math.atan2(z, x)
 	local coast = 700 + math.noise(math.cos(ang) * 2.3, math.sin(ang) * 2.3, 1.7) * 80
 	local land = smooth(coast, coast - 120, d)
 
-	local h = 7 + math.noise(x / 170, z / 170, 3.1) * 14 + math.noise(x / 55, z / 55, 8.3) * 4
+	local h = 11 + fbm(x / 230, z / 230, 3.1) * 13
 
-	local wsum, hm = 1.0, 0
+	local wsum, hm, mtnBias = 1.0, 0, 0
 	local best, bestW = "plains", 0.55 + math.noise(x / 40, z / 40, 7.7) * 0.3
 	for _, L in ipairs(World.Lairs) do
 		local dx, dz = x - L.x, z - L.z
@@ -82,6 +119,7 @@ local function baseHeight(x, z)
 		local w = math.exp(-dd2 / SIGMA2) * 3
 		if w > 0.02 then
 			hm = hm + w * THEME_H[L.theme](x, z)
+			mtnBias = mtnBias + w * (THEME_MTN[L.theme] or 0)
 			wsum = wsum + w
 			local jitter = w + math.noise(x / 35, z / 35, 9.9) * 0.4
 			if jitter > bestW then
@@ -91,6 +129,17 @@ local function baseHeight(x, z)
 		end
 	end
 	h = h + hm / wsum
+
+	-- mountain ranges, kept out of the safe lands and out of the valleys
+	-- that run from camp to each lair
+	local mask = smooth(-0.15, 0.2, math.noise(x / 520, z / 520, 77.7) + mtnBias / wsum)
+	local open = smooth(Config.SafeRadius + 15, Config.SafeRadius + 110, d)
+	if mask > 0 and open > 0 then
+		for _, L in ipairs(World.Lairs) do
+			open = math.min(open, smooth(22, 58, segDist(x, z, 0, 0, L.x, L.z)))
+		end
+		h = h + ridged(x / 240, z / 240, 41.3) ^ 1.3 * 200 * mask * open
+	end
 
 	-- Volcano: a ring-shaped mountain around the dragon lair, with a gap
 	-- (the Dragon Gate) facing camp.
@@ -110,6 +159,15 @@ local function baseHeight(x, z)
 	end
 
 	h = h * land + (-22) * (1 - land)
+	-- the valleys to the lairs always stay dry, even near the coast
+	local spoke = 1e9
+	for _, L in ipairs(World.Lairs) do
+		spoke = math.min(spoke, segDist(x, z, 0, 0, L.x, L.z))
+	end
+	if spoke < 26 then
+		h = math.max(h, 3.5 * smooth(26, 12, spoke))
+		land = math.max(land, smooth(26, 12, spoke))
+	end
 	if land < 0.5 then
 		best = "sea"
 	end
@@ -122,9 +180,75 @@ for _, L in ipairs(World.Lairs) do
 end
 World.Lairs[11].floor = 34
 
+---------------------------------------------------------------------------
+-- Lakes: round basins whose water sits at the height of their lowest shore
+---------------------------------------------------------------------------
+World.Lakes = {}
+do
+	local rng = Random.new(2024)
+	local tries = 0
+	while #World.Lakes < 10 and tries < 2000 do
+		tries = tries + 1
+		local a = rng:NextNumber(0, math.pi * 2)
+		local r = rng:NextNumber(140, 600)
+		local x, z = math.cos(a) * r, math.sin(a) * r
+		local rad = rng:NextNumber(38, 80)
+		local ok = r - rad > CAMP_R + 35
+		for _, L in ipairs(World.Lairs) do
+			if ok then
+				local dx, dz = x - L.x, z - L.z
+				ok = math.sqrt(dx * dx + dz * dz) > L.radius + rad + 40 and segDist(x, z, 0, 0, L.x, L.z) > rad + 10
+			end
+		end
+		for _, K in ipairs(World.Lakes) do
+			if ok then
+				local dx, dz = x - K.x, z - K.z
+				ok = math.sqrt(dx * dx + dz * dz) > rad + K.r + 70
+			end
+		end
+		if ok then
+			-- the water level is the lowest point around the shore
+			local lo, hi = 1e9, -1e9
+			for k = 1, 36 do
+				local aa = k / 36 * math.pi * 2
+				local h, th = baseHeight(x + math.cos(aa) * rad, z + math.sin(aa) * rad)
+				if th == "sea" or th == "volcano" then
+					lo = -1e9
+				end
+				lo = math.min(lo, h)
+				hi = math.max(hi, h)
+			end
+			if lo > 3 and hi - lo < 45 then
+				table.insert(World.Lakes, { x = x, z = z, r = rad, level = lo - 2, depth = rng:NextNumber(10, 18) })
+			end
+		end
+	end
+end
+
+-- the height of the water surface here (the sea, or a lake)
+function World.waterTop(x, z)
+	for _, K in ipairs(World.Lakes) do
+		local dx, dz = x - K.x, z - K.z
+		if dx * dx + dz * dz < K.r * K.r then
+			return K.level
+		end
+	end
+	return SEA
+end
+
 function World.height(x, z)
 	local h, theme = baseHeight(x, z)
 	local d = math.sqrt(x * x + z * z)
+	-- lakes: a bowl below the water level, shallow at the edges
+	for _, K in ipairs(World.Lakes) do
+		local dx, dz = x - K.x, z - K.z
+		local kd2 = dx * dx + dz * dz
+		if kd2 < K.r * K.r then
+			local f = kd2 / (K.r * K.r)
+			h = math.min(h, K.level - 0.8 - (1 - f) * K.depth)
+			theme = "lake"
+		end
+	end
 	-- flat camp
 	local cf = smooth(CAMP_R + 45, CAMP_R + 5, d)
 	h = h * (1 - cf) + 8 * cf
@@ -140,34 +264,54 @@ function World.height(x, z)
 			h = h * (1 - f) + L.floor * f
 		end
 	end
-	return h, theme
+	return math.min(h, YMAX - 10), theme
 end
 
 local MAT = Enum.Material
-local function surfaceMaterial(theme, h, x, z)
+-- slope = how many studs the ground rises per stud across
+local function surfaceMaterial(theme, h, x, z, slope)
 	local n = math.noise(x / 18, z / 18, 61.3)
+	local n2 = math.noise(x / 7, z / 7, 12.9)
 	if theme == "sea" then
 		return MAT.Sand
+	end
+	if theme == "lake" then
+		return n > 0.1 and MAT.Mud or MAT.Sand
 	end
 	if h < 2.5 and theme ~= "swamp" then
 		return MAT.Sand
 	end
+	-- snow on the high peaks, bare rock on cliffs
+	if h > 118 + n * 14 then
+		return (slope > 1.4) and MAT.Rock or MAT.Snow
+	end
+	if slope > 1.05 then
+		if theme == "volcano" then
+			return MAT.Basalt
+		elseif theme == "storm" or theme == "dark" then
+			return MAT.Slate
+		end
+		return n2 > 0.2 and MAT.Slate or MAT.Rock
+	end
+	if slope > 0.75 and h > 30 then
+		return n2 > 0 and MAT.Rock or MAT.Ground
+	end
 	if theme == "camp" then
 		return MAT.Grass
 	elseif theme == "forest" then
-		return n > 0.15 and MAT.Ground or MAT.LeafyGrass
+		return (n > 0.2 and MAT.Ground) or (n2 > 0.25 and MAT.Grass) or MAT.LeafyGrass
 	elseif theme == "rock" or theme == "storm" then
-		if h > 30 or n > 0.1 then
+		if h > 60 or n > 0.15 then
 			return theme == "storm" and MAT.Slate or MAT.Rock
 		end
-		return MAT.Grass
+		return n2 > 0.2 and MAT.Ground or MAT.Grass
 	elseif theme == "swamp" then
-		return n > 0 and MAT.Mud or MAT.Ground
+		return n > 0 and MAT.Mud or (n2 > 0 and MAT.Ground or MAT.LeafyGrass)
 	elseif theme == "desert" then
 		return n > 0.25 and MAT.Sandstone or MAT.Sand
 	elseif theme == "snow" then
-		if h > 22 or n > -0.1 then
-			return n > 0.35 and MAT.Glacier or MAT.Snow
+		if h > 30 or n > -0.1 then
+			return n > 0.4 and MAT.Glacier or MAT.Snow
 		end
 		return MAT.Grass
 	elseif theme == "dark" then
@@ -175,10 +319,10 @@ local function surfaceMaterial(theme, h, x, z)
 	elseif theme == "volcano" then
 		return n > 0.2 and MAT.CrackedLava or MAT.Basalt
 	end
-	if h > 40 then
-		return MAT.Rock
+	if h > 80 then
+		return n2 > 0 and MAT.Rock or MAT.Grass
 	end
-	return MAT.Grass
+	return (n2 > 0.35 and MAT.LeafyGrass) or MAT.Grass
 end
 
 ---------------------------------------------------------------------------
@@ -195,6 +339,17 @@ function World.buildTerrain(onProgress)
 	while x0 < EXTENT do
 		local z0 = -EXTENT
 		while z0 < EXTENT do
+			-- heights for this chunk plus a border (for slopes)
+			local hg, tg = {}, {}
+			for ix = 0, CH + 1 do
+				local hr, tr = {}, {}
+				hg[ix] = hr
+				tg[ix] = tr
+				local wx = x0 + (ix - 0.5) * VOX
+				for iz = 0, CH + 1 do
+					hr[iz], tr[iz] = World.height(wx, z0 + (iz - 0.5) * VOX)
+				end
+			end
 			local mats, occ = {}, {}
 			for ix = 1, CH do
 				local mx, ox = {}, {}
@@ -207,23 +362,27 @@ function World.buildTerrain(onProgress)
 				end
 				for iz = 1, CH do
 					local wz = z0 + (iz - 0.5) * VOX
-					local h, theme = World.height(wx, wz)
-					local top = surfaceMaterial(theme, h, wx, wz)
-					local under = (top == MAT.Sand or top == MAT.Snow or top == MAT.Sandstone) and top or MAT.Rock
-					if top == MAT.Basalt or top == MAT.CrackedLava then
+					local h, theme = hg[ix][iz], tg[ix][iz]
+					local slope = math.max(math.abs(hg[ix + 1][iz] - hg[ix - 1][iz]), math.abs(hg[ix][iz + 1] - hg[ix][iz - 1])) / (2 * VOX)
+					local top = surfaceMaterial(theme, h, wx, wz, slope)
+					local under = MAT.Rock
+					if top == MAT.Sand or top == MAT.Snow or top == MAT.Sandstone or top == MAT.Mud then
+						under = top
+					elseif top == MAT.Basalt or top == MAT.CrackedLava then
 						under = MAT.Basalt
-					elseif top == MAT.Grass or top == MAT.LeafyGrass or top == MAT.Mud or top == MAT.Ground then
+					elseif top == MAT.Grass or top == MAT.LeafyGrass or top == MAT.Ground then
 						under = MAT.Ground
 					end
+					local wt = World.waterTop(wx, wz)
 					for iy = 1, nY do
 						local yb = YMIN + (iy - 1) * VOX -- bottom of voxel
 						local o = math.clamp((h - yb) / VOX, 0, 1)
-						if o > 0.02 and (o >= 0.5 or yb >= SEA) then
+						if o > 0.02 and (o >= 0.5 or yb >= wt) then
 							mx[iy][iz] = (h - yb < VOX * 2) and top or under
 							ox[iy][iz] = o
-						elseif yb < SEA then
+						elseif yb < wt then
 							mx[iy][iz] = MAT.Water
-							ox[iy][iz] = 1
+							ox[iy][iz] = math.clamp((wt - yb) / VOX, 0.05, 1)
 						else
 							mx[iy][iz] = MAT.Air
 							ox[iy][iz] = 0
@@ -242,6 +401,15 @@ function World.buildTerrain(onProgress)
 		end
 		x0 = x0 + CH * VOX
 	end
+end
+
+-- how steep the ground is here (studs up per stud across)
+function World.slopeAt(x, z)
+	local a = World.height(x + 3, z)
+	local b = World.height(x - 3, z)
+	local c = World.height(x, z + 3)
+	local d = World.height(x, z - 3)
+	return math.max(math.abs(a - b), math.abs(c - d)) / 6
 end
 
 ---------------------------------------------------------------------------
@@ -705,82 +873,216 @@ function World.buildLairs(parent)
 end
 
 ---------------------------------------------------------------------------
--- Trees and rocks
+-- Trees, bushes, flowers, mushrooms, logs and boulders
 ---------------------------------------------------------------------------
-local LEAF = {
-	Color3.fromRGB(70, 140, 60), Color3.fromRGB(60, 125, 55), Color3.fromRGB(90, 155, 65),
-}
+local function rgb(r, g, b)
+	return Color3.fromRGB(r, g, b)
+end
+local LEAF = { rgb(64, 122, 52), rgb(78, 140, 58), rgb(55, 110, 48), rgb(92, 150, 62), rgb(70, 132, 45) }
+local BARK = { rgb(92, 66, 44), rgb(105, 76, 50), rgb(82, 60, 42) }
 
-local function oak(parent, pos, s, rng)
-	local m = Instance.new("Model")
-	m.Name = "Tree"
-	local trunkH = 10 * s
-	P(m, { Name = "Trunk", Shape = Enum.PartType.Cylinder, Size = Vector3.new(trunkH, 1.8 * s, 1.8 * s),
-		CFrame = CFrame.new(pos + Vector3.new(0, trunkH / 2 - 0.5, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = WOOD, Material = MAT.Wood })
-	local leaves = {}
-	for k = 1, 5 do
-		local r = (k == 1 and 7.5 or rng:NextNumber(4, 6)) * s
-		local spread = k == 1 and 0 or 2.6
-		local off = Vector3.new(rng:NextNumber(-spread, spread) * s, trunkH + (k == 1 and 0.5 or rng:NextNumber(-1, 3)) * s, rng:NextNumber(-spread, spread) * s)
-		leaves[k] = P(m, { Name = "Leaves", Shape = Enum.PartType.Ball, Size = Vector3.new(r, r, r), CFrame = CFrame.new(pos + off),
-			Color = LEAF[rng:NextInteger(1, 3)], Material = MAT.Grass, CanCollide = false })
-	end
-	m.Parent = parent
-	return m, pos + Vector3.new(0, trunkH + 1, 0), leaves[1]
+local function pick(list, rng)
+	return list[rng:NextInteger(1, #list)]
 end
 
+-- a round log/branch from point a to point b
+local function cyl(parent, name, a, b, diam, color, mat, collide)
+	local len = (b - a).Magnitude
+	return P(parent, { Name = name, Shape = Enum.PartType.Cylinder, Size = Vector3.new(len, diam, diam),
+		CFrame = CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, math.rad(90), 0), Color = color, Material = mat or MAT.Wood, CanCollide = collide ~= false })
+end
+
+local function leafBall(parent, pos, d, color, mat)
+	return P(parent, { Name = "Leaves", Shape = Enum.PartType.Ball, Size = Vector3.new(d, d, d), CFrame = CFrame.new(pos), Color = color, Material = mat or MAT.LeafyGrass, CanCollide = false,
+		CastShadow = d > 6 })
+end
+
+-- big leafy tree: flared roots, a tapering trunk that leans a little,
+-- branches, and a full crown of leaf clusters
+local function oak(parent, pos, s, rng)
+	local m = Instance.new("Model")
+	m.Name = "Oak"
+	local bark = pick(BARK, rng)
+	local H = 20 * s
+	cyl(m, "Roots", pos - Vector3.new(0, 1.5, 0), pos + Vector3.new(0, 2.5 * s, 0), 3.8 * s, bark)
+	local lean = Vector3.new(rng:NextNumber(-1, 1), 0, rng:NextNumber(-1, 1)) * 0.07
+	local p1 = pos + Vector3.new(0, H * 0.45, 0) + lean * H * 0.45
+	local p2 = p1 + Vector3.new(0, H * 0.32, 0) + lean * H * 0.5
+	local p3 = p2 + Vector3.new(0, H * 0.25, 0) - lean * H * 0.3
+	cyl(m, "Trunk", pos, p1, 2.7 * s, bark)
+	cyl(m, "Trunk", p1, p2, 2.1 * s, bark)
+	cyl(m, "Trunk", p2, p3, 1.5 * s, bark, MAT.Wood, false)
+	local base = pick(LEAF, rng)
+	local first
+	for k = 1, 4 do
+		local ang = k * math.pi / 2 + rng:NextNumber(-0.5, 0.5)
+		local from = p1:Lerp(p3, rng:NextNumber(0.25, 0.95))
+		local dir = Vector3.new(math.cos(ang), rng:NextNumber(0.45, 0.9), math.sin(ang)).Unit
+		local tip = from + dir * rng:NextNumber(7, 10) * s
+		cyl(m, "Branch", from, tip, 0.9 * s, bark, MAT.Wood, false)
+		local c = base:Lerp(pick(LEAF, rng), 0.5)
+		local leaf = leafBall(m, tip + Vector3.new(0, rng:NextNumber(0, 2), 0) * s, rng:NextNumber(9, 12) * s, c)
+		first = first or leaf
+	end
+	for _ = 1, 3 do
+		leafBall(m, p3 + Vector3.new(rng:NextNumber(-3, 3), rng:NextNumber(0, 3), rng:NextNumber(-3, 3)) * s, rng:NextNumber(10, 13) * s, base:Lerp(pick(LEAF, rng), 0.4))
+	end
+	m.Parent = parent
+	return m, p2, first
+end
+
+-- tall white-barked birch with light leaves
+local function birch(parent, pos, s, rng)
+	local m = Instance.new("Model")
+	m.Name = "Birch"
+	local H = 22 * s
+	local top = pos + Vector3.new(rng:NextNumber(-1, 1), H, rng:NextNumber(-1, 1))
+	cyl(m, "Trunk", pos - Vector3.new(0, 1, 0), pos:Lerp(top, 0.55), 1.5 * s, rgb(230, 228, 220))
+	cyl(m, "Trunk", pos:Lerp(top, 0.55), top, 1.0 * s, rgb(225, 222, 212), MAT.Wood, false)
+	for k = 1, 4 do
+		local y = pos:Lerp(top, 0.15 + k * 0.16)
+		P(m, { Name = "Mark", Size = Vector3.new(0.4, 0.3, 0.2) * s, CFrame = CFrame.new(y) * CFrame.Angles(0, k * 1.7, 0) * CFrame.new(0, 0, -0.7 * s), Color = rgb(40, 40, 40), CanCollide = false })
+	end
+	local first
+	for k = 1, 6 do
+		local leaf = leafBall(m, top:Lerp(pos, rng:NextNumber(0, 0.35)) + Vector3.new(rng:NextNumber(-3.5, 3.5), rng:NextNumber(-1, 2), rng:NextNumber(-3.5, 3.5)) * s, rng:NextNumber(6, 8.5) * s, rgb(120, 175, 70):Lerp(rgb(160, 200, 80), rng:NextNumber()))
+		first = first or leaf
+		local _ = k
+	end
+	m.Parent = parent
+	return m, top - Vector3.new(0, 4 * s, 0), first
+end
+
+-- tall pine made of stacked round layers (snowy in the mountains)
 local function pine(parent, pos, s, rng, snowy)
 	local m = Instance.new("Model")
 	m.Name = "Pine"
-	local trunkH = 6 * s
-	P(m, { Name = "Trunk", Size = Vector3.new(1.4 * s, trunkH, 1.4 * s), CFrame = CFrame.new(pos + Vector3.new(0, trunkH / 2 - 0.5, 0)), Color = DARKWOOD, Material = MAT.Wood })
-	local col = snowy and Color3.fromRGB(230, 240, 245) or Color3.fromRGB(40, 95, 55)
+	local H = 30 * s
+	cyl(m, "Trunk", pos - Vector3.new(0, 1, 0), pos + Vector3.new(0, H * 0.55, 0), 2.0 * s, rgb(80, 55, 38))
+	cyl(m, "Trunk", pos + Vector3.new(0, H * 0.55, 0), pos + Vector3.new(0, H, 0), 1.2 * s, rgb(80, 55, 38), MAT.Wood, false)
+	local green = rgb(38, 88, 52):Lerp(rgb(50, 105, 60), rng:NextNumber())
 	local first
-	for k = 1, 3 do
-		local w = (8 - k * 2) * s
-		local p = P(m, { Name = "Leaves", Shape = Enum.PartType.Cylinder, Size = Vector3.new(3.5 * s, w, w), CFrame = CFrame.new(pos + Vector3.new(0, trunkH + (k - 1) * 3 * s, 0)) * CFrame.Angles(0, 0, math.rad(90)),
-			Color = col, Material = snowy and MAT.Snow or MAT.Grass, CanCollide = false })
-		first = first or p
+	local tiers = 8
+	for k = 1, tiers do
+		local f = (k - 1) / tiers
+		local y = H * 0.22 + f * H * 0.72
+		local w = 15 * s * (1 - f * 0.88)
+		local layer = P(m, { Name = "Leaves", Shape = Enum.PartType.Cylinder, Size = Vector3.new(2.6 * s, w, w),
+			CFrame = CFrame.new(pos + Vector3.new(0, y, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = green:Lerp(rgb(30, 70, 40), f * 0.3), Material = MAT.LeafyGrass, CanCollide = false })
+		first = first or layer
+		if snowy then
+			P(m, { Name = "Snow", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.6 * s, w * 0.85, w * 0.85),
+				CFrame = CFrame.new(pos + Vector3.new(0, y + 1.5 * s, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = rgb(240, 245, 250), Material = MAT.Snow, CanCollide = false })
+		end
 	end
+	leafBall(m, pos + Vector3.new(0, H * 0.97, 0), 2.4 * s, snowy and rgb(240, 245, 250) or green, snowy and MAT.Snow or MAT.LeafyGrass)
 	m.Parent = parent
-	return m, pos + Vector3.new(0, trunkH + 2, 0), first
+	return m, pos + Vector3.new(0, H * 0.5, 0), first
 end
 
 local function deadTree(parent, pos, s, rng)
 	local m = Instance.new("Model")
 	m.Name = "DeadTree"
-	local h = 11 * s
-	local trunk = P(m, { Name = "Trunk", Size = Vector3.new(1.3 * s, h, 1.3 * s), CFrame = CFrame.new(pos + Vector3.new(0, h / 2 - 0.5, 0)) * CFrame.Angles(rng:NextNumber(-0.1, 0.1), 0, rng:NextNumber(-0.1, 0.1)),
-		Color = Color3.fromRGB(80, 70, 60), Material = MAT.Wood })
-	for k = 1, 2 do
-		P(m, { Name = "Branch", Size = Vector3.new(0.7 * s, 5 * s, 0.7 * s), CFrame = trunk.CFrame * CFrame.new(0, h * (0.1 + k * 0.15), 0) * CFrame.Angles(0, k * 2.5, 0.8) * CFrame.new(0, 2.5 * s, 0),
-			Color = Color3.fromRGB(80, 70, 60), Material = MAT.Wood, CanCollide = false })
+	local bark = rgb(78, 70, 62)
+	local H = 17 * s
+	local mid = pos + Vector3.new(rng:NextNumber(-1.5, 1.5), H * 0.55, rng:NextNumber(-1.5, 1.5))
+	local top = mid + Vector3.new(rng:NextNumber(-2, 2), H * 0.45, rng:NextNumber(-2, 2))
+	local trunk = cyl(m, "Trunk", pos - Vector3.new(0, 1, 0), mid, 2.0 * s, bark)
+	cyl(m, "Trunk", mid, top, 1.2 * s, bark, MAT.Wood, false)
+	for k = 1, 5 do
+		local ang = k * 1.3 + rng:NextNumber(0, 0.6)
+		local from = mid:Lerp(top, rng:NextNumber(0, 0.9))
+		local dir = Vector3.new(math.cos(ang), rng:NextNumber(0.3, 1), math.sin(ang)).Unit
+		local tip = from + dir * rng:NextNumber(4, 8) * s
+		cyl(m, "Branch", from, tip, 0.55 * s, bark, MAT.Wood, false)
+		cyl(m, "Twig", tip, tip + (dir + Vector3.new(rng:NextNumber(-0.6, 0.6), 0.4, rng:NextNumber(-0.6, 0.6))).Unit * 3 * s, 0.3 * s, bark, MAT.Wood, false)
 	end
 	m.Parent = parent
-	return m, pos + Vector3.new(0, h, 0), trunk
+	return m, mid, trunk
 end
 
-local function cactus(parent, pos, s)
+local function cactus(parent, pos, s, rng)
 	local m = Instance.new("Model")
 	m.Name = "Cactus"
-	local green = Color3.fromRGB(70, 140, 70)
-	P(m, { Name = "Stem", Size = Vector3.new(1.6 * s, 8 * s, 1.6 * s), CFrame = CFrame.new(pos + Vector3.new(0, 4 * s - 0.5, 0)), Color = green, Material = MAT.Grass })
-	P(m, { Name = "Arm", Size = Vector3.new(1.1 * s, 3 * s, 1.1 * s), CFrame = CFrame.new(pos + Vector3.new(1.6 * s, 5 * s, 0)), Color = green, Material = MAT.Grass })
-	P(m, { Name = "ArmLink", Size = Vector3.new(1.4 * s, 1 * s, 1 * s), CFrame = CFrame.new(pos + Vector3.new(1 * s, 3.8 * s, 0)), Color = green, Material = MAT.Grass })
+	local green = rgb(70, 135, 70)
+	local H = 11 * s
+	cyl(m, "Stem", pos - Vector3.new(0, 1, 0), pos + Vector3.new(0, H, 0), 2.2 * s, green, MAT.Grass)
+	leafBall(m, pos + Vector3.new(0, H, 0), 2.2 * s, green, MAT.Grass)
+	for side = -1, 1, 2 do
+		local y = H * rng:NextNumber(0.35, 0.6)
+		local elbow = pos + Vector3.new(side * 2.4 * s, y, 0)
+		cyl(m, "Arm", pos + Vector3.new(0, y, 0), elbow, 1.4 * s, green, MAT.Grass, false)
+		cyl(m, "Arm", elbow, elbow + Vector3.new(0, 3.5 * s, 0), 1.4 * s, green, MAT.Grass, false)
+		leafBall(m, elbow + Vector3.new(0, 3.5 * s, 0), 1.4 * s, green, MAT.Grass)
+	end
 	m.Parent = parent
 end
 
 local function rock(parent, pos, s, rng, color)
 	-- a few overlapping round stones look smoother than one block
-	for k = 1, 3 do
-		local d = (k == 1 and 4.5 or rng:NextNumber(2.2, 3.4)) * s
-		local off = k == 1 and Vector3.new() or Vector3.new(rng:NextNumber(-1.8, 1.8), 0, rng:NextNumber(-1.8, 1.8)) * s
-		P(parent, { Name = "Rock", Shape = Enum.PartType.Ball, Size = Vector3.new(d, d, d), CFrame = CFrame.new(pos + off + Vector3.new(0, d * 0.2, 0)),
-			Color = color or Color3.fromRGB(125, 125, 130), Material = MAT.Rock })
+	local col = color or rgb(118, 116, 112):Lerp(rgb(140, 136, 128), rng:NextNumber())
+	for k = 1, 4 do
+		local d = (k == 1 and 5 or rng:NextNumber(2.4, 3.8)) * s
+		local off = k == 1 and Vector3.new() or Vector3.new(rng:NextNumber(-2, 2), 0, rng:NextNumber(-2, 2)) * s
+		P(parent, { Name = "Rock", Shape = Enum.PartType.Ball, Size = Vector3.new(d, d, d), CFrame = CFrame.new(pos + off + Vector3.new(0, d * 0.15, 0)),
+			Color = col, Material = k == 1 and MAT.Rock or MAT.Slate })
 	end
 end
 
-local DENSITY = { forest = 0.5, plains = 0.07, swamp = 0.22, snow = 0.25, dark = 0.2, rock = 0.06, desert = 0.05, storm = 0.03, volcano = 0, camp = 0, sea = 0 }
+local function bush(parent, pos, s, rng, flowers)
+	local base = pick(LEAF, rng)
+	for k = 1, 3 do
+		local d = rng:NextNumber(2.6, 4.2) * s
+		leafBall(parent, pos + Vector3.new(rng:NextNumber(-1.5, 1.5) * s, d * 0.3, rng:NextNumber(-1.5, 1.5) * s), d, base:Lerp(pick(LEAF, rng), 0.5))
+		local _ = k
+	end
+	if flowers then
+		local fc = pick({ rgb(255, 90, 110), rgb(255, 230, 90), rgb(240, 240, 255), rgb(200, 120, 255) }, rng)
+		for _ = 1, 5 do
+			P(parent, { Name = "Blossom", Shape = Enum.PartType.Ball, Size = Vector3.new(0.6, 0.6, 0.6), CFrame = CFrame.new(pos + Vector3.new(rng:NextNumber(-2, 2), rng:NextNumber(1.5, 3.2), rng:NextNumber(-2, 2)) * s),
+				Color = fc, Material = MAT.SmoothPlastic, CanCollide = false, CastShadow = false })
+		end
+	end
+end
+
+local FLOWER_COLORS = { rgb(255, 90, 110), rgb(255, 230, 90), rgb(240, 240, 255), rgb(200, 120, 255), rgb(255, 150, 60), rgb(110, 160, 255) }
+local function flowers(parent, pos, rng)
+	local c = pick(FLOWER_COLORS, rng)
+	for _ = 1, 4 do
+		local p = pos + Vector3.new(rng:NextNumber(-2.5, 2.5), 0, rng:NextNumber(-2.5, 2.5))
+		P(parent, { Name = "Flower", Shape = Enum.PartType.Ball, Size = Vector3.new(0.8, 0.8, 0.8), CFrame = CFrame.new(p + Vector3.new(0, 0.6, 0)), Color = c, CanCollide = false, CastShadow = false })
+	end
+end
+
+local function mushroom(parent, pos, rng, glowing)
+	local lit = glowing and rng:NextNumber() < 0.3 -- only some clusters light up the ground
+	for _ = 1, rng:NextInteger(1, 3) do
+		local p = pos + Vector3.new(rng:NextNumber(-1.5, 1.5), 0, rng:NextNumber(-1.5, 1.5))
+		local h = rng:NextNumber(0.8, 1.8)
+		P(parent, { Name = "MushroomStem", Shape = Enum.PartType.Cylinder, Size = Vector3.new(h, 0.4, 0.4), CFrame = CFrame.new(p + Vector3.new(0, h / 2, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = rgb(235, 228, 210), CanCollide = false })
+		local cap = P(parent, { Name = "MushroomCap", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.5, 1.5, 1.5), CFrame = CFrame.new(p + Vector3.new(0, h, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+			Color = glowing and rgb(120, 220, 255) or rgb(200, 50, 40), Material = glowing and MAT.Neon or MAT.SmoothPlastic, CanCollide = false })
+		if lit then
+			lit = false
+			local l = Instance.new("PointLight")
+			l.Color = rgb(120, 220, 255)
+			l.Range = 8
+			l.Brightness = 0.8
+			l.Parent = cap
+		end
+	end
+end
+
+local function fallenLog(parent, pos, s, rng)
+	local ang = rng:NextNumber(0, math.pi)
+	local dir = Vector3.new(math.cos(ang), 0, math.sin(ang))
+	local len = rng:NextNumber(10, 16) * s
+	local d = rng:NextNumber(2, 2.8) * s
+	cyl(parent, "FallenLog", pos - dir * len / 2 + Vector3.new(0, d * 0.4, 0), pos + dir * len / 2 + Vector3.new(0, d * 0.4, 0), d, pick(BARK, rng))
+	leafBall(parent, pos + Vector3.new(0, d * 0.8, 0) + dir * rng:NextNumber(-3, 3), d * 0.8, rgb(80, 120, 50), MAT.Grass)
+end
+
+local DENSITY = { forest = 0.3, plains = 0.05, swamp = 0.16, snow = 0.14, dark = 0.15, rock = 0.06, desert = 0.035, storm = 0.03, volcano = 0, camp = 0, sea = 0, lake = 0 }
 
 local function nearLair(x, z, pad)
 	for _, L in ipairs(World.Lairs) do
@@ -793,9 +1095,22 @@ local function nearLair(x, z, pad)
 end
 World.nearLair = nearLair
 
+local function nearLake(x, z, pad)
+	for _, K in ipairs(World.Lakes) do
+		local dx, dz = x - K.x, z - K.z
+		if dx * dx + dz * dz < (K.r + pad) ^ 2 then
+			return true
+		end
+	end
+	return false
+end
+
 function World.buildNature(parent)
 	local nat = folder("Nature", parent)
+	local trees = folder("Trees", nat)
+	local ground = folder("Ground", nat)
 	local rng = Random.new(12345)
+	-- trees (and big boulders on mountainsides)
 	local STEP = 15
 	local count = 0
 	for gx = -EXTENT + STEP, EXTENT - STEP, STEP do
@@ -804,38 +1119,84 @@ function World.buildNature(parent)
 			local z = gz + rng:NextNumber(-6, 6)
 			local roll = rng:NextNumber()
 			local d = math.sqrt(x * x + z * z)
-			if d > CAMP_R + 14 and d < 760 and not nearLair(x, z, 10) then
+			if d > CAMP_R + 18 and d < 760 and not nearLair(x, z, 12) and not nearLake(x, z, 6) then
 				local h, theme = World.height(x, z)
 				local dens = DENSITY[theme] or 0
-				if h > 2.5 and roll < dens then
+				if h > 2.5 and roll < dens and h < (theme == "snow" and 125 or 100) and World.slopeAt(x, z) < 0.8 then
 					local y, mat = World.groundY(x, z)
 					if mat ~= Enum.Material.Water then
 						local pos = Vector3.new(x, y, z)
-						local s = rng:NextNumber(0.8, 1.3)
+						local s = rng:NextNumber(0.9, 1.35)
+						local kindRoll = rng:NextNumber()
 						if theme == "desert" then
-							cactus(nat, pos, s)
-						elseif theme == "snow" then
-							pine(nat, pos, s, rng, true)
-						elseif theme == "swamp" or theme == "dark" then
-							local _, canopy, leaf = deadTree(nat, pos, s, rng)
+							cactus(trees, pos, s * 0.9, rng)
+						elseif theme == "snow" or h > 75 then
+							local _, canopy, leaf = pine(trees, pos, s, rng, theme == "snow" or h > 90)
 							table.insert(World.Trees, { pos = pos, canopy = canopy, leaf = leaf, theme = theme })
-						elseif theme == "forest" and rng:NextNumber() < 0.35 then
-							local _, canopy, leaf = pine(nat, pos, s, rng, false)
+						elseif theme == "swamp" or theme == "dark" then
+							local _, canopy, leaf = deadTree(trees, pos, s, rng)
+							table.insert(World.Trees, { pos = pos, canopy = canopy, leaf = leaf, theme = theme })
+						elseif (theme == "forest" and kindRoll < 0.3) or (theme == "rock" and kindRoll < 0.6) then
+							local _, canopy, leaf = pine(trees, pos, s, rng, false)
+							table.insert(World.Trees, { pos = pos, canopy = canopy, leaf = leaf, theme = theme })
+						elseif theme == "plains" and kindRoll < 0.4 then
+							local _, canopy, leaf = birch(trees, pos, s, rng)
 							table.insert(World.Trees, { pos = pos, canopy = canopy, leaf = leaf, theme = theme })
 						else
-							local _, canopy, leaf = oak(nat, pos, s, rng)
+							local _, canopy, leaf = oak(trees, pos, s, rng)
 							table.insert(World.Trees, { pos = pos, canopy = canopy, leaf = leaf, theme = theme })
 						end
 						count = count + 1
 					end
-				elseif h > 2.5 and roll > 0.985 then
+				elseif h > 2.5 and roll > 0.975 then
 					local y = World.groundY(x, z)
-					local col = (theme == "desert") and Color3.fromRGB(200, 160, 110) or (theme == "volcano" and Color3.fromRGB(40, 35, 35)) or nil
-					rock(nat, Vector3.new(x, y, z), rng:NextNumber(0.8, 1.8), rng, col)
+					local col = (theme == "desert") and rgb(200, 160, 110) or (theme == "volcano" and rgb(40, 35, 35)) or nil
+					local big = h > 50 and 1.8 or 1
+					rock(ground, Vector3.new(x, y, z), rng:NextNumber(0.8, 1.6) * big, rng, col)
 				end
 			end
 		end
 		if gx % 120 == 0 then
+			task.wait()
+		end
+	end
+	-- bushes, flowers, mushrooms and fallen logs
+	local GSTEP = 10
+	for gx = -EXTENT + GSTEP, EXTENT - GSTEP, GSTEP do
+		for gz = -EXTENT + GSTEP, EXTENT - GSTEP, GSTEP do
+			local roll = rng:NextNumber()
+			if roll < 0.16 then
+				local x = gx + rng:NextNumber(-4, 4)
+				local z = gz + rng:NextNumber(-4, 4)
+				local d = math.sqrt(x * x + z * z)
+				if d > CAMP_R + 6 and d < 760 and not nearLair(x, z, 4) and not nearLake(x, z, 2) then
+					local h, theme = World.height(x, z)
+					if h > 2.5 and h < 95 and (theme == "plains" or theme == "forest" or theme == "swamp" or theme == "dark" or theme == "rock") then
+						local y, mat = World.groundY(x, z)
+						if mat ~= Enum.Material.Water and World.slopeAt(x, z) < 0.6 then
+							local pos = Vector3.new(x, y, z)
+							local r2 = rng:NextNumber()
+							if theme == "swamp" or theme == "dark" then
+								if r2 < 0.5 then
+									mushroom(ground, pos, rng, theme == "dark" or r2 < 0.15)
+								elseif r2 < 0.7 then
+									fallenLog(ground, pos, rng:NextNumber(0.8, 1.2), rng)
+								end
+							elseif r2 < 0.45 then
+								bush(ground, pos, rng:NextNumber(0.8, 1.2), rng, r2 < 0.12)
+							elseif r2 < 0.8 and theme ~= "rock" then
+								flowers(ground, pos, rng)
+							elseif r2 < 0.9 and theme == "forest" then
+								mushroom(ground, pos, rng, false)
+							elseif theme == "forest" then
+								fallenLog(ground, pos, rng:NextNumber(0.8, 1.2), rng)
+							end
+						end
+					end
+				end
+			end
+		end
+		if gx % 100 == 0 then
 			task.wait()
 		end
 	end
