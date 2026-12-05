@@ -395,6 +395,25 @@ function Gear.applyMorph(char, morphId)
 	end
 end
 
+-- morph bodies are smooth ovals too (not boxes)
+local SOFT = { Skin = true, Snout = true, Ear = true, Nose = true, Tail = true, GhostTail = true, Blob = true, Drip = true, Face = true, Tusk = true }
+local buildMorph = Gear.applyMorph
+function Gear.applyMorph(char, morphId)
+	buildMorph(char, morphId)
+	local f = char:FindFirstChild("MorphParts")
+	if not f then
+		return
+	end
+	for _, d in ipairs(f:GetDescendants()) do
+		if d:IsA("Part") and d.Shape == Enum.PartType.Block and SOFT[d.Name] then
+			local mesh = Instance.new("SpecialMesh")
+			mesh.MeshType = Enum.MeshType.Sphere
+			mesh.Scale = Vector3.new(1.12, 1.06, 1.12)
+			mesh.Parent = d
+		end
+	end
+end
+
 ---------------------------------------------------------------------------
 -- Robux morphs (Game Passes)
 ---------------------------------------------------------------------------

@@ -892,9 +892,15 @@ local function cyl(parent, name, a, b, diam, color, mat, collide)
 		CFrame = CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, math.rad(90), 0), Color = color, Material = mat or MAT.Wood, CanCollide = collide ~= false })
 end
 
+-- a soft, slightly flattened clump of leaves (smooth oval, not a perfect ball)
 local function leafBall(parent, pos, d, color, mat)
-	return P(parent, { Name = "Leaves", Shape = Enum.PartType.Ball, Size = Vector3.new(d, d, d), CFrame = CFrame.new(pos), Color = color, Material = mat or MAT.LeafyGrass, CanCollide = false,
-		CastShadow = d > 6 })
+	local spin = (pos.X * 0.37 + pos.Z * 0.73) % (math.pi * 2)
+	local p = P(parent, { Name = "Leaves", Size = Vector3.new(d * 1.25, d * 0.85, d * 1.12), CFrame = CFrame.new(pos) * CFrame.Angles(0, spin, 0),
+		Color = color, Material = mat or MAT.LeafyGrass, CanCollide = false, CastShadow = d > 6 })
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType = Enum.MeshType.Sphere
+	mesh.Parent = p
+	return p
 end
 
 -- big leafy tree: flared roots, a tapering trunk that leans a little,
@@ -1021,11 +1027,16 @@ end
 local function rock(parent, pos, s, rng, color)
 	-- a few overlapping round stones look smoother than one block
 	local col = color or rgb(118, 116, 112):Lerp(rgb(140, 136, 128), rng:NextNumber())
+	-- smooth, uneven boulders (stretched ovals at odd angles)
 	for k = 1, 4 do
 		local d = (k == 1 and 5 or rng:NextNumber(2.4, 3.8)) * s
 		local off = k == 1 and Vector3.new() or Vector3.new(rng:NextNumber(-2, 2), 0, rng:NextNumber(-2, 2)) * s
-		P(parent, { Name = "Rock", Shape = Enum.PartType.Ball, Size = Vector3.new(d, d, d), CFrame = CFrame.new(pos + off + Vector3.new(0, d * 0.15, 0)),
+		local size = Vector3.new(d * rng:NextNumber(1.0, 1.5), d * rng:NextNumber(0.6, 0.9), d * rng:NextNumber(0.9, 1.3))
+		local stone = P(parent, { Name = "Rock", Size = size, CFrame = CFrame.new(pos + off + Vector3.new(0, size.Y * 0.25, 0)) * CFrame.Angles(rng:NextNumber(-0.3, 0.3), rng:NextNumber(0, 6.28), rng:NextNumber(-0.3, 0.3)),
 			Color = col, Material = k == 1 and MAT.Rock or MAT.Slate })
+		local mesh = Instance.new("SpecialMesh")
+		mesh.MeshType = Enum.MeshType.Sphere
+		mesh.Parent = stone
 	end
 end
 

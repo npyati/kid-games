@@ -243,7 +243,7 @@ local function teeth(model, p, count, color)
 		local t = (k - 0.5) / count
 		for side = -1, 1, 2 do
 			local tooth = mk(model, "Tooth", Vector3.new(0.12, 0.35, 0.12) * p.s, color or rgb(250, 250, 240), MAT.SmoothPlastic)
-			weld(p.head, tooth, CFrame.new(side * hz.X * 0.42, -hz.Y * 0.5, -hz.Z * 0.5 + t * hz.Z * 0.6) * CFrame.Angles(math.pi, 0, 0))
+			weld(p.head, tooth, CFrame.new(side * hz.X * 0.24, -hz.Y * 0.4, -hz.Z * 0.42 + t * hz.Z * 0.45) * CFrame.Angles(math.pi, 0, 0))
 		end
 	end
 end
@@ -623,6 +623,14 @@ function LOOKS.slime(s)
 end
 
 ---------------------------------------------------------------------------
+-- parts that should stay hard-edged (weapons, armor, crowns, wings...)
+local HARD = {
+	Weapon = true, Club = true, Sword = true, Katana = true, Shield = true, Crown = true, CrownPoint = true, Cape = true,
+	Visor = true, Plume = true, WingL = true, WingR = true, WingBone = true, Stripe = true, Rib = true, Rune = true,
+	Spike = true, Tooth = true, Claw = true, Band = true, Scarf = true, Helmet = true, Pauldron = true, Horn = true,
+	MoonMark = true, Crack = true, Mouth = true, Pinch = true, Stinger = true, Frill = true, IceSpike = true,
+}
+
 -- how each creature attacks (the client plays the matching animation)
 local STYLE = {
 	goblin = "smash", goblinking = "smash", troll = "smash", trollboss = "smash", pumpkin = "smash",
@@ -649,6 +657,17 @@ function Models.build(look, scale, variant)
 	end
 	local model, p = f(scale)
 	model:SetAttribute("AttackStyle", STYLE[look] or "smash")
+	-- smooth, rounded bodies: every soft body part becomes an oval (a
+	-- sphere mesh stretched to the part's size) instead of a box
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("Part") and d.Shape == Enum.PartType.Block and d.Name ~= "HumanoidRootPart" and not HARD[d.Name] then
+			local mesh = Instance.new("SpecialMesh")
+			mesh.MeshType = Enum.MeshType.Sphere
+			local thin = math.min(d.Size.X, d.Size.Y, d.Size.Z) < 0.2
+			mesh.Scale = thin and Vector3.new(1, 1, 1) or Vector3.new(1.14, 1.08, 1.14)
+			mesh.Parent = d
+		end
+	end
 	-- parts inside the model must not be anchored; root keeps collisions
 	for _, d in ipairs(model:GetDescendants()) do
 		if d:IsA("BasePart") then

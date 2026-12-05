@@ -987,6 +987,25 @@ function Gear.applyMorph(char, morphId)
 	end
 end
 
+-- morph bodies are smooth ovals too (not boxes)
+local SOFT = { Skin = true, Snout = true, Ear = true, Nose = true, Tail = true, GhostTail = true, Blob = true, Drip = true, Face = true, Tusk = true }
+local buildMorph = Gear.applyMorph
+function Gear.applyMorph(char, morphId)
+	buildMorph(char, morphId)
+	local f = char:FindFirstChild("MorphParts")
+	if not f then
+		return
+	end
+	for _, d in ipairs(f:GetDescendants()) do
+		if d:IsA("Part") and d.Shape == Enum.PartType.Block and SOFT[d.Name] then
+			local mesh = Instance.new("SpecialMesh")
+			mesh.MeshType = Enum.MeshType.Sphere
+			mesh.Scale = Vector3.new(1.12, 1.06, 1.12)
+			mesh.Parent = d
+		end
+	end
+end
+
 ---------------------------------------------------------------------------
 -- Robux morphs (Game Passes)
 ---------------------------------------------------------------------------
@@ -2143,7 +2162,7 @@ local function teeth(model, p, count, color)
 		local t = (k - 0.5) / count
 		for side = -1, 1, 2 do
 			local tooth = mk(model, "Tooth", Vector3.new(0.12, 0.35, 0.12) * p.s, color or rgb(250, 250, 240), MAT.SmoothPlastic)
-			weld(p.head, tooth, CFrame.new(side * hz.X * 0.42, -hz.Y * 0.5, -hz.Z * 0.5 + t * hz.Z * 0.6) * CFrame.Angles(math.pi, 0, 0))
+			weld(p.head, tooth, CFrame.new(side * hz.X * 0.24, -hz.Y * 0.4, -hz.Z * 0.42 + t * hz.Z * 0.45) * CFrame.Angles(math.pi, 0, 0))
 		end
 	end
 end
@@ -2523,6 +2542,14 @@ function LOOKS.slime(s)
 end
 
 ---------------------------------------------------------------------------
+-- parts that should stay hard-edged (weapons, armor, crowns, wings...)
+local HARD = {
+	Weapon = true, Club = true, Sword = true, Katana = true, Shield = true, Crown = true, CrownPoint = true, Cape = true,
+	Visor = true, Plume = true, WingL = true, WingR = true, WingBone = true, Stripe = true, Rib = true, Rune = true,
+	Spike = true, Tooth = true, Claw = true, Band = true, Scarf = true, Helmet = true, Pauldron = true, Horn = true,
+	MoonMark = true, Crack = true, Mouth = true, Pinch = true, Stinger = true, Frill = true, IceSpike = true,
+}
+
 -- how each creature attacks (the client plays the matching animation)
 local STYLE = {
 	goblin = "smash", goblinking = "smash", troll = "smash", trollboss = "smash", pumpkin = "smash",
@@ -2549,6 +2576,17 @@ function Models.build(look, scale, variant)
 	end
 	local model, p = f(scale)
 	model:SetAttribute("AttackStyle", STYLE[look] or "smash")
+	-- smooth, rounded bodies: every soft body part becomes an oval (a
+	-- sphere mesh stretched to the part's size) instead of a box
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("Part") and d.Shape == Enum.PartType.Block and d.Name ~= "HumanoidRootPart" and not HARD[d.Name] then
+			local mesh = Instance.new("SpecialMesh")
+			mesh.MeshType = Enum.MeshType.Sphere
+			local thin = math.min(d.Size.X, d.Size.Y, d.Size.Z) < 0.2
+			mesh.Scale = thin and Vector3.new(1, 1, 1) or Vector3.new(1.14, 1.08, 1.14)
+			mesh.Parent = d
+		end
+	end
 	-- parts inside the model must not be anchored; root keeps collisions
 	for _, d in ipairs(model:GetDescendants()) do
 		if d:IsA("BasePart") then
@@ -4509,9 +4547,15 @@ local function cyl(parent, name, a, b, diam, color, mat, collide)
 		CFrame = CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, math.rad(90), 0), Color = color, Material = mat or MAT.Wood, CanCollide = collide ~= false })
 end
 
+-- a soft, slightly flattened clump of leaves (smooth oval, not a perfect ball)
 local function leafBall(parent, pos, d, color, mat)
-	return P(parent, { Name = "Leaves", Shape = Enum.PartType.Ball, Size = Vector3.new(d, d, d), CFrame = CFrame.new(pos), Color = color, Material = mat or MAT.LeafyGrass, CanCollide = false,
-		CastShadow = d > 6 })
+	local spin = (pos.X * 0.37 + pos.Z * 0.73) % (math.pi * 2)
+	local p = P(parent, { Name = "Leaves", Size = Vector3.new(d * 1.25, d * 0.85, d * 1.12), CFrame = CFrame.new(pos) * CFrame.Angles(0, spin, 0),
+		Color = color, Material = mat or MAT.LeafyGrass, CanCollide = false, CastShadow = d > 6 })
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType = Enum.MeshType.Sphere
+	mesh.Parent = p
+	return p
 end
 
 -- big leafy tree: flared roots, a tapering trunk that leans a little,
@@ -4638,11 +4682,16 @@ end
 local function rock(parent, pos, s, rng, color)
 	-- a few overlapping round stones look smoother than one block
 	local col = color or rgb(118, 116, 112):Lerp(rgb(140, 136, 128), rng:NextNumber())
+	-- smooth, uneven boulders (stretched ovals at odd angles)
 	for k = 1, 4 do
 		local d = (k == 1 and 5 or rng:NextNumber(2.4, 3.8)) * s
 		local off = k == 1 and Vector3.new() or Vector3.new(rng:NextNumber(-2, 2), 0, rng:NextNumber(-2, 2)) * s
-		P(parent, { Name = "Rock", Shape = Enum.PartType.Ball, Size = Vector3.new(d, d, d), CFrame = CFrame.new(pos + off + Vector3.new(0, d * 0.15, 0)),
+		local size = Vector3.new(d * rng:NextNumber(1.0, 1.5), d * rng:NextNumber(0.6, 0.9), d * rng:NextNumber(0.9, 1.3))
+		local stone = P(parent, { Name = "Rock", Size = size, CFrame = CFrame.new(pos + off + Vector3.new(0, size.Y * 0.25, 0)) * CFrame.Angles(rng:NextNumber(-0.3, 0.3), rng:NextNumber(0, 6.28), rng:NextNumber(-0.3, 0.3)),
 			Color = col, Material = k == 1 and MAT.Rock or MAT.Slate })
+		local mesh = Instance.new("SpecialMesh")
+		mesh.MeshType = Enum.MeshType.Sphere
+		mesh.Parent = stone
 	end
 end
 
