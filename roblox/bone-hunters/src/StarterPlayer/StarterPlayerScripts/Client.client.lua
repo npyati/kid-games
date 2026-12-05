@@ -17,6 +17,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 
 local data = nil -- latest snapshot from the server
+local cheerUntil = 0 -- when your victory fist pump ends
 
 ---------------------------------------------------------------------------
 -- Look
@@ -719,6 +720,10 @@ end)
 
 Remotes.Notify.OnClientEvent:Connect(function(text, color)
 	toast(tostring(text), typeof(color) == "Color3" and color or nil)
+	local s = tostring(text)
+	if string.find(s, "BONE") or string.find(s, "You beat the") or string.find(s, "defeated the ETERNAL DRAGON") then
+		cheerUntil = os.clock() + 2.2
+	end
 end)
 
 -- floating numbers ("23", "+15 gold")
@@ -879,7 +884,7 @@ local function jointsOf(char)
 	return J
 end
 
-local posed = {} -- [character] = { joints = {name = motor}, orig = {name = C0}, sprint = 0..1 }
+local posed = {} -- [character] = { joints = {name = motor}, orig = {name = C0}, layer weights... }
 local swings = {} -- [character] = { anim, start, dur }
 local localSprinting = false
 
@@ -950,20 +955,113 @@ local function stepPoses(dt)
 			local wantSprint = sprintOn and moving
 			local sw = swings[char]
 			local p = posed[char]
-			if (wantSprint or sw) and not p then
+			local alive = hum and hum.Health > 0 and root
+			if alive and not p then
 				local J = jointsOf(char)
 				local orig = {}
 				for name, j in pairs(J) do
 					orig[name] = j.C0
 				end
-				p = { joints = J, orig = orig, last = {}, sprint = 0 }
+				p = { joints = J, orig = orig, last = {}, sprint = 0, ready = 0, air = 0, wasAir = false, landT = -10, hitT = -10 }
 				posed[char] = p
+				local last = hum.Health
+				hum.HealthChanged:Connect(function(h)
+					if h < last - 0.5 then
+						p.hitT = os.clock()
+					end
+					last = h
+				end)
+			end
+			if p and not alive then
+				-- knocked out: let the body fall naturally
+				for name, j in pairs(p.joints) do
+					if j.Parent then
+						j.C0 = p.orig[name]
+					end
+				end
+				posed[char] = nil
+				p = nil
 			end
 			if p then
 				p.sprint = math.clamp(p.sprint + (wantSprint and dt * 5 or -dt * 5), 0, 1)
 				local k = ease(p.sprint)
 				local P = {}
 				local swingW = 0
+				local function addJ(n, rx, ry, rz, dy, dz)
+					local v = P[n] or { 0, 0, 0, 0, 0 }
+					v[1], v[2], v[3] = v[1] + (rx or 0), v[2] + (ry or 0), v[3] + (rz or 0)
+					v[4], v[5] = v[4] + (dy or 0), v[5] + (dz or 0)
+					P[n] = v
+				end
+				local vy = root.AssemblyLinearVelocity.Y
+				local airborne = (pl == player and not onGround) or math.abs(vy) > 9
+				if p.wasAir and not airborne then
+					p.landT = t
+				end
+				p.wasAir = airborne
+				-- ready stance: weapon held in guard, knees soft, breathing
+				local hasTool = char:FindFirstChildOfClass("Tool") ~= nil
+				local wantReady = hasTool and not wantSprint and not airborne
+				p.ready = math.clamp(p.ready + (wantReady and dt * 3 or -dt * 4), 0, 1)
+				p.air = math.clamp(p.air + (airborne and dt * 6 or -dt * 8), 0, 1)
+				local still = moving and 0.35 or 1 -- lighter stance while walking
+				local r = ease(p.ready) * (sw and 0.3 or 1)
+				if r > 0 then
+					local breathe = math.sin(t * 2.2) * 0.03
+					addJ("Waist", (-0.1 + breathe) * r, 0.18 * r * still)
+					addJ("Neck", 0.08 * r, -0.12 * r * still)
+					addJ("RShoulder", -0.3 * r, 0.25 * r, 0)
+					addJ("RElbow", 0.35 * r)
+					addJ("LShoulder", 0.45 * r * still, 0, -0.25 * r)
+					addJ("LElbow", 0.7 * r * still)
+					if still == 1 then
+						addJ("Root", 0, 0, 0, -0.18 * r + breathe * 0.5 * r)
+						addJ("LHip", 0.25 * r)
+						addJ("LKnee", -0.3 * r)
+						addJ("RHip", -0.12 * r)
+						addJ("RKnee", -0.22 * r)
+					end
+				end
+				-- jumping: legs tucked, arms out for balance
+				local a = ease(p.air)
+				if a > 0 then
+					addJ("LHip", 0.75 * a)
+					addJ("LKnee", -1.1 * a)
+					addJ("RHip", 0.35 * a)
+					addJ("RKnee", -0.8 * a)
+					addJ("LShoulder", 0.3 * a, 0, -0.7 * a)
+					if not sw and not hasTool then
+						addJ("RShoulder", 0.3 * a, 0, 0.7 * a)
+					end
+				end
+				-- landing: knees bend and spring back
+				local land = math.max(0, 1 - (t - p.landT) / 0.28)
+				if land > 0 then
+					local l = math.sin(land * math.pi * 0.5)
+					addJ("Root", 0, 0, 0, -0.45 * l)
+					addJ("LHip", 0.5 * l)
+					addJ("LKnee", -0.9 * l)
+					addJ("RHip", 0.5 * l)
+					addJ("RKnee", -0.9 * l)
+					addJ("Waist", -0.15 * l)
+				end
+				-- getting hit: flinch backward
+				local hw = math.max(0, 1 - (t - p.hitT) / 0.35)
+				if hw > 0 then
+					addJ("Waist", 0.3 * hw)
+					addJ("Neck", 0.3 * hw)
+					addJ("Root", 0, 0, 0, 0, 0.3 * hw)
+					addJ("LShoulder", 0.4 * hw, 0, -0.3 * hw)
+				end
+				-- victory: fist pump and a bounce (your own character)
+				if pl == player and t < cheerUntil then
+					local c = math.min(1, (cheerUntil - t) / 0.3, (t - (cheerUntil - 2.2)) / 0.3)
+					local pump = math.abs(math.sin(t * 9))
+					addJ("LShoulder", (2.6 + pump * 0.3) * c, 0, -0.2 * c)
+					addJ("LElbow", (0.6 - pump * 0.4) * c)
+					addJ("Neck", 0.25 * c)
+					addJ("Root", 0, 0, 0, pump * 0.35 * c)
+				end
 				if sw then
 					local a = (t - sw.start) / sw.dur
 					if a >= 1 then
@@ -1018,14 +1116,7 @@ local function stepPoses(dt)
 						p.last[name] = j.C0
 					end
 				end
-				if not sw and p.sprint <= 0 then
-					for name, j in pairs(p.joints) do
-						if j.Parent then
-							j.C0 = p.orig[name]
-						end
-					end
-					posed[char] = nil
-				end
+
 			end
 		end
 	end
@@ -2249,6 +2340,7 @@ task.spawn(function()
 	else
 		warn("[Bone Hunters] High-detail meshes are off, using plain shapes: " .. tostring(err))
 		task.wait(8)
+		toast("Detailed meshes are off: " .. string.sub(tostring(err), 1, 140), Color3.fromRGB(255, 190, 150))
 		toast("Tip for the game owner: turn on Game Settings > Security > Allow Mesh / Image APIs for more detailed trees and rocks.", Color3.fromRGB(200, 200, 220))
 	end
 end)
