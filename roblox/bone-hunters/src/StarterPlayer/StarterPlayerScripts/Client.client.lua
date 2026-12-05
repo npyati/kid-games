@@ -389,7 +389,7 @@ renderShop = function(keepSelection)
 				local price = data.robux and data.robux[tostring(i)]
 				text, color, enabled = price and ("R$ " .. commas(price)) or "Buy with Robux", C.robux, true
 			end
-			local b = row(i, m.name, m.perk, m.skin, text, color, enabled, function()
+			local b = row(m.reward and 100 or i, m.name, m.perk, m.skin, text, color, enabled, function()
 				act("morph", i)
 			end)
 			if data.morph == i then
@@ -755,7 +755,11 @@ local function animateMonsters(dt)
 				raise = 1 - ease((e - 0.4) / 0.35)
 				lunge = math.sin((e - 0.4) / 0.35 * math.pi)
 			end
-			if rig.kind == "biped" then
+			if rig.kind == "blob" then
+				-- slimes bounce along and lunge forward to attack
+				local hop = math.abs(math.sin(rig.phase * 0.8)) * (0.15 + 0.5 * moving) * rig.s
+				pose(rig, "Body", CFrame.new(0, hop + raise * 0.6 * rig.s, -lunge * 1.2 * rig.s) * CFrame.Angles(-lunge * 0.3, 0, math.sin(t * 2 + rig.phase) * 0.08))
+			elseif rig.kind == "biped" then
 				pose(rig, "LegL", CFrame.Angles(swing, 0, 0))
 				pose(rig, "LegR", CFrame.Angles(-swing, 0, 0))
 				local armA = -swing * 0.8

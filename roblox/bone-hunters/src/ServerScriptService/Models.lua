@@ -285,8 +285,9 @@ function LOOKS.moonfang(s)
 	return model, p
 end
 
-local function golem(name, s, stone, accent, accentMat)
-	local model, p = biped(name, s, { skin = stone, body = stone, legs = stone, limbs = stone, bodyMat = MAT.Slate, skinMat = MAT.Slate, wide = 1.3, armThick = 1.5, legThick = 1.3, arm = 2.1, eye = accent })
+local function golem(name, s, stone, accent, accentMat, stoneMat)
+	stoneMat = stoneMat or MAT.Slate
+	local model, p = biped(name, s, { skin = stone, body = stone, legs = stone, limbs = stone, bodyMat = stoneMat, skinMat = stoneMat, wide = 1.3, armThick = 1.5, legThick = 1.3, arm = 2.1, eye = accent })
 	for _, part in ipairs({ p.body, p.armL, p.armR }) do
 		local rune = mk(model, "Rune", Vector3.new(0.15, part.Size.Y * 0.6, 0.15), accent, accentMat or MAT.Neon)
 		weld(part, rune, CFrame.new(0, 0, -part.Size.Z / 2 - 0.02))
@@ -409,6 +410,158 @@ function LOOKS.dragon(s)
 		weld(wing, bone, CFrame.new(0, 0.1 * s, -1.6 * s))
 	end
 	return model, p
+end
+
+---------------------------------------------------------------------------
+-- Creatures that are also morphs
+---------------------------------------------------------------------------
+local function stripes(model, part, count, color, along)
+	for k = 1, count do
+		local y = -part.Size.Y / 2 + (k - 0.5) / count * part.Size.Y
+		local st = mk(model, "Stripe", Vector3.new(part.Size.X + 0.06, 0.12 * (along or 1), part.Size.Z + 0.06), color)
+		weld(part, st, CFrame.new(0, y, 0) * CFrame.Angles(0, 0, (k % 2 == 0) and 0.12 or -0.12))
+	end
+end
+
+function LOOKS.skeleton(s)
+	s = s or 1
+	local bone = rgb(235, 232, 215)
+	local model, p = biped("Skeleton", s, { skin = bone, body = bone, legs = bone, limbs = rgb(225, 222, 205), armThick = 0.6, legThick = 0.6, eye = rgb(255, 60, 60) })
+	for k = 1, 3 do
+		local rib = mk(model, "Rib", Vector3.new(1.7, 0.14, 0.1) * s, rgb(60, 55, 50))
+		weld(p.body, rib, CFrame.new(0, (0.6 - k * 0.4) * s, -0.52 * s))
+	end
+	local jaw = mk(model, "Jaw", Vector3.new(0.6, 0.1, 0.05) * p.hs, rgb(40, 40, 40))
+	weld(p.head, jaw, CFrame.new(0, -0.25 * p.hs, -0.51 * p.hs))
+	holdInRight(model, p, Vector3.new(0.2, 0.3, 2.4) * s, rgb(150, 150, 160), MAT.Metal, "Sword")
+	return model, p
+end
+
+function LOOKS.knight(s)
+	s = s or 1.1
+	local steel = rgb(170, 175, 185)
+	local model, p = biped("Rogue Knight", s, { skin = steel, body = rgb(120, 30, 30), legs = steel, limbs = steel, skinMat = MAT.Metal, eye = rgb(255, 80, 60) })
+	local visor = mk(model, "Visor", Vector3.new(0.8, 0.12, 0.05) * p.hs, rgb(20, 20, 25))
+	weld(p.head, visor, CFrame.new(0, 0.08 * p.hs, -0.51 * p.hs))
+	local plume = mk(model, "Plume", Vector3.new(0.15, 0.45, 0.9) * p.hs, rgb(40, 40, 40), MAT.Fabric)
+	weld(p.head, plume, CFrame.new(0, 0.68 * p.hs, 0.05 * p.hs))
+	holdInRight(model, p, Vector3.new(0.2, 0.4, 3.2) * s, rgb(200, 205, 215), MAT.Metal, "Sword")
+	local shield = mk(model, "Shield", Vector3.new(0.2, 1.6, 1.3) * s, rgb(120, 30, 30), MAT.Metal)
+	weld(p.armL, shield, CFrame.new(-0.4 * s, -0.3 * s, 0))
+	return model, p
+end
+
+function LOOKS.ghost(s)
+	s = s or 1
+	local pale = rgb(225, 238, 252)
+	local model, p = biped("Ghost", s, { skin = pale, body = pale, legs = pale, limbs = pale, head = 1.4, eye = rgb(40, 40, 80) })
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" then
+			d.Transparency = (d == p.legL or d == p.legR) and 1 or 0.35
+			if d.Name == "Eye" then
+				d.Transparency = 0
+			end
+		end
+	end
+	local tail = mk(model, "GhostTail", Vector3.new(1.8, 1.4, 0.9) * s, pale)
+	tail.Transparency = 0.45
+	weld(p.body, tail, CFrame.new(0, -1.5 * s, 0))
+	local mouth = mk(model, "Mouth", Vector3.new(0.25, 0.3, 0.05) * p.hs, rgb(40, 40, 80))
+	weld(p.head, mouth, CFrame.new(0, -0.22 * p.hs, -0.51 * p.hs))
+	glow(p.head, rgb(200, 230, 255), 14)
+	return model, p
+end
+
+function LOOKS.frostgolem(s)
+	s = s or 1.5
+	local model, p = golem("Frost Golem", s, rgb(180, 225, 250), rgb(60, 150, 255), MAT.Neon, MAT.Ice)
+	for _, arm in ipairs({ p.armL, p.armR }) do
+		local spike = mk(model, "IceSpike", Vector3.new(0.5, 1.4, 0.5) * s, rgb(150, 220, 255), MAT.Ice)
+		weld(arm, spike, CFrame.new(0, arm.Size.Y / 2 + 0.5 * s, 0))
+	end
+	return model, p
+end
+
+function LOOKS.ninja(s)
+	s = s or 1
+	local dark = rgb(30, 25, 40)
+	local model, p = biped("Shadow Ninja", s, { skin = dark, body = dark, legs = dark, limbs = dark, eye = rgb(190, 90, 255) })
+	local band = mk(model, "Band", Vector3.new(1.06, 0.15, 1.06) * p.hs, rgb(160, 60, 240), MAT.Neon)
+	weld(p.head, band, CFrame.new(0, 0.32 * p.hs, 0))
+	local scarf = mk(model, "Scarf", Vector3.new(0.35, 0.15, 1.4) * s, rgb(160, 60, 240), MAT.Fabric)
+	weld(p.body, scarf, CFrame.new(0.3 * s, 0.8 * s, 0.9 * s) * CFrame.Angles(0.3, 0, 0))
+	holdInRight(model, p, Vector3.new(0.12, 0.3, 3) * s, rgb(210, 215, 230), MAT.Metal, "Katana")
+	return model, p
+end
+
+function LOOKS.mummy(s)
+	s = s or 1
+	local wrap = rgb(220, 205, 165)
+	local model, p = biped("Mummy", s, { skin = wrap, body = wrap, legs = wrap, limbs = wrap, skinMat = MAT.Fabric, bodyMat = MAT.Fabric, eye = rgb(120, 255, 120) })
+	local darker = rgb(170, 155, 120)
+	for _, part in ipairs({ p.body, p.armL, p.armR, p.legL, p.legR, p.head }) do
+		stripes(model, part, part == p.body and 4 or 3, darker)
+	end
+	return model, p
+end
+
+function LOOKS.yeti(s)
+	s = s or 1.5
+	local fur = rgb(240, 245, 250)
+	local model, p = biped("Yeti", s, { skin = fur, body = fur, legs = fur, limbs = fur, skinMat = MAT.Fabric, bodyMat = MAT.Fabric, wide = 1.3, armThick = 1.4, legThick = 1.2, arm = 2.3, eye = rgb(40, 60, 120) })
+	local face = mk(model, "Face", Vector3.new(0.75, 0.6, 0.05) * p.hs, rgb(120, 170, 220))
+	weld(p.head, face, CFrame.new(0, -0.05 * p.hs, -0.51 * p.hs))
+	for side = -1, 1, 2 do
+		local horn = mk(model, "Horn", Vector3.new(0.15, 0.45, 0.15) * p.hs, rgb(90, 80, 70))
+		weld(p.head, horn, CFrame.new(side * 0.4 * p.hs, 0.62 * p.hs, 0) * CFrame.Angles(0, 0, -side * 0.4))
+	end
+	return model, p
+end
+
+function LOOKS.lavaimp(s)
+	s = s or 0.8
+	local red = rgb(190, 45, 30)
+	local model, p = biped("Lava Imp", s, { skin = rgb(200, 50, 30), body = red, legs = red, limbs = red, head = 1.3, eye = rgb(255, 230, 60) })
+	for side = -1, 1, 2 do
+		local horn = mk(model, "Horn", Vector3.new(0.15, 0.5, 0.15) * p.hs, rgb(30, 20, 20))
+		weld(p.head, horn, CFrame.new(side * 0.35 * p.hs, 0.65 * p.hs, 0) * CFrame.Angles(0, 0, -side * 0.35))
+	end
+	local crack = mk(model, "Crack", Vector3.new(0.15, 1.4, 0.05) * s, rgb(255, 160, 40), MAT.Neon)
+	weld(p.body, crack, CFrame.new(0.2 * s, 0, -0.52 * s) * CFrame.Angles(0, 0, 0.4))
+	local tail = mk(model, "Tail", Vector3.new(0.25, 0.25, 1.6) * s, red)
+	weld(p.body, tail, CFrame.new(0, -0.7 * s, 1.0 * s) * CFrame.Angles(0.5, 0, 0))
+	glow(p.body, rgb(255, 140, 40), 14)
+	return model, p
+end
+
+function LOOKS.pumpkin(s)
+	s = s or 1
+	local model, p = biped("Pumpkin Head", s, { skin = rgb(240, 130, 30), body = rgb(60, 45, 70), legs = rgb(60, 45, 70), limbs = rgb(70, 110, 50), head = 1.5, eye = rgb(255, 230, 80) })
+	local stem = mk(model, "Stem", Vector3.new(0.15, 0.35, 0.15) * p.hs, rgb(70, 110, 40))
+	weld(p.head, stem, CFrame.new(0, 0.6 * p.hs, 0))
+	local mouth = mk(model, "Mouth", Vector3.new(0.55, 0.12, 0.05) * p.hs, rgb(255, 230, 80), MAT.Neon)
+	weld(p.head, mouth, CFrame.new(0, -0.22 * p.hs, -0.51 * p.hs))
+	glow(p.head, rgb(255, 180, 60), 14)
+	return model, p
+end
+
+function LOOKS.slime(s)
+	s = s or 1.3
+	local green = rgb(100, 190, 70)
+	local model, root = newModel("Bog Slime", Vector3.new(3, 2.4, 3) * s, 0.2 * s)
+	model:SetAttribute("Kind", "blob")
+	local body = ball(model, "Body", 3.2 * s, green)
+	body.Transparency = 0.2
+	motor(root, body, "Body", CFrame.new())
+	local core = ball(model, "Core", 1.6 * s, rgb(60, 120, 40))
+	weld(body, core, CFrame.new(0, -0.3 * s, 0.2 * s))
+	for side = -1, 1, 2 do
+		local e = ball(model, "Eye", 0.5 * s, rgb(20, 40, 20), MAT.SmoothPlastic)
+		weld(body, e, CFrame.new(side * 0.5 * s, 0.5 * s, -1.35 * s))
+	end
+	local mouth = mk(model, "Mouth", Vector3.new(0.8, 0.15, 0.1) * s, rgb(30, 60, 20))
+	weld(body, mouth, CFrame.new(0, -0.1 * s, -1.5 * s))
+	return model, { root = root, body = body, head = body, s = s }
 end
 
 ---------------------------------------------------------------------------

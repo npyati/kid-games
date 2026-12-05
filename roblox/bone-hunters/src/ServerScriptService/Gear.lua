@@ -251,10 +251,10 @@ function Gear.applyMorph(char, morphId)
 		mat = MAT.Ice
 	elseif m.name == "Knight" then
 		mat = MAT.Metal
-	elseif m.name == "Troll" or m.name == "Werewolf" then
+	elseif m.name == "Troll" or m.name == "Werewolf" or m.name == "Mummy" or m.name == "Yeti" then
 		mat = MAT.Fabric
 	end
-	local trans = m.ghost and 0.35 or 0
+	local trans = (m.ghost and 0.35) or (m.slime and 0.15) or 0
 
 	local head
 	for _, part in ipairs(char:GetChildren()) do
@@ -348,6 +348,38 @@ function Gear.applyMorph(char, morphId)
 		onHead("Band", Vector3.new(1.06, 0.15, 1.06), Color3.fromRGB(160, 60, 240), CFrame.new(0, 0.32 * hs, 0), MAT.Neon)
 		local scarf = onBody("Scarf", Vector3.new(0.4, 0.15, 1.4), Color3.fromRGB(160, 60, 240), CFrame.new(0.3, 0.9, 0.9) * CFrame.Angles(0.3, 0, 0), MAT.Fabric)
 		local _ = scarf
+	elseif n == "Mummy" then
+		local ts = torso and torso.Size or Vector3.new(2, 2, 1)
+		for k = 1, 4 do
+			onBody("Bandage", Vector3.new(ts.X * 1.1, 0.14, ts.Z * 1.15), Color3.fromRGB(170, 155, 120), CFrame.new(0, ts.Y * (0.4 - k * 0.2), 0) * CFrame.Angles(0, 0, (k % 2 == 0) and 0.12 or -0.12))
+		end
+		onHead("Bandage", Vector3.new(1.04, 0.12, 1.04), Color3.fromRGB(170, 155, 120), CFrame.new(0, 0.25 * hs, 0) * CFrame.Angles(0, 0, 0.15))
+	elseif n == "Yeti" then
+		onHead("Face", Vector3.new(0.75, 0.6, 0.05), m.skin, CFrame.new(0, -0.05 * hs, -0.52 * hs))
+		for side = -1, 1, 2 do
+			onHead("Horn", Vector3.new(0.14, 0.45, 0.14), Color3.fromRGB(90, 80, 70), CFrame.new(side * 0.4 * hs, 0.62 * hs, 0) * CFrame.Angles(0, 0, -side * 0.4))
+		end
+	elseif n == "Lava Imp" then
+		for side = -1, 1, 2 do
+			onHead("Horn", Vector3.new(0.14, 0.5, 0.14), Color3.fromRGB(30, 20, 20), CFrame.new(side * 0.35 * hs, 0.65 * hs, 0) * CFrame.Angles(0, 0, -side * 0.35))
+		end
+		local crack = onBody("Crack", Vector3.new(0.15, 1.3, 0.05), Color3.fromRGB(255, 160, 40), CFrame.new(0.2, 0, -0.56) * CFrame.Angles(0, 0, 0.4), MAT.Neon)
+		if crack then
+			light(crack, Color3.fromRGB(255, 140, 40), 10)
+		end
+		onBody("Tail", Vector3.new(0.25, 0.25, 1.8), m.body, CFrame.new(0, -0.8, 0.9) * CFrame.Angles(0.5, 0, 0))
+	elseif n == "Bog Slime" then
+		local blob = onBody("Blob", Vector3.new(2.8, 2.6, 2), m.body, CFrame.new(0, -0.3, 0))
+		if blob then
+			blob.Transparency = 0.45
+		end
+		for k = -1, 1 do
+			onBody("Drip", Vector3.new(0.3, 0.8, 0.3), m.body, CFrame.new(k * 0.6, -1.5, -0.6))
+		end
+	elseif n == "Pumpkin Head" then
+		onHead("Stem", Vector3.new(0.15, 0.35, 0.15), Color3.fromRGB(70, 110, 40), CFrame.new(0, 0.62 * hs, 0))
+		onHead("Mouth", Vector3.new(0.55, 0.12, 0.05), Color3.fromRGB(255, 230, 80), CFrame.new(0, -0.22 * hs, -0.52 * hs), MAT.Neon)
+		light(head, Color3.fromRGB(255, 180, 60), 10)
 	elseif n == "Eternal Dragon" then
 		onHead("Snout", Vector3.new(0.6, 0.4, 0.7), m.skin, CFrame.new(0, -0.15 * hs, -0.75 * hs))
 		for side = -1, 1, 2 do

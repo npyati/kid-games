@@ -758,20 +758,31 @@ end
 ---------------------------------------------------------------------------
 -- Spawner: keeps a few monsters around each player outside camp
 ---------------------------------------------------------------------------
-local function pickType(level)
-	local r = math.random()
-	if ctx.isNight() then
-		if r < 0.55 then
-			return "werewolf"
-		elseif r < 0.8 or level < 2 then
-			return "goblin"
+-- pick a monster that lives in this kind of land (see Config.Spawns)
+local function pickType(level, theme)
+	local zone = Config.Spawns[theme] or Config.Spawns.plains
+	local options = ctx.isNight() and zone.night or zone.day
+	local total = 0
+	for _, o in ipairs(options) do
+		local def = Config.Monsters[o[1]]
+		if level >= (def.minLevel or 1) then
+			total = total + o[2]
 		end
-		return "troll"
 	end
-	if r < 0.7 or level < 2 then
+	if total <= 0 then
 		return "goblin"
 	end
-	return "troll"
+	local r = math.random() * total
+	for _, o in ipairs(options) do
+		local def = Config.Monsters[o[1]]
+		if level >= (def.minLevel or 1) then
+			r = r - o[2]
+			if r <= 0 then
+				return o[1]
+			end
+		end
+	end
+	return options[1][1]
 end
 
 local function spawnAround(player, root)
@@ -798,7 +809,8 @@ local function spawnAround(player, root)
 			local y, mat = World.groundY(x, z)
 			if y > 1 and mat ~= Enum.Material.Water then
 				local level = World.levelAt(spot)
-				Monsters.spawnMob(pickType(level), Vector3.new(x, y, z), level)
+				local _, theme = World.height(x, z)
+				Monsters.spawnMob(pickType(level, theme), Vector3.new(x, y, z), level)
 				return
 			end
 		end
@@ -877,7 +889,7 @@ end
 function Monsters.setNight(isNight)
 	if not isNight then
 		for _, st in pairs(list) do
-			if st.type == "werewolf" and not st.minionOf then
+			if st.def and st.def.nightOnly and not st.minionOf then
 				poof(st, Color3.fromRGB(200, 200, 255))
 			end
 		end

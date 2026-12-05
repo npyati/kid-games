@@ -9,12 +9,24 @@ Unlike the other games in this repo, this one isn't played in a browser. It's a 
 - **Base camp** (safe: monsters can't come in) with a wooden wall, campfire, tents and three shacks:
   - **WEAPONS**: 50 weapons bought with gold: swords, daggers, axes, hammers, spears, katanas, scythes and magic staffs that shoot.
   - **ARMOR**: 10 armor sets bought with gold. They add health and show on your character.
-  - **MORPHS**: 9 morphs bought with **Robux** (Goblin, Skeleton, Knight, Werewolf, Ghost, Tree Jumper, Troll, Frost Golem, Shadow Ninja), each with a small bonus like speed, health or jumping. The 10th, the Eternal Dragon morph, is free for beating the Eternal Dragon.
+  - **MORPHS**: 14 morphs bought with **Robux** (Goblin, Skeleton, Knight, Werewolf, Ghost, Tree Jumper, Troll, Frost Golem, Shadow Ninja, Mummy, Yeti, Lava Imp, Bog Slime, Pumpkin Head), each with a small bonus like speed, health or jumping. The 15th, the Eternal Dragon morph, is free for beating the Eternal Dragon. Every morph is also a creature you can fight somewhere on the island.
   - **Bone Altar**: shows which boss bones you have.
-- **Monsters** get tougher (level 1 to 10) the farther you go from camp:
-  - Goblins and trolls roam in the day.
-  - **Werewolves** come out at night (6-minute days, 3-minute nights).
+- **Monsters** get tougher (level 1 to 10) the farther you go from camp, and each kind of land has its own:
+
+| Land | Day | Night |
+|---|---|---|
+| Grassland and forest | Goblins, trolls, Rogue Knights, skeletons | **Werewolves**, ghosts, Pumpkin Heads |
+| Rocky hills and storm peaks | Trolls, Rogue Knights, skeletons | Werewolves, skeletons, ghosts |
+| Dark woods and ruins | Skeletons, Shadow Ninjas | Ghosts, Shadow Ninjas, werewolves |
+| Swamp | Bog Slimes, goblins | Bog Slimes, ghosts, werewolves |
+| Desert | Mummies, skeletons | Mummies, skeletons, werewolves |
+| Snowy mountains | Yetis, Frost Golems | Yetis, Frost Golems, werewolves |
+| Around the volcano | Lava Imps | Lava Imps, werewolves |
+
+  - Night monsters (werewolves, ghosts, Pumpkin Heads) vanish at sunrise. Days last 6 minutes, nights 3.
+  - Trolls, Rogue Knights, Frost Golems and Yetis only show up away from camp (level 2 and up).
   - **Tree jumpers**: lizards with sharp teeth that leap out of trees at you. The leaves shake and a red "!" shows just before they jump. They hit hard.
+  - Every monster walks a little slower than you, so you can always run back to camp.
 - **Combat**: click (or hold) to attack. Attacks chain into a combo (for a sword: slash, backhand slash, big overhead chop), with smooth swing animations. You turn to face the closest monster automatically.
 - **10 bosses**, each with its own lair and attacks (ground slams, charges, falling rocks or fireballs, leaps, summoning helpers). Every special attack shows a **red area** on the ground first so you can dodge. Bosses come back 45 seconds after being beaten, so you can beat them again for more gold.
 
@@ -57,7 +69,7 @@ A floating marker always points to the next boss you still need.
 
 1. In Studio: **File > Publish to Roblox**, give it a name and description, and choose who can play it in Game Settings > Permissions (private, friends, or public).
 2. **Saving progress**: Game Settings > Security > turn on **Enable Studio Access to API Services**. The published game saves gold, gear, bones and settings automatically. (Without this the game still works, but progress resets.)
-3. **Robux morphs**: go to https://create.roblox.com, open the game, then **Monetization > Passes**. Make one Game Pass per morph (Goblin, Skeleton, Knight, Werewolf, Ghost, Tree Jumper, Troll, Frost Golem, Shadow Ninja), give it a picture, and set a Robux price under its Sales tab. Copy each pass's ID number into `passId` for that morph in **ReplicatedStorage > Config** (in Studio), then publish again. Morphs without a pass ID show "Coming soon". The shop reads each price from Roblox, so the price you set is the one players see.
+3. **Robux morphs**: go to https://create.roblox.com, open the game, then **Monetization > Passes**. Make one Game Pass per morph (all 14 except the Eternal Dragon), give it a picture, and set a Robux price under its Sales tab. Copy each pass's ID number into `passId` for that morph in **ReplicatedStorage > Config** (in Studio), then publish again. Morphs without a pass ID show "Coming soon". The shop reads each price from Roblox, so the price you set is the one players see.
 4. **Free morphs**: the account that owns the game always gets every morph free. To give them free to other accounts (brothers, sisters, friends), add their Roblox user ID numbers to `Config.FreeMorphUsers`.
 
 Robux spent on Game Passes goes to the game's owner (Roblox keeps a share). Roblox has its own rules about selling items and about accounts under 13, so check those before turning sales on.

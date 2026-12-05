@@ -162,8 +162,9 @@ for j, a in ipairs(armorList) do
 end
 
 ---------------------------------------------------------------------------
--- MORPHS (10). Change how you look, plus a small bonus.
--- Morphs 1-9 are bought with Robux as Game Passes. After publishing,
+-- MORPHS (15). Change how you look, plus a small bonus. Every morph is
+-- also a creature you can fight somewhere on the island.
+-- All except the Eternal Dragon are bought with Robux as Game Passes. After publishing,
 -- make one Game Pass per morph on the Creator Dashboard and paste its
 -- number into passId below (see README). passId = 0 means "not for sale yet".
 -- The real Robux price is whatever you set on the Game Pass; the game
@@ -191,6 +192,16 @@ Config.Morphs = {
 		skin = rgb(30, 25, 40), body = rgb(25, 20, 35), limbs = rgb(30, 25, 40), eye = rgb(180, 80, 255) },
 	{ id = 10, name = "Eternal Dragon", passId = 0, reward = true, perk = "+8 speed, +800 health (free for beating the Eternal Dragon)", speed = 8, health = 800, jump = 8, scale = 1.3,
 		skin = rgb(150, 20, 20), body = rgb(120, 15, 15), limbs = rgb(150, 20, 20), eye = rgb(255, 200, 40) },
+	{ id = 11, name = "Mummy", passId = 0, perk = "+150 health", speed = 1, health = 150, jump = 0, scale = 1,
+		skin = rgb(225, 210, 170), body = rgb(215, 200, 160), limbs = rgb(220, 205, 165), eye = rgb(120, 255, 120) },
+	{ id = 12, name = "Yeti", passId = 0, perk = "+350 health, jump higher", speed = 0, health = 350, jump = 3, scale = 1.3,
+		skin = rgb(120, 170, 220), body = rgb(240, 245, 250), limbs = rgb(235, 240, 248), eye = rgb(40, 60, 120) },
+	{ id = 13, name = "Lava Imp", passId = 0, perk = "+5 speed, big jumps", speed = 5, health = 50, jump = 5, scale = 0.85,
+		skin = rgb(200, 50, 30), body = rgb(170, 35, 25), limbs = rgb(190, 45, 30), eye = rgb(255, 230, 60) },
+	{ id = 14, name = "Bog Slime", passId = 0, perk = "+250 health", speed = 1, health = 250, jump = 2, scale = 1,
+		skin = rgb(110, 200, 80), body = rgb(100, 190, 70), limbs = rgb(105, 195, 75), eye = rgb(20, 40, 20), slime = true },
+	{ id = 15, name = "Pumpkin Head", passId = 0, perk = "+3 speed, +100 health", speed = 3, health = 100, jump = 2, scale = 1,
+		skin = rgb(240, 130, 30), body = rgb(60, 45, 70), limbs = rgb(70, 110, 50), eye = rgb(255, 230, 80) },
 }
 
 -- People who get every morph free (the game's owner always does).
@@ -201,11 +212,65 @@ Config.FreeMorphUsers = {}
 -- MONSTERS. Stats are for level 1. Level goes up the farther you are
 -- from camp (1 near camp, 10 at the edge of the island).
 ---------------------------------------------------------------------------
+-- minLevel: only shows up that far from camp. nightOnly: vanishes at sunrise.
+-- (Everything walks a little slower than you, so you can always run away.)
 Config.Monsters = {
 	goblin = { name = "Goblin", hp = 40, dmg = 6, speed = 15, range = 4.5, cooldown = 1.2, gold = 15, aggro = 55, look = "goblin" },
-	troll = { name = "Troll", hp = 220, dmg = 20, speed = 10, range = 7.5, cooldown = 2.0, gold = 45, aggro = 50, look = "troll" },
-	werewolf = { name = "Werewolf", hp = 90, dmg = 12, speed = 15, range = 5, cooldown = 1.0, gold = 30, aggro = 75, look = "werewolf" },
+	troll = { name = "Troll", hp = 220, dmg = 20, speed = 10, range = 7.5, cooldown = 2.0, gold = 45, aggro = 50, look = "troll", minLevel = 2 },
+	werewolf = { name = "Werewolf", hp = 90, dmg = 12, speed = 15, range = 5, cooldown = 1.0, gold = 30, aggro = 75, look = "werewolf", nightOnly = true },
 	jumper = { name = "Tree Jumper", hp = 30, dmg = 18, speed = 18, range = 4.5, cooldown = 1.0, gold = 20, aggro = 60, look = "jumper" },
+	skeleton = { name = "Skeleton", hp = 55, dmg = 9, speed = 14, range = 4.5, cooldown = 1.1, gold = 20, aggro = 60, look = "skeleton" },
+	knight = { name = "Rogue Knight", hp = 150, dmg = 16, speed = 12, range = 5.5, cooldown = 1.4, gold = 40, aggro = 55, look = "knight", minLevel = 2 },
+	ghost = { name = "Ghost", hp = 60, dmg = 10, speed = 13, range = 4.5, cooldown = 1.2, gold = 25, aggro = 70, look = "ghost", nightOnly = true },
+	frostgolem = { name = "Frost Golem", hp = 260, dmg = 22, speed = 9, range = 7.5, cooldown = 2.0, gold = 55, aggro = 50, look = "frostgolem", minLevel = 2 },
+	ninja = { name = "Shadow Ninja", hp = 70, dmg = 14, speed = 15, range = 5, cooldown = 0.9, gold = 35, aggro = 70, look = "ninja" },
+	mummy = { name = "Mummy", hp = 110, dmg = 11, speed = 10, range = 5, cooldown = 1.3, gold = 30, aggro = 50, look = "mummy" },
+	yeti = { name = "Yeti", hp = 240, dmg = 20, speed = 13, range = 7, cooldown = 1.8, gold = 50, aggro = 60, look = "yeti", minLevel = 2 },
+	lavaimp = { name = "Lava Imp", hp = 80, dmg = 14, speed = 15, range = 4.5, cooldown = 1.0, gold = 35, aggro = 65, look = "lavaimp" },
+	slime = { name = "Bog Slime", hp = 90, dmg = 9, speed = 10, range = 5, cooldown = 1.3, gold = 25, aggro = 45, look = "slime" },
+	pumpkin = { name = "Pumpkin Head", hp = 70, dmg = 10, speed = 13, range = 4.5, cooldown = 1.1, gold = 25, aggro = 65, look = "pumpkin", nightOnly = true },
+}
+
+-- Which monsters live where. Numbers are how common each one is.
+-- (Tree jumpers aren't here: they leap out of trees.)
+local plains = {
+	day = { { "goblin", 6 }, { "troll", 2 }, { "knight", 1 } },
+	night = { { "werewolf", 5 }, { "ghost", 3 }, { "pumpkin", 3 }, { "goblin", 2 } },
+}
+local rocky = {
+	day = { { "troll", 3 }, { "knight", 3 }, { "skeleton", 2 }, { "goblin", 1 } },
+	night = { { "werewolf", 4 }, { "skeleton", 3 }, { "ghost", 2 } },
+}
+Config.Spawns = {
+	plains = plains,
+	camp = plains,
+	sea = plains,
+	forest = {
+		day = { { "goblin", 5 }, { "troll", 2 }, { "skeleton", 1 } },
+		night = { { "werewolf", 5 }, { "pumpkin", 3 }, { "ghost", 2 } },
+	},
+	rock = rocky,
+	storm = rocky,
+	dark = {
+		day = { { "skeleton", 4 }, { "ninja", 3 }, { "knight", 1 } },
+		night = { { "ghost", 4 }, { "ninja", 3 }, { "werewolf", 3 } },
+	},
+	swamp = {
+		day = { { "slime", 5 }, { "goblin", 2 } },
+		night = { { "slime", 3 }, { "ghost", 3 }, { "werewolf", 2 } },
+	},
+	desert = {
+		day = { { "mummy", 5 }, { "skeleton", 2 } },
+		night = { { "mummy", 4 }, { "skeleton", 3 }, { "werewolf", 2 } },
+	},
+	snow = {
+		day = { { "yeti", 4 }, { "frostgolem", 3 }, { "skeleton", 1 } },
+		night = { { "yeti", 3 }, { "frostgolem", 3 }, { "werewolf", 2 } },
+	},
+	volcano = {
+		day = { { "lavaimp", 6 } },
+		night = { { "lavaimp", 5 }, { "werewolf", 2 } },
+	},
 }
 Config.LevelHP = 1.3
 Config.LevelDmg = 1.28

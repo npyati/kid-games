@@ -172,8 +172,9 @@ for j, a in ipairs(armorList) do
 end
 
 ---------------------------------------------------------------------------
--- MORPHS (10). Change how you look, plus a small bonus.
--- Morphs 1-9 are bought with Robux as Game Passes. After publishing,
+-- MORPHS (15). Change how you look, plus a small bonus. Every morph is
+-- also a creature you can fight somewhere on the island.
+-- All except the Eternal Dragon are bought with Robux as Game Passes. After publishing,
 -- make one Game Pass per morph on the Creator Dashboard and paste its
 -- number into passId below (see README). passId = 0 means "not for sale yet".
 -- The real Robux price is whatever you set on the Game Pass; the game
@@ -201,6 +202,16 @@ Config.Morphs = {
 		skin = rgb(30, 25, 40), body = rgb(25, 20, 35), limbs = rgb(30, 25, 40), eye = rgb(180, 80, 255) },
 	{ id = 10, name = "Eternal Dragon", passId = 0, reward = true, perk = "+8 speed, +800 health (free for beating the Eternal Dragon)", speed = 8, health = 800, jump = 8, scale = 1.3,
 		skin = rgb(150, 20, 20), body = rgb(120, 15, 15), limbs = rgb(150, 20, 20), eye = rgb(255, 200, 40) },
+	{ id = 11, name = "Mummy", passId = 0, perk = "+150 health", speed = 1, health = 150, jump = 0, scale = 1,
+		skin = rgb(225, 210, 170), body = rgb(215, 200, 160), limbs = rgb(220, 205, 165), eye = rgb(120, 255, 120) },
+	{ id = 12, name = "Yeti", passId = 0, perk = "+350 health, jump higher", speed = 0, health = 350, jump = 3, scale = 1.3,
+		skin = rgb(120, 170, 220), body = rgb(240, 245, 250), limbs = rgb(235, 240, 248), eye = rgb(40, 60, 120) },
+	{ id = 13, name = "Lava Imp", passId = 0, perk = "+5 speed, big jumps", speed = 5, health = 50, jump = 5, scale = 0.85,
+		skin = rgb(200, 50, 30), body = rgb(170, 35, 25), limbs = rgb(190, 45, 30), eye = rgb(255, 230, 60) },
+	{ id = 14, name = "Bog Slime", passId = 0, perk = "+250 health", speed = 1, health = 250, jump = 2, scale = 1,
+		skin = rgb(110, 200, 80), body = rgb(100, 190, 70), limbs = rgb(105, 195, 75), eye = rgb(20, 40, 20), slime = true },
+	{ id = 15, name = "Pumpkin Head", passId = 0, perk = "+3 speed, +100 health", speed = 3, health = 100, jump = 2, scale = 1,
+		skin = rgb(240, 130, 30), body = rgb(60, 45, 70), limbs = rgb(70, 110, 50), eye = rgb(255, 230, 80) },
 }
 
 -- People who get every morph free (the game's owner always does).
@@ -211,11 +222,65 @@ Config.FreeMorphUsers = {}
 -- MONSTERS. Stats are for level 1. Level goes up the farther you are
 -- from camp (1 near camp, 10 at the edge of the island).
 ---------------------------------------------------------------------------
+-- minLevel: only shows up that far from camp. nightOnly: vanishes at sunrise.
+-- (Everything walks a little slower than you, so you can always run away.)
 Config.Monsters = {
 	goblin = { name = "Goblin", hp = 40, dmg = 6, speed = 15, range = 4.5, cooldown = 1.2, gold = 15, aggro = 55, look = "goblin" },
-	troll = { name = "Troll", hp = 220, dmg = 20, speed = 10, range = 7.5, cooldown = 2.0, gold = 45, aggro = 50, look = "troll" },
-	werewolf = { name = "Werewolf", hp = 90, dmg = 12, speed = 15, range = 5, cooldown = 1.0, gold = 30, aggro = 75, look = "werewolf" },
+	troll = { name = "Troll", hp = 220, dmg = 20, speed = 10, range = 7.5, cooldown = 2.0, gold = 45, aggro = 50, look = "troll", minLevel = 2 },
+	werewolf = { name = "Werewolf", hp = 90, dmg = 12, speed = 15, range = 5, cooldown = 1.0, gold = 30, aggro = 75, look = "werewolf", nightOnly = true },
 	jumper = { name = "Tree Jumper", hp = 30, dmg = 18, speed = 18, range = 4.5, cooldown = 1.0, gold = 20, aggro = 60, look = "jumper" },
+	skeleton = { name = "Skeleton", hp = 55, dmg = 9, speed = 14, range = 4.5, cooldown = 1.1, gold = 20, aggro = 60, look = "skeleton" },
+	knight = { name = "Rogue Knight", hp = 150, dmg = 16, speed = 12, range = 5.5, cooldown = 1.4, gold = 40, aggro = 55, look = "knight", minLevel = 2 },
+	ghost = { name = "Ghost", hp = 60, dmg = 10, speed = 13, range = 4.5, cooldown = 1.2, gold = 25, aggro = 70, look = "ghost", nightOnly = true },
+	frostgolem = { name = "Frost Golem", hp = 260, dmg = 22, speed = 9, range = 7.5, cooldown = 2.0, gold = 55, aggro = 50, look = "frostgolem", minLevel = 2 },
+	ninja = { name = "Shadow Ninja", hp = 70, dmg = 14, speed = 15, range = 5, cooldown = 0.9, gold = 35, aggro = 70, look = "ninja" },
+	mummy = { name = "Mummy", hp = 110, dmg = 11, speed = 10, range = 5, cooldown = 1.3, gold = 30, aggro = 50, look = "mummy" },
+	yeti = { name = "Yeti", hp = 240, dmg = 20, speed = 13, range = 7, cooldown = 1.8, gold = 50, aggro = 60, look = "yeti", minLevel = 2 },
+	lavaimp = { name = "Lava Imp", hp = 80, dmg = 14, speed = 15, range = 4.5, cooldown = 1.0, gold = 35, aggro = 65, look = "lavaimp" },
+	slime = { name = "Bog Slime", hp = 90, dmg = 9, speed = 10, range = 5, cooldown = 1.3, gold = 25, aggro = 45, look = "slime" },
+	pumpkin = { name = "Pumpkin Head", hp = 70, dmg = 10, speed = 13, range = 4.5, cooldown = 1.1, gold = 25, aggro = 65, look = "pumpkin", nightOnly = true },
+}
+
+-- Which monsters live where. Numbers are how common each one is.
+-- (Tree jumpers aren't here: they leap out of trees.)
+local plains = {
+	day = { { "goblin", 6 }, { "troll", 2 }, { "knight", 1 } },
+	night = { { "werewolf", 5 }, { "ghost", 3 }, { "pumpkin", 3 }, { "goblin", 2 } },
+}
+local rocky = {
+	day = { { "troll", 3 }, { "knight", 3 }, { "skeleton", 2 }, { "goblin", 1 } },
+	night = { { "werewolf", 4 }, { "skeleton", 3 }, { "ghost", 2 } },
+}
+Config.Spawns = {
+	plains = plains,
+	camp = plains,
+	sea = plains,
+	forest = {
+		day = { { "goblin", 5 }, { "troll", 2 }, { "skeleton", 1 } },
+		night = { { "werewolf", 5 }, { "pumpkin", 3 }, { "ghost", 2 } },
+	},
+	rock = rocky,
+	storm = rocky,
+	dark = {
+		day = { { "skeleton", 4 }, { "ninja", 3 }, { "knight", 1 } },
+		night = { { "ghost", 4 }, { "ninja", 3 }, { "werewolf", 3 } },
+	},
+	swamp = {
+		day = { { "slime", 5 }, { "goblin", 2 } },
+		night = { { "slime", 3 }, { "ghost", 3 }, { "werewolf", 2 } },
+	},
+	desert = {
+		day = { { "mummy", 5 }, { "skeleton", 2 } },
+		night = { { "mummy", 4 }, { "skeleton", 3 }, { "werewolf", 2 } },
+	},
+	snow = {
+		day = { { "yeti", 4 }, { "frostgolem", 3 }, { "skeleton", 1 } },
+		night = { { "yeti", 3 }, { "frostgolem", 3 }, { "werewolf", 2 } },
+	},
+	volcano = {
+		day = { { "lavaimp", 6 } },
+		night = { { "lavaimp", 5 }, { "werewolf", 2 } },
+	},
 }
 Config.LevelHP = 1.3
 Config.LevelDmg = 1.28
@@ -733,10 +798,10 @@ function Gear.applyMorph(char, morphId)
 		mat = MAT.Ice
 	elseif m.name == "Knight" then
 		mat = MAT.Metal
-	elseif m.name == "Troll" or m.name == "Werewolf" then
+	elseif m.name == "Troll" or m.name == "Werewolf" or m.name == "Mummy" or m.name == "Yeti" then
 		mat = MAT.Fabric
 	end
-	local trans = m.ghost and 0.35 or 0
+	local trans = (m.ghost and 0.35) or (m.slime and 0.15) or 0
 
 	local head
 	for _, part in ipairs(char:GetChildren()) do
@@ -830,6 +895,38 @@ function Gear.applyMorph(char, morphId)
 		onHead("Band", Vector3.new(1.06, 0.15, 1.06), Color3.fromRGB(160, 60, 240), CFrame.new(0, 0.32 * hs, 0), MAT.Neon)
 		local scarf = onBody("Scarf", Vector3.new(0.4, 0.15, 1.4), Color3.fromRGB(160, 60, 240), CFrame.new(0.3, 0.9, 0.9) * CFrame.Angles(0.3, 0, 0), MAT.Fabric)
 		local _ = scarf
+	elseif n == "Mummy" then
+		local ts = torso and torso.Size or Vector3.new(2, 2, 1)
+		for k = 1, 4 do
+			onBody("Bandage", Vector3.new(ts.X * 1.1, 0.14, ts.Z * 1.15), Color3.fromRGB(170, 155, 120), CFrame.new(0, ts.Y * (0.4 - k * 0.2), 0) * CFrame.Angles(0, 0, (k % 2 == 0) and 0.12 or -0.12))
+		end
+		onHead("Bandage", Vector3.new(1.04, 0.12, 1.04), Color3.fromRGB(170, 155, 120), CFrame.new(0, 0.25 * hs, 0) * CFrame.Angles(0, 0, 0.15))
+	elseif n == "Yeti" then
+		onHead("Face", Vector3.new(0.75, 0.6, 0.05), m.skin, CFrame.new(0, -0.05 * hs, -0.52 * hs))
+		for side = -1, 1, 2 do
+			onHead("Horn", Vector3.new(0.14, 0.45, 0.14), Color3.fromRGB(90, 80, 70), CFrame.new(side * 0.4 * hs, 0.62 * hs, 0) * CFrame.Angles(0, 0, -side * 0.4))
+		end
+	elseif n == "Lava Imp" then
+		for side = -1, 1, 2 do
+			onHead("Horn", Vector3.new(0.14, 0.5, 0.14), Color3.fromRGB(30, 20, 20), CFrame.new(side * 0.35 * hs, 0.65 * hs, 0) * CFrame.Angles(0, 0, -side * 0.35))
+		end
+		local crack = onBody("Crack", Vector3.new(0.15, 1.3, 0.05), Color3.fromRGB(255, 160, 40), CFrame.new(0.2, 0, -0.56) * CFrame.Angles(0, 0, 0.4), MAT.Neon)
+		if crack then
+			light(crack, Color3.fromRGB(255, 140, 40), 10)
+		end
+		onBody("Tail", Vector3.new(0.25, 0.25, 1.8), m.body, CFrame.new(0, -0.8, 0.9) * CFrame.Angles(0.5, 0, 0))
+	elseif n == "Bog Slime" then
+		local blob = onBody("Blob", Vector3.new(2.8, 2.6, 2), m.body, CFrame.new(0, -0.3, 0))
+		if blob then
+			blob.Transparency = 0.45
+		end
+		for k = -1, 1 do
+			onBody("Drip", Vector3.new(0.3, 0.8, 0.3), m.body, CFrame.new(k * 0.6, -1.5, -0.6))
+		end
+	elseif n == "Pumpkin Head" then
+		onHead("Stem", Vector3.new(0.15, 0.35, 0.15), Color3.fromRGB(70, 110, 40), CFrame.new(0, 0.62 * hs, 0))
+		onHead("Mouth", Vector3.new(0.55, 0.12, 0.05), Color3.fromRGB(255, 230, 80), CFrame.new(0, -0.22 * hs, -0.52 * hs), MAT.Neon)
+		light(head, Color3.fromRGB(255, 180, 60), 10)
 	elseif n == "Eternal Dragon" then
 		onHead("Snout", Vector3.new(0.6, 0.4, 0.7), m.skin, CFrame.new(0, -0.15 * hs, -0.75 * hs))
 		for side = -1, 1, 2 do
@@ -1903,8 +2000,9 @@ function LOOKS.moonfang(s)
 	return model, p
 end
 
-local function golem(name, s, stone, accent, accentMat)
-	local model, p = biped(name, s, { skin = stone, body = stone, legs = stone, limbs = stone, bodyMat = MAT.Slate, skinMat = MAT.Slate, wide = 1.3, armThick = 1.5, legThick = 1.3, arm = 2.1, eye = accent })
+local function golem(name, s, stone, accent, accentMat, stoneMat)
+	stoneMat = stoneMat or MAT.Slate
+	local model, p = biped(name, s, { skin = stone, body = stone, legs = stone, limbs = stone, bodyMat = stoneMat, skinMat = stoneMat, wide = 1.3, armThick = 1.5, legThick = 1.3, arm = 2.1, eye = accent })
 	for _, part in ipairs({ p.body, p.armL, p.armR }) do
 		local rune = mk(model, "Rune", Vector3.new(0.15, part.Size.Y * 0.6, 0.15), accent, accentMat or MAT.Neon)
 		weld(part, rune, CFrame.new(0, 0, -part.Size.Z / 2 - 0.02))
@@ -2027,6 +2125,158 @@ function LOOKS.dragon(s)
 		weld(wing, bone, CFrame.new(0, 0.1 * s, -1.6 * s))
 	end
 	return model, p
+end
+
+---------------------------------------------------------------------------
+-- Creatures that are also morphs
+---------------------------------------------------------------------------
+local function stripes(model, part, count, color, along)
+	for k = 1, count do
+		local y = -part.Size.Y / 2 + (k - 0.5) / count * part.Size.Y
+		local st = mk(model, "Stripe", Vector3.new(part.Size.X + 0.06, 0.12 * (along or 1), part.Size.Z + 0.06), color)
+		weld(part, st, CFrame.new(0, y, 0) * CFrame.Angles(0, 0, (k % 2 == 0) and 0.12 or -0.12))
+	end
+end
+
+function LOOKS.skeleton(s)
+	s = s or 1
+	local bone = rgb(235, 232, 215)
+	local model, p = biped("Skeleton", s, { skin = bone, body = bone, legs = bone, limbs = rgb(225, 222, 205), armThick = 0.6, legThick = 0.6, eye = rgb(255, 60, 60) })
+	for k = 1, 3 do
+		local rib = mk(model, "Rib", Vector3.new(1.7, 0.14, 0.1) * s, rgb(60, 55, 50))
+		weld(p.body, rib, CFrame.new(0, (0.6 - k * 0.4) * s, -0.52 * s))
+	end
+	local jaw = mk(model, "Jaw", Vector3.new(0.6, 0.1, 0.05) * p.hs, rgb(40, 40, 40))
+	weld(p.head, jaw, CFrame.new(0, -0.25 * p.hs, -0.51 * p.hs))
+	holdInRight(model, p, Vector3.new(0.2, 0.3, 2.4) * s, rgb(150, 150, 160), MAT.Metal, "Sword")
+	return model, p
+end
+
+function LOOKS.knight(s)
+	s = s or 1.1
+	local steel = rgb(170, 175, 185)
+	local model, p = biped("Rogue Knight", s, { skin = steel, body = rgb(120, 30, 30), legs = steel, limbs = steel, skinMat = MAT.Metal, eye = rgb(255, 80, 60) })
+	local visor = mk(model, "Visor", Vector3.new(0.8, 0.12, 0.05) * p.hs, rgb(20, 20, 25))
+	weld(p.head, visor, CFrame.new(0, 0.08 * p.hs, -0.51 * p.hs))
+	local plume = mk(model, "Plume", Vector3.new(0.15, 0.45, 0.9) * p.hs, rgb(40, 40, 40), MAT.Fabric)
+	weld(p.head, plume, CFrame.new(0, 0.68 * p.hs, 0.05 * p.hs))
+	holdInRight(model, p, Vector3.new(0.2, 0.4, 3.2) * s, rgb(200, 205, 215), MAT.Metal, "Sword")
+	local shield = mk(model, "Shield", Vector3.new(0.2, 1.6, 1.3) * s, rgb(120, 30, 30), MAT.Metal)
+	weld(p.armL, shield, CFrame.new(-0.4 * s, -0.3 * s, 0))
+	return model, p
+end
+
+function LOOKS.ghost(s)
+	s = s or 1
+	local pale = rgb(225, 238, 252)
+	local model, p = biped("Ghost", s, { skin = pale, body = pale, legs = pale, limbs = pale, head = 1.4, eye = rgb(40, 40, 80) })
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" then
+			d.Transparency = (d == p.legL or d == p.legR) and 1 or 0.35
+			if d.Name == "Eye" then
+				d.Transparency = 0
+			end
+		end
+	end
+	local tail = mk(model, "GhostTail", Vector3.new(1.8, 1.4, 0.9) * s, pale)
+	tail.Transparency = 0.45
+	weld(p.body, tail, CFrame.new(0, -1.5 * s, 0))
+	local mouth = mk(model, "Mouth", Vector3.new(0.25, 0.3, 0.05) * p.hs, rgb(40, 40, 80))
+	weld(p.head, mouth, CFrame.new(0, -0.22 * p.hs, -0.51 * p.hs))
+	glow(p.head, rgb(200, 230, 255), 14)
+	return model, p
+end
+
+function LOOKS.frostgolem(s)
+	s = s or 1.5
+	local model, p = golem("Frost Golem", s, rgb(180, 225, 250), rgb(60, 150, 255), MAT.Neon, MAT.Ice)
+	for _, arm in ipairs({ p.armL, p.armR }) do
+		local spike = mk(model, "IceSpike", Vector3.new(0.5, 1.4, 0.5) * s, rgb(150, 220, 255), MAT.Ice)
+		weld(arm, spike, CFrame.new(0, arm.Size.Y / 2 + 0.5 * s, 0))
+	end
+	return model, p
+end
+
+function LOOKS.ninja(s)
+	s = s or 1
+	local dark = rgb(30, 25, 40)
+	local model, p = biped("Shadow Ninja", s, { skin = dark, body = dark, legs = dark, limbs = dark, eye = rgb(190, 90, 255) })
+	local band = mk(model, "Band", Vector3.new(1.06, 0.15, 1.06) * p.hs, rgb(160, 60, 240), MAT.Neon)
+	weld(p.head, band, CFrame.new(0, 0.32 * p.hs, 0))
+	local scarf = mk(model, "Scarf", Vector3.new(0.35, 0.15, 1.4) * s, rgb(160, 60, 240), MAT.Fabric)
+	weld(p.body, scarf, CFrame.new(0.3 * s, 0.8 * s, 0.9 * s) * CFrame.Angles(0.3, 0, 0))
+	holdInRight(model, p, Vector3.new(0.12, 0.3, 3) * s, rgb(210, 215, 230), MAT.Metal, "Katana")
+	return model, p
+end
+
+function LOOKS.mummy(s)
+	s = s or 1
+	local wrap = rgb(220, 205, 165)
+	local model, p = biped("Mummy", s, { skin = wrap, body = wrap, legs = wrap, limbs = wrap, skinMat = MAT.Fabric, bodyMat = MAT.Fabric, eye = rgb(120, 255, 120) })
+	local darker = rgb(170, 155, 120)
+	for _, part in ipairs({ p.body, p.armL, p.armR, p.legL, p.legR, p.head }) do
+		stripes(model, part, part == p.body and 4 or 3, darker)
+	end
+	return model, p
+end
+
+function LOOKS.yeti(s)
+	s = s or 1.5
+	local fur = rgb(240, 245, 250)
+	local model, p = biped("Yeti", s, { skin = fur, body = fur, legs = fur, limbs = fur, skinMat = MAT.Fabric, bodyMat = MAT.Fabric, wide = 1.3, armThick = 1.4, legThick = 1.2, arm = 2.3, eye = rgb(40, 60, 120) })
+	local face = mk(model, "Face", Vector3.new(0.75, 0.6, 0.05) * p.hs, rgb(120, 170, 220))
+	weld(p.head, face, CFrame.new(0, -0.05 * p.hs, -0.51 * p.hs))
+	for side = -1, 1, 2 do
+		local horn = mk(model, "Horn", Vector3.new(0.15, 0.45, 0.15) * p.hs, rgb(90, 80, 70))
+		weld(p.head, horn, CFrame.new(side * 0.4 * p.hs, 0.62 * p.hs, 0) * CFrame.Angles(0, 0, -side * 0.4))
+	end
+	return model, p
+end
+
+function LOOKS.lavaimp(s)
+	s = s or 0.8
+	local red = rgb(190, 45, 30)
+	local model, p = biped("Lava Imp", s, { skin = rgb(200, 50, 30), body = red, legs = red, limbs = red, head = 1.3, eye = rgb(255, 230, 60) })
+	for side = -1, 1, 2 do
+		local horn = mk(model, "Horn", Vector3.new(0.15, 0.5, 0.15) * p.hs, rgb(30, 20, 20))
+		weld(p.head, horn, CFrame.new(side * 0.35 * p.hs, 0.65 * p.hs, 0) * CFrame.Angles(0, 0, -side * 0.35))
+	end
+	local crack = mk(model, "Crack", Vector3.new(0.15, 1.4, 0.05) * s, rgb(255, 160, 40), MAT.Neon)
+	weld(p.body, crack, CFrame.new(0.2 * s, 0, -0.52 * s) * CFrame.Angles(0, 0, 0.4))
+	local tail = mk(model, "Tail", Vector3.new(0.25, 0.25, 1.6) * s, red)
+	weld(p.body, tail, CFrame.new(0, -0.7 * s, 1.0 * s) * CFrame.Angles(0.5, 0, 0))
+	glow(p.body, rgb(255, 140, 40), 14)
+	return model, p
+end
+
+function LOOKS.pumpkin(s)
+	s = s or 1
+	local model, p = biped("Pumpkin Head", s, { skin = rgb(240, 130, 30), body = rgb(60, 45, 70), legs = rgb(60, 45, 70), limbs = rgb(70, 110, 50), head = 1.5, eye = rgb(255, 230, 80) })
+	local stem = mk(model, "Stem", Vector3.new(0.15, 0.35, 0.15) * p.hs, rgb(70, 110, 40))
+	weld(p.head, stem, CFrame.new(0, 0.6 * p.hs, 0))
+	local mouth = mk(model, "Mouth", Vector3.new(0.55, 0.12, 0.05) * p.hs, rgb(255, 230, 80), MAT.Neon)
+	weld(p.head, mouth, CFrame.new(0, -0.22 * p.hs, -0.51 * p.hs))
+	glow(p.head, rgb(255, 180, 60), 14)
+	return model, p
+end
+
+function LOOKS.slime(s)
+	s = s or 1.3
+	local green = rgb(100, 190, 70)
+	local model, root = newModel("Bog Slime", Vector3.new(3, 2.4, 3) * s, 0.2 * s)
+	model:SetAttribute("Kind", "blob")
+	local body = ball(model, "Body", 3.2 * s, green)
+	body.Transparency = 0.2
+	motor(root, body, "Body", CFrame.new())
+	local core = ball(model, "Core", 1.6 * s, rgb(60, 120, 40))
+	weld(body, core, CFrame.new(0, -0.3 * s, 0.2 * s))
+	for side = -1, 1, 2 do
+		local e = ball(model, "Eye", 0.5 * s, rgb(20, 40, 20), MAT.SmoothPlastic)
+		weld(body, e, CFrame.new(side * 0.5 * s, 0.5 * s, -1.35 * s))
+	end
+	local mouth = mk(model, "Mouth", Vector3.new(0.8, 0.15, 0.1) * s, rgb(30, 60, 20))
+	weld(body, mouth, CFrame.new(0, -0.1 * s, -1.5 * s))
+	return model, { root = root, body = body, head = body, s = s }
 end
 
 ---------------------------------------------------------------------------
@@ -2817,20 +3067,31 @@ end
 ---------------------------------------------------------------------------
 -- Spawner: keeps a few monsters around each player outside camp
 ---------------------------------------------------------------------------
-local function pickType(level)
-	local r = math.random()
-	if ctx.isNight() then
-		if r < 0.55 then
-			return "werewolf"
-		elseif r < 0.8 or level < 2 then
-			return "goblin"
+-- pick a monster that lives in this kind of land (see Config.Spawns)
+local function pickType(level, theme)
+	local zone = Config.Spawns[theme] or Config.Spawns.plains
+	local options = ctx.isNight() and zone.night or zone.day
+	local total = 0
+	for _, o in ipairs(options) do
+		local def = Config.Monsters[o[1]]
+		if level >= (def.minLevel or 1) then
+			total = total + o[2]
 		end
-		return "troll"
 	end
-	if r < 0.7 or level < 2 then
+	if total <= 0 then
 		return "goblin"
 	end
-	return "troll"
+	local r = math.random() * total
+	for _, o in ipairs(options) do
+		local def = Config.Monsters[o[1]]
+		if level >= (def.minLevel or 1) then
+			r = r - o[2]
+			if r <= 0 then
+				return o[1]
+			end
+		end
+	end
+	return options[1][1]
 end
 
 local function spawnAround(player, root)
@@ -2857,7 +3118,8 @@ local function spawnAround(player, root)
 			local y, mat = World.groundY(x, z)
 			if y > 1 and mat ~= Enum.Material.Water then
 				local level = World.levelAt(spot)
-				Monsters.spawnMob(pickType(level), Vector3.new(x, y, z), level)
+				local _, theme = World.height(x, z)
+				Monsters.spawnMob(pickType(level, theme), Vector3.new(x, y, z), level)
 				return
 			end
 		end
@@ -2936,7 +3198,7 @@ end
 function Monsters.setNight(isNight)
 	if not isNight then
 		for _, st in pairs(list) do
-			if st.type == "werewolf" and not st.minionOf then
+			if st.def and st.def.nightOnly and not st.minionOf then
 				poof(st, Color3.fromRGB(200, 200, 255))
 			end
 		end
@@ -4256,7 +4518,7 @@ renderShop = function(keepSelection)
 				local price = data.robux and data.robux[tostring(i)]
 				text, color, enabled = price and ("R$ " .. commas(price)) or "Buy with Robux", C.robux, true
 			end
-			local b = row(i, m.name, m.perk, m.skin, text, color, enabled, function()
+			local b = row(m.reward and 100 or i, m.name, m.perk, m.skin, text, color, enabled, function()
 				act("morph", i)
 			end)
 			if data.morph == i then
@@ -4622,7 +4884,11 @@ local function animateMonsters(dt)
 				raise = 1 - ease((e - 0.4) / 0.35)
 				lunge = math.sin((e - 0.4) / 0.35 * math.pi)
 			end
-			if rig.kind == "biped" then
+			if rig.kind == "blob" then
+				-- slimes bounce along and lunge forward to attack
+				local hop = math.abs(math.sin(rig.phase * 0.8)) * (0.15 + 0.5 * moving) * rig.s
+				pose(rig, "Body", CFrame.new(0, hop + raise * 0.6 * rig.s, -lunge * 1.2 * rig.s) * CFrame.Angles(-lunge * 0.3, 0, math.sin(t * 2 + rig.phase) * 0.08))
+			elseif rig.kind == "biped" then
 				pose(rig, "LegL", CFrame.Angles(swing, 0, 0))
 				pose(rig, "LegR", CFrame.Angles(-swing, 0, 0))
 				local armA = -swing * 0.8
