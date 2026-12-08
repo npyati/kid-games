@@ -80,6 +80,7 @@ nav .warn{border-color:#ff6b81}
 #goal.show{display:block}
 #goal.alarm{border-color:#ff6b5b;background:rgba(90,16,30,.85)}
 #goal b{color:var(--sun)}
+#goal .side{display:block;margin-top:4px;font-size:.86em;color:#9fe0ff}
 @media (max-width:760px){#goal{top:auto;bottom:70px;max-width:calc(100% - 32px)}}
 #boss{position:fixed;left:50%;top:96px;transform:translateX(-50%);width:min(520px,calc(100% - 32px));display:none;pointer-events:none;text-align:center}
 #boss.show{display:block}
@@ -128,9 +129,19 @@ nav .warn{border-color:#ff6b81}
 #talkChoices button.cant{opacity:.55}
 #talkTip{margin:0;font-size:13px;color:var(--muted);text-align:right}
 /* big map */
-#map .panel{width:min(760px,100%);align-items:center}
+#map .panel{width:min(1080px,100%);align-items:center}
+.mapRow{display:flex;gap:14px;align-items:flex-start;max-width:100%}
+#questList{width:300px;max-height:min(640px,calc(100vh - 210px));overflow:auto;text-align:left;font-size:14px}
+#questList h3{margin:0 0 8px;color:var(--sun);font-size:18px}
+#questList h3 small{color:#bcb6f0;font-size:13px;margin-left:6px}
+#questList ul{list-style:none;margin:0;padding:0}
+#questList li{background:rgba(255,255,255,.06);border-radius:10px;padding:8px 10px;margin-bottom:8px;border:2px solid transparent}
+#questList li.on{border-color:#5fd8ff}
+#questList li b{display:block;color:#9fe0ff}
+#questList li i{display:block;color:var(--sun);font-style:normal;margin-top:2px}
+@media (max-width:1000px){.mapRow{flex-direction:column;align-items:center}#questList{width:min(640px,100%)}}
 #map h2{font-family:var(--display);font-weight:400;font-size:32px;margin:0;color:var(--sun)}
-#bigmap{width:min(640px,calc(100vw - 80px),calc(100vh - 210px));aspect-ratio:1;border-radius:14px;border:3px solid var(--edge);background:#d9b77c}
+#bigmap{width:min(640px,calc(100vw - 400px),calc(100vh - 210px));aspect-ratio:1;border-radius:14px;border:3px solid var(--edge);background:#d9b77c}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:14px;color:var(--muted)}
 .closeb{font:inherit;font-size:17px;color:var(--cream);background:var(--night);border:3px solid var(--sun);border-radius:14px;padding:10px 18px;cursor:pointer}
 </style>
@@ -158,7 +169,8 @@ nav .warn{border-color:#ff6b81}
       <div><b>The story</b>You are the Grand Vizier, the Sultan's most trusted helper. The wells of Alzara are drying up, and only the Water Stone, hidden with the Treasure of the Ancient Ones, can fill them again. Go to the palace at the end of the grand avenue and talk to the Sultan. The gold arrow always points to where you should go next.</div>
       <div><b>Trading</b>The Grand Bazaar is the big square in the middle of the city. Sell Ancient Coins to Omar, buy bread from Mina, scimitars and armor from Hakim, bows from Samira, and a magic carpet from Tariq. Smash clay pots for gold. Baba Yusuf's mint tea and the water at the oasis heal you.</div>
       <div><b>The dunes and the bosses</b>Out in the dunes, skeleton warriors climb out of the sand. Three guardians hold the seals to the Tomb: the Skeleton King in his ruined fortress (west), the Roc, a giant bird with 20,000 health (east), and Dunemaw the sandworm with 50,000 health (south). Shoot the Roc when it flies and hit it when it lands. When the sand shakes, run!</div>
-      <div><b>Getting knocked out</b>If you run out of health, a friendly nomad or the palace healers help you up with full health. You keep everything, and the bosses don't heal. Want calmer dunes? Set Skeletons to easy or off (the three bosses still wait in their lairs).</div>
+      <div><b>Villages and side quests</b>The roads to the guardians are long. Halfway along each one is a village with an inn (rest for full health), traders, and people who need your help. People with a gold star over their head have a side quest for you: find lost things, carry deliveries, beat skeletons, light the old beacon. Side quests pay gold for better scimitars, and the map (View or M) lists them all.</div>
+      <div><b>Getting knocked out</b>If you run out of health, villagers, a friendly nomad or the palace healers help you up with full health. You keep everything, and the bosses don't heal. Want calmer dunes? Set Skeletons to easy or off (the three bosses still wait in their lairs).</div>
     </div>
     <p id="padStatus">Got an Xbox or PlayStation controller? Connect it to the computer (cable or Bluetooth), then press a button on it. Works best in Chrome or Edge. Not showing up? Close Steam, which can hide controllers, and try unplugging it and plugging it back in.</p>
   </div>
@@ -166,8 +178,8 @@ nav .warn{border-color:#ff6b81}
 <div id="map" class="overlay">
   <div class="panel">
     <h2>Map of the Desert</h2>
-    <canvas id="bigmap" width="640" height="640"></canvas>
-    <div class="legend"><span>⬆ You</span><span style="color:#ffd23f">● The Sultan</span><span style="color:#7fd0ff">● Traders and nomads</span><span style="color:#ff6b5b">● Skeletons and bosses</span><span style="color:#ffd23f">★ Where to go next</span></div>
+    <div class="mapRow"><canvas id="bigmap" width="640" height="640"></canvas><div id="questList"></div></div>
+    <div class="legend"><span>⬆ You</span><span style="color:#ffd23f">● The Sultan</span><span style="color:#7fd0ff">● Traders and nomads</span><span style="color:#ff6b5b">● Skeletons and bosses</span><span style="color:#ffd23f">★ Where to go next</span><span style="color:#5fd8ff">★ Side quests</span></div>
     <button class="closeb" data-close>Close (B)</button>
   </div>
 </div>
@@ -206,7 +218,8 @@ const ENEMY_MODES = ['normal', 'easy', 'off'];
 const settings = { music: true, sfx: true, invert: false, enemies: 'normal' };
 function freshProg() {
   return { gold: 20, relics: 0, bread: 2, sword: 0, armor: 0, bow: 0, carpet: 0, hearts: 0, kills: 0,
-    intro: false, met: false, map: false, seals: 0, told: 0, tomb: false, treasure: 0, won: false, gift: false };
+    intro: false, met: false, map: false, seals: 0, told: 0, tomb: false, treasure: 0, won: false, gift: false,
+    pots: 0, sq: [], sqb: [], found: 0, track: -1, sidesDone: 0 };
 }
 let prog = freshProg();
 const intIn = (v, lo, hi, def) => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi) ? Math.floor(v) : def;
@@ -228,7 +241,9 @@ function loadSave() {
     hearts: intIn(p.hearts, 0, 2, 0), kills: intIn(p.kills, 0, 1e7, 0),
     intro: boolIn(p.intro, false), met: boolIn(p.met, false), map: boolIn(p.map, false),
     seals: intIn(p.seals, 0, 7, 0), told: intIn(p.told, 0, 7, 0), tomb: boolIn(p.tomb, false),
-    treasure: intIn(p.treasure, 0, 2, 0), won: boolIn(p.won, false), gift: boolIn(p.gift, false)
+    treasure: intIn(p.treasure, 0, 2, 0), won: boolIn(p.won, false), gift: boolIn(p.gift, false),
+    pots: intIn(p.pots, 0, 1e7, 0), sq: Array.isArray(p.sq) ? p.sq : [], sqb: Array.isArray(p.sqb) ? p.sqb : [],
+    found: intIn(p.found, 0, 2147483647, 0), track: intIn(p.track, -1, 99, -1), sidesDone: intIn(p.sidesDone, 0, 99, 0)
   };
   prog.told &= prog.seals;
   if (prog.seals !== 7) { prog.tomb = false; if (prog.treasure) prog.treasure = 0; }
@@ -242,21 +257,32 @@ loadSave();
 
 /* =====================================================================
    TERRAIN-BEGIN  (noise, ground height, roads; can be run by a Node checker)
-   The land is 960 m across. The walled city of Alzara (±125 m) sits in the middle on flat sand.
-   Dunes roll out on every side, with sandy roads from the four gates to the four lairs:
+   The land is 1920 m across. The walled city of Alzara (±125 m) sits in the middle on flat sand.
+   Dunes roll out on every side, with long sandy roads from the four gates to the four lairs:
    the Ruined Fortress (west), Eagle Rocks (east), the Sea of Sand (south, giant dunes) and the
-   Tomb of the Ancient Ones (north). An oasis lies to the south-east. Mountains ring the edge.
+   Tomb of the Ancient Ones (north). Halfway along each road is a village. An oasis lies to the
+   south-east, nomad camps sit out in the open dunes, and mountains ring the edge.
    ===================================================================== */
-const HALF = 480, EDGE = 462;
+const HALF = 960, EDGE = 940;
 const WATER_Y = -0.35;
 const CITY = 125;
-const FORT = { x: -325, z: -25, r: 42, y: 1.2 };
-const ROCKS = { x: 325, z: -45, r: 52, y: 0.8 };
-const SEA = { x: 0, z: 318, r: 90 };
-const TOMB = { x: 96, z: -345, r: 46, y: 0.6 };
-const OASIS = { x: 238, z: 212, r: 24 };
-const CAMPS = [{ x: -238, z: 4, name: 'Zaid\'s camp' }, { x: 238, z: -14, name: 'Layla\'s camp' }, { x: 30, z: 212, name: 'Rami\'s camp' }];
-const FLATS = [FORT, ROCKS, TOMB, ...CAMPS.map(c => ({ x: c.x, z: c.z, r: 13, y: 0.5 }))];
+const FORT = { x: -660, z: -60, r: 42, y: 1.2 };
+const ROCKS = { x: 660, z: -120, r: 52, y: 0.8 };
+const SEA = { x: 0, z: 680, r: 95 };
+const TOMB = { x: 150, z: -720, r: 46, y: 0.6 };
+const OASIS = { x: 470, z: 430, r: 26 };
+const CAMPS = [{ x: -470, z: 300, name: 'Zaid\'s camp' }, { x: 380, z: -420, name: 'Layla\'s camp' }, { x: -330, z: -480, name: 'Rami\'s camp' }];
+// the four villages halfway along the roads (they're moved onto their roads just below)
+const VILLAGES = [
+  { id: 'w', name: 'Bir Salma', x: -390, z: 0, r: 30 },
+  { id: 'e', name: 'Qasr Amal', x: 400, z: 0, r: 30 },
+  { id: 's', name: 'Wadi Nur', x: 0, z: 400, r: 30 },
+  { id: 'n', name: 'Zafira', x: 0, z: -420, r: 30 }
+];
+// other places out in the dunes
+const CRATER = { x: -560, z: -330, r: 16 };
+const TOWER = { x: -470, z: 170 };
+const STONES = [{ x: -120, z: -560 }, { x: 260, z: -560 }, { x: 110, z: -300 }];
 function mulberry32(a) {
   return function () {
     a |= 0; a = a + 0x6D2B79F5 | 0;
@@ -288,18 +314,23 @@ function smooth(a, b, x) {
 }
 const sqDist = (x, z) => Math.max(Math.abs(x), Math.abs(z));     // "square distance" from the middle of the city
 // the four sandy roads
-const roadW = x => -25 + 5 * Math.sin(x * 0.025) * smooth(-130, -150, x);
-const roadE = x => -25 - 20 * smooth(150, 280, x) + 5 * Math.sin(x * 0.025 + 1) * smooth(130, 150, x);
-const roadS = z => 6 * Math.sin(z * 0.03 - 3.75) * smooth(130, 150, z);
-const roadN = z => 96 + 5 * Math.sin(z * 0.03) * smooth(-130, -150, z);
+// (each bends gently from its city gate to its lair, wiggling once it's away from the walls)
+const wig = (t, a, b) => smooth(a, b, t);
+const roadW = x => -25 + (FORT.z + 25) * smooth(-300, FORT.x + 60, x) + 9 * Math.sin(x * 0.017) * wig(x, -130, -165);
+const roadE = x => -25 + (ROCKS.z + 25) * smooth(300, ROCKS.x - 60, x) + 9 * Math.sin(x * 0.019) * wig(x, 130, 165);
+const roadS = z => 10 * Math.sin(z * 0.016) * wig(z, 130, 165);
+const roadN = z => 96 + (TOMB.x - 96) * smooth(-250, TOMB.z + 120, z) + 9 * Math.sin(z * 0.018) * wig(z, -130, -165);
 function roadDist(x, z) {
   let d = 99;
-  if (x < -120 && x > -292) d = Math.min(d, Math.abs(z - roadW(x)));
-  if (x > 120 && x < 280) d = Math.min(d, Math.abs(z - roadE(x)));
-  if (z > 120 && z < 236) d = Math.min(d, Math.abs(x - roadS(z)));
-  if (z < -120 && z > -306) d = Math.min(d, Math.abs(x - roadN(z)));
+  if (x < -120 && x > FORT.x) d = Math.min(d, Math.abs(z - roadW(x)));
+  if (x > 120 && x < ROCKS.x) d = Math.min(d, Math.abs(z - roadE(x)));
+  if (z > 120 && z < SEA.z) d = Math.min(d, Math.abs(x - roadS(z)));
+  if (z < -120 && z > TOMB.z + 34) d = Math.min(d, Math.abs(x - roadN(z)));
   return d;
 }
+VILLAGES[0].z = roadW(VILLAGES[0].x); VILLAGES[1].z = roadE(VILLAGES[1].x);
+VILLAGES[2].x = roadS(VILLAGES[2].z); VILLAGES[3].x = roadN(VILLAGES[3].z);
+const FLATS = [FORT, ROCKS, TOMB, ...CAMPS.map(c => ({ x: c.x, z: c.z, r: 13, y: 0.5 })), ...VILLAGES.map(v => ({ x: v.x, z: v.z, r: v.r + 10, y: 0 }))];
 // long dune crests: ridged noise stretched across the wind
 function duneH(x, z) {
   const u = x * 0.8 + z * 0.6, v = -x * 0.6 + z * 0.8;
@@ -326,7 +357,12 @@ function terrainH(x, z) {
     h = 0.3 + (h - 0.3) * smooth(OASIS.r + 4, OASIS.r + 40, dO);
     if (dO < OASIS.r + 4) h = Math.min(h, 0.3 - 1.9 * (1 - smooth(OASIS.r - 8, OASIS.r + 4, dO)));
   }
-  h += smooth(405, 468, sq) * (26 + fbm(x * 0.02, z * 0.02, 3) * 16);   // mountains at the edge of the land
+  const dc = Math.hypot(x - CRATER.x, z - CRATER.z);             // a bowl where a falling star landed long ago
+  if (dc < CRATER.r + 30) {
+    h = 3.2 + (h - 3.2) * smooth(CRATER.r + 6, CRATER.r + 30, dc);
+    h += 1.4 * Math.exp(-((dc - CRATER.r - 2) ** 2) / 12) - 2.4 * (1 - smooth(CRATER.r * 0.2, CRATER.r, dc));
+  }
+  h += smooth(HALF - 75, HALF - 12, sq) * (26 + fbm(x * 0.02, z * 0.02, 3) * 16);   // mountains at the edge of the land
   return h;
 }
 /* TERRAIN-END */
@@ -706,7 +742,7 @@ const CELL = 40, NCELL = (2 * HALF) / CELL;
 const cells = [];
 for (let i = 0; i < NCELL * NCELL; i++) {
   const cx = i % NCELL, cz = (i / NCELL) | 0;
-  cells.push({ g: new Geo(4096), gg: new Geo(2048), x0: -HALF + cx * CELL, z0: -HALF + cz * CELL, mesh: null, grass: null, y0: 0, y1: 0 });
+  cells.push({ g: new Geo(512), gg: new Geo(256), x0: -HALF + cx * CELL, z0: -HALF + cz * CELL, mesh: null, grass: null, y0: 0, y1: 0 });
 }
 function cellAt(x, z) {
   const cx = clamp(Math.floor((x + HALF) / CELL), 0, NCELL - 1), cz = clamp(Math.floor((z + HALF) / CELL), 0, NCELL - 1);
@@ -868,8 +904,10 @@ function groundCol(x, z, h) {
   return c;
 }
 function buildGround() {
-  const N = CELL / GRID;
   for (const ch of cells) {
+    // fine squares in and around the city, bigger ones out in the dunes (the seam is on flat sand, so no cracks)
+    const fine = ch.x0 >= -120 && ch.x0 + CELL <= 120 && ch.z0 >= -120 && ch.z0 + CELL <= 120;
+    const GRID = fine ? 2.5 : 4, N = CELL / GRID;
     const g = ch.g;
     const H = [], C = [];
     for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
@@ -1586,12 +1624,12 @@ function buildOasis(r) {
 const RUINS = [];
 function buildRuins(r) {
   let tries = 0;
-  while (RUINS.length < 16 && tries++ < 400) {
-    const x = (r() - 0.5) * 760, z = (r() - 0.5) * 760;
-    if (sqDist(x, z) < 165 || sqDist(x, z) > 380 || roadDist(x, z) < 14) continue;
-    if ([FORT, ROCKS, TOMB, OASIS, ...CAMPS].some(p => Math.hypot(x - p.x, z - p.z) < (p.r || 14) + 40)) continue;
+  while (RUINS.length < 40 && tries++ < 2000) {
+    const x = (r() - 0.5) * (2 * HALF - 200), z = (r() - 0.5) * (2 * HALF - 200);
+    if (sqDist(x, z) < 165 || sqDist(x, z) > HALF - 110 || roadDist(x, z) < 14) continue;
+    if ([FORT, ROCKS, TOMB, OASIS, ...CAMPS, ...VILLAGES, CRATER, TOWER, ...STONES].some(p => Math.hypot(x - p.x, z - p.z) < (p.r || 14) + 40)) continue;
     if (Math.hypot(x - SEA.x, z - SEA.z) < SEA.r + 10) continue;
-    if (RUINS.some(p => Math.hypot(x - p.x, z - p.z) < 70)) continue;
+    if (RUINS.some(p => Math.hypot(x - p.x, z - p.z) < 95)) continue;
     RUINS.push({ x, z });
     const g = geoAt(x, z), kind = r();
     for (let i = 0; i < 5; i++) {
@@ -1610,7 +1648,7 @@ function buildDesertPlants() {
   for (let gz = -HALF; gz < HALF; gz += 11) for (let gx = -HALF; gx < HALF; gx += 11) {
     const x = gx + rng() * 11, z = gz + rng() * 11, pick = rng();
     const sq = sqDist(x, z);
-    if (sq < CITY + 8 || sq > 440 || roadDist(x, z) < 4) continue;
+    if (sq < CITY + 8 || sq > HALF - 40 || roadDist(x, z) < 4 || VILLAGES.some(v => Math.hypot(x - v.x, z - v.z) < v.r + 4)) continue;
     if (Math.hypot(x - SEA.x, z - SEA.z) < SEA.r) continue;
     if (Math.hypot(x - OASIS.x, z - OASIS.z) < OASIS.r + 3 || blocked(x, z)) continue;
     const y = terrainH(x, z);
@@ -1621,7 +1659,7 @@ function buildDesertPlants() {
   // little dry tufts near you (the "grass" layer)
   for (const ch of cells) {
     const cr = mulberry32(ch.x0 * 31 + ch.z0 * 17 + 5);
-    for (let k = 0; k < 60; k++) {
+    for (let k = 0; k < 28; k++) {
       const x = ch.x0 + cr() * CELL, z = ch.z0 + cr() * CELL;
       if (sqDist(x, z) < CITY + 6 || roadDist(x, z) < 3 || blocked(x, z)) continue;
       const h = terrainH(x, z);
@@ -1633,6 +1671,75 @@ function buildDesertPlants() {
         tri(g, [x - px, h - 0.03, z - pz], [x + px, h - 0.03, z + pz], [x + Math.cos(a) * hh * 0.5, h + hh, z + Math.sin(a) * hh * 0.5], [0, 1, 0], 1, c0, c0, c1, 0, 0, 0.5);
       }
     }
+  }
+}
+// the four villages: houses on both sides of the road, an inn, a well, two stalls, palms and lanterns
+// (u runs along the road, v across it; the road itself runs through the middle)
+function villageXZ(V, u, v) { return V.id === 'w' || V.id === 'e' ? [V.x + u, V.z + v] : [V.x + v, V.z + u]; }
+function villageRect(V, u0, v0, u1, v1) { const a = villageXZ(V, u0, v0), b = villageXZ(V, u1, v1); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; }
+function villageFace(V, v) {        // the way something on side v faces to look at the road
+  if (V.id === 'w' || V.id === 'e') return v > 0 ? Math.PI : 0;
+  return v > 0 ? -Math.PI / 2 : Math.PI / 2;
+}
+function buildVillages(r) {
+  for (const V of VILLAGES) {
+    for (const sd of [-1, 1]) {
+      for (const [u0, u1, h] of [[-28, -19, 5 + r() * 2], [-15, -5, 4.5 + r() * 2.5], [9, 19, 5 + r() * 2], [21, 28, 4 + r() * 2]]) {
+        const big = sd > 0 && u0 === 9;           // the inn is the big house
+        const R = villageRect(V, u0, sd * 13, u1, sd * (big ? 24 : 21));
+        house(R[0], R[1], R[2], R[3], big ? 8 : h, r);
+      }
+    }
+    // the inn's sign: a hanging board with a gold teapot
+    const sg = villageXZ(V, 14, 11.4), g = geoAt(sg[0], sg[1]);
+    tube(g, [sg[0], 3.4, sg[1]], [sg[0], 4.2, sg[1]], 0.04, 0.04, 4, DWOOD, r, false);
+    blob(g, sg[0], 3.0, sg[1], 0.7, 0.45, 0.7, [0.55, 0.12, 0.16], r, 0, -1, 0);
+    blob(g, sg[0], 3.05, sg[1], 0.3, 0.25, 0.3, GOLD, r, 0, -1, 0);
+    V.inn = villageXZ(V, 14, 10.5);
+    V.spot = { x: V.inn[0], z: V.inn[1], y: 0 };
+    // the well
+    const w = villageXZ(V, 3, 8);
+    tube(geoAt(w[0], w[1]), [w[0], 0, w[1]], [w[0], 0.9, w[1]], 1.3, 1.3, 14, SANDSTONE, r, true);
+    tube(geoAt(w[0], w[1]), [w[0], 0.86, w[1]], [w[0], 0.9, w[1]], 1.0, 1.0, 12, [0.1, 0.25, 0.3], r, true);
+    for (const sd of [-1, 1]) tube(geoAt(w[0], w[1]), [w[0] + sd * 1.1, 0.9, w[1]], [w[0] + sd * 1.1, 2.6, w[1]], 0.08, 0.08, 5, DWOOD, r, false);
+    tube(geoAt(w[0], w[1]), [w[0] - 1.3, 2.6, w[1]], [w[0] + 1.3, 2.6, w[1]], 0.07, 0.07, 5, DWOOD, r, false);
+    addSolid(w[0] - 1.3, 0, w[1] - 1.3, w[0] + 1.3, 0.9, w[1] + 1.3);
+    V.well = w;
+    // two stalls facing the road
+    V.stalls = [];
+    for (const [u, goods] of [[-1, 'fruit'], [6, ['bread', 'pots', 'spice', 'lamps'][VILLAGES.indexOf(V)]]]) {
+      const p = villageXZ(V, u, -10.5);
+      stall(p[0], p[1], villageFace(V, -1), goods, CLOTHS[(r() * 7) | 0], r);
+      V.stalls.push({ x: p[0], z: p[1], face: villageFace(V, -1) });
+    }
+    // palms, lanterns along the road, pennants across it
+    for (const [u, v] of [[-30, 9], [30, 9], [-30, -9], [30, -9], [-8, 26], [6, -26]]) { const p = villageXZ(V, u, v); addPalm(p[0], p[1], r, 7 + r() * 3); }
+    for (const u of [-22, -8, 8, 22]) for (const sd of [-1, 1]) { const p = villageXZ(V, u, sd * 5.5); const lg = geoAt(p[0], p[1]); tube(lg, [p[0], 0, p[1]], [p[0], 3.2, p[1]], 0.06, 0.05, 5, DWOOD, r, false); lantern(p[0], 3.0, p[1]); addTrunk(p[0], p[1], 0.12); }
+    const a = villageXZ(V, -12, -12), b = villageXZ(V, -12, 12), c = villageXZ(V, 18, -12), d = villageXZ(V, 18, 12);
+    pennants(a[0], a[1], b[0], b[1], 5.2, r); pennants(c[0], c[1], d[0], d[1], 5.2, r);
+    for (let i = 0; i < 5; i++) { const p = villageXZ(V, -26 + i * 13, (i % 2 ? 1 : -1) * 27); addPot(p[0], p[1]); }
+  }
+}
+// landmarks for the side quests: the old watchtower, the fallen-star crater, the three star stones
+function buildLandmarks(r) {
+  const T = TOWER, y = terrainH(T.x, T.z) - 0.5, g = geoAt(T.x, T.z);
+  tube(g, [T.x, y, T.z], [T.x, y + 12, T.z], 2.4, 1.9, 12, SANDSTONE, r, false);
+  tube(g, [T.x, y + 12, T.z], [T.x, y + 12.6, T.z], 2.4, 2.4, 12, DSANDSTONE, r, true);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; addBox(T.x + Math.cos(a) * 2 - 0.35, y + 12.6, T.z + Math.sin(a) * 2 - 0.35, T.x + Math.cos(a) * 2 + 0.35, y + 13.5, T.z + Math.sin(a) * 2 + 0.35, SANDSTONE, { ghost: true }); }
+  tube(g, [T.x, y + 12.6, T.z], [T.x, y + 13.3, T.z], 0.9, 1.1, 10, [0.35, 0.3, 0.28], r, true);      // the fire bowl
+  addTrunk(T.x, T.z, 2.4);
+  T.fire = [T.x, y + 13.4, T.z];
+  T.base = { x: T.x + 3.4, z: T.z };
+  tube(g, [T.base.x, terrainH(T.base.x, T.base.z), T.base.z], [T.base.x, terrainH(T.base.x, T.base.z) + 1.2, T.base.z], 0.12, 0.1, 6, DWOOD, r, false);
+  blob(g, T.base.x, terrainH(T.base.x, T.base.z) + 1.3, T.base.z, 0.15, 0.2, 0.15, [0.3, 0.25, 0.2], r, 0, -1, 0);
+  // rocks around the crater rim
+  for (let i = 0; i < 26; i++) { const a = i / 26 * 6.28 + r() * 0.2, d = CRATER.r + 1 + r() * 4, x = CRATER.x + Math.cos(a) * d, z = CRATER.z + Math.sin(a) * d; rock(geoAt(x, z), x, terrainH(x, z), z, r, 0.5 + r() * 1.1, [0.45, 0.38, 0.34]); }
+  // the star stones: tall standing stones with a carved star
+  for (const S of STONES) {
+    const sy = terrainH(S.x, S.z) - 0.4, sg = geoAt(S.x, S.z);
+    addBox(S.x - 0.9, sy, S.z - 0.5, S.x + 0.9, sy + 5, S.z + 0.5, [0.55, 0.52, 0.5], { tw: 1, th: 1, jit: 0.1 });
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; rock(sg, S.x + Math.cos(a) * 2.6, sy + 0.3, S.z + Math.sin(a) * 2.6, r, 0.4, [0.6, 0.56, 0.5]); }
+    S.y = sy;
   }
 }
 function buildWorld() {
@@ -1649,6 +1756,8 @@ function buildWorld() {
   buildTomb(r);
   buildCamps(r);
   buildOasis(r);
+  buildVillages(r);
+  buildLandmarks(r);
   buildRuins(r);
 }
 
@@ -1894,9 +2003,9 @@ function skeletonModel(cloth, king) {
 }
 const SKEL_CLOTHS = [[0.2, 0.24, 0.55], [0.62, 0.12, 0.14], [0.85, 0.7, 0.45], [0.12, 0.45, 0.42]];
 const MONSTERS = {
-  skel: { name: 'Skeleton Warrior', hp: 300, dmg: 1, speed: 3.4, radius: 0.4, reach: 1.9, windup: 0.55, cd: 1.4, gold: 6, scale: 1, barH: 2.3,
+  skel: { name: 'Skeleton Warrior', hp: 150, dmg: 1, speed: 3.4, radius: 0.4, reach: 1.9, windup: 0.55, cd: 1.4, gold: 6, scale: 1, barH: 2.3,
     hipY: 0.9, hips: [0.12, -0.12], shoulders: [[0.25, 1.38], [-0.25, 1.38]] },
-  king: { name: 'Skeleton King', boss: true, hp: 6000, dmg: 2, speed: 3.1, radius: 0.95, reach: 4.0, windup: 0.85, cd: 1.6, gold: 300, scale: 2.3, barH: 5.4,
+  king: { name: 'Skeleton King', boss: true, hp: 4000, dmg: 2, speed: 3.1, radius: 0.95, reach: 4.0, windup: 0.85, cd: 1.6, gold: 300, scale: 2.3, barH: 5.4,
     hipY: 0.9, hips: [0.12, -0.12], shoulders: [[0.3, 1.38], [-0.3, 1.38]] }
 };
 MONSTERS.skel.models = SKEL_CLOTHS.map(c => hiDetail(() => skeletonModel(c, false)));
@@ -2124,15 +2233,15 @@ const handMesh = hiDetail(() => {
   return makeMesh(g);
 });
 const SWORDS = [
-  { name: 'Bronze scimitar', mesh: 'scim0', dmg: 100 },
-  { name: 'Steel scimitar', mesh: 'scim1', dmg: 200, cost: 40 },
-  { name: 'Damascus scimitar', mesh: 'scim2', dmg: 350, cost: 150 },
-  { name: 'Golden scimitar', mesh: 'scim3', dmg: 600, cost: 400 },
-  { name: 'Moonblade', mesh: 'scim4', dmg: 1000, cost: 1000 }
+  { name: 'Bronze scimitar', mesh: 'scim0', dmg: 40 },
+  { name: 'Steel scimitar', mesh: 'scim1', dmg: 80, cost: 60 },
+  { name: 'Damascus scimitar', mesh: 'scim2', dmg: 140, cost: 200 },
+  { name: 'Golden scimitar', mesh: 'scim3', dmg: 240, cost: 500 },
+  { name: 'Moonblade', mesh: 'scim4', dmg: 400, cost: 1300 }
 ];
-const ARMORS = [{ name: 'Silk robes', take: 1 }, { name: 'Leather vest', take: 0.75, cost: 30 }, { name: 'Chain mail', take: 0.55, cost: 120 }, { name: 'Golden scale armor', take: 0.4, cost: 350 }];
-const BOWS = [{ name: 'Short bow', mesh: 'bow0', dmg: 80 }, { name: 'Horn bow', mesh: 'bow1', dmg: 180, cost: 80 }, { name: 'Falcon bow', mesh: 'bow2', dmg: 350, cost: 300 }];
-const CARPET_COST = 400;
+const ARMORS = [{ name: 'Silk robes', take: 1 }, { name: 'Leather vest', take: 0.75, cost: 40 }, { name: 'Chain mail', take: 0.55, cost: 160 }, { name: 'Golden scale armor', take: 0.4, cost: 420 }];
+const BOWS = [{ name: 'Short bow', mesh: 'bow0', dmg: 30 }, { name: 'Horn bow', mesh: 'bow1', dmg: 70, cost: 100 }, { name: 'Falcon bow', mesh: 'bow2', dmg: 140, cost: 380 }];
+const CARPET_COST = 500;
 /* =====================================================================
    Input: Xbox controller (standard gamepad), keyboard, mouse
    ===================================================================== */
@@ -2426,6 +2535,10 @@ function wakeSpot() {
     const d = Math.hypot(player.x - c.x, player.z - c.z);
     if (d < bd) { bd = d; best = { x: c.spot.x, z: c.spot.z, feet: c.spot.y, yaw: 0, text: `A kind nomad found you and carried you to ${c.name}. Some water, and you feel much better!` }; }
   }
+  for (const v of VILLAGES) {
+    const d = Math.hypot(player.x - v.x, player.z - v.z);
+    if (d < bd) { bd = d; best = { x: v.spot.x, z: v.spot.z, feet: 0, yaw: 0, text: `The people of ${v.name} found you and carried you to their inn. A rest, and you feel much better!` }; }
+  }
   return best;
 }
 function updatePlayer(dt) {
@@ -2587,7 +2700,7 @@ function hurtPlayer(dmg, fx, fz, launch) {
   sfx.hurt(); rumble(0.8, 0.5, 200);
   if (player.hp <= 0) {
     player.ko = 3; player.wake = wakeSpot();
-    document.getElementById('koText').textContent = player.wake === WAKE_CITY ? 'The palace healers are on their way…' : 'A kind nomad is coming to help…';
+    document.getElementById('koText').textContent = player.wake === WAKE_CITY ? 'The palace healers are on their way…' : player.wake.text.startsWith('The people') ? 'Some villagers are coming to help…' : 'A kind nomad is coming to help…';
     document.getElementById('ko').classList.add('show');
   }
 }
@@ -2618,6 +2731,7 @@ function findFocus() {
   if (prog.won && Math.hypot(player.x - FOUNTAIN.x, player.z - FOUNTAIN.z) < 8.5) consider('water', 'fountain', FOUNTAIN.x, FOUNTAIN.z, 0, 8.5);
   if (prog.seals === 7 && !prog.tomb && nearDoor()) best = { kind: 'door', obj: null };
   if (prog.tomb && prog.treasure === 0) consider('chest', null, tomb.chest.x, tomb.chest.z, tomb.chest.y, 3.2, 1);
+  for (const it of ITEMS) if (itemActive(it) && Math.abs(it.x - player.x) < 6 && Math.abs(it.z - player.z) < 6) consider('item', it, it.x, it.z, it.y, it.mesh === 'camel' ? 4 : 3, 1.2);
   return best;
 }
 function interact(f) {
@@ -2628,6 +2742,7 @@ function interact(f) {
     else { player.hp = maxHp(); feed(f.obj === 'oasis' ? 'You drink from the oasis. Full health! ❤️' : 'You drink from the fountain. Full health! ❤️'); }
   } else if (f.kind === 'door') openTomb();
   else if (f.kind === 'chest') takeTreasure();
+  else if (f.kind === 'item') takeItem(f.obj);
 }
 
 /* =====================================================================
@@ -2726,6 +2841,48 @@ function makeNpcs() {
     addNpc({ name: 'Camel', kind: 'camel', x: c.x + 7, z: c.z - 4, yaw: 2 + i });
   });
   addNpc({ name: 'Old Badr', role: 'badr', look: 'nomad:2', x: OASIS.x - OASIS.r - 4, z: OASIS.z - 6, yaw: Math.PI / 2 });
+  // many more people out and about: the giant streets are busy all day
+  const NAMES2 = ['Amira', 'Hassan', 'Leila', 'Omar Jr.', 'Salma', 'Yusuf', 'Dunya', 'Karim', 'Farah', 'Imran', 'Jana', 'Majid', 'Nadia', 'Qasim', 'Rasha', 'Samir', 'Tala', 'Wael', 'Yara', 'Zain',
+    'Asma', 'Bashir', 'Dalal', 'Ehab', 'Ghada', 'Hadi', 'Inas', 'Jamil', 'Kawthar', 'Luay', 'Maha', 'Nabil', 'Ola', 'Raed', 'Sawsan', 'Tamer', 'Wafa', 'Yasir', 'Zeina', 'Anwar'];
+  let nm = 0;
+  const walker = (route, ri, extra) => { const p = route[ri % route.length]; const i = nm++; return addNpc(Object.assign({ name: NAMES2[i % NAMES2.length], role: 'citizen', look: (i % 2 ? 'woman:' : 'man:') + (16 + i % 12), x: p[0], z: p[1], route, ri, speed: 1.2 + Math.random() * 0.5, held: i % 5 === 2 ? 'jar' : null }, extra || {})); };
+  const both = r => r.concat(r.slice(1, -1).reverse());
+  for (let i = 0; i < 12; i++) walker(both(aveLoop(i % 2 ? 1 : -1)), (i * 5 + 2) % 10);
+  for (let i = 0; i < 8; i++) { const z = i % 2 ? -27 : -23; walker([[-112, z], [-14, z], [14, z], [112, z], [14, z], [-14, z]], i); }
+  for (const x of [-58, 58, -96, 96]) for (let i = 0; i < 2; i++) walker(both([[x, -110], [x, -40], [x, 30], [x, 110]]), i * 3);
+  for (const z of [-76, 40, 94]) for (let i = 0; i < 2; i++) walker(both([[-110, z], [-60, z], [60, z], [110, z]].filter(p => z !== 40 || Math.abs(p[0]) > 50)), i * 2);
+  for (let i = 0; i < 6; i++) walker(ring(13 + (i % 3) * 3, 10, i), i * 2, { speed: 1.1 });
+  for (let i = 0; i < 3; i++) addNpc({ name: ['Little Rami', 'Little Huda', 'Little Fares'][i], role: 'kid', look: 'kid:' + (i + 3), x: -10, z: 38, route: ring(8, 10, i * 2), ri: i * 3, speed: 3.2, scale: 0.68 });
+  // a second caravan along the cross avenue
+  const lead2 = addNpc({ name: 'Mansour the spice trader', role: 'caravan', look: 'nomad:1', x: -110, z: -25, route: [[-114, -25], [-20, -25], [-114, -25]], speed: 1.1, held: 'staff' });
+  let prev2 = lead2;
+  for (let i = 0; i < 3; i++) prev2 = addNpc({ name: 'Camel', kind: 'camel', x: -114 - i * 4, z: -25, follow: prev2, speed: 1.1 });
+  // the villages: an innkeeper, a trader, the people with jobs for you, a guard, walkers, kids and camels
+  const VPEOPLE = [
+    [['Rashida the innkeeper', 'inn', 'woman:41'], ['Yunus the trader', 'trader', 'man:42'], ['Faisal the well-keeper', 'villager', 'man:43']],
+    [['Munir the innkeeper', 'inn', 'man:44'], ['Dima the trader', 'trader', 'woman:45'], ['Salwa the herbalist', 'villager', 'woman:46'], ['Tawfiq the old soldier', 'villager', 'guard:16']],
+    [['Hasna the innkeeper', 'inn', 'woman:47'], ['Jabir the trader', 'trader', 'man:48'], ['Ilham the potter', 'villager', 'woman:49'], ['Noor', 'vkid', 'kid:6']],
+    [['Basma the innkeeper', 'inn', 'woman:50'], ['Walid the trader', 'trader', 'man:51'], ['Idris the stargazer', 'villager', 'scribe'], ['Sergeant Kamal', 'villager', 'guard:17']]
+  ];
+  const VNAMES = ['Hiba', 'Saeed', 'Rima', 'Fadl', 'Lubna', 'Nizar', 'Shams', 'Adnan', 'Mona', 'Talal', 'Widad', 'Ziyad'];
+  VILLAGES.forEach((V, vi) => {
+    const P = VPEOPLE[vi], at = (u, v) => villageXZ(V, u, v);
+    const inn = at(14, 11); addNpc({ name: P[0][0], role: P[0][1], look: P[0][2], x: inn[0], z: inn[1], yaw: villageFace(V, 1), village: vi });
+    const st = V.stalls[1]; addNpc({ name: P[1][0], role: P[1][1], look: P[1][2], x: st.x, z: st.z, yaw: st.face, stall: true, village: vi });
+    const st0 = V.stalls[0]; addNpc({ name: VNAMES[vi * 3] + ' the fruit seller', role: 'fruit', look: 'woman:' + (52 + vi), x: st0.x, z: st0.z, yaw: st0.face, stall: true, village: vi });
+    const spots = [[-4, 5], [6, -5], [-20, -7]];
+    for (let k = 2; k < P.length; k++) {
+      const [u, v] = spots[k - 2], p = at(u, v);
+      addNpc({ name: P[k][0], role: P[k][1], look: P[k][2], x: p[0], z: p[1], yaw: villageFace(V, v), village: vi, scale: P[k][1] === 'vkid' ? 0.68 : 1, held: P[k][2].startsWith('guard') ? 'spear' : null });
+    }
+    const g1 = at(-31, 5); addNpc({ name: 'Guard ' + VNAMES[vi * 3 + 1], role: 'guard', look: 'guard:' + (18 + vi), x: g1[0], z: g1[1], yaw: villageFace(V, 1), held: 'spear', village: vi });
+    for (let k = 0; k < 3; k++) {
+      const route = [at(-26, -3 + k), at(-8, 2 - k), at(8, 3), at(26, -2 + k), at(8, -3), at(-8, -2)];
+      addNpc({ name: VNAMES[(vi * 3 + 2 + k) % VNAMES.length], role: 'citizen', look: (k % 2 ? 'woman:' : 'man:') + (55 + vi * 3 + k), x: route[k][0], z: route[k][1], route, ri: k, speed: 1.1 + Math.random() * 0.4, held: k === 1 ? 'jar' : null, village: vi });
+    }
+    addNpc({ name: 'Little ' + VNAMES[(vi * 3 + 5) % VNAMES.length], role: 'kid', look: 'kid:' + (7 + vi), x: V.well[0] + 3, z: V.well[1], route: Array.from({ length: 8 }, (_, k) => [V.well[0] + Math.cos(k / 8 * 6.28) * 4, V.well[1] + Math.sin(k / 8 * 6.28) * 4]), speed: 3, scale: 0.68 });
+    for (const [u, v] of [[-34, 14], [33, -16]]) { const p = at(u, v); addNpc({ name: 'Camel', kind: 'camel', x: p[0], z: p[1], yaw: Math.random() * 6 }); }
+  });
   // inside the tomb (only once it's open)
   addNpc({ name: 'Spirit of the Ancient Ones', role: 'spirit', look: 'spirit', x: TOMB.x - 4.5, z: TOMB.z - 7, yaw: 0.5, feet: TOMB.y - 0.6, hidden: true, glow: true });
 }
@@ -2797,7 +2954,7 @@ function inArena() {
   const p = player;
   return Math.hypot(p.x - FORT.x, p.z - FORT.z) < FORT.r + 20 || Math.hypot(p.x - ROCKS.x, p.z - ROCKS.z) < ROCKS.r + 25 || Math.hypot(p.x - SEA.x, p.z - SEA.z) < SEA.r + 15;
 }
-function nearCamp(x, z, r) { return CAMPS.some(c => Math.hypot(x - c.x, z - c.z) < r); }
+function nearCamp(x, z, r) { return CAMPS.some(c => Math.hypot(x - c.x, z - c.z) < r) || VILLAGES.some(v => Math.hypot(x - v.x, z - v.z) < r + v.r); }
 function updateSpawns(dt) {
   if (settings.enemies === 'off') {
     for (const m of monsters) if (m.kind === 'skel' && !m.dead) { m.dead = true; addPuff(m.x, m.feet + 1, m.z, 1.2, 'dust'); }
@@ -2833,7 +2990,7 @@ function addPuff(x, y, z, s, kind) { for (let i = 0; i < 6; i++) puffs.push({ x:
 function hurtMonster(m, dmg, by, kx, kz) {
   if (m.dead) return;
   m.hp -= dmg; m.flashT = 0.15;
-  popNum(m.x, m.feet + m.sp.barH * 0.8, m.z, dmg, dmg >= 500);
+  popNum(m.x, m.feet + m.sp.barH * 0.8, m.z, dmg, dmg >= 200);
   const l = Math.hypot(kx, kz) || 1, push = m.sp.boss ? 0.3 : 2.2;
   m.x += kx / l * push * 0.25; m.z += kz / l * push * 0.25;
   sfx.hit(); if (m.kind === 'skel') sfx.rattle();
@@ -2853,7 +3010,7 @@ function hurtMonster(m, dmg, by, kx, kz) {
 // the Skeleton King sits on his throne until you come into his fortress
 let king = null, kingGoneT = 0;
 const THRONE = { x: FORT.x - 21.5, z: FORT.z, seat: FORT.y + 1.2 };
-function makeKing() { king = spawnMonster('king', THRONE.x, THRONE.z, { state: 'throne', sit: true, yaw: Math.PI / 2, feet: THRONE.seat, summons: 0 }); }
+function makeKing() { king = spawnMonster('king', THRONE.x, THRONE.z, { state: 'throne', sit: true, yaw: Math.PI / 2, feet: THRONE.seat, summons: 0, sumT: 5 }); }
 function wakeKing() {
   const k = king;
   k.state = 'fight'; k.sit = false; k.x = THRONE.x + 4.5; k.feet = terrainH(k.x, k.z); k.atkT = 1.2;
@@ -2893,6 +3050,16 @@ function updateKing(dt) {
     toast('💀 "RISE, MY WARRIORS!"');
     for (let i = 0; i < (easyMode() ? 2 : 3); i++) { const a = i / 3 * Math.PI * 2 + Math.random(), x = k.x + Math.cos(a) * 6, z = k.z + Math.sin(a) * 6; spawnMonster('skel', x, z, { rise: 1.3, summoned: true }); addPuff(x, terrainH(x, z) + 0.3, z, 2, 'sand'); }
     sfx.rattle();
+  }
+  // ...and every few seconds he calls up a couple more
+  k.sumT -= dt;
+  if (k.sumT <= 0 && settings.enemies !== 'off') {
+    k.sumT = easyMode() ? 13 : 7;
+    const alive = monsters.filter(o => o.summoned && !o.dead).length;
+    if (alive < (easyMode() ? 3 : 6)) {
+      for (let i = 0; i < (easyMode() ? 1 : 2); i++) { const a = Math.random() * 6.28, x = k.x + Math.cos(a) * 7, z = k.z + Math.sin(a) * 7; spawnMonster('skel', x, z, { rise: 1.3, summoned: true }); addPuff(x, terrainH(x, z) + 0.3, z, 2, 'sand'); }
+      sfx.rattle(); feed('💀 The Skeleton King calls up more warriors!');
+    }
   }
 }
 function updateMonster(m, dt) {
@@ -3079,7 +3246,7 @@ function faceRoc(x, z, dt) {
 function hurtRoc(dmg, x, y, z) {
   if (!rocActive()) return;
   roc.hp -= dmg; roc.flashT = 0.15;
-  popNum(x, y + 3, z, dmg, dmg >= 500);
+  popNum(x, y + 3, z, dmg, dmg >= 200);
   sfx.hit();
   if (roc.hp <= 0) {
     roc.hp = 0; roc.state = 'beaten'; roc.t = 0; sfx.screech();
@@ -3095,7 +3262,7 @@ function hurtRoc(dmg, x, y, z) {
 const WN = 46, WSP = 3.4;
 const worm = { state: 'sleep', t: 0, hp: 50000, maxHp: 50000, hx: SEA.x, hy: -30, hz: SEA.z, ex: SEA.x, ez: SEA.z, hd: [0, 1, 0], sink: 0,
   yaw: 0, flashT: 0, lunge: null, lunges: 0, open: 0, dx: 0, dz: 0, d0: null, met: false, rematch: false, goneT: 0, rumbleT: 0,
-  pts: Array.from({ length: WN }, () => [0, -100, 0]), rad: Array.from({ length: WN }, (_, i) => i === 0 ? 5.2 : 4.7 * (1 - 0.32 * i / WN)), vis: false };
+  pts: Array.from({ length: WN }, () => [0, -100, 0]), rad: Array.from({ length: WN }, (_, i) => i === 0 ? 4.6 : 4.1 * (1 - 0.32 * i / WN)), vis: false };
 const wormUp = () => ['burst', 'up', 'dive'].includes(worm.state);
 const chestPos = () => [player.x, player.feet + 1.2, player.z];
 function updateWorm(dt) {
@@ -3263,7 +3430,7 @@ function wormSwordHit() {
 function hurtWorm(dmg, x, y, z, maw) {
   if (worm.state === 'beaten') return;
   worm.hp -= dmg; worm.flashT = 0.15;
-  popNum(x, y + 2, z, maw ? `${dmg} MOUTH HIT!` : dmg, maw || dmg >= 500);
+  popNum(x, y + 2, z, maw ? `${dmg} MOUTH HIT!` : dmg, maw || dmg >= 200);
   sfx.hit();
   if (worm.hp <= 0) {
     worm.hp = 0; worm.state = 'beaten'; worm.t = 0; worm.lunge = null; sfx.roar(); shake = 1;
@@ -3318,7 +3485,7 @@ function takeTreasure() {
    Arrows, puffs, smashing pots, numbers that pop up
    ===================================================================== */
 function smashPot(p) {
-  p.on = false; p.t = 180 + Math.random() * 120;
+  p.on = false; p.t = 180 + Math.random() * 120; prog.pots++;
   addPuff(p.x, p.y + 0.4, p.z, 0.8, 'clay');
   sfx.smash();
   const k = Math.random();
@@ -3676,10 +3843,10 @@ function captainTalk(n) {
   ] };
 }
 const NOMAD_TIPS = [
-  'The Ruined Fortress is just west of here. The Skeleton King sits on his throne of bones at the back. When you walk in, he wakes up!',
-  'Eagle Rocks is just east of here. The Roc sleeps in its giant nest on the tallest rock. Bring a good bow!',
-  'The Sea of Sand is just south of here. Walk on it and Dunemaw will come. Watch for the hump in the sand, and run when the ground shakes!'
-];
+  'The old watchtower is a little way north-east of here, and Bir Salma is beyond it on the west road. The Ruined Fortress of the Skeleton King is far to the north-west.',
+  'Zafira is west of here, on the north road, and the Tomb of the Ancient Ones is further north. Eagle Rocks, where the Roc lives, is far to the south-east.',
+  'The Fallen Star crater is south-west of here, a big round hollow in the sand. The Ruined Fortress is further south-west, at the end of the west road.'
+]
 function nomadTalk(n) {
   return { text: pick(n, [`Welcome to our camp, ${V}! Rest by the fire.`, 'Peace be with you, traveller. The desert is wide, but my camp is cozy.', 'Ah, a visitor! Would you like some water? Or some bread?']), choices: [
     { label: 'Some water, please.', fn: () => { player.hp = maxHp(); sfx.drink(); feed('Cool water from the nomad\'s jar: full health! ❤️'); return { text: 'Drink, drink! Full health. The desert is thirsty work.', choices: [bye('Thank you!')] }; } },
@@ -3697,8 +3864,289 @@ function spiritTalk(n) {
   if (prog.treasure === 0) return { text: `Welcome, ${V}. I am the spirit of the Ancient Ones. You beat the three guardians, not to be greedy, but to help your people. The treasure in the chest is yours, and the Water Stone with it. Take them home!`, choices: [bye('Thank you, Spirit!')] };
   return { text: pick(n, ['Take the Water Stone to your Sultan. Let the water flow again!', 'Use the treasure wisely, and share it with your people.', 'The guardians will keep watch, as always. They will be glad to test you again.']), choices: [bye()] };
 }
-function talkContent(n) {
+/* =====================================================================
+   Side quests: people in the city and the villages ask for help.
+   prog.sq[i] is 0 (not asked yet), 1 (doing it) or 2 (done). Never reorder this list: saves use the index.
+   Types: find (pick up things in the world), visit (touch places), kill (beat skeleton warriors),
+   pots (smash clay pots), bring (hand over bread or coins), deliver (carry something to someone).
+   ===================================================================== */
+const SIDE = [
+  { giver: 'Yasmin', title: 'Yasmin\'s gold bracelet', type: 'find', items: ['bracelet'], gold: 30,
+    ask: 'Oh, Grand Vizier! I was walking in the palace gardens and my gold bracelet fell off. It was my grandmother\'s! Could you look for it?',
+    remind: 'It must be somewhere in the palace gardens, by the pools.', done: 'My bracelet! Grandmother\'s bracelet! Thank you, thank you! Please take this.' },
+  { giver: 'Khalid', title: 'Pasha the cat', type: 'find', items: ['cat'], gold: 30, bread: 1,
+    ask: 'My cat Pasha ran away! The last time I saw him, he was chasing a mouse toward the Great Library, on the east side of the city.',
+    remind: 'Pasha likes sunny spots. Try outside the Great Library!', done: 'PASHA! You silly cat! Thank you, Grand Vizier. Here, for your trouble.' },
+  { giver: 'Little Sami', title: 'Sami\'s ball', type: 'find', items: ['ball'], gold: 15,
+    ask: 'I kicked my ball SO hard it flew over the wall by the south gate! I\'m not allowed outside the walls. Can you get it? Please?',
+    remind: 'It went over the wall by the south gate! Just outside!', done: 'My ball! You\'re the best Grand Vizier EVER. You can have my pocket money.' },
+  { giver: 'Baba Yusuf', title: 'Wild mint for tea', type: 'find', items: ['mint'], gold: 60, bread: 2,
+    ask: 'My mint is almost gone! The best wild mint grows at the oasis, far to the south-east. Could you pick some for me? A pot of tea isn\'t the same without it.',
+    remind: 'The wild mint grows right by the water at the oasis, far to the south-east.', done: 'Ahh, smell that! Fresh wild mint. Thank you, my friend. Here, and some bread for the road.' },
+  { giver: 'Mina the baker', title: 'Bread for Bir Salma', type: 'deliver', to: 'Rashida the innkeeper', gold: 50, bread: 3,
+    ask: 'Rashida, the innkeeper in Bir Salma, ordered a big basket of my flatbread. Bir Salma is the village halfway down the west road. Would you take it to her?',
+    remind: 'Take the bread basket to Rashida at the inn in Bir Salma, on the west road.', carry: 'Mina\'s bread basket',
+    done: 'Mina\'s bread! Still warm, even after that long walk. Here\'s the money for it, and some extra for you. Have a few pieces too!' },
+  { giver: 'Tariq the carpet seller', title: 'A rug for Qasr Amal', type: 'deliver', to: 'Munir the innkeeper', gold: 70,
+    ask: 'Munir, the innkeeper in Qasr Amal, bought my finest rug. Qasr Amal is the village halfway down the east road. It\'s rolled up and ready. Will you carry it there?',
+    remind: 'The rug goes to Munir at the inn in Qasr Amal, on the east road.', carry: 'Tariq\'s rolled-up rug',
+    done: 'The rug from Tariq! Look at those colors! It will look wonderful in my inn. Thank you, here\'s your pay.' },
+  { giver: 'Captain Jamal', title: 'Skeleton patrol', type: 'kill', n: 8, gold: 80,
+    ask: 'The skeleton warriors are getting bolder. Beat 8 of them out in the dunes, and I\'ll pay you from the guards\' purse.',
+    remind: 'Beat skeleton warriors out in the dunes. They come up out of the sand when you travel.', done: 'Eight skeletons! The caravans will be much safer. Here\'s your pay, Grand Vizier.' },
+  { giver: 'Captain Jamal', title: 'The skeleton army', type: 'kill', n: 25, gold: 250, needs: 6,
+    ask: 'You\'re a real fighter! But there are more of them every day. Beat 25 more skeleton warriors, and you\'ll get a real reward.',
+    remind: 'Keep beating skeleton warriors in the dunes!', done: 'Twenty-five! I\'ve never seen anything like it. Here\'s 250 gold, and the thanks of every guard in Alzara.' },
+  { giver: 'Musa the royal scribe', title: 'The lost tablets', type: 'find', items: ['tablet0', 'tablet1', 'tablet2', 'tablet3'], gold: 200,
+    ask: 'Long ago, the Ancient Ones wrote their stories on clay tablets. Four of them are lost in old ruins out in the dunes. Your map shows the ruins as little grey dots. If you find the tablets, I can finally read their story!',
+    remind: 'The four clay tablets are in old ruins out in the dunes. Look for a glowing sparkle!',
+    done: 'All four tablets! Listen to this: "The Water Stone was made from a piece of a falling star." A falling star! Thank you, Grand Vizier. Here, take 200 gold.' },
+  { giver: 'Omar the antique dealer', title: 'A collector\'s order', type: 'bring', what: 'relics', n: 8, gold: 180, cond: () => prog.map,
+    ask: 'A rich collector from across the sea wants 8 Ancient Coins, all at once. Bring me 8 and I\'ll pay you 180 gold. Much more than usual!',
+    remind: 'I need 8 Ancient Coins. Skeleton warriors carry them, and so do clay pots.', done: 'Eight beautiful Ancient Coins! The collector will be so happy. Here\'s your 180 gold, as promised.' },
+  { giver: 'Hakim the blacksmith', title: 'Star iron', type: 'find', items: ['stariron'], gold: 150,
+    ask: 'Far out to the north-west, past Bir Salma, there\'s a big round hollow in the sand where a star fell long ago. A piece of star iron is still lying at the bottom. Bring it to me! I\'ve always wanted to work with star iron.',
+    remind: 'The star crater is out in the dunes, north-west of Bir Salma. Your map shows it.', done: 'Real star iron! Feel how heavy it is! Here, 150 gold. I owe you a favor, Grand Vizier.' },
+  { giver: 'Princess Nadia', title: 'Zephyr the falcon', type: 'find', items: ['falcon'], gold: 120,
+    ask: 'My falcon Zephyr flew away to the east, past Qasr Amal, toward Eagle Rocks! I hope the Roc didn\'t scare him. Please find him!',
+    remind: 'Zephyr flew east, past the village of Qasr Amal, toward Eagle Rocks.', done: 'ZEPHYR! You found him! Oh, thank you! Take this. And don\'t tell Father he got out.' },
+  { giver: 'Old Hamid the caravan leader', title: 'Bisbis the lost camel', type: 'find', items: ['camel'], gold: 90,
+    ask: 'One of my camels, Bisbis, wandered off down the south road. He loves to sniff around the dunes west of Wadi Nur. Find him and he\'ll trot home on his own.',
+    remind: 'Bisbis is somewhere west of Wadi Nur, the village on the south road.', done: 'Bisbis came home! He\'s eating dates like nothing happened. Thank you, here\'s your reward.' },
+  { giver: 'Rashida the innkeeper', title: 'Sand rats', type: 'pots', n: 15, gold: 70, bread: 3,
+    ask: 'Sand rats are nesting in the old clay pots out in the dunes, and they keep sneaking into my kitchen! Smash 15 clay pots so they move far away.',
+    remind: 'Smash clay pots out in the dunes and old ruins. They\'re easy to spot!', done: 'No more sand rats in my kitchen! Thank you! Here\'s some gold, and fresh bread.' },
+  { giver: 'Faisal the well-keeper', title: 'The old watchtower', type: 'visit', items: ['beacon'], gold: 90,
+    ask: 'There\'s an old watchtower far to the south-west of here. Its beacon fire went out, and now the caravans get lost at night. Could you go and light it? There\'s a torch at the bottom.',
+    remind: 'The watchtower is south-west of Bir Salma. Light the beacon with the torch at the bottom!', done: 'I can see the beacon burning from here! The caravans will find their way now. Thank you!' },
+  { giver: 'Salwa the herbalist', title: 'Desert roses', type: 'find', items: ['rose0', 'rose1', 'rose2'], gold: 100, bread: 3,
+    ask: 'Desert roses are tiny pink flowers that grow in only a few places around Qasr Amal. I need three of them for my medicine. Will you bring them to me?',
+    remind: 'The three desert roses are out in the dunes around Qasr Amal. Look for pink flowers!', done: 'Three perfect desert roses! Now I can make my medicine. Here\'s some gold and bread for you.' },
+  { giver: 'Tawfiq the old soldier', title: 'An old soldier\'s wish', type: 'kill', n: 12, gold: 120,
+    ask: 'When I was young, I kept these roads safe. Now my knees are too old. Beat 12 skeleton warriors for me, so the road is safe again.',
+    remind: 'Beat skeleton warriors out in the dunes. I used to do it with a wooden spoon, you know!', done: 'Twelve! Ha! You fight like I did. Here, take my old savings. Spend them well.' },
+  { giver: 'Ilham the potter', title: 'The long delivery', type: 'deliver', to: 'Basma the innkeeper', gold: 160,
+    ask: 'Basma, the innkeeper in Zafira, needs new water jars. Zafira is far up the north road, on the other side of Alzara! It\'s a long walk. Will you carry them?',
+    remind: 'Take the jars to Basma at the inn in Zafira, all the way up the north road.', carry: 'Ilham\'s water jars',
+    done: 'The jars from Wadi Nur! All the way from the south, and not a single crack! You carried them so far. Here, take 160 gold.' },
+  { giver: 'Noor', title: 'Noor\'s kite', type: 'find', items: ['kite'], gold: 30,
+    ask: 'The wind took my kite! It flew away over the dunes and came down at some old ruins. Can you find it? It\'s red and yellow!',
+    remind: 'My kite came down at some old ruins near here. It\'s red and yellow!', done: 'My kite! It\'s not even broken! Thank you! You can have my shiny coins.' },
+  { giver: 'Idris the stargazer', title: 'The star stones', type: 'visit', items: ['stone0', 'stone1', 'stone2'], gold: 180,
+    ask: 'Long ago, the Ancient Ones put up three star stones around Zafira. Touch each one, and its star will light up. I\'ve waited my whole life to see them all shining!',
+    remind: 'The three star stones stand out in the dunes around Zafira. Your map shows them.', done: 'They\'re all shining! I can see them from my roof! Thank you, Grand Vizier. Here, 180 gold.' },
+  { giver: 'Sergeant Kamal', title: 'Hungry guards', type: 'bring', what: 'bread', n: 6, gold: 70,
+    ask: 'My guards have been on watch all night and they\'re starving. Could you bring us 6 pieces of bread?',
+    remind: 'Six pieces of bread for my hungry guards, please. The innkeepers and Mina the baker sell it.', done: 'Bread! The guards say thank you. Well, they would, but their mouths are full. Here\'s your gold.' }
+];
+const NQ = SIDE.length;
+// fix up saved quest data to match this list
+function fixQuests() {
+  const ok = (a, lo, hi) => Array.isArray(a) ? a.slice(0, NQ).map(v => intIn(v, lo, hi, 0)) : [];
+  prog.sq = ok(prog.sq, 0, 2); prog.sqb = ok(prog.sqb, 0, 1e7);
+  while (prog.sq.length < NQ) prog.sq.push(0);
+  while (prog.sqb.length < NQ) prog.sqb.push(0);
+  if (prog.track >= NQ || (prog.track >= 0 && prog.sq[prog.track] !== 1)) prog.track = prog.sq.indexOf(1);
+}
+/* ---------- things to find (and places to touch) ---------- */
+const ITEMS = [];
+const itemById = id => ITEMS.find(it => it.id === id);
+const itemFound = id => !!(prog.found & (1 << ITEMS.findIndex(it => it.id === id)));
+// an open spot near (x, z): not inside walls, not in water
+function openSpot(x, z) {
+  for (let r = 0; r < 30; r += 1.5) for (let a = 0; a < 6.28; a += 0.7) {
+    const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, h = terrainH(px, pz);
+    if (h < WATER_Y + 0.2 || boxesNear(px, pz, 1.0).some(b => b.y1 > h + 0.3 && b.y0 < h + 2)) continue;
+    if (trunks.some(t => Math.hypot(t.x - px, t.z - pz) < t.r + 1)) continue;
+    return [px, pz];
+  }
+  return [x, z];
+}
+function placeItems() {
+  const add = (id, name, mesh, x, z, open) => { const p = open === false ? [x, z] : openSpot(x, z); ITEMS.push({ id, name, mesh, x: p[0], z: p[1], y: terrainH(p[0], p[1]) }); };
+  add('bracelet', 'Yasmin\'s gold bracelet', 'bracelet', 44, -100);
+  add('cat', 'Pasha the cat', 'cat', LIBRARY.x - 4, LIBRARY.z + 16);
+  add('ball', 'Sami\'s ball', 'ball', 16, 150);
+  add('mint', 'wild mint', 'mint', OASIS.x + OASIS.r + 5, OASIS.z + 4);
+  // the tablets go in ruins spread around the land
+  const far = RUINS.slice().sort((a, b) => Math.atan2(a.z, a.x) - Math.atan2(b.z, b.x));
+  for (let k = 0; k < 4; k++) { const R = far[Math.floor((k + 0.5) / 4 * far.length)]; add('tablet' + k, 'an old clay tablet', 'tablet', R.x + 7, R.z + 3); }
+  add('stariron', 'the star iron', 'stariron', CRATER.x, CRATER.z, false);
+  const VE = VILLAGES[1], VS = VILLAGES[2];
+  add('falcon', 'Zephyr the falcon', 'falcon', 545, roadE(545) - 45);
+  add('camel', 'Bisbis the camel', 'camel', VS.x - 95, VS.z + 40);
+  add('beacon', 'the beacon torch', 'none', TOWER.base.x, TOWER.base.z, false);
+  add('rose0', 'a desert rose', 'rose', VE.x + 70, VE.z + 80);
+  add('rose1', 'a desert rose', 'rose', VE.x + 150, VE.z - 70);
+  add('rose2', 'a desert rose', 'rose', VE.x - 40, VE.z - 140);
+  const nearS = RUINS.slice().sort((a, b) => Math.hypot(a.x - VS.x, a.z - VS.z) - Math.hypot(b.x - VS.x, b.z - VS.z))[0];
+  add('kite', 'Noor\'s kite', 'kite', nearS.x - 6, nearS.z + 5);
+  STONES.forEach((S, k) => { add('stone' + k, 'a star stone', 'none', S.x, S.z + 1.6, false); });
+}
+const ITEM_QUEST = id => SIDE.findIndex(q => q.items && q.items.includes(id));
+const itemActive = it => { const q = ITEM_QUEST(it.id); return q >= 0 && prog.sq[q] === 1 && !itemFound(it.id); };
+function takeItem(it) {
+  prog.found |= 1 << ITEMS.indexOf(it);
+  const qi = ITEM_QUEST(it.id), q = SIDE[qi], left = q.items.filter(id => !itemFound(id)).length;
+  sfx.chime();
+  for (let k = 0; k < 24; k++) sparks.push({ x: it.x, y: it.y + 1, z: it.z, vx: (Math.random() - 0.5) * 6, vy: Math.random() * 6 + 2, vz: (Math.random() - 0.5) * 6, t: 0, c: (Math.random() * 6) | 0, life: 1.2 });
+  if (it.id === 'beacon') toast('🔥 The beacon blazes up on top of the watchtower!');
+  else if (it.id.startsWith('stone')) toast('✨ The carved star on the stone lights up!');
+  else if (it.id === 'camel') toast('🐪 Bisbis snorts happily and trots off toward home!');
+  else if (it.id === 'cat') toast('🐈 Pasha purrs and climbs into your bag. Meow!');
+  else toast(`You found ${it.name}!`);
+  feed(left ? `📜 ${q.title}: ${q.items.length - left}/${q.items.length}` : `📜 ${q.title}: done! Go back to ${q.giver}.`);
+  writeSave();
+}
+/* ---------- quest progress ---------- */
+function questReady(i) {
+  const q = SIDE[i];
+  if (q.type === 'find' || q.type === 'visit') return q.items.every(itemFound);
+  if (q.type === 'kill') return prog.kills - prog.sqb[i] >= q.n;
+  if (q.type === 'pots') return prog.pots - prog.sqb[i] >= q.n;
+  if (q.type === 'bring') return prog[q.what] >= q.n;
+  return false;
+}
+function questProgress(i) {
+  const q = SIDE[i];
+  if (q.type === 'find' || q.type === 'visit') { const f = q.items.filter(itemFound).length; return q.items.length > 1 ? `${f}/${q.items.length}` : (f ? 'found!' : 'not found yet'); }
+  if (q.type === 'kill') return `${Math.min(q.n, prog.kills - prog.sqb[i])}/${q.n} skeletons`;
+  if (q.type === 'pots') return `${Math.min(q.n, prog.pots - prog.sqb[i])}/${q.n} pots`;
+  if (q.type === 'bring') return `${Math.min(q.n, prog[q.what])}/${q.n} ${q.what === 'bread' ? 'bread' : 'coins'}`;
+  return `carrying ${q.carry}`;
+}
+const questOffered = i => prog.sq[i] === 0 && (SIDE[i].needs === undefined || prog.sq[SIDE[i].needs] === 2) && (!SIDE[i].cond || SIDE[i].cond());
+// where a quest wants you to go next (for the map and the HUD)
+function questTarget(i) {
+  const q = SIDE[i];
+  if (q.type === 'deliver') { const n = npcs.find(m => m.name === q.to); return n ? { x: n.x, z: n.z } : null; }
+  if ((q.type === 'find' || q.type === 'visit') && !questReady(i)) {
+    let best = null, bd = 1e9;
+    for (const id of q.items) if (!itemFound(id)) { const it = itemById(id), d = Math.hypot(it.x - player.x, it.z - player.z); if (d < bd) { bd = d; best = it; } }
+    return best && { x: best.x, z: best.z };
+  }
+  if (questReady(i) || q.type === 'find' || q.type === 'visit') { const n = npcs.find(m => m.name === q.giver); return n ? { x: n.x, z: n.z } : null; }
+  return null;
+}
+function acceptQuest(i) {
+  const q = SIDE[i];
+  prog.sq[i] = 1; prog.track = i;
+  prog.sqb[i] = q.type === 'kill' ? prog.kills : q.type === 'pots' ? prog.pots : 0;
+  sfx.chime(); writeSave();
+  toast(`📜 New side quest: ${q.title}`);
+  if (q.type === 'deliver') feed(`📦 You're carrying ${q.carry}.`);
+}
+function finishQuest(i) {
+  const q = SIDE[i];
+  if (q.type === 'bring') prog[q.what] -= q.n;
+  prog.sq[i] = 2; prog.gold += q.gold; if (q.bread) prog.bread += q.bread;
+  prog.sidesDone = SIDE.filter((_, k) => prog.sq[k] === 2).length;
+  if (prog.track === i) prog.track = prog.sq.indexOf(1);
+  sfx.buy(); sfx.coin(); writeSave();
+  toast(`📜 Side quest done: ${q.title}! +${q.gold} 💰${q.bread ? ` +${q.bread} 🫓` : ''}`);
+  feed(`Side quests done: ${prog.sidesDone} of ${NQ}`);
+}
+// talking: deliveries, handing in, and being asked for help come before the person's usual talk
+function sideTalk(n) {
+  for (let i = 0; i < NQ; i++) {
+    const q = SIDE[i];
+    if (q.type === 'deliver' && q.to === n.name && prog.sq[i] === 1) return { text: q.done, choices: [{ label: `Here you go! (${q.carry})`, fn: () => { finishQuest(i); return null; } }] };
+  }
+  for (let i = 0; i < NQ; i++) {
+    const q = SIDE[i];
+    if (q.giver !== n.name) continue;
+    if (prog.sq[i] === 1 && q.type !== 'deliver' && questReady(i)) return { text: q.done, choices: [{ label: `Take the reward: ${q.gold} 💰`, fn: () => { finishQuest(i); return null; } }] };
+    if (prog.sq[i] === 1) return { text: `${q.remind} (${questProgress(i)})`, choices: [bye('I\'m on it!'), { label: 'Something else…', fn: () => baseTalk(n) }] };
+    if (questOffered(i)) return { text: q.ask, choices: [
+      { label: 'I\'ll do it!', fn: () => { acceptQuest(i); return { text: 'Thank you, Grand Vizier! You can see your side quests on the map (View or M).', choices: [bye('See you soon!')] }; } },
+      { label: 'Maybe later.', fn: () => baseTalk(n) }
+    ] };
+  }
+  return null;
+}
+const sideWants = n => SIDE.some((q, i) => (q.giver === n.name && (questOffered(i) || (prog.sq[i] === 1 && q.type !== 'deliver' && questReady(i)))) || (q.type === 'deliver' && q.to === n.name && prog.sq[i] === 1));
+/* ---------- the villages ---------- */
+const VILLAGE_TIPS = [
+  'The Ruined Fortress of the Skeleton King is further down this road, to the west. You can\'t miss the broken walls.',
+  'Eagle Rocks is further down this road to the east. Some nights we hear the Roc screech. Brrr!',
+  'The Sea of Sand starts at the end of this road, to the south. Don\'t walk on it unless you\'re ready for Dunemaw!',
+  'The Tomb of the Ancient Ones is at the end of this road, to the north. A giant stepped pyramid. Nobody has been inside for a thousand years.'
+];
+function innTalk(n) {
+  const V = VILLAGES[n.village];
+  return { text: pick(n, [`Welcome to the inn of ${V.name}! Rest your feet, traveller.`, `Ah, the Grand Vizier, here in ${V.name}! What can I do for you?`, 'Come in, come in, out of the sun!']), choices: [
+    { label: 'Rest a while (full health)', fn: () => { player.hp = maxHp(); sfx.drink(); feed('You rest at the inn: full health! ❤️'); return { text: 'There. Some cool water and a soft cushion. You look much better!', choices: [bye('Thank you!')] }; } },
+    { label: 'Buy 3 bread for 7 💰', cant: prog.gold < 7, fn: () => { if (prog.gold < 7) return { text: 'That\'s 7 gold, friend.', choices: [bye()] }; prog.gold -= 7; prog.bread += 3; writeSave(); sfx.coin(); feed('+3 🫓'); return innTalk(n); } },
+    { label: 'What\'s down this road?', fn: () => ({ text: VILLAGE_TIPS[n.village], choices: [bye('Thanks!')] }) },
+    bye()
+  ] };
+}
+function traderTalk(n) {
+  return { text: pick(n, ['Goods from all over the desert! Have a look.', 'I trade with every caravan that passes. What do you need?', 'Bread, coins, anything!']), choices: [
+    { label: 'Buy 3 bread for 7 💰', cant: prog.gold < 7, fn: () => { if (prog.gold < 7) return { text: 'That\'s 7 gold, friend.', choices: [bye()] }; prog.gold -= 7; prog.bread += 3; writeSave(); sfx.coin(); feed('+3 🫓'); return traderTalk(n); } },
+    ...(prog.relics > 0 ? [{ label: `Sell an Ancient Coin for 11 💰 (you have ${prog.relics} 🏺)`, fn: () => { prog.relics--; prog.gold += 11; writeSave(); sfx.coin(); return traderTalk(n); } }] : []),
+    bye()
+  ] };
+}
+const VILLAGER_LINES = {
+  'Faisal the well-keeper': ['This well is the deepest in the west. Two hundred buckets a day!', 'The water gets lower every week. I hope the Sultan\'s plan works.'],
+  'Salwa the herbalist': ['Every plant in the desert is good for something. Even the prickly ones!', 'If you get hurt, rest at the inn. Munir makes a lovely herb soup.'],
+  'Tawfiq the old soldier': ['Back in my day, we fought skeletons with wooden spoons! Well, almost.', 'Keep your scimitar sharp and your bread close.'],
+  'Ilham the potter': ['I make the best water jars in Wadi Nur. Well, the only water jars in Wadi Nur.', 'Clay from the dunes, water from the well, and lots of patience.'],
+  'Idris the stargazer': ['At night, the stars over Zafira are so bright you could read by them.', 'The Ancient Ones loved the stars. Their tomb points right at the North Star!'],
+  'Sergeant Kamal': ['Zafira is the last village before the tomb. Nobody gets past without a hello from me.', 'The road north is quiet. Too quiet. Sometimes I hear rattling bones…']
+};
+function villagerTalk(n) { return { text: pick(n, VILLAGER_LINES[n.name] || CITIZEN_LINES), choices: [bye()] }; }
+/* ---------- what the lost things look like ---------- */
+const ITEM_MESHES = {
+  bracelet: hiDetail(() => { const g = new Geo(512), r = mulberry32(201); for (let i = 0; i < 14; i++) { const a0 = i / 14 * 6.28, a1 = (i + 1) / 14 * 6.28; tube(g, [Math.cos(a0) * 0.16, 0.05, Math.sin(a0) * 0.16], [Math.cos(a1) * 0.16, 0.05, Math.sin(a1) * 0.16], 0.035, 0.035, 5, GOLD, r, false); } blob(g, 0.16, 0.07, 0, 0.05, 0.05, 0.05, [0.2, 0.6, 0.95], r, 0, 0.5, 0); return makeMesh(g); }),
+  cat: hiDetail(() => { const g = new Geo(1024), r = mulberry32(202), C = [0.95, 0.6, 0.25], W = [1, 0.95, 0.9];
+    blob(g, 0, 0.25, 0, 0.17, 0.17, 0.3, C, r, 0.05, -1, 0); blob(g, 0, 0.42, 0.28, 0.14, 0.13, 0.13, C, r, 0.05, -1, 0); blob(g, 0, 0.38, 0.38, 0.06, 0.05, 0.04, W, r, 0, -1, 0);
+    for (const sd of [-1, 1]) { tube(g, [sd * 0.08, 0.5, 0.28], [sd * 0.09, 0.62, 0.28], 0.05, 0.005, 4, C, r, false); blob(g, sd * 0.06, 0.45, 0.39, 0.022, 0.025, 0.01, [0.2, 0.6, 0.2], r, 0, -1, 0); }
+    for (const [x, z] of [[-0.09, 0.18], [0.09, 0.18], [-0.09, -0.18], [0.09, -0.18]]) tube(g, [x, 0.2, z], [x, 0, z], 0.045, 0.04, 5, C, r, false);
+    tube(g, [0, 0.3, -0.28], [0, 0.55, -0.5], 0.04, 0.03, 5, C, r, false); return makeMesh(g); }),
+  ball: hiDetail(() => { const g = new Geo(512), r = mulberry32(203); blob(g, 0, 0.25, 0, 0.25, 0.25, 0.25, [0.9, 0.2, 0.2], r, 0, -1, 0); blob(g, 0, 0.25, 0, 0.255, 0.08, 0.255, [1, 0.9, 0.3], r, 0, -1, 0); return makeMesh(g); }),
+  mint: hiDetail(() => { const g = new Geo(1024), r = mulberry32(204); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28, d = 0.12 + r() * 0.1; blob(g, Math.cos(a) * d, 0.18 + r() * 0.15, Math.sin(a) * d, 0.1, 0.06, 0.1, [0.25, 0.7 + r() * 0.15, 0.3], r, 0.2, 1, 0); } return makeMesh(g); }),
+  tablet: hiDetail(() => { const g = new Geo(512), r = mulberry32(205); addBoxTo(g, -0.3, 0, -0.06, 0.3, 0.5, 0.06, [0.72, 0.5, 0.32]); for (let k = 0; k < 4; k++) addBoxTo(g, -0.22, 0.1 + k * 0.1, 0.06, 0.18 - (k % 2) * 0.1, 0.13 + k * 0.1, 0.075, [0.5, 0.33, 0.2]); return makeMesh(g); }),
+  stariron: hiDetail(() => { const g = new Geo(1024), r = mulberry32(206); blob(g, 0, 0.3, 0, 0.45, 0.35, 0.4, [0.22, 0.2, 0.24], r, 0.35, -1, 0); for (let k = 0; k < 6; k++) { const a = k * 1.1; blob(g, Math.cos(a) * 0.32, 0.35 + Math.sin(k) * 0.12, Math.sin(a) * 0.3, 0.07, 0.07, 0.07, [0.4, 0.75, 1], r, 0, 0.5, 0); } return makeMesh(g); }),
+  falcon: hiDetail(() => { const g = new Geo(1024), r = mulberry32(207), B = [0.5, 0.35, 0.22];
+    blob(g, 0, 0.35, 0, 0.13, 0.2, 0.13, B, r, 0.05, -1, 0); blob(g, 0, 0.36, 0.08, 0.1, 0.16, 0.06, [0.95, 0.9, 0.82], r, 0, -1, 0); blob(g, 0, 0.6, 0.02, 0.09, 0.09, 0.09, [0.3, 0.25, 0.25], r, 0, -1, 0);
+    tube(g, [0, 0.6, 0.09], [0, 0.56, 0.16], 0.03, 0.005, 4, [0.95, 0.8, 0.3], r, false); for (const sd of [-1, 1]) blob(g, sd * 0.12, 0.38, -0.03, 0.04, 0.17, 0.1, shade(B, 0.8), r, 0, -1, 0);
+    tube(g, [0, 0.2, -0.06], [0, 0.05, -0.2], 0.06, 0.03, 4, shade(B, 0.8), r, false); for (const sd of [-1, 1]) tube(g, [sd * 0.05, 0.18, 0], [sd * 0.05, 0, 0.02], 0.015, 0.015, 3, [0.95, 0.8, 0.3], r, false);
+    tube(g, [-0.3, 0, 0.05], [0.3, 0, 0.05], 0.03, 0.03, 5, DWOOD, r, false); return makeMesh(g); }),
+  rose: hiDetail(() => { const g = new Geo(512), r = mulberry32(208); tube(g, [0, 0, 0], [0, 0.3, 0], 0.015, 0.012, 4, [0.3, 0.55, 0.25], r, false); for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28; blob(g, Math.cos(a) * 0.06, 0.33, Math.sin(a) * 0.06, 0.06, 0.04, 0.06, [1, 0.45, 0.65], r, 0, 1, 0); } blob(g, 0, 0.35, 0, 0.04, 0.04, 0.04, [1, 0.85, 0.3], r, 0, -1, 0); return makeMesh(g); }),
+  kite: hiDetail(() => { const g = new Geo(512), r = mulberry32(209), R = [0.9, 0.15, 0.15], Y = [1, 0.85, 0.2];
+    const T = [0, 1.0, 0], Bm = [0, 0.1, 0.05], L = [-0.35, 0.65, 0.02], Rr = [0.35, 0.65, 0.02];
+    tri(g, T, L, Rr, [0, 0, 1], 0, R, Y, Y, 0, 0, 0); tri(g, L, Bm, Rr, [0, 0, 1], 0, Y, R, Y, 0, 0, 0);
+    for (let k = 0; k < 5; k++) blob(g, 0.05 * Math.sin(k), 0.05 - k * 0.0, -0.1 - k * 0.15, 0.05, 0.02, 0.04, k % 2 ? R : Y, r, 0, -1, 0); return makeMesh(g); })
+};
+function drawItems() {
+  for (const it of ITEMS) {
+    if (Math.abs(it.x - player.x) > 120 || Math.abs(it.z - player.z) > 120) continue;
+    const found = itemFound(it.id), active = itemActive(it);
+    if (!visible(it.x, it.y + 2, it.z, 14)) continue;
+    // things that stay in the world: the beacon fire, the shining star stones
+    if (it.id === 'beacon' && found) for (let k = 0; k < 2; k++) drawMesh(sparkMeshes[k], mChain(mT(TOWER.fire[0], TOWER.fire[1] + 0.4 + k * 0.4 + Math.sin(time * 9 + k) * 0.1, TOWER.fire[2]), mS3(0.9 - k * 0.35, 1.1 - k * 0.3, 0.9 - k * 0.35)), 0.2);
+    if (it.id.startsWith('stone') && found) drawMesh(starMesh, mChain(mT(it.x, it.y + 3.6, it.z - 1.0), mRx(Math.PI / 2), mS(2.2)), 0.3 + 0.15 * Math.sin(time * 2));
+    if (!active) continue;
+    if (it.mesh === 'camel') {
+      const base = mChain(mT(it.x, it.y, it.z), mRy(time * 0.2));
+      drawMesh(camelModel.body, base, 0);
+      for (const [x, z] of [[0.3, 0.6], [-0.3, 0.6], [0.3, -0.6], [-0.3, -0.6]]) drawMesh(camelModel.leg, mChain(base, mT(x, 1.3, z)), 0);
+    } else if (ITEM_MESHES[it.mesh]) drawMesh(ITEM_MESHES[it.mesh], mChain(mT(it.x, it.y, it.z), mRy(it.x)), 0.08 + 0.08 * Math.sin(time * 4));
+    // a sparkle that spins over it so you can spot it from far away
+    const top = it.mesh === 'camel' ? 3.2 : it.id.startsWith('stone') ? 5.8 : it.id === 'beacon' ? 2.3 : 1.4;
+    drawMesh(starMesh, mChain(mT(it.x, it.y + top + Math.sin(time * 3) * 0.15, it.z), mRy(time * 2.5), mS(0.8)), 0.35);
+  }
+}
+const itemPrompt = it => it.id === 'beacon' ? 'Light the beacon' : it.id.startsWith('stone') ? 'Touch the star stone' : it.id === 'camel' ? 'Pat Bisbis the camel' : it.id === 'cat' ? 'Pick up Pasha the cat' : `Pick up ${it.name}`;
+function talkContent(n) { return sideTalk(n) || baseTalk(n); }
+function baseTalk(n) {
   switch (n.role) {
+    case 'inn': return innTalk(n);
+    case 'trader': return traderTalk(n);
+    case 'villager': return villagerTalk(n);
+    case 'vkid': return kidTalk(n);
     case 'sultan': return sultanTalk(n);
     case 'princess': return princessTalk(n);
     case 'scribe': return scribeTalk(n);
@@ -3724,6 +4172,7 @@ function talkContent(n) {
   }
 }
 function wantsYou(n) {
+  if (sideWants(n)) return true;
   if (n.role === 'sultan') return !prog.met || (prog.seals & ~prog.told) || prog.treasure === 1;
   if (n.role === 'maps') return prog.met && !prog.map;
   if (n.role === 'princess') { const s = (prog.seals & 1) + ((prog.seals >> 1) & 1) + ((prog.seals >> 2) & 1); return s > prog.hearts && prog.hearts < 2; }
@@ -3790,9 +4239,9 @@ function quest() {
   if (prog.treasure === 1) return { t: '💎 Bring the <b>Water Stone</b> home to the Sultan!', ...PALACE_T };
   if (prog.won) return { t: '🎉 You saved Alzara! Explore, smash pots, buy the Moonblade, and rematch the guardians.', x: null };
   if (prog.seals === 7) return prog.tomb ? { t: '💎 Find the treasure inside the <b>Tomb of the Ancient Ones</b>!', x: tomb.chest.x, z: tomb.chest.z } : { t: '🔓 Go north to the <b>Tomb of the Ancient Ones</b> and open its door with the three seals.', x: TOMB.x, z: TOMB.z + 35 };
-  if (!(prog.seals & 1)) return { t: '🌙 Beat the <b>Skeleton King</b> in the Ruined Fortress (out the west gate) to win the Moon Seal.', x: FORT.x, z: FORT.z };
-  if (!(prog.seals & 2)) return { t: '🦅 Beat <b>the Roc</b> at Eagle Rocks (out the east gate) to win the Sky Seal.', x: ROCKS.x, z: ROCKS.z };
-  return { t: '🪱 Beat <b>Dunemaw</b> in the Sea of Sand (out the south gate) to win the Sun Seal.', x: SEA.x, z: SEA.z };
+  if (!(prog.seals & 1)) return { t: '🌙 Beat the <b>Skeleton King</b> in the Ruined Fortress (out the west gate) to win the Moon Seal. It\'s far down the west road, past Bir Salma.', x: FORT.x, z: FORT.z };
+  if (!(prog.seals & 2)) return { t: '🦅 Beat <b>the Roc</b> at Eagle Rocks (out the east gate) to win the Sky Seal. It\'s far down the east road, past Qasr Amal.', x: ROCKS.x, z: ROCKS.z };
+  return { t: '🪱 Beat <b>Dunemaw</b> in the Sea of Sand (out the south gate) to win the Sun Seal. It\'s far down the south road, past Wadi Nur.', x: SEA.x, z: SEA.z };
 }
 function whereAmI() {
   const x = player.x, z = player.z;
@@ -3814,7 +4263,11 @@ function whereAmI() {
   if (near(TOMB, TOMB.r + 10)) return 'The Tomb of the Ancient Ones';
   if (near(OASIS, OASIS.r + 25)) return 'The oasis';
   for (const c of CAMPS) if (near(c, 22)) return c.name;
-  if (sqDist(x, z) > 405) return 'The mountains';
+  for (const v of VILLAGES) if (near(v, v.r + 12)) return `The village of ${v.name}`;
+  if (near(CRATER, CRATER.r + 12)) return 'The Fallen Star crater';
+  if (near(TOWER, 18)) return 'The old watchtower';
+  if (STONES.some(p => near(p, 12))) return 'A star stone';
+  if (sqDist(x, z) > HALF - 75) return 'The mountains';
   if (roadDist(x, z) < 5) return 'A desert road';
   if (RUINS.some(p => near(p, 14))) return 'Old ruins';
   return 'The dunes';
@@ -3834,6 +4287,11 @@ function updateHud(force) {
   let g = q.t;
   if (q.x !== null && q.x !== undefined) { const d = Math.hypot(q.x - player.x, q.z - player.z); if (d > 25) g += ` <b>· ${Math.round(d)} m</b>`; }
   const b = currentBoss();
+  if (prog.track >= 0 && prog.sq[prog.track] === 1) {
+    const sq = SIDE[prog.track], st = questTarget(prog.track);
+    const what = sq.type === 'deliver' ? `take it to ${sq.to.split(' the ')[0]}` : questReady(prog.track) ? `go back to ${sq.giver.split(' the ')[0]}` : questProgress(prog.track);
+    g += `<span class="side">📜 ${sq.title}: ${what}${st ? ` · ${Math.round(Math.hypot(st.x - player.x, st.z - player.z))} m` : ''}</span>`;
+  }
   if (goalText.innerHTML !== g) goalText.innerHTML = g;
   goalEl.classList.toggle('alarm', !!b);
   bossEl.classList.toggle('show', !!b && state === 'play');
@@ -3848,7 +4306,7 @@ function updateHud(force) {
   let p = '';
   if (focus && !talking && player.ko <= 0) {
     const key = pad.connected ? 'A' : 'E';
-    p = focus.kind === 'npc' ? `<kbd>${key}</kbd>Talk to ${focus.obj.name}` : focus.kind === 'water' ? `<kbd>${key}</kbd>Drink water` : focus.kind === 'door' ? `<kbd>${key}</kbd>Put the three seals on the door` : `<kbd>${key}</kbd>Open the treasure chest`;
+    p = focus.kind === 'npc' ? `<kbd>${key}</kbd>Talk to ${focus.obj.name}` : focus.kind === 'water' ? `<kbd>${key}</kbd>Drink water` : focus.kind === 'door' ? `<kbd>${key}</kbd>Put the three seals on the door` : focus.kind === 'item' ? `<kbd>${key}</kbd>${itemPrompt(focus.obj)}` : `<kbd>${key}</kbd>Open the treasure chest`;
   }
   if (promptEl.innerHTML !== p) promptEl.innerHTML = p;
   promptEl.classList.toggle('show', !!p);
@@ -3856,7 +4314,8 @@ function updateHud(force) {
 }
 // the gold arrow points to where the story wants you to go
 function updateArrow() {
-  const q = quest();
+  let q = quest();
+  if ((q.x === null || q.x === undefined) && prog.track >= 0 && prog.sq[prog.track] === 1) { const t = questTarget(prog.track); if (t) q = { x: t.x, z: t.z }; }
   const show = state === 'play' && q.x !== null && q.x !== undefined && Math.hypot(q.x - player.x, q.z - player.z) > 12 && !talking;
   arrowEl.classList.toggle('show', !!show);
   if (show) arrowEl.style.transform = `rotate(${Math.atan2(q.x - player.x, -(q.z - player.z)) - player.yaw}rad)`;
@@ -3880,6 +4339,7 @@ function drawMapImage() {
   c.fillStyle = '#c9a87a';
   for (const b of solids) { if (b.m || b.y1 < 2.5) continue; c.fillRect(P(b.x0), P(b.z0), Math.max(0.6, (b.x1 - b.x0) * MAP_K), Math.max(0.6, (b.z1 - b.z0) * MAP_K)); }
   c.fillStyle = '#e8b830'; c.beginPath(); c.arc(P(0), P(-87), 15 * MAP_K, 0, 7); c.fill();
+  c.fillStyle = 'rgba(110,100,95,0.9)'; for (const R of RUINS) { c.beginPath(); c.arc(P(R.x), P(R.z), 2.2, 0, 7); c.fill(); }
   c.fillStyle = '#4a8fd0'; c.beginPath(); c.arc(P(LIBRARY.x), P(LIBRARY.z), 9 * MAP_K, 0, 7); c.fill();
 }
 function drawDots(c, scale, ox, oz, cw, big) {
@@ -3893,6 +4353,13 @@ function drawDots(c, scale, ox, oz, cw, big) {
   for (const m of monsters) if (!m.dead && (prog.map || m.state !== 'throne')) dot(m.x, m.z, (big ? 4 : 3.5) * (m.sp.boss ? 1.8 : 1), '#ff5a4f');
   if (rocActive() || (roc.state === 'perch' && prog.map)) dot(roc.x, roc.z, big ? 7 : 6, '#ff5a4f');
   if (!['sleep', 'gone'].includes(worm.state)) dot(worm.hx, worm.hz, big ? 7 : 6, '#ff5a4f');
+  for (let i = 0; i < NQ; i++) {           // side quests: little blue stars
+    if (prog.sq[i] !== 1) continue;
+    const t = questTarget(i); if (!t) continue;
+    const [sx, sy] = S(t.x, t.z); if (!big && (sx < 0 || sy < 0 || sx > cw || sy > cw)) continue;
+    c.fillStyle = i === prog.track ? '#5fd8ff' : '#9fc8e8'; c.strokeStyle = '#15123f'; c.lineWidth = 2; c.font = `900 ${big ? 18 : 14}px Nunito, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.strokeText('★', sx, sy); c.fillText('★', sx, sy);
+  }
   const q = quest();
   if (q.x !== null && q.x !== undefined) {
     const [sx, sy] = S(q.x, q.z);
@@ -3927,19 +4394,33 @@ function drawBigMap() {
   c.drawImage(mapImg, 0, 0, W, W);
   if (!prog.map) {     // without Farida's map, the deep desert is a mystery
     c.fillStyle = 'rgba(120,90,50,0.55)';
-    c.beginPath(); c.rect(0, 0, W, W); c.rect((HALF - 150) * k + 150 * k * 2, (HALF - 150) * k, -300 * k, 300 * k); c.fill('evenodd');
+    c.beginPath(); c.rect(0, 0, W, W); c.rect((HALF + 470) * k, (HALF - 470) * k, -940 * k, 940 * k); c.fill('evenodd');
   }
   drawDots(c, k, 0, 0, W, true);
   c.fillStyle = '#fff5dc'; c.strokeStyle = 'rgba(21,18,63,.85)'; c.lineWidth = 4; c.font = '900 18px Nunito, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
   c.strokeText('N', W / 2, 18); c.fillText('N', W / 2, 18);
   c.font = '900 14px Nunito, sans-serif';
   const label = (t, x, z) => { const sx = (x + HALF) * k, sy = (z + HALF) * k; c.strokeText(t, sx, sy); c.fillText(t, sx, sy); };
-  label('Alzara', 0, 70); label('Palace', 0, -140); label('Bazaar', 0, 38);
+  label('Alzara', 0, 70);
+  for (const v of VILLAGES) label(v.name, v.x, v.z - 40);
+  label('Oasis', OASIS.x, OASIS.z - OASIS.r - 14); label('Watchtower', TOWER.x, TOWER.z - 20); label('Star crater', CRATER.x, CRATER.z - CRATER.r - 14);
+  for (const S of STONES) label('🗿', S.x, S.z);
   if (prog.map) {
     label('Ruined Fortress', FORT.x, FORT.z - FORT.r - 12); label('Eagle Rocks', ROCKS.x, ROCKS.z - ROCKS.r - 16);
-    label('Sea of Sand', SEA.x, SEA.z); label('Tomb of the Ancient Ones', TOMB.x, TOMB.z - TOMB.r - 10); label('Oasis', OASIS.x, OASIS.z);
+    label('Sea of Sand', SEA.x, SEA.z); label('Tomb of the Ancient Ones', TOMB.x, TOMB.z - TOMB.r - 10);
     for (const cp of CAMPS) label('⛺', cp.x, cp.z);
-  } else label('Get the map from Farida in the bazaar!', 0, -320);
+  } else label('Get the map from Farida in the bazaar!', 0, -560);
+  drawQuestList();
+}
+// the list of side quests next to the big map
+function drawQuestList() {
+  const el = document.getElementById('questList');
+  const active = [], done = SIDE.filter((_, i) => prog.sq[i] === 2).length;
+  for (let i = 0; i < NQ; i++) if (prog.sq[i] === 1) {
+    const q = SIDE[i], ready = q.type !== 'deliver' && questReady(i);
+    active.push(`<li class="${i === prog.track ? 'on' : ''}"><b>${q.title}</b>${ready ? `Done! Go back to ${q.giver}.` : q.type === 'deliver' ? `Take ${q.carry} to ${q.to}.` : `${q.remind} <i>${questProgress(i)}</i>`}</li>`);
+  }
+  el.innerHTML = `<h3>📜 Side quests <small>${done} of ${NQ} done</small></h3>` + (active.length ? `<ul>${active.join('')}</ul>` : '<p>No side quests right now. People with a gold star over their head need your help!</p>');
 }
 function openMap() { mapOpen = true; drawBigMap(); mapEl.classList.add('show'); }
 function closeMap() { mapOpen = false; mapEl.classList.remove('show'); }
@@ -4005,7 +4486,7 @@ function doAction(act, fromMouse) {
   else if (act === 'reset') {
     if (!resetAsked) { resetAsked = true; refreshLabels(); return; }
     resetAsked = false;
-    prog = freshProg(); started = false; partyT = 0;
+    prog = freshProg(); fixQuests(); started = false; partyT = 0;
     for (const m of monsters) dropBar(m);
     monsters.length = 0; arrows.length = 0; sparks.length = 0;
     makeKing(); rocHome(); roc.hp = roc.maxHp; roc.rematch = false; worm.state = 'sleep'; worm.hp = worm.maxHp; worm.rematch = false; worm.vis = false;
@@ -4430,6 +4911,7 @@ function render() {
     if (!p.on || Math.abs(p.x - eye[0]) > 70 || Math.abs(p.z - eye[2]) > 70 || !visible(p.x, p.y + 0.4, p.z, 0.6)) continue;
     drawMesh(potMesh, mChain(mT(p.x, p.y, p.z), mRy(p.spin), mS(p.s)), 0);
   }
+  drawItems();
   for (const n of npcs) drawPerson(n);
   for (const m of monsters) if (!m.dead) drawMonster(m);
   drawRoc();
@@ -4474,6 +4956,8 @@ function finishCells() {
 buildGround();
 buildWorld();
 buildDesertPlants();
+placeItems();
+fixQuests();
 finishCells();
 buildWaterMeshes();
 makeNpcs();
