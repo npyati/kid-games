@@ -82,6 +82,34 @@ footer a{color:var(--muted)}
    art is an inline SVG (viewBox 0 0 320 180) shown at the top of the card. */
 const GAMES = [
   {
+    folder: 'grand-vizier',
+    title: 'The Grand Vizier',
+    blurb: 'The wells of Alzara are drying up, and the Sultan sends you, his Grand Vizier, to find the Treasure of the Ancient Ones. Trade in the giant bazaar, fight skeleton warriors that climb out of the dunes, and beat three guardians: the golden Skeleton King, the Roc (a giant bright condor with 20,000 health), and Dunemaw, a gargantuan sandworm with 50,000 health and a round mouth full of teeth.',
+    tags: ['3D', 'Adventure', 'Story', 'Controller'],
+    accent: '#f5b83d', artBg: '#e8a85a',
+    art: `<svg viewBox="0 0 320 180" aria-hidden="true">
+      <defs><linearGradient id="gvSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8fe0"/><stop offset="1" stop-color="#f6dcae"/></linearGradient></defs>
+      <rect width="320" height="180" fill="url(#gvSky)"/>
+      <circle cx="270" cy="34" r="16" fill="#fff6c8"/>
+      <g transform="translate(92 36)"><path d="M0 0 L-34 -6 L-46 2 L-30 4 L-8 6 Z" fill="#e8433a"/><path d="M0 0 L34 -6 L46 2 L30 4 L8 6 Z" fill="#f08a1a"/><path d="M-16 -2 L-34 -6 L-30 1 Z" fill="#1aa89c"/><path d="M16 -2 L34 -6 L30 1 Z" fill="#2a50d8"/><ellipse cx="0" cy="3" rx="8" ry="5" fill="#d8302a"/><circle cx="0" cy="-3" r="3.5" fill="#f25a5c"/><path d="M0 -3 l0 6 l3 -3Z" fill="#ffd23f"/></g>
+      <path d="M0 120 Q60 100 120 116 T240 108 T320 112 V180 H0Z" fill="#e8b46a"/>
+      <rect x="150" y="86" width="140" height="30" fill="#e8d3a8"/>
+      ${[150,162,174,186,198,210,222,234,246,258,270,282].map(x => `<rect x="${x}" y="82" width="7" height="6" fill="#e8d3a8"/>`).join('')}
+      <rect x="196" y="70" width="48" height="20" fill="#f2e4c4"/>
+      <path d="M200 72 Q220 36 240 72Z" fill="#ffc93a"/><rect x="219" y="38" width="2" height="9" fill="#ffc93a"/>
+      <rect x="168" y="52" width="9" height="38" fill="#f6ecd6"/><path d="M166 54 Q172 40 179 54Z" fill="#1aa89c"/>
+      <rect x="262" y="58" width="9" height="32" fill="#f6ecd6"/><path d="M260 60 Q266 46 273 60Z" fill="#2a6ad8"/>
+      ${[204,216,228].map(x => `<path d="M${x} 116 v-10 q4 -6 8 0 v10Z" fill="#2a4a8a"/>`).join('')}
+      <path d="M0 150 Q80 124 160 146 T320 140 V180 H0Z" fill="#f0c47a"/>
+      <path d="M40 160 C40 120 60 92 88 86 C104 82 116 92 114 104" stroke="#a87850" stroke-width="20" fill="none" stroke-linecap="round"/>
+      ${[[44,140],[50,118],[62,100],[78,90],[96,86]].map(([x,y]) => `<path d="M${x-6} ${y-4} l-5 -9 l9 4Z" fill="#f2e6c8"/>`).join('')}
+      <circle cx="114" cy="106" r="13" fill="#8a3a3a"/><circle cx="114" cy="106" r="8" fill="#2a0a10"/>
+      ${Array.from({length:10},(_,i)=>{const a=i/10*6.283;return `<path d="M${(114+Math.cos(a)*11).toFixed(1)} ${(106+Math.sin(a)*11).toFixed(1)} L${(114+Math.cos(a)*6).toFixed(1)} ${(106+Math.sin(a)*6).toFixed(1)}" stroke="#fff6e0" stroke-width="2"/>`}).join('')}
+      <path d="M22 170 q10 -8 20 0" stroke="#e0a858" stroke-width="3" fill="none"/>
+      <g transform="translate(250 150)"><circle cy="-22" r="5" fill="#c48a62"/><path d="M-6 -26 q6 -8 12 0Z" fill="#fff"/><path d="M-6 -17 h12 l3 17 h-18Z" fill="#7a2a8a"/><path d="M6 -14 q12 -6 14 -16" stroke="#d8dde6" stroke-width="2.5" fill="none"/></g>
+    </svg>`,
+  },
+  {
     folder: 'fishpocalypse',
     title: 'Fishpocalypse',
     blurb: 'Cast your line off the pier and watch it sink through ten 3D ocean zones, from the Sunlit Shallows past shipwrecks and glowing caves to the lava of the Fishpocalypse Rift. Reel in over 100 life-size creatures (10 in every zone, each with two rares and a mythical, plus legendaries), fill a gigantic aquarium, and buy heavier sinkers to go deeper. Save up to buy the Kaiju Depths, a cavern of giant monsters where a 150 m Colossaurus hides.',
