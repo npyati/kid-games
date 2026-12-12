@@ -15,7 +15,6 @@ Plain WebGL 2 in one file, no libraries. Works from `file://`.
 - **Catching:** in the valley, shoot sleepy darts at a wild dino until its sleep bar fills and it lies down. Walk up and press E (or A) to catch it, and a truck takes it to your park. Big dinos need more darts. Better darts are in the Gear tab.
 - **Jeep:** parked by the gate. Press E (or A) to get in or out. Faster jeeps are in the Gear tab.
 - **Be a dinosaur:** in the Park manager, press "Stomp as it" next to any dino. Bite or tail swipe (click or RT), roar (R or Y) to scare smaller dinos, eat glowing Stomp Fruit to heal (E or A). Esc, then "Back to ranger", puts it back.
-- **The Volcano King:** a giant Destruction Rex lives by the volcano, far from the park. It's too big to catch. Put it to sleep with lots of darts and it leaves a treasure ($50,000 the first time, $5,000 after that).
 - **Dino Book:** shows every species you've spotted and caught.
 
 ## Look and sound
