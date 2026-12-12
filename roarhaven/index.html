@@ -73,6 +73,7 @@ button:focus-visible,a:focus-visible{outline:none;border-color:var(--sun);box-sh
 .dcard img{width:118px;height:118px;border-radius:14px;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.35),rgba(0,0,0,.15) 70%)}
 .dcard b{font-family:var(--display);font-weight:400;font-size:15px;line-height:1.1;overflow-wrap:anywhere;max-width:100%}
 .dcard b.long{font-size:12px}
+.dcard b.vlong{font-size:10px;letter-spacing:-.2px}
 .dcard small{font-size:13px;color:var(--muted)}
 .dcard.locked img{filter:brightness(0) opacity(.55)}
 .dcard.locked{opacity:.75}
@@ -218,7 +219,7 @@ button:focus-visible,a:focus-visible{outline:none;border-color:var(--sun);box-sh
     </nav>
     <div class="howto">
       <div><b>Your dinos</b>Open the Park manager (Tab, P, or the View button). The Dinos tab shows a card for every kind of dino, from the weakest at the top to the best at the bottom. Tap one to see it in a paddock (drag, the right stick or the arrow keys turn the view; scroll or LT / RT zoom) with its health, damage, level and fact. Dinos you don't have yet show up as a dark shadow. Feed it food to level it up (up to level 50): every level gives it more health and damage, and each level needs more food. Grow food with a Food Farm (Facilities tab).</div>
-      <div><b>Hybrids</b>Hybrids can't be caught or bought. Build the Hybrid Lab and collect lots of DNA (by catching dinos, winning battles, and a little every minute from each dino in your park). Dread Rex is T. rex + Velociraptor. Destruction Rex is a T. rex with a Mutation (made with amber in the lab). A hybrid made from another hybrid is a super hybrid. It's really hard!</div>
+      <div><b>Hybrids</b>Hybrids can't be caught or bought. Build the Hybrid Lab and collect lots of DNA (by catching dinos, winning battles, and a little every minute from each dino in your park). Dread Rex is T. rex + Yangchuanosaurus. Destruction Rex is a T. rex with a Mutation (made with amber in the lab). A hybrid made from another hybrid is a super hybrid. It's really hard!</div>
       <div><b>Battles</b>In the Battle tab, pick up to 3 of your dinos and fight on a giant helipad out over the ocean. Fight the computer, or play two players on one computer. On your turn choose Attack, Block (take much less damage until your next turn) or Save up (your next attack hits much harder). When a dino runs out of health it gets tired and takes a nap, and the next one comes in. Win battles for coins, trophies, sometimes amber, and once in a while a surprise dino egg!</div>
       <div><b>Coins and amber</b>You get coins from catching dinos and winning battles. Amber is rare: you get it from catching rare dinos and sometimes from battles. In the Shop, amber buys an egg of any dino, even the rarest. Coins buy eggs up to Super Rare, and pay for paddocks, viewing galleries (walk up to look over the wall), the Food Farm, the Hybrid Lab and more land to make your park bigger (Facilities tab).</div>
       <div><b>Catching wild dinos</b>Go out the park gate into the valley. Shoot sleepy darts at a wild dino until its sleep bar fills up and it lies down for a nap. Then walk up to it and press E (or A) to catch it. A truck takes it to an empty paddock. Each dino needs its own paddock (build them in the Paddocks tab). Meat-eaters may chase you, so keep your distance! Wild dinos are hard to find, so explore far. Every dino has a rarity: Common, Uncommon, Rare, Super Rare, Legendary, Super Legendary and Exotic. The last three almost never turn up! Buy new weapons (a Dart Rifle, a Net Launcher, Sleep Bombs and more) in the Weapons tab, and switch between them with Q (or Y). Better darts and a faster jeep are in the Gear tab.</div>
@@ -435,33 +436,33 @@ const SPECIES = [
       neckStreak: [0.72, 0.68, 0.5],
       mouth: [0.62, 0.18, 0.18], eye: [0.95, 0.6, 0.1] },
     fact: 'T. rex had one of the strongest bites of any land animal that ever lived.' },
-  { id: 'raptor', hp: 568, dmg: 100, name: 'Velociraptor', plan: 'biped', diet: 'meat',
-    L: 2.6, hip: 0.75, bulk: 0.8, headF: 0.12, headH: 0.42, headW: 0.3, snout: 0.6, neckF: 0.11, neckA: 0.9, tailF: 0.52, tailUp: 0.08, armF: 0.15, armT: 1.0, fingers: 3,
-    teeth: 11, value: 10, egg: 3000, rarity: 1, jawRest: 0.42,
+  { id: 'baryonyx', hp: 8000, dmg: 1000, name: 'Baryonyx', plan: 'biped', diet: 'meat',
+    L: 9, hip: 2.4, bulk: 0.8, headF: 0.14, headH: 0.38, headW: 0.26, snout: 0.7, neckF: 0.11, neckA: 0.85, tailF: 0.5, tailUp: 0.06, armF: 0.14, armT: 1.05, fingers: 3, clawL: 1.8,
+    teeth: 15, value: 200, egg: 90000, rarity: 5, jawRest: 0.42,
     col: { top: [0.2, 0.22, 0.25], side: [0.4, 0.42, 0.44], belly: [0.62, 0.62, 0.6], pat: { type: 'stripes', col: [0.16, 0.17, 0.2], amt: 0.5, freq: 2.2 },
       mouth: [0.8, 0.4, 0.42], eye: [0.95, 0.7, 0.15], claw: [0.15, 0.14, 0.13] },
-    fact: 'Real Velociraptors were covered in feathers, and had a big curved claw on each foot.' },
-  { id: 'carno', hp: 926, dmg: 160, name: 'Carnotaurus', plan: 'biped', diet: 'meat',
-    L: 8, hip: 2.3, bulk: 0.9, headF: 0.1, headH: 0.72, headW: 0.42, snout: 0.35, neckF: 0.08, neckA: 0.75, tailF: 0.5, armF: 0.035, armT: 0.9,
+    fact: 'It had a long snout like a crocodile and caught fish. Its name means "heavy claw" because of the big claw on its thumb.' },
+  { id: 'cerato', hp: 926, dmg: 160, name: 'Ceratosaurus', plan: 'biped', diet: 'meat',
+    L: 7, hip: 2.1, bulk: 0.9, headF: 0.12, headH: 0.62, headW: 0.38, snout: 0.42, neckF: 0.08, neckA: 0.75, tailF: 0.5, armF: 0.07, armT: 1.0, noseHorn: 0.5,
     teeth: 11, value: 16, egg: 5000, rarity: 2, jawRest: 0.18,
     col: { top: [0.6, 0.46, 0.38], side: [0.7, 0.6, 0.5], belly: [0.82, 0.76, 0.66], head: [0.66, 0.12, 0.12], pat: { type: 'blotch', col: [0.62, 0.18, 0.16], amt: 0.7, scale: 0.7 },
       mouth: [0.8, 0.35, 0.35], eye: [0.95, 0.75, 0.2] },
     browHorns: { size: 0.75, col: [0.6, 0.12, 0.12] },
-    fact: 'Its name means "meat-eating bull" because of the two horns over its eyes. Its arms were even tinier than a T. rex\'s!' },
-  { id: 'bary', hp: 1074, dmg: 145, name: 'Baryonyx', plan: 'biped', diet: 'meat',
-    L: 9, hip: 2.3, bulk: 0.85, headF: 0.15, headH: 0.32, headW: 0.24, snout: 0.78, neckF: 0.1, neckA: 0.6, tailF: 0.47, armF: 0.13, armT: 1.15, fingers: 3, clawL: 1.7,
-    teeth: 17, value: 17, egg: 5500, rarity: 2, jawRest: 0.3,
+    fact: 'Its name means "horned lizard": it had a horn on its nose and two little horns over its eyes.' },
+  { id: 'sucho', hp: 2693, dmg: 400, name: 'Suchomimus', plan: 'biped', diet: 'meat',
+    L: 10.5, hip: 2.6, bulk: 0.85, headF: 0.15, headH: 0.32, headW: 0.24, snout: 0.78, neckF: 0.1, neckA: 0.6, tailF: 0.47, armF: 0.13, armT: 1.15, fingers: 3, clawL: 1.7,
+    teeth: 17, value: 115, egg: 40000, rarity: 4, jawRest: 0.3,
     col: { top: [0.66, 0.34, 0.16], side: [0.78, 0.45, 0.22], belly: [0.88, 0.66, 0.44], saddle: [0.2, 0.28, 0.17],
       mouth: [0.85, 0.45, 0.42], eye: [0.95, 0.8, 0.2], claw: [0.2, 0.17, 0.15] },
-    fact: 'It had a long snout like a crocodile and caught fish. Its name means "heavy claw" because of the big claw on its thumb.' },
-  { id: 'allo', hp: 1429, dmg: 210, name: 'Allosaurus', plan: 'biped', diet: 'meat',
-    L: 9.5, hip: 2.5, bulk: 0.9, headF: 0.13, headH: 0.5, headW: 0.3, snout: 0.5, neckF: 0.09, neckA: 0.75, tailF: 0.49, armF: 0.12, armT: 1.1, fingers: 3,
+    fact: 'Its name means "crocodile mimic" because its long, narrow snout looked like a crocodile\'s. It caught fish with it.' },
+  { id: 'carchar', hp: 1429, dmg: 210, name: 'Carcharodontosaurus', plan: 'biped', diet: 'meat',
+    L: 12, hip: 3.0, bulk: 0.9, headF: 0.13, headH: 0.5, headW: 0.3, snout: 0.5, neckF: 0.09, neckA: 0.75, tailF: 0.49, armF: 0.12, armT: 1.1, fingers: 3,
     teeth: 13, value: 29, egg: 8500, rarity: 3, jawRest: 0.3,
     col: { top: [0.2, 0.3, 0.42], side: [0.22, 0.35, 0.48], belly: [0.4, 0.5, 0.58], jaw: [0.88, 0.8, 0.62], stripe: [0.42, 0.16, 0.12], stripeW: 0.3,
       mouth: [0.85, 0.42, 0.42], eye: [0.95, 0.65, 0.12] },
     browHorns: { size: 0.55, col: [0.42, 0.16, 0.12] },
-    fact: 'It lived about 150 million years ago, long before T. rex, and was one of the top hunters of its time.' },
-  { id: 'spino', hp: 3361, dmg: 425, name: 'Spinosaurus', plan: 'biped', diet: 'meat',
+    fact: 'Its name means "shark-toothed lizard": its teeth were flat and jagged like a shark\'s. It was one of the biggest meat-eaters ever, almost as long as T. rex.' },
+  { id: 'spino', hp: 3361, dmg: 425, name: 'Spinosaurus aegyptiacus', plan: 'biped', diet: 'meat',
     L: 14, hip: 2.9, bulk: 0.95, headF: 0.13, headH: 0.34, headW: 0.24, snout: 0.75, neckF: 0.1, neckA: 0.55, tailF: 0.46, tailUp: 0.03, armF: 0.12, armT: 1.15, fingers: 3, clawL: 1.3,
     teeth: 16, value: 130, egg: 45000, rarity: 4, jawRest: 0.18,
     col: { top: [0.24, 0.16, 0.13], side: [0.32, 0.22, 0.17], belly: [0.48, 0.38, 0.3], tailBand: { col: [0.8, 0.42, 0.15], tip: [0.78, 0.26, 0.12], from: 0.45 },
@@ -474,7 +475,7 @@ const SPECIES = [
     col: { top: [0.08, 0.09, 0.15], side: [0.12, 0.13, 0.2], belly: [0.2, 0.21, 0.27], stripe: [0.6, 0.12, 0.12], stripeW: 0.08, stripeTo: 0.85,
       beak: [0.25, 0.24, 0.22], eye: [0.9, 0.65, 0.15], claw: [0.3, 0.31, 0.34] },
     fact: 'It had the longest claws of any animal we know, about as long as a baseball bat! It used them to pull down branches and eat leaves.' },
-  { id: 'dreadrex', hybrid: { a: 'trex', b: 'raptor', need: 1500, cost: 25000 }, hp: 41736, dmg: 4500, name: 'Dread Rex', plan: 'biped', diet: 'meat',
+  { id: 'dreadrex', hybrid: { a: 'trex', b: 'yangchuan', need: 1500, cost: 25000 }, hp: 41736, dmg: 4500, name: 'Dread Rex', plan: 'biped', diet: 'meat',
     L: 15, hip: 3.6, bulk: 1.0, headF: 0.14, headH: 0.55, headW: 0.36, snout: 0.5, neckF: 0.08, neckA: 0.7, tailF: 0.5, tailUp: 0.04, tailCurl: 0.38, jawRest: 0.06,
     armF: 0.13, armT: 1.1, fingers: 3, teeth: 14, value: 300, egg: 120000, rarity: 5,
     col: { top: [0.7, 0.7, 0.68], side: [0.78, 0.78, 0.75], belly: [0.88, 0.87, 0.84], pat: { type: 'blotch', col: [0.55, 0.55, 0.53], amt: 0.55, scale: 0.7 },
@@ -570,7 +571,7 @@ let dinoUid = 1;
 const isNum = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
 function loadSave() {
   let d = null;
-  try { const raw = localStorage.getItem(SAVE_KEY); if (raw) d = JSON.parse(raw); } catch (e) { d = null; }
+  try { const raw = localStorage.getItem(SAVE_KEY); if (raw) d = JSON.parse(raw.replace(/"bary"/g, '"sucho"').replace(/"raptor"/g, '"baryonyx"').replace(/"allo"/g, '"carchar"').replace(/"carno"/g, '"cerato"')); } catch (e) { d = null; }
   if (!d || typeof d !== 'object') return;
   try {
     const s = d.settings || {};
@@ -1475,6 +1476,10 @@ function buildDino(sp, lod) {
       const f = 0.26, base = G.headPt(side * G.hW(f) * 0.7, G.hTop(f) * 0.95, f), len = G.HH * 0.22 * bh.size;
       spike(mb, base, [base[0] + side * len * 0.3, base[1] + len, base[2] + len * 0.2], len * 0.4, col, H, R(10, 5), null, MODE.skin);
     }
+  }
+  if (sp.noseHorn) {        // one horn on top of the nose
+    const f = 0.72, base = G.headPt(0, G.hTop(f) * 0.95, f), len = G.HH * 0.3 * sp.noseHorn;
+    spike(mb, base, [base[0], base[1] + len, base[2] - len * 0.15], len * 0.45, C.head || C.top, H, R(10, 5), null, MODE.skin);
   }
   if (sp.headBumps) {
     for (const side of [-1, 1]) for (let k = 0; k < sp.headBumps.n; k++) {
@@ -3842,7 +3847,7 @@ function faceCard(sp, opts) {
   const own = park.dinos.some(r => r.sp === sp.id), seen = own || park.seen.includes(sp.id) || park.caught.includes(sp.id);
   const sel = opts && opts.sel, act = opts ? opts.act : 'detail';
   return `<button class="dcard r${sp.rarity}${own ? '' : ' locked'}${sel ? ' picked' : ''}" data-a="${act}" data-arg="${sp.id}">` +
-    `<img alt="" src="${faceOf(sp)}"><b${sp.name.length > 13 ? ' class="long"' : ''}>${seen ? sp.name : '???'}</b><small>${own ? 'Lv ' + dinoLv(sp.id) : seen ? 'Not caught yet' : 'Not found yet'}</small>` +
+    `<img alt="" src="${faceOf(sp)}"><b${sp.name.length > 17 && !sp.name.includes(' ') ? ' class="vlong"' : sp.name.length > 13 ? ' class="long"' : ''}>${seen ? sp.name : '???'}</b><small>${own ? 'Lv ' + dinoLv(sp.id) : seen ? 'Not caught yet' : 'Not found yet'}</small>` +
     (sel ? `<i>${sel}</i>` : '') + `</button>`;
 }
 function renderPark() {
