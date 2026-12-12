@@ -139,7 +139,7 @@ button:focus-visible,a:focus-visible{outline:none;border-color:var(--sun);box-sh
     </nav>
     <div class="howto">
       <div><b>Your park</b>Visitors pay to see your dinosaurs. Every dino earns money every second, and big or rare dinos earn the most. Open the Park manager (Tab, P, or the View button) to build paddocks, buy dino eggs, and build shops, a diner, a viewing tower and a hotel that make visitors spend more.</div>
-      <div><b>Catching wild dinos</b>Go out the park gate into the valley. Shoot sleepy darts at a wild dino until its sleep bar fills up and it lies down for a nap. Then walk up to it and press E (or A) to catch it. A truck takes it to an empty spot in one of your paddocks. Meat-eaters may chase you, so keep your distance! Far away by the volcano lives the giant Volcano King. Buy better darts and a jeep in the Gear tab.</div>
+      <div><b>Catching wild dinos</b>Go out the park gate into the valley. Shoot sleepy darts at a wild dino until its sleep bar fills up and it lies down for a nap. Then walk up to it and press E (or A) to catch it. A truck takes it to an empty spot in one of your paddocks. Meat-eaters may chase you, so keep your distance! Wild dinos are hard to find, so explore far. Every dino has a rarity: Common, Uncommon, Rare, Super Rare, Legendary, Super Legendary and Exotic. The last three almost never turn up! The hatchery only sells eggs up to Super Rare. Far away by the volcano lives the giant Volcano King: it's too big to catch, but put it to sleep for its treasure. Buy better darts and a jeep in the Gear tab.</div>
       <div><b>Xbox controller</b>Left stick: walk · Right stick: look · RT: shoot a dart (or bite as a dino) · A: catch, get in or out of the jeep, eat fruit (as a dino) · X: run · Y: roar (as a dino) · LB: jump · View: park manager · Start: menu</div>
       <div><b>Keyboard and mouse</b>WASD: walk · Mouse: look (click the game first) · Click: shoot a dart · E: catch or get in the jeep · Shift: run · Space: jump · R: roar · Tab or P: park manager · Esc: menu</div>
       <div><b>Be a dinosaur</b>In the Park manager, pick any dino in your park and press "Stomp as it". Bite (click), roar (R) to scare smaller dinos, and eat glowing Stomp Fruit (E). Press Esc and "Back to ranger" to put it back.</div>
@@ -304,50 +304,57 @@ const SPECIES = [
     L: 9, hip: 2.4, front: 1.45, bulk: 1.3, wide: 0.85, belly: 1.05,
     headF: 0.07, headH: 0.62, headW: 0.62, headTilt: 0.4, snout: 0.62,
     neckF: 0.075, neckA: -0.3, tailF: 0.42, tailUp: 0.1,
-    teeth: 0, beak: true, value: 6, egg: 1500, rarity: 1,
-    col: { top: [0.2, 0.24, 0.22], side: [0.26, 0.3, 0.27], belly: [0.38, 0.4, 0.35], pat: { type: 'blotch', col: [0.13, 0.16, 0.15], amt: 0.6, scale: 0.55 },
+    teeth: 0, beak: true, value: 6, egg: 1500, rarity: 0,
+    col: { top: [0.19, 0.22, 0.26], side: [0.25, 0.29, 0.32], belly: [0.36, 0.38, 0.38], pat: { type: 'blotch', col: [0.13, 0.15, 0.18], amt: 0.55, scale: 0.55 },
       beak: [0.17, 0.17, 0.15], eye: [0.3, 0.18, 0.06], claw: [0.22, 0.2, 0.18] },
-    plates: { n: 17, h: 0.12, col: [0.21, 0.25, 0.23], edge: [0.34, 0.33, 0.28] },
+    plates: { n: 19, h: 0.16, col: [0.2, 0.23, 0.27], edge: [0.3, 0.32, 0.34], tail: 0.85 },
     tailSpikes: { n: 4, len: 0.09, col: [0.6, 0.57, 0.5] },
     fact: 'Its four tail spikes could be almost 1 meter long. Scientists nicknamed them the "thagomizer".' },
   { id: 'alberto', name: 'Albertosaurus', plan: 'biped', diet: 'meat',
     L: 9, hip: 2.5, bulk: 0.85, headF: 0.13, headH: 0.52, headW: 0.3, snout: 0.45, neckF: 0.08, neckA: 0.7, tailF: 0.48, armF: 0.065,
-    teeth: 13, value: 8, egg: 2200, rarity: 1,
-    col: { top: [0.11, 0.11, 0.12], side: [0.17, 0.17, 0.18], belly: [0.33, 0.32, 0.31], stripe: [0.78, 0.13, 0.1], stripeW: 0.2,
-      mouth: [0.82, 0.16, 0.16], eye: [0.95, 0.75, 0.15] },
+    teeth: 13, value: 28, egg: 8000, rarity: 3, jawRest: 0.32,
+    col: { top: [0.15, 0.18, 0.15], side: [0.2, 0.23, 0.19], belly: [0.3, 0.31, 0.27], stripe: [0.72, 0.16, 0.14], stripeW: 0.56, stripeTo: 0.4,
+      mouth: [0.9, 0.62, 0.6], eye: [0.95, 0.75, 0.15] },
     browHorns: { size: 0.6, col: [0.32, 0.12, 0.1] },
     fact: 'Named after Alberta, Canada, where its bones were first found. Its long legs made it a fast runner for its size.' },
   { id: 'yangchuan', name: 'Yangchuanosaurus', plan: 'biped', diet: 'meat',
-    L: 10, hip: 2.6, bulk: 0.95, headF: 0.13, headH: 0.54, headW: 0.32, snout: 0.5, neckF: 0.085, neckA: 0.7, tailF: 0.48, armF: 0.1,
-    teeth: 12, value: 10, egg: 2800, rarity: 2,
-    col: { top: [0.55, 0.56, 0.28], side: [0.66, 0.66, 0.38], belly: [0.82, 0.78, 0.52], pat: { type: 'blotch', col: [0.5, 0.27, 0.14], amt: 0.85, scale: 0.6 },
-      mouth: [0.78, 0.22, 0.22], eye: [0.9, 0.55, 0.1] },
-    crest: { h: 0.16, col: [0.84, 0.16, 0.12] }, browHorns: { size: 0.5, col: [0.84, 0.16, 0.12] },
+    L: 10, hip: 2.6, bulk: 0.95, headF: 0.13, headH: 0.56, headW: 0.32, snout: 0.5, neckF: 0.09, neckA: 0.85, tailF: 0.48, tailCurl: -0.04, armF: 0.13, armT: 1.15, fingers: 3,
+    teeth: 12, value: 30, egg: 9000, rarity: 3, jawRest: 0.38,
+    col: { top: [0.5, 0.5, 0.3], side: [0.6, 0.6, 0.36], belly: [0.78, 0.75, 0.5], pat: { type: 'blotch', col: [0.42, 0.36, 0.24], amt: 0.45, scale: 0.6 },
+      stripe: [0.33, 0.2, 0.24], stripeW: 0.14, mouth: [0.85, 0.5, 0.45], eye: [0.9, 0.55, 0.1] },
+    crest: { h: 0.18, col: [0.5, 0.1, 0.14] }, browHorns: { size: 0.5, col: [0.5, 0.1, 0.14] },
     fact: 'Lived in China about 160 million years ago, and had a bumpy ridge on top of its nose.' },
   { id: 'trex', name: 'T. rex', plan: 'biped', diet: 'meat',
     L: 12, hip: 3.1, bulk: 1.2, headF: 0.15, headH: 0.6, headW: 0.44, snout: 0.5, neckF: 0.07, neckA: 0.8, tailF: 0.45, tailUp: 0.02, armF: 0.06, armT: 0.9,
-    teeth: 12, value: 20, egg: 6000, rarity: 3,
-    col: { top: [0.16, 0.22, 0.12], side: [0.22, 0.29, 0.15], belly: [0.42, 0.42, 0.24], jaw: [0.86, 0.8, 0.56], pat: { type: 'stripes', col: [0.09, 0.13, 0.07], amt: 0.6, freq: 1.3 },
+    teeth: 12, value: 120, egg: 40000, rarity: 4, jawRest: 0.12,
+    col: { top: [0.13, 0.17, 0.11], side: [0.18, 0.23, 0.14], belly: [0.34, 0.36, 0.22], jaw: [0.86, 0.82, 0.62], pat: { type: 'stripes', col: [0.08, 0.11, 0.07], amt: 0.6, freq: 1.3 },
+      neckStreak: [0.72, 0.68, 0.5],
       mouth: [0.62, 0.18, 0.18], eye: [0.95, 0.6, 0.1] },
     fact: 'T. rex had one of the strongest bites of any land animal that ever lived.' },
   { id: 'dreadrex', name: 'Dread Rex', plan: 'biped', diet: 'meat',
-    L: 15, hip: 3.6, bulk: 1.0, headF: 0.14, headH: 0.55, headW: 0.36, snout: 0.5, neckF: 0.08, neckA: 0.7, tailF: 0.5, tailUp: 0.04, tailCurl: 0.22,
-    armF: 0.13, armT: 1.1, fingers: 3, teeth: 14, value: 35, egg: 12000, rarity: 4,
-    col: { top: [0.7, 0.7, 0.68], side: [0.78, 0.78, 0.75], belly: [0.88, 0.87, 0.84], pat: { type: 'streaks', col: [0.46, 0.46, 0.45], amt: 0.8, freq: 3 },
-      mouth: [0.7, 0.2, 0.22], eye: [0.85, 0.12, 0.05], bump: [0.6, 0.6, 0.57] },
+    L: 15, hip: 3.6, bulk: 1.0, headF: 0.14, headH: 0.55, headW: 0.36, snout: 0.5, neckF: 0.08, neckA: 0.7, tailF: 0.5, tailUp: 0.04, tailCurl: 0.38, jawRest: 0.06,
+    armF: 0.13, armT: 1.1, fingers: 3, teeth: 14, value: 300, egg: 120000, rarity: 5,
+    col: { top: [0.7, 0.7, 0.68], side: [0.78, 0.78, 0.75], belly: [0.88, 0.87, 0.84], pat: { type: 'blotch', col: [0.55, 0.55, 0.53], amt: 0.55, scale: 0.7 },
+      mouth: [0.7, 0.2, 0.22], eye: [0.85, 0.12, 0.05], bump: [0.6, 0.6, 0.57], brow: [0.32, 0.32, 0.32] },
     backBumps: { n: 14 }, headBumps: { n: 5 },
-    fact: 'Made up just for Roarhaven! A huge pale hunter with a curly tail and red eyes.' },
-  { id: 'destrex', name: 'Destruction Rex', plan: 'biped', diet: 'meat',
-    L: 14, hip: 3.3, bulk: 1.3, headF: 0.17, headH: 0.62, headW: 0.44, snout: 0.55, neckF: 0.065, neckA: 0.7, tailF: 0.42, armF: 0.1, armT: 1.7, fingers: 3,
-    teeth: 16, toothL: 1.9, value: 45, egg: 16000, rarity: 4,
-    col: { top: [0.42, 0.31, 0.2], side: [0.68, 0.55, 0.38], belly: [0.84, 0.76, 0.58], pat: { type: 'stripes', col: [0.33, 0.23, 0.14], amt: 0.7, freq: 1.6 },
-      mouth: [0.6, 0.16, 0.16], eye: [0.98, 0.5, 0.08], spike: [0.3, 0.22, 0.15] },
-    backSpikes: { n: 16, h: 0.03 },
-    fact: 'Made up just for Roarhaven! It has the biggest mouth full of teeth in the whole valley.' },
+    fact: 'A huge pale hunter with a curly tail, spiky bumps down its back and glowing red eyes. Hardly anyone has ever seen one.' },
+  { id: 'destrex', name: 'Destruction Rex', plan: 'quad', knuckle: true, diet: 'meat',
+    L: 14, hip: 3.4, front: 3.7, bulk: 1.45, wide: 0.82, belly: 1.1, headF: 0.165, headH: 0.86, headW: 0.62, headTilt: 0.42, snout: 0.82,
+    neckF: 0.06, neckA: -0.15, tailF: 0.43, tailUp: 0.05, tailCurl: 0.14,
+    teeth: 9, toothL: 1.2, jawRest: 0.42, jawD: 1.25, fangs: { len: 0.075, col: [0.95, 0.93, 0.86] },
+    value: 800, egg: 400000, rarity: 6,
+    col: { top: [0.56, 0.49, 0.4], side: [0.76, 0.67, 0.52], belly: [0.9, 0.86, 0.76], jaw: [0.86, 0.82, 0.72], pat: { type: 'blotch', col: [0.4, 0.36, 0.34], amt: 0.7, scale: 0.5 },
+      arm: [0.3, 0.23, 0.19], mouth: [0.62, 0.14, 0.14], eye: [0.16, 0.1, 0.08], claw: [0.14, 0.11, 0.1], brow: [0.38, 0.34, 0.31] },
+    fact: 'It walks on its giant knuckles and has fangs as long as your arm. The rarest dinosaur in the whole valley.' },
 ];
 const SPECIES_BY_ID = {};
 for (const s of SPECIES) SPECIES_BY_ID[s.id] = s;
-const RARITY = ['', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'];
+// rarity tiers. Eggs are only sold up to Super Rare; the rest only turn up in the wild, and hardly ever.
+const RARITY = ['Common', 'Uncommon', 'Rare', 'Super Rare', 'Legendary', 'Super Legendary', 'Exotic'];
+const RARITY_COL = ['#c8c8d0', '#7ee07a', '#5ab4ff', '#c07aff', '#ffc93a', '#ff7a3a', '#ff5ad8'];
+const RARITY_W = [100, 40, 15, 5, 0.25, 0.04, 0.008];   // chance of turning up in the wild, shared by every species in the tier
+const EGG_MAX_TIER = 3;
+const rarityTag = sp => `<span style="color:${RARITY_COL[sp.rarity]};font-weight:800">${RARITY[sp.rarity]}</span>`;
 
 /* =====================================================================
    Saved data (key prefix: roarhaven)
@@ -372,7 +379,7 @@ const DART_LV = [{ pow: 1 }, { pow: 1.6, cost: 2500 }, { pow: 2.5, cost: 8000 },
 const JEEP_LV = [{ top: 24 }, { top: 32, cost: 6000 }, { top: 42, cost: 18000 }];
 function freshPark() {
   return { money: 2500, plots: Array.from({ length: NPLOT }, (_, i) => ({ lv: 0 })), build: {}, dart: 0, jeep: 0,
-    dinos: [], eggs: [], caught: [], seen: [], king: false, lastT: Date.now(), total: 0 };
+    dinos: [], eggs: [], caught: [], seen: [], king: false, kingWins: 0, lastT: Date.now(), total: 0 };
 }
 let park = freshPark();
 let dinoUid = 1;
@@ -394,6 +401,7 @@ function loadSave() {
     if (Array.isArray(p.plots)) p.plots.slice(0, NPLOT).forEach((q, i) => { if (q && isNum(q.lv, 0, FENCE_LV.length - 1)) P.plots[i].lv = Math.floor(q.lv); });
     if (p.build && typeof p.build === 'object') for (const b of BUILDINGS) if (p.build[b.id] === true) P.build[b.id] = true;
     if (isNum(p.dart, 0, DART_LV.length - 1)) P.dart = Math.floor(p.dart);
+    if (isNum(p.kingWins, 0, 1e6)) P.kingWins = Math.floor(p.kingWins);
     if (isNum(p.jeep, 0, JEEP_LV.length - 1)) P.jeep = Math.floor(p.jeep);
     if (Array.isArray(p.dinos)) for (const q of p.dinos.slice(0, 200)) {
       if (!q || !SPECIES_BY_ID[q.sp] || !isNum(q.plot, 0, NPLOT - 1)) continue;
@@ -417,7 +425,7 @@ function writeSave() {
   park.lastT = Date.now();
   const data = { settings, park: { money: park.money, total: park.total, plots: park.plots, build: park.build, dart: park.dart, jeep: park.jeep,
     dinos: park.dinos.map(d => ({ sp: d.sp, plot: d.plot, scale: Math.round(d.scale * 100) / 100, king: d.king || undefined })),
-    eggs: park.eggs, caught: park.caught, seen: park.seen, king: park.king, lastT: park.lastT } };
+    eggs: park.eggs, caught: park.caught, seen: park.seen, king: park.king, kingWins: park.kingWins || 0, lastT: park.lastT } };
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (e) {}
 }
 
@@ -491,6 +499,17 @@ float n3(vec3 x){
   return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
              mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z);
 }
+// cell pattern for scales: distance to nearest and second-nearest cell centre, and the nearest cell's id
+vec3 vor(vec3 x){
+  vec3 i = floor(x), f = fract(x); float d1 = 8.0, d2 = 8.0, id = 0.0;
+  for (int k = -1; k <= 1; k++) for (int j = -1; j <= 1; j++) for (int l = -1; l <= 1; l++) {
+    vec3 g = vec3(float(l), float(j), float(k)), c = i + g;
+    vec3 r = g + vec3(h3(c), h3(c + 11.7), h3(c + 23.1)) * 0.8 + 0.1 - f;
+    float d = dot(r, r);
+    if (d < d1) { d2 = d1; d1 = d; id = h3(c + 5.3); } else if (d < d2) d2 = d;
+  }
+  return vec3(sqrt(d1), sqrt(d2), id);
+}
 float shadowAt(vec3 wp, vec3 n){
   if (uShadowOn < 0.5) return 1.0;
   vec4 sc = uShadowVP * vec4(wp + n * 0.06, 1.0);
@@ -516,13 +535,28 @@ void main(){
   bool gloss = m > 0.6 && m <= 0.85;
   bool skin = m > 0.15 && m < 0.35;
   bool ground = m < -0.3;
+  float bh = 0.0, amp = 0.0;
   if (skin) {
-    float sc = n3(vLocal * 7.0), big = n3(vLocal * 1.3 + 7.0);
-    base *= (0.86 + 0.22 * sc) * (0.9 + 0.2 * big);
+    vec3 q = vLocal * 12.0;
+    vec3 vr = vor(q);
+    float fw = length(fwidth(q)), near = 1.0 - smoothstep(0.35, 0.9, fw);
+    float wr = n3(vLocal * 2.4 + 3.0), big = n3(vLocal * 1.3 + 7.0);
+    bh = smoothstep(0.0, 0.28, vr.y - vr.x) * near * 0.7 + wr * 0.6;
+    amp = 0.022;
+    base *= (0.9 + 0.16 * mix(0.5, vr.z, near)) * (0.88 + 0.24 * big) * (0.94 + 0.1 * smoothstep(0.0, 0.3, vr.y - vr.x) * near);
   }
   if (ground) {
     float g1 = n3(vec3(vWorld.xz * 0.35, 1.0)), g2 = n3(vec3(vWorld.xz * 0.045, 4.0));
     base *= (0.86 + 0.2 * g1) * (0.9 + 0.2 * g2);
+    bh = n3(vec3(vWorld.xz * 1.4, 2.0)) * 0.6 + n3(vec3(vWorld.xz * 4.5, 5.0)) * 0.4;
+    amp = 0.05;
+  }
+  { // bump the normal from the height pattern (derivatives taken outside the branches)
+    vec3 dpx = dFdx(vWorld), dpy = dFdy(vWorld);
+    float hx = dFdx(bh), hy = dFdy(bh);
+    vec3 r1 = cross(dpy, n), r2 = cross(n, dpx);
+    float det = dot(dpx, r1);
+    if (amp > 0.0 && abs(det) > 1e-12) n = normalize(abs(det) * n - sign(det) * (hx * r1 + hy * r2) * amp);
   }
   float sh = shadowAt(vWorld, n);
   float d = dot(n, uSun);
@@ -622,7 +656,60 @@ function compile(vs, fs) {
   for (let i = 0; i < n; i++) { const info = gl.getActiveUniform(p, i); u[info.name.replace('[0]', '')] = gl.getUniformLocation(p, info.name); }
   return { p, u };
 }
+const GRASS_VS = `#version 300 es
+layout(location=0) in vec3 aRoot;
+layout(location=1) in vec4 aOff;     // xyz: from the root to this vertex, w: 0 at the root, 1 at the tip
+layout(location=2) in vec4 aCol;
+uniform mat4 uVP; uniform float uTime; uniform vec3 uCam; uniform float uFar;
+uniform vec4 uPush[6];               // things walking through the grass: x, z, radius
+out vec3 vWorld; out vec3 vCol; out float vT;
+void main(){
+  float d = distance(aRoot.xz, uCam.xz);
+  float k = 1.0 - smoothstep(uFar * 0.55, uFar, d);
+  float t = aOff.w;
+  vec3 p = aRoot + aOff.xyz * k;
+  float hgt = aOff.y * k;
+  float ph = uTime * 1.7 + aRoot.x * 0.23 + aRoot.z * 0.19;
+  float gust = 0.6 + 0.4 * sin(uTime * 0.37 + aRoot.x * 0.011 + aRoot.z * 0.007);
+  float wv = (sin(ph) + 0.45 * sin(ph * 2.3 + 1.0)) * 0.16 * t * t * hgt * gust;
+  p.x += wv; p.z += wv * 0.55;
+  for (int i = 0; i < 6; i++) {
+    vec2 dd = p.xz - uPush[i].xy; float l = length(dd), r = uPush[i].z;
+    if (l < r) { float f = (r - l) / r * t; p.xz += dd / (l + 1e-3) * f * hgt * 0.9; p.y -= f * hgt * 0.55; }
+  }
+  vWorld = p; vCol = aCol.rgb; vT = t;
+  gl_Position = uVP * vec4(p, 1.0);
+}`;
+const GRASS_FS = `#version 300 es
+precision highp float;
+precision highp sampler2DShadow;
+in vec3 vWorld; in vec3 vCol; in float vT;
+uniform mat4 uShadowVP; uniform sampler2DShadow uShadowMap;
+out vec4 o;
+${SKY_GLSL}
+${FOG_GLSL}
+void main(){
+  vec4 sc = uShadowVP * vec4(vWorld + vec3(0.0, 0.05, 0.0), 1.0);
+  vec3 sp = sc.xyz * 0.5 + 0.5;
+  float sh = 1.0;
+  if (sp.x > 0.0 && sp.x < 1.0 && sp.y > 0.0 && sp.y < 1.0 && sp.z < 1.0) {
+    vec2 tx = vec2(1.0 / float(textureSize(uShadowMap, 0).x));
+    sh = 0.0;
+    for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) sh += texture(uShadowMap, vec3(sp.xy + vec2(float(i), float(j)) * tx * 1.5, sp.z - 0.0015));
+    sh /= 9.0;
+    float edge = smoothstep(0.0, 0.1, min(min(sp.x, 1.0 - sp.x), min(sp.y, 1.0 - sp.y)));
+    sh = mix(1.0, sh, edge);
+  }
+  vec3 base = vCol * mix(0.62, 1.12, vT);                 // darker down low, where blades shade each other
+  float diff = clamp(uSun.y * 0.85 + 0.12, 0.0, 1.0);
+  vec3 amb = mix(vec3(0.3, 0.29, 0.24), vec3(0.42, 0.47, 0.52), 0.5 + 0.5 * vT);
+  vec3 c = base * (amb + vec3(1.0, 0.94, 0.82) * diff * sh * 1.05);
+  vec3 v = normalize(uCam - vWorld);
+  c += base * vec3(0.55, 0.65, 0.2) * pow(max(dot(-v, uSun), 0.0), 3.0) * 0.6 * vT * sh;   // sun shining through the blades
+  o = vec4(applyFog(c, vWorld), 1.0);
+}`;
 const progMain = compile(MAIN_VS, MAIN_FS);
+const progGrass = compile(GRASS_VS, GRASS_FS);
 const progShadow = compile(SHADOW_VS, SHADOW_FS);
 const progSky = compile(SKY_VS, SKY_FS);
 const progWater = compile(WATER_VS, WATER_FS);
@@ -899,7 +986,7 @@ function dinoGeom(sp) {
   for (const side of [-1, 1]) {
     const x = side * bw * 0.62;
     let pts, rad;
-    if (!quad) {
+    if (!quad || sp.knuckle) {
       const lt = sp.legT || 1;
       pts = [[x * 0.4, hip + bd * 0.5, 0.02 * L], [x, hip, 0.02 * L], [side * bw * 0.68, hip * 0.5, hip * 0.2], [x, hip * 0.14, -hip * 0.08], [x, hip * 0.045, hip * 0.07]];
       rad = [bd * 0.3 * lt, bd * 0.48 * lt, bd * 0.25 * lt, bd * 0.12 * lt, bd * 0.1 * lt];
@@ -913,7 +1000,12 @@ function dinoGeom(sp) {
     // front legs (quad) or arms (biped)
     let apts, arad;
     const fb = side < 0 ? [BN.fuL, BN.flL] : [BN.fuR, BN.flR];
-    if (quad) {
+    if (quad && sp.knuckle) {
+      const fx = side * bw * 0.78, z0 = TOR * 0.98;
+      apts = [[fx * 0.45, front + bd * 0.3, z0 - bd * 0.2], [fx, front - bd * 0.1, z0], [fx * 1.08, front * 0.52, z0 - front * 0.16], [fx * 1.04, front * 0.13, z0 + front * 0.03], [fx * 1.02, front * 0.07, z0 + front * 0.12]];
+      arad = [bd * 0.34, bd * 0.44, bd * 0.3, bd * 0.24, bd * 0.27];
+      setP(fb[0], ...apts[1]); setP(fb[1], ...apts[2]);
+    } else if (quad) {
       const fx = side * bw * 0.66, z0 = TOR * 0.88;
       apts = [[fx * 0.4, front + bd * 0.4, z0], [fx, front, z0], [fx, front * 0.5, z0 + front * 0.04], [fx, front * 0.14, z0], [fx, front * 0.06, z0 + front * 0.05]];
       arad = [bd * 0.25, bd * 0.36, bd * 0.24, bd * 0.2, bd * 0.22];
@@ -958,8 +1050,13 @@ function dinoColor(sp, G, s, th, p) {
     c = mixc(c, pat.col, k * (pat.amt || 0.6));
   }
   if (C.stripe && s > G.sRoot - G.TL * 0.75 && s < G.sHead + G.HL * 0.6) {
-    const k = 1 - smoothstep(C.stripeW || 0.2, (C.stripeW || 0.2) + 0.1, Math.abs(th) / Math.PI);
+    let k = 1 - smoothstep(C.stripeW || 0.2, (C.stripeW || 0.2) + 0.1, Math.abs(th) / Math.PI);
+    if (C.stripeTo !== undefined) { const s0 = lerp(G.sRoot, G.sNeck, C.stripeTo); k *= smoothstep(s0 - G.L * 0.08, s0 + G.L * 0.04, s); }
     c = mixc(c, C.stripe, k);
+  }
+  if (C.neckStreak && s > G.sNeck - G.L * 0.03 && s < G.sNeck2 + G.L * 0.02 && up > -0.2) {
+    const w = Math.sin((s - G.sNeck) / (G.L * 0.025) * Math.PI);
+    c = mixc(c, C.neckStreak, smoothstep(0.55, 0.85, w) * smoothstep(-0.2, 0.2, up) * smoothstep(0.75, 0.3, up) * 0.85);
   }
   if (C.jaw && s > G.sNeck && up < -0.2) c = mixc(c, C.jaw, smoothstep(-0.2, -0.55, up) * smoothstep(G.sNeck, G.sNeck2, s));
   if (s > G.sHead + G.HL * 0.15 && up < -0.72 && !sp.beak) c = mixc(c, C.mouth || [0.6, 0.2, 0.2], smoothstep(-0.72, -0.9, up));
@@ -968,8 +1065,9 @@ function dinoColor(sp, G, s, th, p) {
 }
 function buildDino(sp, lod) {
   const G = dinoGeom(sp), C = sp.col, mb = new MB();
-  const hi = lod === 0;
-  const RINGS = hi ? 220 : 64, SEGS = hi ? 56 : 18, LR = hi ? 44 : 12, LS = hi ? 26 : 10, SM = hi ? 14 : 6;
+  // lod 0: ultra (close up), 1: detailed, 2: light (far away)
+  const hi = lod < 2, q = lod === 0 ? 1.7 : 1, R = (x, y) => hi ? Math.round(x * q) : y;
+  const RINGS = R(220, 64), SEGS = R(56, 18), LR = R(44, 12), LS = R(26, 10), SM = R(14, 6);
   // body: one long loft from tail tip to nose
   loft(mb, RINGS, SEGS, (i, j, v) => {
     const s = (1 - Math.cos(Math.PI * i / (RINGS - 1))) * 0.5;      // more rings at the ends (nose and tail tip)
@@ -984,7 +1082,7 @@ function buildDino(sp, lod) {
   }, MODE.skin);
   const H = [BN.head, BN.head, 0], J = [BN.jaw, BN.jaw, 0];
   // lower jaw
-  const jawD = sp.jawD || 1, JR = hi ? 48 : 14, JS = hi ? 32 : 12;
+  const jawD = sp.jawD || 1, JR = R(48, 14), JS = R(32, 12);
   const jawCol = C.jaw || mixc(C.side || C.top, C.belly, 0.6);
   loft(mb, JR, JS, (i, j, v) => {
     const t = i / (JR - 1), f = lerp(0.02, 0.985, t);
@@ -1008,10 +1106,21 @@ function buildDino(sp, lod) {
     for (const side of [-1, 1]) for (let k = 0; k < nT; k++) {
       const f = 0.3 + 0.64 * k / (nT - 1), tl = tl0 * (0.75 + 0.5 * rnd()) * (1 - 0.35 * f);
       const x = side * G.hW(f) * 0.82, y0 = G.hBot(f);
-      spike(mb, G.headPt(x, y0 + tl * 0.4, f), G.headPt(x * 0.96, y0 - tl, f + 0.006), tl * 0.22, tooth, H, hi ? 8 : 4, null, MODE.gloss);
+      spike(mb, G.headPt(x, y0 + tl * 0.4, f), G.headPt(x * 0.96, y0 - tl, f + 0.006), tl * 0.22, tooth, H, R(8, 4), null, MODE.gloss);
       const fl = f - 0.02, xl = side * G.hW(fl) * 0.74, yl = G.hBot(fl) + 0.03 * G.HH;
       const tl2 = tl * 0.8;
-      spike(mb, G.headPt(xl, yl - tl2 * 0.4, fl), G.headPt(xl * 0.97, yl + tl2, fl - 0.004), tl2 * 0.22, tooth, J, hi ? 8 : 4, null, MODE.gloss);
+      spike(mb, G.headPt(xl, yl - tl2 * 0.4, fl), G.headPt(xl * 0.97, yl + tl2, fl - 0.004), tl2 * 0.22, tooth, J, R(8, 4), null, MODE.gloss);
+    }
+  }
+  // big fangs hanging down from the front of the upper jaw (and smaller ones pointing up from the lower jaw)
+  if (sp.fangs) {
+    const fl = sp.L * sp.fangs.len;
+    for (const side of [-1, 1]) {
+      const f = 0.82, x = side * G.hW(f) * 0.72, y0 = G.hBot(f);
+      const p0 = G.headPt(x, y0 + fl * 0.15, f), p1 = G.headPt(x * 1.08, y0 - fl * 0.5, f + 0.03), p2 = G.headPt(x * 1.0, y0 - fl, f - 0.04);
+      tubePath(mb, [p0, p1, p2], [fl * 0.17, fl * 0.13, fl * 0.015], R(16, 6), R(14, 6), sp.fangs.col, () => H, MODE.gloss);
+      const g = 0.7, xl = side * G.hW(g) * 0.66, yl = G.hBot(g) + 0.03 * G.HH, sl = fl * 0.45;
+      spike(mb, G.headPt(xl, yl - sl * 0.3, g), G.headPt(xl * 1.05, yl + sl, g + 0.01), sl * 0.2, sp.fangs.col, J, R(10, 5), null, MODE.gloss);
     }
   }
   // eyes
@@ -1022,7 +1131,7 @@ function buildDino(sp, lod) {
     const dir = norm3(side, 0.12, 0.3);
     ball(mb, [ec[0] + dir[0] * re * 0.55, ec[1] + dir[1] * re * 0.55, ec[2] + dir[2] * re * 0.55], re * 0.55, [0.03, 0.03, 0.03], H, MODE.gloss, SM - 2, SM + 2);
     // a bony brow over the eye
-    ellip(mb, [ec[0] - side * re * 0.1, ec[1] + re * 0.75, ec[2] - re * 0.1], AX, AY, AZ, re * 0.9, re * 0.45, re * 1.4, 1, 1, SM - 2, SM + 2, mixc(C.top, C.side || C.top, 0.5), H, MODE.skin);
+    ellip(mb, [ec[0] - side * re * 0.1, ec[1] + re * 0.75, ec[2] - re * 0.1], AX, AY, AZ, re * (C.brow ? 1.25 : 0.9), re * 0.45, re * (C.brow ? 1.8 : 1.4), 1, 1, SM - 2, SM + 2, C.brow || mixc(C.top, C.side || C.top, 0.5), H, MODE.skin);
   }
   // legs, feet, toes
   for (const side of [-1, 1]) {
@@ -1030,22 +1139,34 @@ function buildDino(sp, lod) {
     const legCol = (u, up) => up > 0.2 ? mixc(C.side || C.top, C.top, 0.4) : mixc(C.side || C.top, C.belly, u < 1.5 ? 0.5 : 0.15);
     const lb = u => chainW(u, [1, 2, 3], lg.b, 0.32);
     tubePath(mb, lg.pts, lg.rad, LR, LS, legCol, lb, MODE.skin);
-    const F = lg.pts[4], fr = lg.rad[4], toes = G.quad ? 4 : 3;
+    const F = lg.pts[4], fr = lg.rad[4], toes = G.quad && !sp.knuckle ? 4 : 3;
     for (let k = 0; k < toes; k++) {
-      const a = (k - (toes - 1) / 2) * (G.quad ? 0.32 : 0.38), len = G.quad ? fr * 1.1 : G.hip * 0.2;
+      const theroFoot = !G.quad || sp.knuckle;
+      const a = (k - (toes - 1) / 2) * (theroFoot ? 0.38 : 0.32), len = theroFoot ? G.hip * 0.2 : fr * 1.1;
       const dx = Math.sin(a), dz = Math.cos(a);
       const tip = [F[0] + dx * len, fr * 0.35, F[2] + dz * len];
       const fb = [lg.b[2], lg.b[2], 0];
-      if (!G.quad) {
-        tubePath(mb, [[F[0], F[1], F[2]], [F[0] + dx * len * 0.5, fr * 0.6, F[2] + dz * len * 0.5], tip], [fr * 0.55, fr * 0.4, fr * 0.28], hi ? 10 : 5, hi ? 10 : 6, legCol(3, 0), () => fb, MODE.skin);
-        spike(mb, tip, [tip[0] + dx * fr * 0.9, 0.02, tip[2] + dz * fr * 0.9], fr * 0.24, claw, fb, hi ? 8 : 4, [0, -fr * 0.2, 0]);
+      if (theroFoot) {
+        tubePath(mb, [[F[0], F[1], F[2]], [F[0] + dx * len * 0.5, fr * 0.6, F[2] + dz * len * 0.5], tip], [fr * 0.55, fr * 0.4, fr * 0.28], R(10, 5), R(10, 6), legCol(3, 0), () => fb, MODE.skin);
+        spike(mb, tip, [tip[0] + dx * fr * 0.9, 0.02, tip[2] + dz * fr * 0.9], fr * 0.24, claw, fb, R(8, 4), [0, -fr * 0.2, 0]);
       } else {
         ellip(mb, [F[0] + dx * fr * 0.8, fr * 0.3, F[2] + dz * fr * 0.8], [dz, 0, -dx], AY, [dx, 0, dz], fr * 0.3, fr * 0.28, fr * 0.35, 1, 1, SM - 4, SM, claw, fb, MODE.gloss);
       }
     }
     // arms or front legs
     const fbn = lg.fb;
-    if (G.quad) {
+    if (G.quad && sp.knuckle) {
+      const ab = u => chainW(u, [1, 2], [fbn[0], fbn[1]], 0.3);
+      const armCol = (u, up) => mixc(legCol(u, up), C.arm, smoothstep(0.4, 1.4, u));
+      tubePath(mb, lg.apts, lg.arad, LR, LS, armCol, ab, MODE.skin);
+      const W = lg.apts[3], K = lg.apts[4], r = lg.arad[4], hb = [fbn[1], fbn[1], 0];
+      for (let k = 0; k < 3; k++) {        // three thick curled fingers resting on their knuckles, with big claws
+        const a = (k - 1) * 0.34, dx = Math.sin(a) * side, dz = Math.cos(a);
+        const k0 = [K[0] + dx * r * 0.5, K[1], K[2] + dz * r * 0.4], k1 = [K[0] + dx * r * 1.1, r * 0.45, K[2] + dz * r * 1.0], k2 = [K[0] + dx * r * 1.2, r * 0.2, K[2] + dz * r * 0.55];
+        tubePath(mb, [k0, k1, k2], [r * 0.42, r * 0.36, r * 0.26], R(12, 5), R(12, 6), C.arm, () => hb, MODE.skin);
+        spike(mb, k2, [k2[0] + dx * r * 0.2, 0.02, k2[2] - r * 0.55], r * 0.17, claw, hb, R(8, 4), [0, 0, r * 0.15]);
+      }
+    } else if (G.quad) {
       const ab = u => chainW(u, [1, 2], [fbn[0], fbn[1]], 0.3);
       tubePath(mb, lg.apts, lg.arad, LR, LS, legCol, ab, MODE.skin);
       const F2 = lg.apts[4], fr2 = lg.arad[4];
@@ -1055,12 +1176,12 @@ function buildDino(sp, lod) {
       }
     } else {
       const ab = u => chainW(u, [1, 2], [fbn[0], fbn[1]], 0.3);
-      tubePath(mb, lg.apts, lg.arad, hi ? 26 : 8, hi ? 16 : 8, legCol, ab, MODE.skin);
+      tubePath(mb, lg.apts, lg.arad, R(26, 8), R(16, 8), legCol, ab, MODE.skin);
       const Hd = lg.apts[3], r = lg.arad[3], nf = sp.fingers || 2;
       for (let k = 0; k < nf; k++) {
         const a = (k - (nf - 1) / 2) * 0.35;
         const base = [Hd[0] + Math.sin(a) * r * 0.5, Hd[1], Hd[2] + r * 0.5];
-        spike(mb, base, [base[0] + Math.sin(a) * r * 0.8, base[1] - r * 1.3, base[2] + r * 1.6], r * 0.32, claw, [fbn[1], fbn[1], 0], hi ? 8 : 4, [0, -r * 0.4, 0]);
+        spike(mb, base, [base[0] + Math.sin(a) * r * 0.8, base[1] - r * 1.3, base[2] + r * 1.6], r * 0.32, claw, [fbn[1], fbn[1], 0], R(8, 4), [0, -r * 0.4, 0]);
       }
     }
   }
@@ -1071,7 +1192,7 @@ function buildDino(sp, lod) {
   };
   const bonesAt = s => G.spineBones(s);
   if (sp.plates) {
-    const pl = sp.plates, s0 = G.sNeck2, s1 = G.sRoot - G.TL * 0.62;
+    const pl = sp.plates, s0 = G.sNeck2, s1 = G.sRoot - G.TL * (pl.tail || 0.62);
     for (let k = 0; k < pl.n; k++) {
       const t = k / (pl.n - 1), s = lerp(s0, s1, t);
       const bell = Math.sin(Math.PI * Math.pow(t, 0.8)), ph = L_(sp) * pl.h * (0.35 + 0.65 * bell);
@@ -1079,7 +1200,7 @@ function buildDino(sp, lod) {
       const [x, y, z, o] = onBody(s, side * 0.12, 0.92);
       const up = [0, o.uy, o.uz], tg = [0, o.ty, o.tz], lean = norm3(side * 0.18, up[1], up[2]);
       const ctr = [x + lean[0] * ph * 0.42, y + lean[1] * ph * 0.42, z + lean[2] * ph * 0.42];
-      ellip(mb, ctr, norm3(1, -side * 0.18 * up[1], 0), lean, tg, ph * 0.06, ph * 0.55, ph * 0.5, 1.7, 1, hi ? 14 : 6, hi ? 16 : 6,
+      ellip(mb, ctr, norm3(1, -side * 0.18 * up[1], 0), lean, tg, ph * 0.06, ph * 0.55, ph * 0.5, 1.7, 1, R(14, 6), R(16, 6),
         (ly) => mixc(pl.col, pl.edge || pl.col, smoothstep(0.1, 0.9, ly)), bonesAt(s), MODE.skin);
     }
   }
@@ -1089,27 +1210,27 @@ function buildDino(sp, lod) {
       const side = k % 2 ? 1 : -1, s = G.sRoot - G.TL * (0.8 + 0.1 * Math.floor(k / 2));
       const [x, y, z, o] = onBody(s, side * 0.7, 0.85);
       const dir = norm3(side * 0.75, 0.55 * o.uy - 0.45 * o.ty, 0.55 * o.uz - 0.45 * o.tz);
-      spike(mb, [x, y, z], [x + dir[0] * len, y + dir[1] * len, z + dir[2] * len], len * 0.11, ts.col, bonesAt(s), hi ? 10 : 5, null, MODE.gloss, mixc(ts.col, [0.95, 0.92, 0.85], 0.5));
+      spike(mb, [x, y, z], [x + dir[0] * len, y + dir[1] * len, z + dir[2] * len], len * 0.11, ts.col, bonesAt(s), R(10, 5), null, MODE.gloss, mixc(ts.col, [0.95, 0.92, 0.85], 0.5));
     }
   }
   if (sp.crest) {
     const ch = G.HL * sp.crest.h;
     for (const f of [0.5, 0.62, 0.74]) {
       const p = G.headPt(0, G.hTop(f) + ch * 0.25, f);
-      ellip(mb, p, AX, G.headPt(0, 1, 0).map((q, i) => i === 0 ? 0 : (i === 1 ? G.uv[1] : G.uv[0])), [0, G.fv[1], G.fv[0]], G.HW * 0.12, ch * 0.55, G.HL * 0.09, 1.5, 1, hi ? 12 : 6, hi ? 14 : 6, sp.crest.col, H, MODE.skin);
+      ellip(mb, p, AX, G.headPt(0, 1, 0).map((q, i) => i === 0 ? 0 : (i === 1 ? G.uv[1] : G.uv[0])), [0, G.fv[1], G.fv[0]], G.HW * 0.12, ch * 0.55, G.HL * 0.09, 1.5, 1, R(12, 6), R(14, 6), sp.crest.col, H, MODE.skin);
     }
   }
   if (sp.browHorns) {
     const bh = sp.browHorns, col = Array.isArray(bh.col) ? bh.col : C.top;
     for (const side of [-1, 1]) {
       const f = 0.26, base = G.headPt(side * G.hW(f) * 0.7, G.hTop(f) * 0.95, f), len = G.HH * 0.22 * bh.size;
-      spike(mb, base, [base[0] + side * len * 0.3, base[1] + len, base[2] + len * 0.2], len * 0.4, col, H, hi ? 10 : 5, null, MODE.skin);
+      spike(mb, base, [base[0] + side * len * 0.3, base[1] + len, base[2] + len * 0.2], len * 0.4, col, H, R(10, 5), null, MODE.skin);
     }
   }
   if (sp.headBumps) {
     for (const side of [-1, 1]) for (let k = 0; k < sp.headBumps.n; k++) {
       const f = 0.12 + k * 0.13, p = G.headPt(side * G.hW(f) * 0.62, G.hTop(f) * 0.93, f);
-      ball(mb, p, G.HH * 0.075 * (1.2 - k * 0.12), C.bump || C.top, H, MODE.skin, hi ? 8 : 5, hi ? 10 : 6);
+      ball(mb, p, G.HH * 0.075 * (1.2 - k * 0.12), C.bump || C.top, H, MODE.skin, R(8, 5), R(10, 6));
     }
   }
   if (sp.backBumps) {
@@ -1117,7 +1238,7 @@ function buildDino(sp, lod) {
       const s = lerp(G.sNeck2, G.sRoot - G.TL * 0.55, k / (sp.backBumps.n - 1));
       for (const side of [-1, 1]) {
         const [x, y, z, o] = onBody(s, side * 0.3, 0.97);
-        ball(mb, [x, y, z], o.w * 0.1 + 0.05, C.bump || C.top, bonesAt(s), MODE.skin, hi ? 8 : 5, hi ? 10 : 6);
+        ball(mb, [x, y, z], o.w * 0.1 + 0.05, C.bump || C.top, bonesAt(s), MODE.skin, R(8, 5), R(10, 6));
       }
     }
   }
@@ -1125,16 +1246,23 @@ function buildDino(sp, lod) {
     for (let k = 0; k < sp.backSpikes.n; k++) {
       const s = lerp(G.sNeck2, G.sRoot - G.TL * 0.7, k / (sp.backSpikes.n - 1));
       const [x, y, z, o] = onBody(s, 0, 0.95), h = sp.L * sp.backSpikes.h * (0.6 + 0.4 * Math.sin(Math.PI * k / sp.backSpikes.n));
-      spike(mb, [x, y, z], [x, y + o.uy * h - o.ty * h * 0.4, z + o.uz * h - o.tz * h * 0.4], h * 0.3, C.spike || C.top, bonesAt(s), hi ? 8 : 4, null, MODE.skin);
+      spike(mb, [x, y, z], [x, y + o.uy * h - o.ty * h * 0.4, z + o.uz * h - o.tz * h * 0.4], h * 0.3, C.spike || C.top, bonesAt(s), R(8, 4), null, MODE.skin);
     }
   }
   return upload(mb);
 }
 const L_ = sp => sp.L;
 function dinoModel(sp, lod) {
-  sp._m = sp._m || [null, null];
+  sp._m = sp._m || [null, null, null];
   if (!sp._m[lod]) sp._m[lod] = buildDino(sp, lod);
   return sp._m[lod];
+}
+// build the detailed models of dinos that are around, one per quiet frame, so they're ready before they come close
+function warmModel(list) {
+  for (const d of list) if (d && d.sp) for (const lod of [1, 0]) {
+    if (!d.sp._m || !d.sp._m[lod]) { dinoModel(d.sp, lod); return true; }
+  }
+  return false;
 }
 
 /* ---------- people (the ranger and the visitors) ---------- */
@@ -1281,7 +1409,7 @@ function animDino(d, dt) {
   q[P(BN.neck, 1)] = -A.turn * 0.12 + 0.07 * Math.sin(t * 0.37) * (1 - Math.min(1, g));
   q[P(BN.head, 0)] = -g * 0.03 * Math.cos(2 * ph);
   q[P(BN.head, 1)] = 0.05 * Math.sin(t * 0.53 + 1);
-  q[P(BN.jaw, 0)] = 0.02 + 0.015 * Math.sin(t * 1.7);
+  q[P(BN.jaw, 0)] = 0.02 + (sp.jawRest || 0) + 0.015 * Math.sin(t * 1.7);
   // actions
   if (A.bite >= 0) {
     const p = A.bite / A.biteDur, w = A.windup;
@@ -1309,6 +1437,55 @@ function animDino(d, dt) {
     q[P(BN.root, 1)] -= A.swipeSide * 0.18 * env;
   }
   if (A.hurt > 0) { q[P(BN.neck, 0)] -= 0.2 * A.hurt; q[P(BN.jaw, 0)] += 0.4 * A.hurt; }
+  // running: lean in, bigger bounce; turning: bank into the turn
+  if (g > 1) { const rk = g - 1; q[P(BN.root, 0)] += 0.05 * rk; q[P(BN.neck, 0)] += 0.12 * rk; q[P(BN.root, 4)] -= rk * 0.04 * G.hip * Math.abs(Math.sin(ph)); }
+  q[P(BN.root, 2)] += A.turn * 0.07 * Math.min(1, g);
+  // little things dinos do when they're standing around
+  const busy = A.bite >= 0 || A.roar >= 0 || A.eat >= 0 || A.swipe >= 0 || A.sleep > 0.01 || A.hurt > 0;
+  if (!A.idle && !busy && d !== rider && d.speed < 0.3 && Math.random() < dt * 0.15) {
+    const list = ['look', 'sniff', 'shake', 'yawn', 'tilt', 'tailwag', 'rest', G.quad ? 'graze' : 'scratch'];
+    if (sp.diet === 'meat') list.push('stomp', 'stretch');
+    const type = list[Math.floor(Math.random() * list.length)];
+    A.idle = { type, t: 0, dur: { look: 3.6, sniff: 2.6, shake: 1.3, yawn: 2.6, tilt: 2.2, tailwag: 2.4, rest: 9, graze: 3, scratch: 2.4, stomp: 1.8, stretch: 3 }[type], side: Math.random() < 0.5 ? -1 : 1 };
+  }
+  if (A.idle) {
+    const I = A.idle; I.t += dt;
+    const p = I.t / I.dur, env = Math.sin(Math.PI * Math.min(1, p)), hold = smoothstep(0, 0.2, p) * smoothstep(1, 0.8, p), sd = I.side;
+    switch (I.type) {
+      case 'look':     // turn the head one way, then the other
+        q[P(BN.neck, 1)] += 0.35 * Math.sin(p * TAU) * hold; q[P(BN.head, 1)] += 0.35 * Math.sin(p * TAU) * hold; q[P(BN.neck, 0)] -= 0.08 * hold; break;
+      case 'sniff':    // nose up, quick little sniffs
+        q[P(BN.neck, 0)] -= 0.3 * hold; q[P(BN.head, 0)] -= 0.2 * hold + 0.03 * Math.sin(t * 22) * hold; q[P(BN.jaw, 0)] += 0.02 * Math.max(0, Math.sin(t * 22)) * hold; break;
+      case 'shake':    // shake off like a wet dog
+        { const w = Math.sin(t * 24) * env; q[P(BN.root, 2)] += 0.07 * w; q[P(BN.chest, 2)] += 0.1 * w; q[P(BN.neck, 1)] += 0.25 * w; q[P(BN.head, 1)] -= 0.2 * w;
+          for (let k = 0; k < 5; k++) q[P(BN.t1 + k, 1)] += 0.12 * Math.sin(t * 24 - k * 0.7) * env; } break;
+      case 'yawn':     // a big slow yawn
+        { const k = smoothstep(0.1, 0.5, p) * smoothstep(1, 0.75, p); q[P(BN.neck, 0)] -= 0.25 * k; q[P(BN.head, 0)] -= 0.3 * k; q[P(BN.jaw, 0)] += 0.85 * k; } break;
+      case 'tilt':     // curious head tilt
+        q[P(BN.head, 2)] += 0.4 * sd * hold; q[P(BN.neck, 1)] += 0.15 * sd * hold; break;
+      case 'tailwag':
+        for (let k = 0; k < 5; k++) q[P(BN.t1 + k, 1)] += 0.22 * Math.sin(t * 7 - k * 0.8) * env * (1 + k * 0.2); break;
+      case 'graze':    // nibble the ground
+        q[P(BN.neck, 0)] += 0.4 * hold; q[P(BN.head, 0)] += 0.3 * hold; q[P(BN.jaw, 0)] += 0.12 * Math.max(0, Math.sin(t * 9)) * hold; break;
+      case 'scratch':  // scratch an itch with a back leg
+        { const th = sd < 0 ? BN.thL : BN.thR, sh = sd < 0 ? BN.shL : BN.shR, ft = sd < 0 ? BN.ftL : BN.ftR, w = Math.sin(t * 16);
+          q[P(th, 0)] -= (0.7 + 0.12 * w) * hold; q[P(sh, 0)] += (1.1 + 0.2 * w) * hold; q[P(ft, 0)] -= 0.3 * hold;
+          q[P(BN.root, 2)] -= sd * 0.06 * hold; q[P(BN.neck, 1)] += sd * 0.45 * hold; q[P(BN.neck, 0)] += 0.25 * hold; } break;
+      case 'stomp':    // stamp the feet, ready to fight
+        { const a = t * 10; legPose(q, BN.thL, BN.shL, BN.ftL, a, 0.55 * env); legPose(q, BN.thR, BN.shR, BN.ftR, a + Math.PI, 0.55 * env);
+          q[P(BN.neck, 0)] += 0.15 * env; q[P(BN.jaw, 0)] += 0.3 * env; } break;
+      case 'stretch':  // long stretch, neck and tail out straight
+        q[P(BN.neck, 0)] -= 0.12 * hold; q[P(BN.head, 0)] -= 0.1 * hold; q[P(BN.root, 0)] += 0.04 * hold; q[P(BN.jaw, 0)] += 0.2 * hold;
+        for (let k = 0; k < 5; k++) q[P(BN.t1 + k, 0)] -= 0.03 * hold; break;
+      case 'rest':     // lie down for a little rest, eyes open
+        { const k = smoothstep(0, 0.15, p) * smoothstep(1, 0.85, p);
+          q[P(BN.root, 4)] -= k * G.hip * (G.quad ? 0.32 : 0.45);
+          q[P(BN.thL, 0)] -= k * 0.6; q[P(BN.thR, 0)] -= k * 0.6; q[P(BN.shL, 0)] += k * 1.2; q[P(BN.shR, 0)] += k * 1.2;
+          if (G.quad) { q[P(BN.fuL, 0)] -= k * 0.5; q[P(BN.fuR, 0)] -= k * 0.5; q[P(BN.flL, 0)] += k * 1.0; q[P(BN.flR, 0)] += k * 1.0; }
+          q[P(BN.neck, 0)] += k * 0.12; q[P(BN.neck, 1)] += 0.2 * Math.sin(t * 0.5) * k; } break;
+    }
+    if (I.t >= I.dur || d.speed > 0.8 || busy) A.idle = null;
+  }
   const k = A.sleep;
   if (k > 0) {
     for (let i = 0; i < NB * 6; i++) q[i] *= 1 - k;
@@ -1548,6 +1725,126 @@ function buildSomeChunks(budgetMs) {
     chunks.push(buildChunk(ci, cj));
   }
   document.getElementById('loading').style.display = chunkQueue.length ? 'block' : 'none';
+}
+
+
+/* ---------- grass: real blades near the camera, built in 25 m tiles ----------
+   Each tile's blades are in random order, so drawing only the first part of the list thins the grass out evenly far away. */
+const GT = 25, grassTiles = new Map();
+const grassFar = () => settings.gfx === 'best' ? 90 : 55;
+function plotPond(i) {                    // same numbers buildPark uses for the paddock pond
+  const P = PLOTS[i], lv = park.plots[i].lv;
+  if (!lv) return null;
+  const rnd = mulberry32(i * 911 + lv);
+  return [lerp(P.x0, P.x1, 0.25 + rnd() * 0.5), lerp(P.z0, P.z1, 0.25 + rnd() * 0.5)];
+}
+function grassBlocked(x, z, ponds) {
+  if (z > PARK.z0 - 7 && Math.abs(x) < PARK.x1 + 2 && onPath(x, z)) return true;
+  if (!inPark(x, z)) return false;
+  if (Math.abs(x - HATCHERY.x) < 11 && Math.abs(z - HATCHERY.z) < 11) return true;
+  for (const b of BUILDINGS) {
+    if (!park.build[b.id]) continue;
+    const S = BUILD_SPOTS[b.id], w = (S.w || 12) / 2 + 1.5, d = (S.d || 12) / 2 + 1.5;
+    if (Math.abs(x - S.x) < w && Math.abs(z - S.z) < d) return true;
+  }
+  for (const p of ponds) if (p && ((x - p[0]) / 5.6) ** 2 + ((z - p[1]) / 4.1) ** 2 < 1) return true;
+  return false;
+}
+function buildGrassTile(ti, tj) {
+  const x0 = ti * GT, z0 = tj * GT, best = settings.gfx === 'best';
+  const rnd = mulberry32((ti * 92821) ^ (tj * 68917) ^ 0x51f3);
+  // ground height, colour and grassiness on the terrain's own 4 m grid
+  const gx0 = Math.floor(x0 / GSTEP) * GSTEP, gz0 = Math.floor(z0 / GSTEP) * GSTEP, NG = Math.ceil(GT / GSTEP) + 2;
+  const Hh = new Float32Array(NG * NG), D = new Float32Array(NG * NG), Cc = [];
+  let any = false;
+  for (let j = 0; j < NG; j++) for (let i = 0; i < NG; i++) {
+    const x = gx0 + i * GSTEP, z = gz0 + j * GSTEP, g = groundInfo(x, z), k = j * NG + i;
+    Hh[k] = g.h; Cc[k] = g.c;
+    let dn = 0;
+    if (inPark(x, z)) dn = 1;
+    else if (g.mode === MODE.ground && Math.max(Math.abs(x), Math.abs(z)) < EDGE) {
+      const dv = Math.hypot(x - VOLC.x, z - VOLC.z);
+      dn = smoothstep(0.9, 1.8, g.h) * (1 - smoothstep(0.1, 0.2, g.slope)) * smoothstep(VOLC.r * 0.62, VOLC.r * 0.85, dv);
+      dn *= 1 - 0.8 * smoothstep(0.05, 0.3, forestK(x, z));
+      dn *= 0.45 + 0.55 * smoothstep(-0.25, 0.3, fbm(x * 0.03 + 2.7, z * 0.03 - 1.9, 2));     // meadows and thinner patches
+    }
+    D[k] = dn; if (dn > 0.02) any = true;
+  }
+  const tile = { ti, tj, cx: x0 + GT / 2, cz: z0 + GT / 2, cy: Hh[Math.floor(NG / 2) * NG + Math.floor(NG / 2)], blades: 0, vao: null };
+  if (!any) return tile;
+  const ponds = PLOTS.map((_, i) => plotPond(i));
+  const cand = Math.round(GT * GT * (best ? 9 : 4));
+  const V = [], IX = [];
+  const lerpGrid = (A, x, z) => {         // follow the terrain triangles exactly (diagonal from (i,j) to (i+1,j+1))
+    const fx = (x - gx0) / GSTEP, fz = (z - gz0) / GSTEP, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j;
+    const a = A[j * NG + i], b = A[j * NG + i + 1], c = A[(j + 1) * NG + i + 1], d = A[(j + 1) * NG + i];
+    return u >= v ? a + (b - a) * u + (c - b) * v : a + (d - a) * v + (c - d) * u;
+  };
+  for (let n = 0; n < cand; n++) {
+    const x = x0 + rnd() * GT, z = z0 + rnd() * GT, keep = rnd();
+    if (keep > lerpGrid(D, x, z)) continue;
+    if (grassBlocked(x, z, ponds)) continue;
+    const y = lerpGrid(Hh, x, z) - 0.03;
+    const fx = (x - gx0) / GSTEP, fz = (z - gz0) / GSTEP, gc = Cc[Math.round(fz) * NG + Math.round(fx)];
+    const lawn = inPark(x, z);
+    const hb = lawn ? 0.2 + rnd() * 0.18 : 0.32 + rnd() * rnd() * 0.75, wb = (lawn ? 0.045 : 0.06) + rnd() * 0.03;
+    const a = rnd() * TAU, ca = Math.cos(a), sa = Math.sin(a);
+    const lean = (0.15 + rnd() * 0.45) * hb, la = a + Math.PI / 2 + (rnd() - 0.5) * 1.2, lx = Math.cos(la) * lean, lz = Math.sin(la) * lean;
+    const shade = 0.82 + rnd() * 0.3, dry = rnd() < 0.06 ? 0.5 : 0;
+    let base = mixc(gc, [0.62, 0.6, 0.32], dry); base = [base[0] * shade, base[1] * shade * 1.04, base[2] * shade];
+    const tip = mixc(base, [0.78, 0.82, 0.4], 0.28);
+    const pk = c => (Math.round(cl01(c[0]) * 255)) | (Math.round(cl01(c[1]) * 255) << 8) | (Math.round(cl01(c[2]) * 255) << 16) | (255 << 24);
+    const cb = pk(base), ct = pk(tip), cm = pk(mixc(base, tip, 0.5));
+    const b0 = V.length / 8;
+    const push = (ox, oy, oz, t, col) => V.push(x, y, z, ox, oy, oz, t, col);
+    push(-ca * wb, 0, -sa * wb, 0, cb); push(ca * wb, 0, sa * wb, 0, cb);
+    push(-ca * wb * 0.65 + lx * 0.3, hb * 0.55, -sa * wb * 0.65 + lz * 0.3, 0.55, cm); push(ca * wb * 0.65 + lx * 0.3, hb * 0.55, sa * wb * 0.65 + lz * 0.3, 0.55, cm);
+    push(lx, hb * (1 - 0.25 * lean / hb), lz, 1, ct);
+    IX.push(b0, b0 + 1, b0 + 3, b0, b0 + 3, b0 + 2, b0 + 2, b0 + 3, b0 + 4);
+    tile.blades++;
+  }
+  if (!tile.blades) return tile;
+  const nv = V.length / 8, buf = new ArrayBuffer(nv * 32), f = new Float32Array(buf), u32 = new Uint32Array(buf);
+  for (let i = 0; i < nv; i++) {
+    for (let k = 0; k < 7; k++) f[i * 8 + k] = V[i * 8 + k];
+    u32[i * 8 + 7] = V[i * 8 + 7] >>> 0;
+  }
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 12);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 32, 28);
+  gl.disableVertexAttribArray(3);
+  const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(IX), gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  Object.assign(tile, { vao, vbo, ibo });
+  return tile;
+}
+function freeGrassTile(t) { if (t.vao) { gl.deleteVertexArray(t.vao); gl.deleteBuffer(t.vbo); gl.deleteBuffer(t.ibo); } }
+function clearGrass(parkOnly) {
+  for (const [k, t] of grassTiles) {
+    if (parkOnly && (t.cx + GT / 2 < PARK.x0 - 10 || t.cx - GT / 2 > PARK.x1 + 10 || t.cz + GT / 2 < PARK.z0 - 10 || t.cz - GT / 2 > PARK.z1 + 10)) continue;
+    freeGrassTile(t); grassTiles.delete(k);
+  }
+}
+let grassGfx = null;
+function updateGrass(budgetMs) {
+  if (grassGfx !== settings.gfx) { clearGrass(false); grassGfx = settings.gfx; }
+  const far = grassFar(), t0 = performance.now();
+  for (const [k, t] of grassTiles) if (Math.hypot(t.cx - cam.x, t.cz - cam.z) > far + 70) { freeGrassTile(t); grassTiles.delete(k); }
+  if (cam.y - terrainH(cam.x, cam.z) > far) return;
+  const want = [];
+  const i0 = Math.floor((cam.x - far - GT) / GT), i1 = Math.floor((cam.x + far + GT) / GT), j0 = Math.floor((cam.z - far - GT) / GT), j1 = Math.floor((cam.z + far + GT) / GT);
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    if (grassTiles.has(i + ',' + j)) continue;
+    const d = Math.hypot((i + 0.5) * GT - cam.x, (j + 0.5) * GT - cam.z);
+    if (d < far + 30) want.push([d, i, j]);
+  }
+  want.sort((a, b) => a[0] - b[0]);
+  for (const [, i, j] of want) {
+    grassTiles.set(i + ',' + j, buildGrassTile(i, j));
+    if (performance.now() - t0 > budgetMs) break;
+  }
 }
 
 /* ---------- the park's fences, paths and buildings (rebuilt when you buy something) ---------- */
@@ -1843,38 +2140,80 @@ const sfx = {
   bird() { const f = 2200 + Math.random() * 1500; for (let i = 0; i < 3; i++) tone('sine', f, f * (1.2 + Math.random() * 0.3), 0.08, 0.025, i * 0.12); },
   horn() { tone('square', 330, 330, 0.25, 0.05, 0, 1500); tone('square', 415, 415, 0.25, 0.04, 0, 1500); },
 };
-// music: a bright marimba tune over soft drums (pentatonic, so it always sounds happy)
+// music: an original big adventure theme. Brassy horns and warm strings over timpani, then a quieter part with a flute.
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
-const SCALE = [60, 62, 64, 67, 69, 72, 74, 76];
-const BASS = [36, 36, 41, 43];
-const MBEAT = 0.22;
-function marimba(f, t, vol) {
-  const o = actx.createOscillator(), g = actx.createGain(), o2 = actx.createOscillator(), g2 = actx.createGain();
-  o.type = 'sine'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 4;
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
-  g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(vol * 0.3, t + 0.004); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
-  o.connect(g); o2.connect(g2); g.connect(musicBus); g2.connect(musicBus); g.connect(delayIn);
-  o.start(t); o.stop(t + 0.55); o2.start(t); o2.stop(t + 0.1);
+const MSTEP = 0.3;                      // one eighth note
+// chords: [bass, then the notes the strings hold]
+const CH_ = { Bb: [46, 58, 62, 65], Eb: [39, 58, 63, 67], Gm: [43, 58, 62, 67], F: [41, 57, 60, 65], BbD: [38, 58, 62, 65], Cm: [36, 55, 60, 63] };
+const SONG = [
+  // the big theme (horns)
+  { c: 'Bb', m: [[0, 65, 2], [2, 70, 2], [4, 74, 4]], timp: 1 },
+  { c: 'Eb', m: [[0, 75, 3], [3, 74, 1], [4, 72, 4]], timp: 1 },
+  { c: 'Gm', m: [[0, 70, 2], [2, 74, 2], [4, 79, 4]], timp: 1 },
+  { c: 'F', m: [[0, 77, 6]], timp: 1 },
+  { c: 'Eb', m: [[0, 79, 2], [2, 77, 2], [4, 75, 4]], timp: 1 },
+  { c: 'BbD', m: [[0, 74, 2], [2, 72, 2], [4, 70, 4]], timp: 1 },
+  { c: 'Cm', m: [[0, 72, 2], [2, 75, 2], [4, 74, 2], [6, 72, 2]], timp: 1 },
+  { c: 'F', m: [[0, 70, 8]], timp: 1, roll: 1 },
+  // the quiet part (flute)
+  { c: 'Gm', f: [[0, 74, 4], [4, 77, 4]] },
+  { c: 'Eb', f: [[0, 75, 6], [6, 74, 2]] },
+  { c: 'Bb', f: [[0, 72, 2], [2, 70, 2], [4, 74, 4]] },
+  { c: 'F', f: [[0, 72, 8]] },
+  { c: 'Gm', f: [[0, 70, 2], [2, 72, 2], [4, 74, 4]] },
+  { c: 'Eb', f: [[0, 79, 4], [4, 77, 4]] },
+  { c: 'Cm', f: [[0, 75, 4], [4, 72, 4]] },
+  { c: 'F', f: [[0, 74, 4], [4, 72, 4]], swell: 1 },
+];
+function mNote(type, f, t, dur, vol, att, cutoff, toDelay, vib) {
+  const o = actx.createOscillator(), g = actx.createGain(), lp = actx.createBiquadFilter();
+  o.type = type; o.frequency.value = f;
+  if (vib) { const l = actx.createOscillator(), lg = actx.createGain(); l.frequency.value = 5; lg.gain.value = f * vib; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur + 0.8); }
+  lp.type = 'lowpass'; lp.frequency.setValueAtTime(cutoff * 0.45, t); lp.frequency.linearRampToValueAtTime(cutoff, t + att * 1.5);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + att);
+  g.gain.setValueAtTime(vol, t + Math.max(att, dur - 0.05)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.6);
+  o.connect(lp); lp.connect(g); g.connect(musicBus); if (toDelay) g.connect(delayIn);
+  o.start(t); o.stop(t + dur + 0.7);
 }
-function drum(t, low) {
-  const o = actx.createOscillator(), g = actx.createGain();
-  o.type = 'sine'; o.frequency.setValueAtTime(low ? 110 : 190, t); o.frequency.exponentialRampToValueAtTime(low ? 55 : 120, t + 0.18);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(low ? 0.14 : 0.07, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
-  o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + 0.3);
+function horn(m, t, dur) {
+  const f = mtof(m);
+  mNote('sawtooth', f, t, dur, 0.028, 0.09, 1500, true, 0.004);
+  mNote('sawtooth', f * 1.004, t, dur, 0.022, 0.12, 1100, false, 0);
+  mNote('triangle', f / 2, t, dur, 0.02, 0.1, 900, false, 0);
 }
-let melody = [];
+function flute(m, t, dur) { mNote('sine', mtof(m), t, dur, 0.05, 0.1, 4000, true, 0.006); mNote('triangle', mtof(m) * 2, t, dur, 0.006, 0.12, 3000, false, 0); }
+function strings(ch, t, dur, vol) {
+  for (const m of ch.slice(1)) { mNote('sawtooth', mtof(m), t, dur, vol, 0.5, 1700, true, 0.003); mNote('sawtooth', mtof(m) * 1.006, t, dur, vol * 0.8, 0.6, 1400, false, 0); }
+  mNote('triangle', mtof(ch[0]), t, dur, 0.07, 0.15, 500, false, 0);
+  mNote('sine', mtof(ch[0] - 12), t, dur, 0.05, 0.2, 300, false, 0);
+}
+function timpani(m, t, vol) {
+  const o = actx.createOscillator(), g = actx.createGain(), f = mtof(m);
+  o.type = 'sine'; o.frequency.setValueAtTime(f * 1.05, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.08);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+  o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + 1.5);
+  const n = actx.createBufferSource(), ng = actx.createGain(), nf = actx.createBiquadFilter();
+  n.buffer = brownBuf; nf.type = 'lowpass'; nf.frequency.value = 400;
+  ng.gain.setValueAtTime(vol * 0.8, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+  n.connect(nf); nf.connect(ng); ng.connect(musicBus); n.start(t, Math.random() * 1.5); n.stop(t + 0.3);
+}
+function swell(t, dur) {
+  const n = actx.createBufferSource(), g = actx.createGain(), f = actx.createBiquadFilter();
+  n.buffer = whiteBuf; n.loop = true; f.type = 'highpass'; f.frequency.value = 5000;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.025, t + dur); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.4);
+  n.connect(f); f.connect(g); g.connect(musicBus); g.connect(delayIn); n.start(t); n.stop(t + dur + 0.5);
+}
 function scheduleMusic() {
   if (!audioOn() || !settings.music) { if (actx) music.nextT = actx.currentTime + 0.2; return; }
-  while (music.nextT < actx.currentTime + 0.4) {
-    const t = music.nextT, b = music.beat % 64;
-    if (b === 0 || melody.length === 0) {
-      melody = []; let i = 3;
-      for (let k = 0; k < 32; k++) { i = clamp(i + Math.floor(Math.random() * 5) - 2, 0, SCALE.length - 1); melody.push(Math.random() < 0.72 ? SCALE[i] : -1); }
-    }
-    if (b % 2 === 0) { const n = melody[(b / 2) % 32]; if (n > 0) marimba(mtof(n), t, 0.06); }
-    if (b % 8 === 0) marimba(mtof(BASS[Math.floor(b / 16) % 4]), t, 0.08);
-    if (b % 8 === 0 || b % 8 === 3 || b % 8 === 6) drum(t, b % 8 === 0);
-    music.nextT += MBEAT; music.beat++;
+  while (music.nextT < actx.currentTime + 0.5) {
+    const t = music.nextT, step = music.beat % (SONG.length * 8), bar = SONG[Math.floor(step / 8)], st = step % 8, ch = CH_[bar.c];
+    if (st === 0) strings(ch, t, MSTEP * 8 - 0.1, bar.m ? 0.011 : 0.008);
+    for (const [s0, m, len] of bar.m || []) if (s0 === st) horn(m, t, MSTEP * len - 0.04);
+    for (const [s0, m, len] of bar.f || []) if (s0 === st) flute(m, t, MSTEP * len - 0.04);
+    if (bar.timp && (st === 0 || st === 6)) timpani(ch[0] + 12, t, st === 0 ? 0.22 : 0.1);
+    if (bar.roll && st >= 4) { for (let k = 0; k < 3; k++) timpani(ch[0] + 12, t + k * MSTEP / 3, 0.05 + 0.04 * (st - 4) + 0.01 * k); }
+    if (bar.swell && st === 4) swell(t, MSTEP * 4);
+    music.nextT += MSTEP; music.beat++;
   }
 }
 
@@ -2009,11 +2348,12 @@ function updateEggs(dt) {
   }
 }
 let parkDirty = true;
-function refreshPark() { buildPark(); buildWalls(); syncPens(); parkDirty = false; }
+function refreshPark() { buildPark(); buildWalls(); syncPens(); clearGrass(true); parkDirty = false; }
 
 /* ---------- wild dinosaurs ---------- */
 function pickWildSpecies() {
-  const w = SPECIES.map(s => (park.caught.includes(s.id) ? 1 : 2.5) / Math.sqrt(s.rarity));
+  const inTier = RARITY.map((_, t) => SPECIES.filter(s => s.rarity === t).length);
+  const w = SPECIES.map(s => RARITY_W[s.rarity] / inTier[s.rarity]);
   let r = Math.random() * w.reduce((a, b) => a + b, 0);
   for (let i = 0; i < SPECIES.length; i++) { r -= w[i]; if (r <= 0) return SPECIES[i]; }
   return SPECIES[0];
@@ -2022,7 +2362,7 @@ function avatar() { return ctrl === 'dino' ? rider : ctrl === 'jeep' ? jeep : ra
 function spawnWild() {
   const a = avatar(), fx = cam.fx, fz = cam.fz, base = Math.atan2(fx, fz);
   for (let tries = 0; tries < 12; tries++) {
-    const ang = base + (Math.random() - 0.5) * 2.2, dist = 70 + Math.random() * 140;
+    const ang = Math.random() * TAU, dist = 170 + Math.random() * 130;
     const x = a.x + Math.sin(ang) * dist, z = a.z + Math.cos(ang) * dist;
     if (Math.max(Math.abs(x), Math.abs(z)) > EDGE - 40 || parkDist(x, z) < 50) continue;
     const h = terrainH(x, z);
@@ -2043,15 +2383,16 @@ function makeKing() {
   wild.push(king);
 }
 let spawnT = 0;
+const WILD_MAX = 2;          // wild dinos are hard to find: only a couple anywhere near you
 function manageWild(dt) {
   const a = avatar();
   spawnT -= dt;
-  const near = wild.filter(d => !d.king && Math.hypot(d.x - a.x, d.z - a.z) < 250).length;
-  if (spawnT <= 0 && near < 14 && parkDist(a.x, a.z) > -1) { spawnWild(); spawnT = 0.8; }
+  const near = wild.filter(d => !d.king && Math.hypot(d.x - a.x, d.z - a.z) < 320).length;
+  if (spawnT <= 0 && near < WILD_MAX && parkDist(a.x, a.z) > -1) { spawnWild(); spawnT = 40 + Math.random() * 50; }
   for (let i = wild.length - 1; i >= 0; i--) {
     const d = wild[i];
     if (d.king) continue;
-    if (Math.hypot(d.x - a.x, d.z - a.z) > 320) wild.splice(i, 1);
+    if (Math.hypot(d.x - a.x, d.z - a.z) > 380) wild.splice(i, 1);
   }
   if (!king && !park.king && gameT > 3) makeKing();
 }
@@ -2059,6 +2400,13 @@ function wildAI(d, dt) {
   const A = d.anim, ai = d.ai, a = avatar(), G = dinoGeom(d.sp);
   const dx = a.x - d.x, dz = a.z - d.z, dist = Math.hypot(dx, dz);
   d.dist = dist;
+  if (d.showT > 0) {                     // showing off for #king: stand still, face you and roar now and then
+    d.showT -= dt; d.speed = 0;
+    let dy = Math.atan2(dx, dz) - d.yaw; while (dy > Math.PI) dy -= TAU; while (dy < -Math.PI) dy += TAU; d.yaw += clamp(dy, -dt, dt);
+    if (A.roar < 0 && Math.random() < dt * 0.25) { A.roar = 0; roarSound(2.5, 0.8); }
+    if (d.showT <= 0) { ai.state = 'wander'; ai.tx = KING_HOME.x; ai.tz = KING_HOME.z; ai.cool = 30; }
+    return;
+  }
   if (ai.napT > 0) {
     ai.napT -= dt; A.sleep = Math.min(1, A.sleep + dt * 0.8); d.speed = 0;
     if (Math.random() < dt * 0.7) puff(d, 'z');
@@ -2068,7 +2416,7 @@ function wildAI(d, dt) {
   A.sleep = Math.max(0, A.sleep - dt * 0.8);
   if (gameT - d.lastDart > 6) d.sleepy = Math.max(0, d.sleepy - d.stat.sleepNeed * 0.025 * dt);
   ai.cool -= dt; ai.alert -= dt; ai.flee -= dt; ai.timer -= dt; ai.roarT -= dt;
-  if (dist < 60 && !park.seen.includes(d.sp.id)) { park.seen.push(d.sp.id); feed('📖 You spotted ' + aName(d.sp.name) + '! Catch it to add it to your Dino Book.'); }
+  if (dist < 60 && !park.seen.includes(d.sp.id)) { park.seen.push(d.sp.id); feed((d.sp.rarity >= 4 ? '🌟 WOW! ' : '📖 ') + 'You spotted ' + aName(d.sp.name) + ' (' + RARITY[d.sp.rarity] + ')! Catch it to add it to your Dino Book.'); if (d.sp.rarity >= 4) sfx.fanfare(); }
   const meat = d.sp.diet === 'meat', chaseOk = settings.battles === 'chase' && mode === 'play' && ranger.down <= 0;
   const target = ctrl === 'dino' ? sizeOf(rider) : 1.8;
   const brave = d.king || (meat && sizeOf(d) > target * 0.75);
@@ -2240,6 +2588,12 @@ function nearestSleeper(x, z, r) {
 function catchDino(d) {
   const plot = findRoom(d.sp.id);
   if (plot < 0) { sfx.nope(); toast('No room! Build a paddock or a bigger fence in the Park manager (Tab or View).'); return; }
+  if (d.king) {
+    const first = !park.kingWins, prize = first ? 50000 : 5000;
+    park.kingWins = (park.kingWins || 0) + 1; park.money += prize; d.ai.napT = 0.1;
+    sfx.fanfare(); toast('👑 The Volcano King is far too big for any truck! It leaves you its treasure: ' + fmtMoney(prize) + '!');
+    writeSave(); return;
+  }
   const isKing = d.king;
   addParkDino(d.sp.id, Math.round(d.scale * 100) / 100, isKing);
   wild.splice(wild.indexOf(d), 1);
@@ -2247,7 +2601,7 @@ function catchDino(d) {
     vx: (Math.random() - 0.5) * 3, vy: 3 + Math.random() * 4, vz: (Math.random() - 0.5) * 3, life: 1.4, max: 1.4, s: 0.35, col: [1, 0.9, 0.4], glow: true });
   sfx.catch();
   if (isKing) { king = null; park.king = true; sfx.fanfare(); toast('👑 You caught the Volcano King! It earns ' + fmtMoney(dinoValue(park.dinos[park.dinos.length - 1])) + ' a second!'); }
-  else toast('🚚 You caught ' + aName(d.sp.name) + '! It\'s on its way to ' + PLOT_NAMES[plot] + '.');
+  else toast((d.sp.rarity >= 4 ? '🌟 ' + RARITY[d.sp.rarity] + '! ' : '🚚 ') + 'You caught ' + aName(d.sp.name) + '! It\'s on its way to ' + PLOT_NAMES[plot] + '.');
   feed('📖 ' + d.sp.name + ' is in your Dino Book.');
   parkDirty = true;
   writeSave();
@@ -2596,7 +2950,7 @@ function modelMat(o, x, y, z, yaw, pitch, s, roll) {
   }
   return o;
 }
-let renderScale = 1, fpsLow = 0;
+let renderScale = 1, fpsLow = 0, frameNo = 0;
 function resize() {
   const dpr = settings.gfx === 'best' ? Math.min(window.devicePixelRatio || 1, 2) : Math.min(window.devicePixelRatio || 1, 1);
   const w = Math.round(innerWidth * dpr * renderScale), h = Math.round(innerHeight * dpr * renderScale);
@@ -2605,7 +2959,7 @@ function resize() {
 // shadow map
 let shadowTex = null, shadowFbo = null, shadowSize = 0;
 function makeShadow() {
-  const size = settings.gfx === 'best' ? 2048 : 1024;
+  const size = settings.gfx === 'best' ? 4096 : 1024;
   if (size === shadowSize) return;
   if (shadowTex) { gl.deleteTexture(shadowTex); gl.deleteFramebuffer(shadowFbo); }
   shadowSize = size;
@@ -2691,9 +3045,10 @@ function dinoDraw(prog, d, shadowPass) {
   const cx = d.x + Math.sin(d.yaw) * G.mid * s, cz = d.z + Math.cos(d.yaw) * G.mid * s, r = G.L * s * 0.6;
   if (!shadowPass && !visibleSphere(cx, d.y + G.hip * s, cz, r)) return;
   const dist = Math.hypot(cx - cam.x, cz - cam.z);
-  const lod = (d === rider || dist < 45 + G.L * s * 2) && !shadowPass ? 0 : 1;
+  const near = 45 + G.L * s * 2;
+  const lod = shadowPass ? (dist < 40 ? 1 : 2) : (d === rider || dist < near * 0.55) ? 0 : dist < near ? 1 : 2;
   modelMat(MODEL, d.x, d.y, d.z, d.yaw, d.pitch, s);
-  drawMesh(prog, dinoModel(d.sp, shadowPass ? (dist < 40 ? 0 : 1) : lod), MODEL, d.bones, d.flash * 0.6);
+  drawMesh(prog, dinoModel(d.sp, lod), MODEL, d.bones, d.flash * 0.6);
 }
 function personDraw(prog, h, lodPick, shadowPass, meshPair, x, y, z, yaw, s) {
   if (!shadowPass && !visibleSphere(x, y + 1, z, 1.2 * (s || 1))) return;
@@ -2756,6 +3111,44 @@ function drawScene(prog, shadowPass) {
     drawMesh(prog, p.glow ? glowMesh : ballMesh, MODEL, null, 0, [p.col[0], p.col[1], p.col[2], 1]);
   }
 }
+const GRASS_PUSH = new Float32Array(24);
+function drawGrass(eye) {
+  if (!grassTiles.size) return;
+  const far = grassFar(), u = progGrass.u;
+  gl.useProgram(progGrass.p);
+  gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3f(u.uCam, eye[0], eye[1], eye[2]); gl.uniform1f(u.uFar, far);
+  gl.uniform1f(u.uTime, performance.now() / 1000); gl.uniform3fv(u.uSun, SUN);
+  const fd = settings.gfx === 'best' ? 1 : 0.8;
+  gl.uniform1f(u.uFogD, 430 * fd); gl.uniform1f(u.uFogEnd, 640 * fd);
+  gl.uniformMatrix4fv(u.uShadowVP, false, LIGHTVP);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, shadowTex); gl.uniform1i(u.uShadowMap, 0);
+  // the player and the nearest dinos push the blades aside
+  GRASS_PUSH.fill(0);
+  const movers = [];
+  if (started) {
+    if (ctrl === 'dino') movers.push([rider.x, rider.z, dinoGeom(rider.sp).radius * rider.scale * 1.3]);
+    else if (ctrl === 'jeep') movers.push([jeep.x, jeep.z, 2.4]);
+    else movers.push([ranger.x, ranger.z, 0.8]);
+  }
+  const near = allDinos().filter(d => d !== rider).map(d => [Math.hypot(d.x - cam.x, d.z - cam.z), d]).sort((a, b) => a[0] - b[0]);
+  for (const [dist, d] of near) { if (movers.length >= 6 || dist > far) break; movers.push([d.x, d.z, dinoGeom(d.sp).radius * d.scale * 1.2]); }
+  if (ctrl !== 'jeep' && jeep.mesh && movers.length < 6) movers.push([jeep.x, jeep.z, 2.4]);
+  movers.forEach((m, i) => { GRASS_PUSH[i * 4] = m[0]; GRASS_PUSH[i * 4 + 1] = m[1]; GRASS_PUSH[i * 4 + 2] = m[2]; });
+  gl.uniform4fv(u.uPush, GRASS_PUSH);
+  for (const t of grassTiles.values()) {
+    if (!t.vao) continue;
+    const dx = Math.max(Math.abs(t.cx - eye[0]) - GT / 2, 0), dz = Math.max(Math.abs(t.cz - eye[2]) - GT / 2, 0);
+    const dn = Math.hypot(dx, dz, Math.max(0, eye[1] - t.cy - 2));
+    if (dn > far) continue;
+    if (!visibleSphere(t.cx, t.cy + 1, t.cz, GT * 0.75 + 3)) continue;
+    const k = Math.pow(clamp(1 - (dn - 10) / (far - 10), 0.05, 1), 1.6);
+    const n = Math.ceil(t.blades * k);
+    gl.bindVertexArray(t.vao);
+    gl.drawElements(gl.TRIANGLES, n * 9, gl.UNSIGNED_INT, 0);
+  }
+  gl.bindVertexArray(null);
+  curProg = null;
+}
 function avatarPos() {
   if (!started) return [0, PARK.y, 0];
   const a = avatar();
@@ -2807,6 +3200,7 @@ function render() {
   gl.depthMask(true);
   useMain(VP, eye);
   drawScene(progMain, false);
+  drawGrass(eye);
   // water
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   gl.useProgram(progWater.p);
@@ -2840,7 +3234,7 @@ function feed(t) {
 const barPool = [];
 function updateLabels(dt) {
   let used = 0;
-  const showBar = (x, y, z, name, frac, cls, icon) => {
+  const showBar = (x, y, z, name, frac, cls, icon, col) => {
     const p = project(x, y, z);
     if (!p || p[2] > 140) return;
     let b = barPool[used];
@@ -2848,17 +3242,18 @@ function updateLabels(dt) {
     used++;
     b.e.style.display = 'flex';
     b.e.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) translate(-50%, -100%)`;
-    b.b.textContent = name; b.i.textContent = icon || '';
+    b.b.textContent = name; b.b.style.color = col || '#fff'; b.i.textContent = icon || '';
     b.t.style.display = frac === null ? 'none' : 'block';
     if (frac !== null) { b.f.style.width = (clamp(frac, 0, 1) * 100).toFixed(0) + '%'; b.f.className = 'fill' + (cls ? ' ' + cls : ''); }
   };
   if (mode === 'play') for (const d of wild) {
     if (d.dist > 90 || d.king) continue;
     const G = dinoGeom(d.sp), top = d.y + (G.hip + G.bd * 2.6) * d.scale;
-    if (d.ai.napT > 0) showBar(d.x, top, d.z, d.sp.name, null, '', '💤');
-    else if (ctrl === 'dino' && d.hp < d.stat.hp) showBar(d.x, top, d.z, d.sp.name, d.hp / d.stat.hp, 'hp');
-    else if (d.sleepy > 0) showBar(d.x, top, d.z, d.sp.name, d.sleepy / d.stat.sleepNeed);
-    else if (d.dist < 50) showBar(d.x, top, d.z, d.sp.name, null);
+    const rc = RARITY_COL[d.sp.rarity];
+    if (d.ai.napT > 0) showBar(d.x, top, d.z, d.sp.name, null, '', '💤', rc);
+    else if (ctrl === 'dino' && d.hp < d.stat.hp) showBar(d.x, top, d.z, d.sp.name, d.hp / d.stat.hp, 'hp', '', rc);
+    else if (d.sleepy > 0) showBar(d.x, top, d.z, d.sp.name, d.sleepy / d.stat.sleepNeed, '', '', rc);
+    else if (d.dist < 50) showBar(d.x, top, d.z, d.sp.name + ' · ' + RARITY[d.sp.rarity], null, '', '', rc);
   }
   for (let i = used; i < barPool.length; i++) barPool[i].e.style.display = 'none';
   for (const n of nums) {
@@ -2961,10 +3356,24 @@ function startGame() {
     cam.pitch = -0.15;
     hint('WASD or left stick: walk · Mouse or right stick: look · Tab or View: Park manager · Go out the gate to catch wild dinos!', 9);
     if (!park.dinos.length) setTimeout(() => toast('Welcome to Roarhaven! Build a paddock in the Park manager (Tab or View), then catch or hatch a dino.'), 800);
+    if (/king/i.test(location.hash)) setTimeout(meetKing, 400);
   }
   setMode('play');
   lockPointer();
 }
+// open the game with #king on the end of the address to meet the Volcano King right away
+function meetKing() {
+  if (!started) return startGame();
+  if (ctrl === 'jeep') leaveJeep();
+  if (ctrl === 'dino') endRide(false);
+  placeRanger(0, PARK.z0 + 8, 0); cam.yaw = 0; cam.pitch = 0.12;
+  if (!king) makeKing();
+  const x = 0, z = -58;                  // on the open lawn inside the gate, where you can see all of it
+  king.x = x; king.z = z; king.y = PARK.y; king.yaw = Math.PI; king.speed = 0; king.ai.napT = 0; king.ai.cool = 30; king.showT = 20;
+  king.anim.roar = 0; roarSound(2.5, 1);
+  setTimeout(() => toast('👑 This is the Volcano King, a giant Destruction Rex! It lives by the volcano. Too big to catch, but put it to sleep for its treasure!'), 1200);
+}
+addEventListener('hashchange', () => { if (/king/i.test(location.hash) && started) meetKing(); });
 function lockPointer() { try { const p = canvas.requestPointerLock && canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
 let parkTab = 'paddocks';
 function btnHtml(label, a, arg, ok, cls) { return `<button data-a="${a}" data-arg="${arg}" class="${cls || ''}${ok ? '' : ' cant'}">${label}</button>`; }
@@ -2989,9 +3398,9 @@ function renderPark() {
   } else if (parkTab === 'hatchery') {
     if (park.eggs.length) h += '<div class="card"><h3>🥚 Eggs hatching</h3>' + park.eggs.map(e => `<p>${SPECIES_BY_ID[e.sp].name}: ${e.left > 0 ? Math.ceil(e.left) + ' seconds' : 'ready, needs room in a paddock!'}</p>`).join('') + '</div>';
     for (const sp of SPECIES) {
-      h += `<div class="card"><h3>${sw(sp.col.side || sp.col.top)}${sp.name}<small>${RARITY[sp.rarity]} · ${sp.diet === 'meat' ? 'meat eater' : 'plant eater'}</small></h3>` +
+      h += `<div class="card"><h3>${sw(sp.col.side || sp.col.top)}${sp.name}<small>${rarityTag(sp)} · ${sp.diet === 'meat' ? 'meat eater' : 'plant eater'}</small></h3>` +
         `<p>Earns about ${fmtMoney(sp.value)} a second. Hatches in ${hatchTime(sp)} seconds.</p><p style="color:var(--muted)">${sp.fact}</p>` +
-        '<div class="row">' + btnHtml('Buy egg ' + fmtMoney(sp.egg), 'egg', sp.id, park.money >= sp.egg, 'buy') + '</div></div>';
+        '<div class="row">' + (sp.rarity <= EGG_MAX_TIER ? btnHtml('Buy egg ' + fmtMoney(sp.egg), 'egg', sp.id, park.money >= sp.egg, 'buy') : '<span style="color:var(--muted)">No eggs for sale. Only found in the wild, and almost never.</span>') + '</div></div>';
     }
   } else if (parkTab === 'build') {
     for (const b of BUILDINGS) {
@@ -3009,11 +3418,11 @@ function renderPark() {
       (jn ? '<div class="row">' + btnHtml('Upgrade (' + jn.top + ' m/s) ' + fmtMoney(jn.cost), 'jeep', 0, park.money >= jn.cost, 'buy') + '</div>' : '<p style="color:#8fe36b">✓ The fastest engine</p>') + '</div>';
     h += `<div class="card"><h3>🚚 Bring the jeep back</h3><p>Lost the jeep? This puts it back at the park gate.</p><div class="row">${btnHtml('Bring it back', 'jeepback', 0, true)}</div></div>`;
   } else if (parkTab === 'book') {
-    h += `<div class="card"><h3>📖 ${park.caught.length} / ${SPECIES.length} caught</h3><p>Catch one of every dinosaur! More kinds are coming to the valley soon.</p>${park.king ? '<p>👑 You caught the Volcano King!</p>' : '<p>👑 The Volcano King is still out by the volcano.</p>'}</div>`;
+    h += `<div class="card"><h3>📖 ${park.caught.length} / ${SPECIES.length} caught</h3><p>Catch one of every dinosaur! More kinds are coming to the valley soon.</p>${park.king ? '<p>👑 You caught the Volcano King!</p>' : park.kingWins ? '<p>👑 You beat the Volcano King ' + park.kingWins + (park.kingWins > 1 ? ' times' : ' time') + '! It is too big to catch, but it pays a treasure every time.</p>' : '<p>👑 The Volcano King lives by the volcano. Put it to sleep for its treasure!</p>'}</div>`;
     for (const sp of SPECIES) {
       const c = park.caught.includes(sp.id), s = park.seen.includes(sp.id);
       h += `<div class="card${c ? '' : ' locked'}"><h3>${c ? sw(sp.col.side || sp.col.top) + sp.name : s ? '👀 ' + sp.name : '❓ ???'}<small>${c ? '✓ Caught' : s ? 'Seen, not caught yet' : 'Not found yet'}</small></h3>` +
-        `<p>${c || s ? sp.fact : 'Somewhere out in the valley…'}</p><p>${c || s ? RARITY[sp.rarity] + ' · ' + sp.L + ' m long · ' + (sp.diet === 'meat' ? 'meat eater' : 'plant eater') : ''}</p></div>`;
+        `<p>${c || s ? sp.fact : 'Somewhere out in the valley…'}</p><p>${c || s ? rarityTag(sp) + ' · ' + sp.L + ' m long · ' + (sp.diet === 'meat' ? 'meat eater' : 'plant eater') : ''}</p></div>`;
     }
   }
   $('parkBody').innerHTML = h;
@@ -3023,7 +3432,7 @@ function parkAction(a, arg) {
   initAudio();
   const buy = cost => { if (park.money < cost) { sfx.nope(); toast('You need ' + fmtMoney(cost - park.money) + ' more.'); return false; } park.money -= cost; sfx.buy(); return true; };
   if (a === 'fence') { const i = +arg, next = FENCE_LV[park.plots[i].lv + 1]; if (next && buy(next.cost)) { park.plots[i].lv++; parkDirty = true; toast('🔨 ' + PLOT_NAMES[i] + ' now has a ' + next.name + '!'); } }
-  else if (a === 'egg') { const sp = SPECIES_BY_ID[arg]; if (sp && park.eggs.length >= 6) { sfx.nope(); toast('The hatchery is full (6 eggs). Wait for one to hatch.'); } else if (sp && buy(sp.egg)) { park.eggs.push({ sp: sp.id, left: hatchTime(sp) }); toast('🥚 ' + aName(sp.name).replace(/^a/, 'A') + ' egg is in the hatchery!'); } }
+  else if (a === 'egg') { const sp = SPECIES_BY_ID[arg]; if (sp && sp.rarity > EGG_MAX_TIER) { sfx.nope(); } else if (sp && park.eggs.length >= 6) { sfx.nope(); toast('The hatchery is full (6 eggs). Wait for one to hatch.'); } else if (sp && buy(sp.egg)) { park.eggs.push({ sp: sp.id, left: hatchTime(sp) }); toast('🥚 ' + aName(sp.name).replace(/^a/, 'A') + ' egg is in the hatchery!'); } }
   else if (a === 'build') { const b = BUILDINGS.find(x => x.id === arg); if (b && !park.build[b.id] && buy(b.cost)) { park.build[b.id] = true; parkDirty = true; toast(b.icon + ' Your ' + b.name + ' is open!'); } }
   else if (a === 'dart') { const n = DART_LV[park.dart + 1]; if (n && buy(n.cost)) park.dart++; }
   else if (a === 'jeep') { const n = JEEP_LV[park.jeep + 1]; if (n && buy(n.cost)) park.jeep++; }
@@ -3200,6 +3609,8 @@ function frame(now) {
     else if (fps > 57 && renderScale < 1) renderScale = Math.min(1, renderScale + 0.05);
   }
   buildSomeChunks(chunkQueue.length > 150 ? 14 : 6);
+  updateGrass(chunkQueue.length ? 2 : 5);
+  if (!chunkQueue.length && (frameNo++ & 7) === 0) warmModel(rider ? [rider, ...wild, ...pens] : [...wild, ...pens]);
   if (parkDirty) refreshPark();
   pollPad();
   if (mode !== 'play') padMenu();
@@ -3269,7 +3680,7 @@ queueChunks();
 buildSomeChunks(400);
 refreshPark();
 refreshMenu();
-for (const s of SPECIES) dinoModel(s, 1);
+for (const s of SPECIES) dinoModel(s, 2);
 requestAnimationFrame(frame);
 </script>
 </body>
