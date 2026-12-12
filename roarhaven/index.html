@@ -60,6 +60,8 @@ button:focus-visible,a:focus-visible{outline:none;border-color:var(--sun);box-sh
 .card button.buy{background:#2f7a35;border-color:#5fd068}
 .card button.cant{opacity:.5}
 .card.locked{opacity:.6}
+.card.detail.locked{opacity:1}
+.card.detail.locked .dtop img{filter:brightness(0) opacity(.55)}
 .swatch{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:2px solid rgba(255,255,255,.3)}
 .closeRow{display:flex;justify-content:center;gap:10px}
 .parkTip{margin:0;text-align:center;font-size:13px;color:var(--muted)}
@@ -95,7 +97,8 @@ button:focus-visible,a:focus-visible{outline:none;border-color:var(--sun);box-sh
 .card .fact{font-size:14px;color:#e6e2ff;background:rgba(255,255,255,.05);border-radius:10px;padding:6px 8px}
 .muted{color:var(--muted)}
 /* looking at one dino: the panel moves to the side so you can watch it */
-#park.side{justify-content:flex-end;background:linear-gradient(90deg,transparent 40%,rgba(21,18,63,.55))}
+#park.side{justify-content:flex-end;background:linear-gradient(90deg,transparent 55%,rgba(21,18,63,.4));cursor:grab;touch-action:none}
+#park.side .panel{cursor:auto}
 #park.side .panel{width:min(420px,100%);margin:0}
 #park.side #parkBody{grid-template-columns:1fr}
 /* battles */
@@ -208,7 +211,7 @@ button:focus-visible,a:focus-visible{outline:none;border-color:var(--sun);box-sh
       <a data-act="home" href="../">All games</a>
     </nav>
     <div class="howto">
-      <div><b>Your dinos</b>Open the Park manager (Tab, P, or the View button). The Dinos tab shows a card for every kind of dino. Tap one to watch it in its paddock and see its health, damage, level and fact. Spend coins to level it up (up to level 30): every level gives it more health and damage.</div>
+      <div><b>Your dinos</b>Open the Park manager (Tab, P, or the View button). The Dinos tab shows a card for every kind of dino. Tap one to see it in a paddock (drag, the right stick or the arrow keys turn the view; scroll or LT / RT zoom) with its health, damage, level and fact. Dinos you don't have yet show up as a dark shadow. Spend coins to level it up (up to level 30): every level gives it more health and damage.</div>
       <div><b>Battles</b>In the Battle tab, pick up to 3 of your dinos and fight the computer, or play two players on one computer. On your turn choose Attack, Block (take much less damage until your next turn) or Save up (your next attack hits much harder). When a dino runs out of health it gets tired and takes a nap, and the next one comes in. Win battles for coins, trophies, sometimes amber, and once in a while a surprise dino egg!</div>
       <div><b>Coins and amber</b>You get coins from catching dinos and winning battles. Amber is rare: you get it from catching rare dinos and sometimes from battles. In the Shop, amber buys an egg of any dino, even the rarest. Coins buy eggs up to Super Rare.</div>
       <div><b>Catching wild dinos</b>Go out the park gate into the valley. Shoot sleepy darts at a wild dino until its sleep bar fills up and it lies down for a nap. Then walk up to it and press E (or A) to catch it. A truck takes it to an empty spot in one of your paddocks (build paddocks in the Paddocks tab). Meat-eaters may chase you, so keep your distance! Wild dinos are hard to find, so explore far. Every dino has a rarity: Common, Uncommon, Rare, Super Rare, Legendary, Super Legendary and Exotic. The last three almost never turn up! Buy better darts and a faster jeep in the Gear tab.</div>
@@ -622,6 +625,12 @@ void main(){
   float m = vMode;
   vec3 base = mix(vCol, uTint.rgb, uTint.a);
   vec3 v = normalize(uCam - vWorld);
+#ifdef SKIN_FX
+  if (uTint.a > 0.5) {     // a dino you don't have yet: just a dark shadow shape (teeth and eyes too)
+    float l = 0.75 + 0.45 * max(dot(n, uSun), 0.0) + 0.5 * pow(1.0 - max(dot(n, v), 0.0), 3.0);
+    o = vec4(applyFog(uTint.rgb * l, vWorld), 1.0); return;
+  }
+#endif
   if (m > 0.4 && m < 0.6) {           // glows: lava, fruit, lamps
     vec3 g = base * (1.15 + 0.15 * sin(uTime * 3.0 + vWorld.x));
     o = vec4(applyFog(g, vWorld), 1.0); return;
@@ -634,7 +643,7 @@ void main(){
   float fw = length(fwidth(vLocal * 12.0));     // outside the branch, so the branch below has no gradient ops and isn't flattened
   if (skin) {
     vec3 q = vLocal * 12.0;
-    float near = 1.0 - smoothstep(0.35, 0.9, fw);
+    float near = 1.0 - smoothstep(0.18, 0.5, fw);
 #ifdef SKIN_FX
     vec3 vr = near > 0.0 ? vor(q) : vec3(0.0, 0.3, 0.5);
 #else
@@ -643,7 +652,7 @@ void main(){
     float wr = n3(vLocal * 2.4 + 3.0), big = n3(vLocal * 1.3 + 7.0);
     bh = smoothstep(0.0, 0.28, vr.y - vr.x) * near * 0.7 + wr * 0.6;
     amp = 0.022;
-    base *= (0.9 + 0.16 * mix(0.5, vr.z, near)) * (0.88 + 0.24 * big) * (0.94 + 0.1 * smoothstep(0.0, 0.3, vr.y - vr.x) * near);
+    base *= (0.93 + 0.1 * mix(0.5, vr.z, near)) * (0.88 + 0.24 * big) * (0.94 + 0.1 * smoothstep(0.0, 0.3, vr.y - vr.x) * near);
   }
   if (ground) {
     float g1 = n3(vec3(vWorld.xz * 0.35, 1.0)), g2 = n3(vec3(vWorld.xz * 0.045, 4.0));
@@ -670,6 +679,16 @@ void main(){
     c += sunC * sp;
   }
   if (skin) c += vec3(0.55, 0.62, 0.7) * pow(1.0 - max(dot(n, v), 0.0), 3.0) * 0.06;
+#ifdef SKIN_FX
+  if (skin && uTint.a < 0.5) {
+    vec3 fillDir = normalize(vec3(-uSun.x, 0.35, -uSun.z));
+    c += base * vec3(0.17, 0.19, 0.24) * max(dot(n, fillDir), 0.0);                  // sky fill on the shady side
+    c += base * vec3(0.2, 0.17, 0.11) * smoothstep(0.15, -0.8, n.y);                  // warm light bouncing up off the ground
+    vec3 hv2 = normalize(uSun + v);
+    c += sunC * pow(max(dot(n, hv2), 0.0), 40.0) * 0.1 * sh;                          // satin sheen, like a painted toy
+    c += mix(vec3(0.75, 0.82, 0.95), base, 0.3) * pow(1.0 - max(dot(n, v), 0.0), 2.5) * 0.16 * (0.4 + 0.6 * sh);   // rim light
+  }
+#endif
   if (vWorld.y < ${WATER_Y.toFixed(2)}) c = mix(c, vec3(0.08, 0.25, 0.28), clamp((${WATER_Y.toFixed(2)} - vWorld.y) * 0.35, 0.0, 0.75));
   c = mix(c, vec3(1.0, 0.97, 0.9), uFlash);
   o = vec4(applyFog(c, vWorld), 1.0);
@@ -3113,6 +3132,7 @@ function visibleSphere(x, y, z, r) {
   return Math.acos(clamp(dot, -1, 1)) < camFov * 0.95 + Math.asin(Math.min(1, r / d));
 }
 function allDinos() { const l = [...wild, ...pens, ...arena]; if (rider) l.push(rider); return l; }
+const SHADOW_LOOK = [0.035, 0.035, 0.05, 1];
 function dinoDraw(prog, d, shadowPass) {
   const G = dinoGeom(d.sp), s = d.scale;
   const cx = d.x + Math.sin(d.yaw) * G.mid * s, cz = d.z + Math.cos(d.yaw) * G.mid * s, r = G.L * s * 0.6;
@@ -3121,7 +3141,7 @@ function dinoDraw(prog, d, shadowPass) {
   const near = 45 + G.L * s * 2;
   const lod = shadowPass ? (dist < 40 ? 1 : 2) : (d === rider || dist < near * 0.55) ? 0 : dist < near ? 1 : 2;
   modelMat(MODEL, d.x, d.y, d.z, d.yaw, d.pitch, s);
-  drawMesh(prog, dinoModel(d.sp, lod), MODEL, d.bones, d.flash * 0.6);
+  drawMesh(prog, dinoModel(d.sp, lod), MODEL, d.bones, d.flash * 0.6, d.shadowLook && !shadowPass ? SHADOW_LOOK : null);
 }
 function personDraw(prog, h, lodPick, shadowPass, meshPair, x, y, z, yaw, s) {
   if (!shadowPass && !visibleSphere(x, y + 1, z, 1.2 * (s || 1))) return;
@@ -3460,13 +3480,14 @@ function renderPark() {
   } else if (parkTab === 'detail') {
     const sp = SPECIES_BY_ID[detailSp], own = park.dinos.some(r => r.sp === sp.id), lv = dinoLv(sp.id), st = statAt(sp, lv);
     const cost = levelCost(sp, lv);
-    h += `<div class="card detail r${sp.rarity}"><div class="dtop"><img alt="" src="${faceOf(sp)}"><div><h3>${sp.name}</h3><p>${rarityTag(sp)} · ${sp.diet === 'meat' ? 'meat eater' : 'plant eater'} · ${sp.L} m long</p>` +
+    const seen = own || park.seen.includes(sp.id) || park.caught.includes(sp.id);
+    h += `<div class="card detail r${sp.rarity}${own ? '' : ' locked'}"><div class="dtop"><img alt="" src="${faceOf(sp)}"><div><h3>${seen ? sp.name : '???'}</h3><p>${rarityTag(sp)} · ${sp.diet === 'meat' ? 'meat eater' : 'plant eater'} · ${sp.L} m long</p>` +
       (own ? `<p class="lvl">Level ${lv} / ${MAXLV}</p>` : '<p class="lvl">Not in your park yet</p>') + `</div></div>` +
       `<div class="bigstats"><div><span>❤️ Health</span><b>${st.hp.toLocaleString('en-US')}</b></div><div><span>⚔️ Damage</span><b>${st.dmg.toLocaleString('en-US')}</b></div></div>`;
     if (own) h += lv < MAXLV ? `<div class="row">${btnHtml('Level up to ' + (lv + 1) + ' · ' + fmtMoney(cost), 'levelup', sp.id, park.money >= cost, 'buy')}</div>` +
       `<p class="muted">Next level: ${statLine(sp, lv + 1)}</p>` : '<p style="color:#8fe36b">✓ Max level!</p>';
     h += `<h4>Stages</h4><div class="stages">${[1, 10, 20, MAXLV].map(L => `<div class="${own && lv >= L ? 'got' : ''}"><b>Lv ${L}</b><span>${statLine(sp, L)}</span></div>`).join('')}</div>`;
-    h += `<p class="fact">${sp.fact}</p>`;
+    h += `<p class="fact">${sp.fact}</p><p class="muted">Drag the picture (or use the right stick or arrow keys) to look all around it. Scroll, LT / RT or + / - to zoom.</p>`;
     const rec = park.dinos.find(r => r.sp === sp.id);
     h += `<div class="row">${btnHtml('◀ All dinos', 'tab', 'dinos', true)}${rec ? btnHtml('Stomp as it', 'ride', rec.id, true) : ''}</div></div>`;
   } else if (parkTab === 'battle') {
@@ -3756,7 +3777,8 @@ function frame(now) {
     mouseDX = mouseDY = 0;
   }
   if (started && mode !== 'play') for (const d of wild) d.speed *= 0.9;
-  for (const d of pens) penAI(d, dt);
+  for (const d of pens) if (d !== showDino) penAI(d, dt);
+  if (mode === 'park' && showDino) showControls(dt);
   separate([...wild.filter(d => d.dist < 200), ...(rider ? [rider] : [])]);
   for (const d of allDinos()) { settleDino(d, dt); animDino(d, dt); }
   updateVisitors(dt);
@@ -3848,21 +3870,68 @@ function faceOf(sp) {
    The showcase: the camera circles one of your dinos while you look at its card
    ===================================================================== */
 let showDino = null, showT = 0;
+const showView = { yaw: 0.6, pitch: 0.28, zoom: 1 };     // you turn the view yourself (drag, stick or arrow keys)
 function showcase(spId) {
-  if (showDino) { showDino.idleBoost = 1; if (showDino.kind === 'show') { const i = arena.indexOf(showDino); if (i >= 0) arena.splice(i, 1); } }
+  if (showDino) {
+    showDino.idleBoost = 1; showDino.shadowLook = false;
+    if (showDino.kind === 'show') { const i = arena.indexOf(showDino); if (i >= 0) arena.splice(i, 1); }
+    else { showDino.ai.timer = 0; }
+  }
   showDino = null;
   if (!spId) return;
   const sp = SPECIES_BY_ID[spId];
   let d = pens.find(p => p.sp.id === spId);
-  if (!d) {   // not in your park yet: a hologram-free stand-in on the lawn
+  if (!d) {   // not yours yet: a dark shadow of it stands in an empty paddock
     const G = dinoGeom(sp);
-    d = makeDino(sp, 1, -G.L * 0.15, ARENA.z, Math.PI / 2, 'show');
+    const empty = [...PLOTS.keys()].sort((a, b) => (park.plots[b].lv > 0) - (park.plots[a].lv > 0)).find(i => !park.dinos.some(r => r.plot === i));
+    const P = PLOTS[empty === undefined ? 0 : empty];
+    d = makeDino(sp, 1, (P.x0 + P.x1) / 2 - Math.sin(0.4) * G.mid, (P.z0 + P.z1) / 2, Math.PI * 0.5 + 0.4, 'show');
     d.y = PARK.y;
+    d.shadowLook = !park.dinos.some(r => r.sp === spId);
     arena.push(d);
   }
   d.idleBoost = 6;
-  d.ai.state = 'graze'; d.ai.timer = 1e4; d.speed = 0;
+  d.speed = 0; d.anim.idle = null;
   showDino = d; showT = 0;
+  showView.yaw = d.yaw + 1.1; showView.pitch = 0.28; showView.zoom = 1;
+}
+function turnShow(dx, dy, dz) {
+  showView.yaw += dx; showView.pitch = clamp(showView.pitch + dy, 0.02, 1.2);
+  if (dz) showView.zoom = clamp(showView.zoom * dz, 0.45, 2.2);
+}
+// drag on the 3D part of the screen to look around the dino; scroll to zoom
+{
+  let drag = null;
+  const ov = document.getElementById('park');
+  ov.addEventListener('pointerdown', e => { if (e.target === ov && showDino) { drag = { x: e.clientX, y: e.clientY }; ov.setPointerCapture(e.pointerId); } });
+  ov.addEventListener('pointermove', e => { if (!drag) return; turnShow(-(e.clientX - drag.x) * 0.008, (e.clientY - drag.y) * 0.006); drag.x = e.clientX; drag.y = e.clientY; });
+  const stop = () => { drag = null; };
+  ov.addEventListener('pointerup', stop); ov.addEventListener('pointercancel', stop);
+  ov.addEventListener('wheel', e => { if (showDino && !e.target.closest('.panel')) { e.preventDefault(); turnShow(0, 0, e.deltaY > 0 ? 1.1 : 1 / 1.1); } }, { passive: false });
+}
+function showControls(dt) {
+  // controller: right stick (or left stick) turns the view; LT / RT zoom. Keyboard: arrow keys and + / -
+  let x = pad.rx, y = pad.ry;
+  if (keys.has('ArrowLeft')) x -= 1; if (keys.has('ArrowRight')) x += 1;
+  if (keys.has('ArrowUp')) y -= 1; if (keys.has('ArrowDown')) y += 1;
+  let z = 1;
+  if (pad.rt > 0.2 || keys.has('Equal') || keys.has('NumpadAdd')) z = 1 - dt * 1.2;
+  if (pad.lt > 0.2 || keys.has('Minus') || keys.has('NumpadSubtract')) z = 1 + dt * 1.2;
+  if (x || y || z !== 1) turnShow(-x * dt * 2, y * dt * 1.2, z);
+}
+function showCamera(dt) {
+  const d = showDino, G = dinoGeom(d.sp);
+  showT += dt;
+  d.speed = 0; d.ai.state = 'graze'; d.ai.timer = 5;          // it stays where it is (no wandering off)
+  const dist = (G.L * d.scale * 0.95 + 5) * showView.zoom;
+  const cx = d.x + Math.sin(d.yaw) * G.mid * d.scale, cz = d.z + Math.cos(d.yaw) * G.mid * d.scale;
+  const ty = d.y + G.hip * d.scale * 0.8, cp = Math.cos(showView.pitch);
+  const ex = cx + Math.sin(showView.yaw) * dist * cp, ez = cz + Math.cos(showView.yaw) * dist * cp;
+  const ey = Math.max(PARK.y + 3.6, ty + Math.sin(showView.pitch) * dist);     // stay above the paddock walls
+  // the panel sits on the right, so aim a little to the right of the dino to keep it in the clear part of the screen
+  const rx = Math.cos(showView.yaw), rz = -Math.sin(showView.yaw), off = dist * 0.28;
+  const f = norm3(cx + rx * off - ex, ty - ey, cz + rz * off - ez);
+  cam.x = ex; cam.y = ey; cam.z = ez; cam.fx = f[0]; cam.fy = f[1]; cam.fz = f[2];
 }
 
 /* =====================================================================
