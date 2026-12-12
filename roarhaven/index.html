@@ -1,0 +1,3276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roarhaven</title>
+<meta name="description" content="Build your own dinosaur park. Catch wild dinosaurs in a big 3D valley, hatch eggs, build paddocks and shops, and earn money from visitors.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
+<style>
+:root{
+  --night:#15123f;
+  --shelf:#201c5c;
+  --edge:#433db0;
+  --cream:#fff5dc;
+  --muted:#aaa5e6;
+  --leaf:#7ed957;
+  --sun:#ffd23f;
+  --ink:#151233;
+  --display:"Lilita One","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito","Avenir Next","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{margin:0;height:100%;overflow:hidden;background:#8fb87a;font-family:var(--body);font-weight:800;color:var(--cream)}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:10;
+  background:radial-gradient(ellipse at center,rgba(21,18,63,.3),rgba(21,18,63,.7));padding:16px;box-sizing:border-box;overflow:auto}
+.overlay.show{display:flex}
+.panel{width:min(540px,100%);background:rgba(32,28,92,.95);border:4px solid var(--edge);border-radius:24px;
+  padding:24px 22px 20px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 50px rgba(0,0,0,.35);margin:auto}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(44px,10vw,68px);line-height:.95;margin:0;color:var(--leaf);text-shadow:0 5px 0 #2a6a2a;letter-spacing:.01em;text-align:center}
+.tagline{margin:0;text-align:center;color:var(--muted);font-size:17px;line-height:1.35}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+nav button,nav a,.btn{font:inherit;font-size:17px;color:var(--cream);background:var(--night);border:3px solid var(--edge);border-radius:14px;
+  padding:11px 10px;cursor:pointer;text-align:center;text-decoration:none;display:block;box-sizing:border-box}
+nav .primary{grid-column:1/-1;font-family:var(--display);font-weight:400;font-size:26px;background:var(--leaf);color:var(--ink);border-color:var(--leaf);padding:12px}
+.sel{border-color:var(--sun)!important;box-shadow:0 0 0 3px var(--sun)}
+button:focus-visible,a:focus-visible{outline:none;border-color:var(--sun);box-shadow:0 0 0 3px var(--sun)}
+.howto{display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.4;background:var(--night);border-radius:14px;padding:12px 14px}
+.howto b{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--sun)}
+#padStatus{margin:0;text-align:center;font-size:14px;color:var(--muted)}
+#padStatus.on{color:#8fe36b}
+/* the park manager */
+#park .panel{width:min(980px,100%);max-height:calc(100vh - 32px);gap:10px}
+#park h2{font-family:var(--display);font-weight:400;font-size:34px;margin:0;color:var(--leaf);text-align:center}
+.money{text-align:center;font-size:18px;color:var(--sun);margin:0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.tabs button{font:inherit;font-size:16px;color:var(--cream);background:var(--night);border:3px solid var(--edge);border-radius:999px;padding:7px 14px;cursor:pointer}
+.tabs button.on{background:var(--edge);border-color:var(--leaf)}
+#parkBody{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;padding:4px;min-height:200px}
+.card{background:rgba(21,18,63,.85);border:3px solid var(--edge);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.35}
+.card h3{margin:0;font-family:var(--display);font-weight:400;font-size:22px;color:var(--sun)}
+.card h3 small{font-family:var(--body);font-size:13px;color:var(--muted);margin-left:6px}
+.card p{margin:0}
+.card .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.card .dino{background:rgba(255,255,255,.07);border-radius:10px;padding:5px 8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.card .dino span{flex:1;min-width:110px}
+.card button{font:inherit;font-size:14px;color:var(--cream);background:var(--shelf);border:3px solid var(--edge);border-radius:10px;padding:5px 10px;cursor:pointer}
+.card button.buy{background:#2f7a35;border-color:#5fd068}
+.card button.cant{opacity:.5}
+.card.locked{opacity:.6}
+.swatch{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:2px solid rgba(255,255,255,.3)}
+.closeRow{display:flex;justify-content:center;gap:10px}
+.parkTip{margin:0;text-align:center;font-size:13px;color:var(--muted)}
+/* HUD */
+#hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:calc(100% - 32px);box-sizing:border-box;background:rgba(21,18,63,.82);
+  border-radius:999px;padding:10px 18px;font-size:15px;text-align:center;opacity:0;transition:opacity .8s;pointer-events:none}
+#hint.show{opacity:1}
+#toast{position:fixed;left:50%;top:24%;transform:translateX(-50%);background:rgba(21,18,63,.9);border:3px solid var(--sun);border-radius:999px;padding:8px 18px;
+  font-size:18px;opacity:0;transition:opacity .4s;pointer-events:none;max-width:calc(100% - 32px);box-sizing:border-box;text-align:center;z-index:6}
+#toast.show{opacity:1}
+#nogl{display:none;position:fixed;inset:0;background:var(--night);place-items:center;text-align:center;padding:24px;font-size:18px;z-index:20}
+#nogl a{color:var(--sun)}
+#hud{position:fixed;left:max(16px,env(safe-area-inset-left,0px));top:16px;display:none;flex-direction:column;gap:6px;pointer-events:none}
+#hud.show{display:flex}
+.pill{background:rgba(21,18,63,.8);border-radius:999px;padding:5px 12px;font-size:16px;align-self:flex-start;white-space:nowrap}
+#hMoney{font-size:22px;color:var(--sun);font-family:var(--display);font-weight:400}
+#hMoney small{font-family:var(--body);font-size:14px;color:#a8f08a;margin-left:6px}
+.hp{display:flex;align-items:center;gap:8px;background:rgba(21,18,63,.8);border-radius:999px;padding:6px 12px 6px 8px;align-self:flex-start}
+.hpbar{width:min(170px,36vw);height:13px;background:#3a1530;border-radius:999px;overflow:hidden;border:2px solid #15123f}
+.hpfill{height:100%;width:100%;background:linear-gradient(#ff7b8f,#e2365a);border-radius:999px;transition:width .15s}
+#topRight{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:16px;display:none;flex-direction:column;gap:6px;align-items:flex-end;pointer-events:none}
+#topRight.show{display:flex}
+#topRight .pill{align-self:flex-end}
+#cross{position:fixed;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;pointer-events:none;display:none}
+#cross.show{display:block}
+#cross:before,#cross:after{content:"";position:absolute;background:rgba(255,255,255,.9);box-shadow:0 0 0 1.5px rgba(21,18,63,.6)}
+#cross:before{left:10px;top:0;width:2px;height:22px}
+#cross:after{top:10px;left:0;height:2px;width:22px}
+#prompt{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:rgba(21,18,63,.88);border:3px solid var(--leaf);border-radius:999px;padding:7px 16px;
+  font-size:17px;display:none;pointer-events:none;white-space:nowrap}
+#prompt.show{display:block}
+#prompt kbd{font:inherit;background:var(--leaf);color:var(--ink);border-radius:8px;padding:0 7px;margin-right:4px}
+#feed{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:70px;display:flex;flex-direction:column;gap:4px;pointer-events:none}
+#feed div{background:rgba(21,18,63,.82);border-radius:999px;padding:4px 12px;font-size:15px;transition:opacity .6s;align-self:flex-start}
+#feed div.fade{opacity:0}
+#bars{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.ebar{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:2px;will-change:transform}
+.ebar b{font-size:13px;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000;white-space:nowrap}
+.ebar .track{width:70px;height:9px;background:rgba(21,18,63,.85);border:2px solid #15123f;border-radius:999px;overflow:hidden}
+.ebar .fill{height:100%;border-radius:999px;background:#7ab8ff}
+.ebar .fill.hp{background:#ff5a4f}
+.ebar i{font-style:normal;font-size:24px}
+.num{position:absolute;left:0;top:0;font-family:var(--display);font-size:24px;color:#ffe066;text-shadow:0 2px 0 #15123f,0 0 4px #000;white-space:nowrap;display:none;will-change:transform,opacity}
+#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(220,20,40,.6))}
+#ko{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,8,30,.85);opacity:0;pointer-events:none;transition:opacity .6s;text-align:center;
+  font-family:var(--display);font-size:clamp(28px,6vw,46px);padding:16px;z-index:8}
+#ko.show{opacity:1}
+#ko small{display:block;font-family:var(--body);font-size:18px;color:var(--muted);margin-top:8px}
+#sound{position:fixed;right:16px;bottom:16px;background:rgba(21,18,63,.85);border:2px solid var(--sun);border-radius:999px;padding:5px 12px;font-size:14px;display:none;pointer-events:none}
+#sound.show{display:block}
+#boss{position:fixed;left:50%;top:16px;transform:translateX(-50%);width:min(480px,calc(100% - 420px));min-width:240px;display:none;pointer-events:none;text-align:center}
+#boss.show{display:block}
+#boss b{font-family:var(--display);font-weight:400;font-size:22px;color:#ffb36b;text-shadow:0 2px 0 #15123f,0 0 6px #000}
+#boss .track{height:14px;background:rgba(21,18,63,.88);border:3px solid #15123f;border-radius:999px;overflow:hidden;margin-top:3px}
+#boss .fill{height:100%;background:linear-gradient(#9fd0ff,#4a8ae0);width:0%;transition:width .15s}
+#loading{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);font-size:14px;color:var(--cream);background:rgba(21,18,63,.7);border-radius:999px;padding:4px 12px;pointer-events:none;z-index:11}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="-1"></canvas>
+
+<div id="menu" class="overlay show">
+  <div class="panel">
+    <h1>Roarhaven</h1>
+    <p class="tagline">Build the best dinosaur park ever! Catch wild dinos in the valley, hatch eggs, build paddocks and shops, and earn money from your visitors.</p>
+    <nav id="menuBtns">
+      <button class="primary" data-act="play">Play</button>
+      <button data-act="park">Park manager</button>
+      <button data-act="battles">Wild dinos: chase</button>
+      <button data-act="music">Music: on</button>
+      <button data-act="sfx">Sounds: on</button>
+      <button data-act="gfx">Graphics: best</button>
+      <button data-act="invert">Look: normal</button>
+      <button data-act="fullscreen">Full screen</button>
+      <button data-act="reset">Start over</button>
+      <a data-act="home" href="../">All games</a>
+    </nav>
+    <div class="howto">
+      <div><b>Your park</b>Visitors pay to see your dinosaurs. Every dino earns money every second, and big or rare dinos earn the most. Open the Park manager (Tab, P, or the View button) to build paddocks, buy dino eggs, and build shops, a diner, a viewing tower and a hotel that make visitors spend more.</div>
+      <div><b>Catching wild dinos</b>Go out the park gate into the valley. Shoot sleepy darts at a wild dino until its sleep bar fills up and it lies down for a nap. Then walk up to it and press E (or A) to catch it. A truck takes it to an empty spot in one of your paddocks. Meat-eaters may chase you, so keep your distance! Far away by the volcano lives the giant Volcano King. Buy better darts and a jeep in the Gear tab.</div>
+      <div><b>Xbox controller</b>Left stick: walk · Right stick: look · RT: shoot a dart (or bite as a dino) · A: catch, get in or out of the jeep, eat fruit (as a dino) · X: run · Y: roar (as a dino) · LB: jump · View: park manager · Start: menu</div>
+      <div><b>Keyboard and mouse</b>WASD: walk · Mouse: look (click the game first) · Click: shoot a dart · E: catch or get in the jeep · Shift: run · Space: jump · R: roar · Tab or P: park manager · Esc: menu</div>
+      <div><b>Be a dinosaur</b>In the Park manager, pick any dino in your park and press "Stomp as it". Bite (click), roar (R) to scare smaller dinos, and eat glowing Stomp Fruit (E). Press Esc and "Back to ranger" to put it back.</div>
+      <div><b>Getting knocked down</b>If a wild dino knocks you down, you wake up at the park gate with full health and keep everything. Set "Wild dinos: calm" if you don't want them to chase you.</div>
+    </div>
+    <p id="padStatus">Got an Xbox or PlayStation controller? Connect it, then press a button on it.</p>
+  </div>
+</div>
+
+<div id="park" class="overlay">
+  <div class="panel">
+    <h2>Roarhaven Park</h2>
+    <p class="money" id="pkMoney"></p>
+    <div class="tabs" id="pkTabs">
+      <button data-tab="paddocks" class="on">Paddocks</button>
+      <button data-tab="hatchery">Hatchery</button>
+      <button data-tab="build">Buildings</button>
+      <button data-tab="gear">Gear</button>
+      <button data-tab="book">Dino Book</button>
+    </div>
+    <div id="parkBody"></div>
+    <div class="closeRow"><button class="btn" data-close>Close (B)</button></div>
+    <p class="parkTip">Controller: d-pad to move, A to choose, LB / RB to change tabs, B to close.</p>
+  </div>
+</div>
+
+<div id="bars"></div>
+<div id="hud">
+  <div class="pill" id="hMoney">$0</div>
+  <div class="hp"><span id="hWho">🧢</span><div class="hpbar"><div class="hpfill" id="hpFill"></div></div></div>
+  <div class="pill" id="hMode">Ranger</div>
+</div>
+<div id="topRight">
+  <div class="pill" id="hVisitors">🧍 0 visitors</div>
+  <div class="pill" id="hBook">📖 0 / 0</div>
+  <div class="pill" id="hWhere">🏞️ In the park</div>
+</div>
+<div id="boss"><b id="bossName"></b><div class="track"><div class="fill" id="bossFill"></div></div></div>
+<div id="cross"></div>
+<div id="prompt"></div>
+<div id="feed"></div>
+<div id="hurt"></div>
+<div id="ko"><div id="koText">You got knocked down!<small>Waking up at the park gate…</small></div></div>
+<div id="hint"></div>
+<div id="toast"></div>
+<div id="sound">🔈 Click once to turn on sound</div>
+<div id="loading">Growing the jungle…</div>
+<div id="nogl"><div>This game needs WebGL 2, which this browser doesn't have.<br><br><a href="../">Back to all games</a></div></div>
+
+<script>
+'use strict';
+
+/* =====================================================================
+   Small helpers
+   ===================================================================== */
+const TAU = Math.PI * 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const cl01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const sgnpow = (v, e) => v < 0 ? -Math.pow(-v, e) : Math.pow(v, e);
+const mixc = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const shade = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
+function catmull(p0, p1, p2, p3, t) {
+  const t2 = t * t, t3 = t2 * t;
+  return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+}
+function hash3(x, y, z) {
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(z | 0, 1440662683);
+  h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+function vn3(x, y, z) {
+  const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
+  let fx = x - ix, fy = y - iy, fz = z - iz;
+  fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); fz = fz * fz * (3 - 2 * fz);
+  const c = (a, b, d) => hash3(ix + a, iy + b, iz + d);
+  return lerp(lerp(lerp(c(0, 0, 0), c(1, 0, 0), fx), lerp(c(0, 1, 0), c(1, 1, 0), fx), fy),
+              lerp(lerp(c(0, 0, 1), c(1, 0, 1), fx), lerp(c(0, 1, 1), c(1, 1, 1), fx), fy), fz);
+}
+function smoothstep(a, b, x) { const t = cl01((x - a) / (b - a)); return t * t * (3 - 2 * t); }
+const fmtMoney = n => '$' + Math.floor(n).toLocaleString('en-US');
+const aName = s => (/^[AEIOU]/i.test(s) ? 'an ' : 'a ') + s;
+
+/* =====================================================================
+   TERRAIN-BEGIN  (the valley: hills, lakes, the park, the volcano; a checker script runs this part)
+   ===================================================================== */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function hash2(ix, iz) {
+  let h = Math.imul(ix | 0, 374761393) ^ Math.imul(iz | 0, 668265263) ^ 0x5bd1e995;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+function vnoise(x, z) {
+  const ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz;
+  const u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz);
+  const a = hash2(ix, iz), b = hash2(ix + 1, iz), c = hash2(ix, iz + 1), d = hash2(ix + 1, iz + 1);
+  return (a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v) * 2 - 1;
+}
+function fbm(x, z, oct) {
+  let s = 0, a = 0.5, n = 0;
+  for (let i = 0; i < oct; i++) { s += a * vnoise(x, z); n += a; a *= 0.5; const nx = x * 1.7 - z * 1.1 + 5.3, nz = x * 1.1 + z * 1.7 - 2.7; x = nx; z = nz; }
+  return s / n;
+}
+function smooth(a, b, x) {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
+const HALF = 760, EDGE = 650, WATER_Y = 0;
+const PARK = { x0: -125, x1: 125, z0: -105, z1: 105, y: 4 };
+const GATE = { x: 0, z: PARK.z0 };
+const VOLC = { x: 440, z: -440, r: 250, h: 125 };
+const KING_HOME = { x: VOLC.x - 0.7071 * 300, z: VOLC.z + 0.7071 * 300, r: 34 };
+function parkDist(x, z) {           // how far outside the park fence a point is (0 inside)
+  const dx = Math.max(PARK.x0 - x, 0, x - PARK.x1), dz = Math.max(PARK.z0 - z, 0, z - PARK.z1);
+  return Math.hypot(dx, dz);
+}
+const inPark = (x, z) => x > PARK.x0 && x < PARK.x1 && z > PARK.z0 && z < PARK.z1;
+function rawH(x, z) {
+  let h = 8 + fbm(x * 0.0021 + 1.3, z * 0.0021 - 2.1, 4) * 26 + fbm(x * 0.011 + 4, z * 0.011 - 7, 3) * 4.5;
+  const lk = fbm(x * 0.0017 - 5.2, z * 0.0017 + 3.1, 3);
+  h -= smooth(0.14, 0.42, lk) * 16 * smooth(110, 240, parkDist(x, z));     // no lakes right next to the park
+  return h;
+}
+function volcanoH(dv) {
+  const c34 = VOLC.h * Math.pow(1 - 34 / VOLC.r, 1.5);
+  if (dv < 34) return c34 - 26 * (1 - (dv / 34) ** 2);
+  return VOLC.h * Math.pow(Math.max(0, 1 - dv / VOLC.r), 1.5);
+}
+function terrainH(x, z) {
+  let h = rawH(x, z);
+  const dv = Math.hypot(x - VOLC.x, z - VOLC.z);
+  if (dv < VOLC.r + 60) {
+    const t = smooth(VOLC.r + 60, VOLC.r * 0.6, dv);
+    h = lerp(h, Math.max(h, 7), t) + volcanoH(dv);
+  }
+  const dk = Math.hypot(x - KING_HOME.x, z - KING_HOME.z);
+  if (dk < KING_HOME.r + 40) h = lerp(9, h, smooth(KING_HOME.r, KING_HOME.r + 40, dk));
+  const dp = parkDist(x, z);
+  if (dp < 70) h = lerp(PARK.y, h, smooth(4, 70, dp));
+  const sq = Math.max(Math.abs(x), Math.abs(z));
+  h += smooth(EDGE - 60, HALF - 10, sq) * (55 + fbm(x * 0.02, z * 0.02, 3) * 22);
+  return Math.max(h, -2.2);
+}
+/* TERRAIN-END */
+
+/* =====================================================================
+   The dinosaurs. Each one is a short description; buildDino() turns it into a 3D model.
+   plan: 'biped' (walks on two legs) or 'quad' (four legs).  L: length in meters.  hip: hip height.
+   Shape numbers are fractions: headF = head length / L, neckF, tailF; headH and headW are head height and width / head length.
+   value: dollars a second it earns in the park.  egg: price of an egg in the Hatchery.
+   ===================================================================== */
+const SPECIES = [
+  { id: 'stego', name: 'Stegosaurus', plan: 'quad', diet: 'plant', attack: 'tail',
+    L: 9, hip: 2.4, front: 1.45, bulk: 1.3, wide: 0.85, belly: 1.05,
+    headF: 0.07, headH: 0.62, headW: 0.62, headTilt: 0.4, snout: 0.62,
+    neckF: 0.075, neckA: -0.3, tailF: 0.42, tailUp: 0.1,
+    teeth: 0, beak: true, value: 6, egg: 1500, rarity: 1,
+    col: { top: [0.2, 0.24, 0.22], side: [0.26, 0.3, 0.27], belly: [0.38, 0.4, 0.35], pat: { type: 'blotch', col: [0.13, 0.16, 0.15], amt: 0.6, scale: 0.55 },
+      beak: [0.17, 0.17, 0.15], eye: [0.3, 0.18, 0.06], claw: [0.22, 0.2, 0.18] },
+    plates: { n: 17, h: 0.12, col: [0.21, 0.25, 0.23], edge: [0.34, 0.33, 0.28] },
+    tailSpikes: { n: 4, len: 0.09, col: [0.6, 0.57, 0.5] },
+    fact: 'Its four tail spikes could be almost 1 meter long. Scientists nicknamed them the "thagomizer".' },
+  { id: 'alberto', name: 'Albertosaurus', plan: 'biped', diet: 'meat',
+    L: 9, hip: 2.5, bulk: 0.85, headF: 0.13, headH: 0.52, headW: 0.3, snout: 0.45, neckF: 0.08, neckA: 0.7, tailF: 0.48, armF: 0.065,
+    teeth: 13, value: 8, egg: 2200, rarity: 1,
+    col: { top: [0.11, 0.11, 0.12], side: [0.17, 0.17, 0.18], belly: [0.33, 0.32, 0.31], stripe: [0.78, 0.13, 0.1], stripeW: 0.2,
+      mouth: [0.82, 0.16, 0.16], eye: [0.95, 0.75, 0.15] },
+    browHorns: { size: 0.6, col: [0.32, 0.12, 0.1] },
+    fact: 'Named after Alberta, Canada, where its bones were first found. Its long legs made it a fast runner for its size.' },
+  { id: 'yangchuan', name: 'Yangchuanosaurus', plan: 'biped', diet: 'meat',
+    L: 10, hip: 2.6, bulk: 0.95, headF: 0.13, headH: 0.54, headW: 0.32, snout: 0.5, neckF: 0.085, neckA: 0.7, tailF: 0.48, armF: 0.1,
+    teeth: 12, value: 10, egg: 2800, rarity: 2,
+    col: { top: [0.55, 0.56, 0.28], side: [0.66, 0.66, 0.38], belly: [0.82, 0.78, 0.52], pat: { type: 'blotch', col: [0.5, 0.27, 0.14], amt: 0.85, scale: 0.6 },
+      mouth: [0.78, 0.22, 0.22], eye: [0.9, 0.55, 0.1] },
+    crest: { h: 0.16, col: [0.84, 0.16, 0.12] }, browHorns: { size: 0.5, col: [0.84, 0.16, 0.12] },
+    fact: 'Lived in China about 160 million years ago, and had a bumpy ridge on top of its nose.' },
+  { id: 'trex', name: 'T. rex', plan: 'biped', diet: 'meat',
+    L: 12, hip: 3.1, bulk: 1.2, headF: 0.15, headH: 0.6, headW: 0.44, snout: 0.5, neckF: 0.07, neckA: 0.8, tailF: 0.45, tailUp: 0.02, armF: 0.06, armT: 0.9,
+    teeth: 12, value: 20, egg: 6000, rarity: 3,
+    col: { top: [0.16, 0.22, 0.12], side: [0.22, 0.29, 0.15], belly: [0.42, 0.42, 0.24], jaw: [0.86, 0.8, 0.56], pat: { type: 'stripes', col: [0.09, 0.13, 0.07], amt: 0.6, freq: 1.3 },
+      mouth: [0.62, 0.18, 0.18], eye: [0.95, 0.6, 0.1] },
+    fact: 'T. rex had one of the strongest bites of any land animal that ever lived.' },
+  { id: 'dreadrex', name: 'Dread Rex', plan: 'biped', diet: 'meat',
+    L: 15, hip: 3.6, bulk: 1.0, headF: 0.14, headH: 0.55, headW: 0.36, snout: 0.5, neckF: 0.08, neckA: 0.7, tailF: 0.5, tailUp: 0.04, tailCurl: 0.22,
+    armF: 0.13, armT: 1.1, fingers: 3, teeth: 14, value: 35, egg: 12000, rarity: 4,
+    col: { top: [0.7, 0.7, 0.68], side: [0.78, 0.78, 0.75], belly: [0.88, 0.87, 0.84], pat: { type: 'streaks', col: [0.46, 0.46, 0.45], amt: 0.8, freq: 3 },
+      mouth: [0.7, 0.2, 0.22], eye: [0.85, 0.12, 0.05], bump: [0.6, 0.6, 0.57] },
+    backBumps: { n: 14 }, headBumps: { n: 5 },
+    fact: 'Made up just for Roarhaven! A huge pale hunter with a curly tail and red eyes.' },
+  { id: 'destrex', name: 'Destruction Rex', plan: 'biped', diet: 'meat',
+    L: 14, hip: 3.3, bulk: 1.3, headF: 0.17, headH: 0.62, headW: 0.44, snout: 0.55, neckF: 0.065, neckA: 0.7, tailF: 0.42, armF: 0.1, armT: 1.7, fingers: 3,
+    teeth: 16, toothL: 1.9, value: 45, egg: 16000, rarity: 4,
+    col: { top: [0.42, 0.31, 0.2], side: [0.68, 0.55, 0.38], belly: [0.84, 0.76, 0.58], pat: { type: 'stripes', col: [0.33, 0.23, 0.14], amt: 0.7, freq: 1.6 },
+      mouth: [0.6, 0.16, 0.16], eye: [0.98, 0.5, 0.08], spike: [0.3, 0.22, 0.15] },
+    backSpikes: { n: 16, h: 0.03 },
+    fact: 'Made up just for Roarhaven! It has the biggest mouth full of teeth in the whole valley.' },
+];
+const SPECIES_BY_ID = {};
+for (const s of SPECIES) SPECIES_BY_ID[s.id] = s;
+const RARITY = ['', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'];
+
+/* =====================================================================
+   Saved data (key prefix: roarhaven)
+   roarhaven.v1 holds the settings and the whole park: money, paddocks, buildings, gear, dinos, the Dino Book.
+   ===================================================================== */
+const SAVE_KEY = 'roarhaven.v1';
+const settings = { music: true, sfx: true, battles: 'chase', gfx: 'best', invert: false };
+const NPLOT = 10;
+const BUILDINGS = [
+  { id: 'gift', name: 'Gift Shop', cost: 4000, bonus: 0.25, icon: '🎁', text: 'Visitors buy dino toys and T-shirts.' },
+  { id: 'food', name: 'Dino Diner', cost: 9000, bonus: 0.3, icon: '🍔', text: 'Burgers and milkshakes for hungry visitors.' },
+  { id: 'tower', name: 'Viewing Tower', cost: 20000, bonus: 0.5, icon: '🗼', text: 'A tall tower to see the whole park.' },
+  { id: 'hotel', name: 'Roarhaven Hotel', cost: 50000, bonus: 0.75, icon: '🏨', text: 'Visitors stay overnight and spend more.' },
+];
+const FENCE_LV = [
+  { cap: 0, cost: 0 },
+  { cap: 2, cost: 1000, name: 'Wooden fence' },
+  { cap: 4, cost: 5000, name: 'Stone wall' },
+  { cap: 6, cost: 15000, name: 'Giant steel fence' },
+];
+const DART_LV = [{ pow: 1 }, { pow: 1.6, cost: 2500 }, { pow: 2.5, cost: 8000 }, { pow: 4, cost: 20000 }, { pow: 6, cost: 45000 }];
+const JEEP_LV = [{ top: 24 }, { top: 32, cost: 6000 }, { top: 42, cost: 18000 }];
+function freshPark() {
+  return { money: 2500, plots: Array.from({ length: NPLOT }, (_, i) => ({ lv: 0 })), build: {}, dart: 0, jeep: 0,
+    dinos: [], eggs: [], caught: [], seen: [], king: false, lastT: Date.now(), total: 0 };
+}
+let park = freshPark();
+let dinoUid = 1;
+const isNum = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
+function loadSave() {
+  let d = null;
+  try { const raw = localStorage.getItem(SAVE_KEY); if (raw) d = JSON.parse(raw); } catch (e) { d = null; }
+  if (!d || typeof d !== 'object') return;
+  try {
+    const s = d.settings || {};
+    if (typeof s.music === 'boolean') settings.music = s.music;
+    if (typeof s.sfx === 'boolean') settings.sfx = s.sfx;
+    if (s.battles === 'chase' || s.battles === 'calm') settings.battles = s.battles;
+    if (s.gfx === 'best' || s.gfx === 'fast') settings.gfx = s.gfx;
+    if (typeof s.invert === 'boolean') settings.invert = s.invert;
+    const p = d.park || {}, P = freshPark();
+    if (isNum(p.money, 0, 1e13)) P.money = p.money;
+    if (isNum(p.total, 0, 1e14)) P.total = p.total;
+    if (Array.isArray(p.plots)) p.plots.slice(0, NPLOT).forEach((q, i) => { if (q && isNum(q.lv, 0, FENCE_LV.length - 1)) P.plots[i].lv = Math.floor(q.lv); });
+    if (p.build && typeof p.build === 'object') for (const b of BUILDINGS) if (p.build[b.id] === true) P.build[b.id] = true;
+    if (isNum(p.dart, 0, DART_LV.length - 1)) P.dart = Math.floor(p.dart);
+    if (isNum(p.jeep, 0, JEEP_LV.length - 1)) P.jeep = Math.floor(p.jeep);
+    if (Array.isArray(p.dinos)) for (const q of p.dinos.slice(0, 200)) {
+      if (!q || !SPECIES_BY_ID[q.sp] || !isNum(q.plot, 0, NPLOT - 1)) continue;
+      const plot = Math.floor(q.plot);
+      if (P.plots[plot].lv === 0 || P.dinos.filter(x => x.plot === plot).length >= FENCE_LV[P.plots[plot].lv].cap) continue;
+      P.dinos.push({ id: dinoUid++, sp: q.sp, plot, scale: isNum(q.scale, 0.6, 2.5) ? q.scale : 1, king: q.king === true });
+    }
+    if (Array.isArray(p.eggs)) for (const q of p.eggs.slice(0, 20)) if (q && SPECIES_BY_ID[q.sp] && isNum(q.left, 0, 600)) P.eggs.push({ sp: q.sp, left: q.left });
+    if (Array.isArray(p.caught)) P.caught = [...new Set(p.caught.filter(k => typeof k === 'string' && SPECIES_BY_ID[k]))];
+    if (Array.isArray(p.seen)) P.seen = [...new Set(p.seen.filter(k => typeof k === 'string' && SPECIES_BY_ID[k]))];
+    P.king = p.king === true;
+    if (isNum(p.lastT, 0, 1e14)) P.lastT = p.lastT;
+    park = P;
+  } catch (e) {
+    park = freshPark();
+    try { localStorage.removeItem(SAVE_KEY); } catch (e2) {}
+  }
+}
+let saveT = 0;
+function writeSave() {
+  park.lastT = Date.now();
+  const data = { settings, park: { money: park.money, total: park.total, plots: park.plots, build: park.build, dart: park.dart, jeep: park.jeep,
+    dinos: park.dinos.map(d => ({ sp: d.sp, plot: d.plot, scale: Math.round(d.scale * 100) / 100, king: d.king || undefined })),
+    eggs: park.eggs, caught: park.caught, seen: park.seen, king: park.king, lastT: park.lastT } };
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (e) {}
+}
+
+/* =====================================================================
+   WebGL setup and shaders
+   ===================================================================== */
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' });
+if (!gl) {
+  document.getElementById('nogl').style.display = 'grid';
+  document.getElementById('menu').classList.remove('show');
+  throw new Error('no webgl2');
+}
+const NB = 21;      // bones in a skeleton
+const SKY_GLSL = `
+uniform vec3 uSun;
+vec3 skyCol(vec3 d){
+  float y = max(d.y, 0.0);
+  vec3 c = mix(vec3(0.86,0.9,0.86), vec3(0.3,0.55,0.9), pow(y, 0.55));
+  float s = max(dot(d, uSun), 0.0);
+  c += vec3(1.0,0.9,0.7) * pow(s, 10.0) * 0.2;
+  c += vec3(1.0,0.95,0.8) * pow(s, 80.0) * 0.4;
+  return c;
+}
+vec3 fogCol(vec3 d){
+  vec3 h = normalize(vec3(d.x, 0.0, d.z) + vec3(0.0, 0.0001, 0.0));
+  return skyCol(h) * vec3(0.97, 1.0, 0.97);
+}`;
+const FOG_GLSL = `
+uniform vec3 uCam; uniform float uFogD; uniform float uFogEnd;
+vec3 applyFog(vec3 c, vec3 world){
+  vec3 dv = world - uCam;
+  float dist = length(dv);
+  float f = 1.0 - exp(-pow(dist / uFogD, 2.0));
+  f = max(f, smoothstep(uFogEnd - 80.0, uFogEnd, dist));
+  return mix(c, fogCol(dv), clamp(f, 0.0, 1.0));
+}`;
+const MAIN_VS = `#version 300 es
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec4 aNor;
+layout(location=2) in vec4 aCol;
+layout(location=3) in vec4 aBone;
+uniform mat4 uVP; uniform mat4 uModel; uniform mat4 uBones[${NB}]; uniform float uSkin; uniform float uTime;
+out vec3 vWorld; out vec3 vNor; out vec3 vCol; out vec3 vLocal; out float vMode;
+void main(){
+  vec4 p = vec4(aPos, 1.0); vec3 n = aNor.xyz;
+  if (uSkin > 0.5) {
+    float w = aBone.z / 255.0;
+    mat4 M = uBones[int(aBone.x + 0.5)] * (1.0 - w) + uBones[int(aBone.y + 0.5)] * w;
+    p = M * p; n = mat3(M) * n;
+  } else if (aCol.a > 0.0) {
+    float ph = uTime * 1.3 + aPos.x * 0.13 + aPos.z * 0.11;
+    p.x += sin(ph) * 0.3 * aCol.a; p.z += sin(ph * 0.8 + 1.3) * 0.22 * aCol.a;
+  }
+  vec4 wp = uModel * p;
+  vWorld = wp.xyz; vNor = mat3(uModel) * n; vCol = aCol.rgb; vLocal = aPos; vMode = aNor.w;
+  gl_Position = uVP * wp;
+}`;
+const MAIN_FS = `#version 300 es
+precision highp float;
+precision highp sampler2DShadow;
+in vec3 vWorld; in vec3 vNor; in vec3 vCol; in vec3 vLocal; in float vMode;
+uniform float uTime; uniform float uFlash; uniform vec4 uTint;
+uniform mat4 uShadowVP; uniform sampler2DShadow uShadowMap; uniform float uShadowOn;
+out vec4 o;
+${SKY_GLSL}
+${FOG_GLSL}
+float h3(vec3 p){ p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float n3(vec3 x){
+  vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+float shadowAt(vec3 wp, vec3 n){
+  if (uShadowOn < 0.5) return 1.0;
+  vec4 sc = uShadowVP * vec4(wp + n * 0.06, 1.0);
+  vec3 p = sc.xyz * 0.5 + 0.5;
+  if (p.x <= 0.0 || p.x >= 1.0 || p.y <= 0.0 || p.y >= 1.0 || p.z >= 1.0) return 1.0;
+  vec2 tx = vec2(1.0 / float(textureSize(uShadowMap, 0).x));
+  float s = 0.0;
+  for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) s += texture(uShadowMap, vec3(p.xy + vec2(float(i), float(j)) * tx, p.z - 0.0012));
+  s /= 9.0;
+  float edge = smoothstep(0.0, 0.1, min(min(p.x, 1.0 - p.x), min(p.y, 1.0 - p.y)));
+  return mix(1.0, s, edge);
+}
+void main(){
+  vec3 n = normalize(vNor + vec3(0.0, 1e-5, 0.0));
+  float m = vMode;
+  vec3 base = mix(vCol, uTint.rgb, uTint.a);
+  vec3 v = normalize(uCam - vWorld);
+  if (m > 0.4 && m < 0.6) {           // glows: lava, fruit, lamps
+    vec3 g = base * (1.15 + 0.15 * sin(uTime * 3.0 + vWorld.x));
+    o = vec4(applyFog(g, vWorld), 1.0); return;
+  }
+  bool fol = m > 0.85;
+  bool gloss = m > 0.6 && m <= 0.85;
+  bool skin = m > 0.15 && m < 0.35;
+  bool ground = m < -0.3;
+  if (skin) {
+    float sc = n3(vLocal * 7.0), big = n3(vLocal * 1.3 + 7.0);
+    base *= (0.86 + 0.22 * sc) * (0.9 + 0.2 * big);
+  }
+  if (ground) {
+    float g1 = n3(vec3(vWorld.xz * 0.35, 1.0)), g2 = n3(vec3(vWorld.xz * 0.045, 4.0));
+    base *= (0.86 + 0.2 * g1) * (0.9 + 0.2 * g2);
+  }
+  float sh = shadowAt(vWorld, n);
+  float d = dot(n, uSun);
+  float diff = fol ? clamp(abs(d) * 0.55 + 0.35, 0.0, 1.0) : max(d, 0.0);
+  vec3 amb = mix(vec3(0.32, 0.3, 0.26), vec3(0.42, 0.47, 0.52), (fol ? 0.7 : n.y * 0.5 + 0.5));
+  vec3 sunC = vec3(1.0, 0.94, 0.82);
+  vec3 c = base * (amb + sunC * diff * sh * 1.05);
+  if (skin || gloss) {
+    vec3 hv = normalize(uSun + v);
+    float sp = pow(max(dot(n, hv), 0.0), gloss ? 70.0 : 24.0) * (gloss ? 0.8 : 0.07) * sh;
+    c += sunC * sp;
+  }
+  if (skin) c += vec3(0.55, 0.62, 0.7) * pow(1.0 - max(dot(n, v), 0.0), 3.0) * 0.06;
+  if (vWorld.y < ${WATER_Y.toFixed(2)}) c = mix(c, vec3(0.08, 0.25, 0.28), clamp((${WATER_Y.toFixed(2)} - vWorld.y) * 0.35, 0.0, 0.75));
+  c = mix(c, vec3(1.0, 0.97, 0.9), uFlash);
+  o = vec4(applyFog(c, vWorld), 1.0);
+}`;
+const SHADOW_VS = `#version 300 es
+layout(location=0) in vec3 aPos;
+layout(location=3) in vec4 aBone;
+uniform mat4 uVP; uniform mat4 uModel; uniform mat4 uBones[${NB}]; uniform float uSkin;
+void main(){
+  vec4 p = vec4(aPos, 1.0);
+  if (uSkin > 0.5) { float w = aBone.z / 255.0; p = (uBones[int(aBone.x + 0.5)] * (1.0 - w) + uBones[int(aBone.y + 0.5)] * w) * p; }
+  gl_Position = uVP * uModel * p;
+}`;
+const SHADOW_FS = `#version 300 es
+precision mediump float;
+void main(){}`;
+const SKY_VS = `#version 300 es
+out vec2 vNdc;
+void main(){
+  vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2.0 - 1.0;
+  vNdc = p; gl_Position = vec4(p, 0.9999, 1.0);
+}`;
+const SKY_FS = `#version 300 es
+precision highp float;
+in vec2 vNdc;
+uniform vec3 uFwd, uRight, uUp; uniform float uTanY, uAspect, uTime;
+out vec4 o;
+${SKY_GLSL}
+float hsh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hsh(i), hsh(i + vec2(1,0)), f.x), mix(hsh(i + vec2(0,1)), hsh(i + vec2(1,1)), f.x), f.y); }
+float cfbm(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ s += a * vn(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; } return s; }
+void main(){
+  vec3 d = normalize(uFwd + uRight * vNdc.x * uTanY * uAspect + uUp * vNdc.y * uTanY);
+  vec3 c = skyCol(d);
+  float s = max(dot(d, uSun), 0.0);
+  c += vec3(1.0, 0.97, 0.85) * smoothstep(0.9993, 0.9997, s);
+  if (d.y > 0.0) {
+    vec2 uv = d.xz / (d.y + 0.08) * 0.9 + vec2(uTime * 0.006, uTime * 0.002);
+    float cl = smoothstep(0.5, 0.8, cfbm(uv * 1.3)) * smoothstep(0.0, 0.22, d.y);
+    c = mix(c, vec3(1.0), cl * 0.85);
+  }
+  o = vec4(c, 1.0);
+}`;
+const WATER_VS = `#version 300 es
+layout(location=0) in vec3 aPos;
+uniform mat4 uVP;
+out vec3 vWorld;
+void main(){ vWorld = aPos; gl_Position = uVP * vec4(aPos, 1.0); }`;
+const WATER_FS = `#version 300 es
+precision highp float;
+in vec3 vWorld;
+uniform float uTime;
+out vec4 o;
+${SKY_GLSL}
+${FOG_GLSL}
+vec2 wave(vec2 p, vec2 dir, float freq, float amp, float spd){ return dir * cos(dot(p, dir) * freq + uTime * spd) * amp * freq; }
+void main(){
+  vec2 p = vWorld.xz;
+  vec2 g = wave(p, normalize(vec2(0.9, 0.4)), 0.7, 0.035, 1.3) + wave(p, normalize(vec2(-0.5, 0.8)), 1.4, 0.03, 2.1)
+         + wave(p, normalize(vec2(0.2, -1.0)), 2.6, 0.012, 2.9) + wave(p, normalize(vec2(-0.9, -0.3)), 4.1, 0.007, 3.7);
+  vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
+  vec3 v = normalize(uCam - vWorld);
+  float fres = 0.06 + 0.94 * pow(1.0 - max(dot(n, v), 0.0), 4.0);
+  vec3 r = reflect(-v, n); r.y = abs(r.y);
+  vec3 col = mix(vec3(0.06, 0.26, 0.27), skyCol(r), fres);
+  col += vec3(1.0, 0.95, 0.8) * pow(max(dot(r, uSun), 0.0), 220.0) * 2.5;
+  o = vec4(applyFog(col, vWorld), mix(0.62, 0.95, fres));
+}`;
+function compile(vs, fs) {
+  const mk = (type, src) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  };
+  const p = gl.createProgram();
+  gl.attachShader(p, mk(gl.VERTEX_SHADER, vs));
+  gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {};
+  const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const info = gl.getActiveUniform(p, i); u[info.name.replace('[0]', '')] = gl.getUniformLocation(p, info.name); }
+  return { p, u };
+}
+const progMain = compile(MAIN_VS, MAIN_FS);
+const progShadow = compile(SHADOW_VS, SHADOW_FS);
+const progSky = compile(SKY_VS, SKY_FS);
+const progWater = compile(WATER_VS, WATER_FS);
+const emptyVao = gl.createVertexArray();
+
+/* =====================================================================
+   Meshes. One vertex = 24 bytes: position (3 floats), normal + mode (4 bytes), color + sway (4 bytes),
+   two bone numbers and a blend weight (4 bytes).
+   Mode: -0.5 ground, 0 plain, 0.25 dinosaur skin, 0.5 glows, 0.75 shiny (eyes, teeth, claws, metal), 1 leaves.
+   ===================================================================== */
+const MODE = { ground: -0.5, plain: 0, skin: 0.25, glow: 0.5, gloss: 0.75, leaf: 1 };
+class MB {
+  constructor() { this.p = []; this.n = []; this.c = []; this.k = []; this.ix = []; this.nv = 0; }
+  add(x, y, z, nx, ny, nz, m, r, g, b, s, b0, b1, w) {
+    this.p.push(x, y, z); this.n.push(nx, ny, nz, m); this.c.push(r, g, b, s); this.k.push(b0, b1, w);
+    return this.nv++;
+  }
+}
+function upload(mb) {
+  if (!mb || mb.nv === 0) return null;
+  const n = mb.nv, buf = new ArrayBuffer(n * 24), f = new Float32Array(buf), i8 = new Int8Array(buf), u8 = new Uint8Array(buf);
+  const P = mb.p, N = mb.n, C = mb.c, K = mb.k;
+  for (let i = 0; i < n; i++) {
+    const o = i * 6, bo = i * 24;
+    f[o] = P[i * 3]; f[o + 1] = P[i * 3 + 1]; f[o + 2] = P[i * 3 + 2];
+    i8[bo + 12] = Math.round(N[i * 4] * 127); i8[bo + 13] = Math.round(N[i * 4 + 1] * 127); i8[bo + 14] = Math.round(N[i * 4 + 2] * 127); i8[bo + 15] = Math.round(N[i * 4 + 3] * 127);
+    u8[bo + 16] = cl01(C[i * 4]) * 255; u8[bo + 17] = cl01(C[i * 4 + 1]) * 255; u8[bo + 18] = cl01(C[i * 4 + 2]) * 255; u8[bo + 19] = cl01(C[i * 4 + 3]) * 255;
+    u8[bo + 20] = K[i * 3]; u8[bo + 21] = K[i * 3 + 1]; u8[bo + 22] = cl01(K[i * 3 + 2]) * 255;
+  }
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.BYTE, true, 24, 12);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 24, 16);
+  gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, false, 24, 20);
+  const ibo = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(mb.ix), gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  return { vao, vbo, ibo, count: mb.ix.length, tris: mb.ix.length / 3 };
+}
+function freeMesh(m) { if (!m) return; gl.deleteVertexArray(m.vao); gl.deleteBuffer(m.vbo); gl.deleteBuffer(m.ibo); }
+
+/* ---------- shapes ---------- */
+// A loft: a grid of rings (i) going around (j). fn(i, j, v) fills v with x, y, z, r, g, b, s (sway), b0, b1, w (bones).
+// Normals are worked out from the grid so everything is smooth; rings that shrink to a point close the ends.
+const LV = { x: 0, y: 0, z: 0, r: 0, g: 0, b: 0, s: 0, b0: 0, b1: 0, w: 0 };
+function loft(mb, nr, ns, fn, mode) {
+  const N = nr * ns, P = new Float32Array(N * 3), C = new Float32Array(N * 4), K = new Float32Array(N * 3);
+  for (let i = 0; i < nr; i++) for (let j = 0; j < ns; j++) {
+    LV.s = 0; LV.b0 = 0; LV.b1 = 0; LV.w = 0;
+    fn(i, j, LV);
+    const q = i * ns + j;
+    P[q * 3] = LV.x; P[q * 3 + 1] = LV.y; P[q * 3 + 2] = LV.z;
+    C[q * 4] = LV.r; C[q * 4 + 1] = LV.g; C[q * 4 + 2] = LV.b; C[q * 4 + 3] = LV.s;
+    K[q * 3] = LV.b0; K[q * 3 + 1] = LV.b1; K[q * 3 + 2] = LV.w;
+  }
+  const cen = new Float32Array(nr * 3), rad = new Float32Array(nr);
+  for (let i = 0; i < nr; i++) {
+    let sx = 0, sy = 0, sz = 0;
+    for (let j = 0; j < ns; j++) { const q = (i * ns + j) * 3; sx += P[q]; sy += P[q + 1]; sz += P[q + 2]; }
+    cen[i * 3] = sx / ns; cen[i * 3 + 1] = sy / ns; cen[i * 3 + 2] = sz / ns;
+    let r = 0;
+    for (let j = 0; j < ns; j++) { const q = (i * ns + j) * 3; r = Math.max(r, Math.hypot(P[q] - cen[i * 3], P[q + 1] - cen[i * 3 + 1], P[q + 2] - cen[i * 3 + 2])); }
+    rad[i] = r;
+  }
+  const base = mb.nv;
+  for (let i = 0; i < nr; i++) for (let j = 0; j < ns; j++) {
+    const ip = i < nr - 1 ? i + 1 : i, im = i > 0 ? i - 1 : i, jp = (j + 1) % ns, jm = (j + ns - 1) % ns;
+    const a = (ip * ns + j) * 3, b = (im * ns + j) * 3, c = (i * ns + jp) * 3, d = (i * ns + jm) * 3;
+    const ix = P[a] - P[b], iy = P[a + 1] - P[b + 1], iz = P[a + 2] - P[b + 2];
+    const jx = P[c] - P[d], jy = P[c + 1] - P[d + 1], jz = P[c + 2] - P[d + 2];
+    let nx = iy * jz - iz * jy, ny = iz * jx - ix * jz, nz = ix * jy - iy * jx;
+    const q = i * ns + j;
+    const ox = P[q * 3] - cen[i * 3], oy = P[q * 3 + 1] - cen[i * 3 + 1], oz = P[q * 3 + 2] - cen[i * 3 + 2];
+    let l = Math.hypot(nx, ny, nz);
+    if (rad[i] < 1e-5 || l < 1e-12) {
+      const k = i === 0 ? 1 : i - 1;
+      nx = cen[i * 3] - cen[k * 3]; ny = cen[i * 3 + 1] - cen[k * 3 + 1]; nz = cen[i * 3 + 2] - cen[k * 3 + 2];
+      l = Math.hypot(nx, ny, nz);
+      if (l < 1e-9) { nx = 0; ny = 1; nz = 0; l = 1; }
+    } else if (nx * ox + ny * oy + nz * oz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+    mb.add(P[q * 3], P[q * 3 + 1], P[q * 3 + 2], nx / l, ny / l, nz / l, mode,
+      C[q * 4], C[q * 4 + 1], C[q * 4 + 2], C[q * 4 + 3], K[q * 3], K[q * 3 + 1], K[q * 3 + 2]);
+  }
+  for (let i = 0; i < nr - 1; i++) for (let j = 0; j < ns; j++) {
+    const a = base + i * ns + j, b = base + i * ns + (j + 1) % ns, c = base + (i + 1) * ns + (j + 1) % ns, d = base + (i + 1) * ns + j;
+    mb.ix.push(a, b, c, a, c, d);
+  }
+}
+// A rounded box / ball / disc: a "super-ellipsoid" around center c with axes ax, ay (the pole), az.
+// e1, e2: 1 = round, smaller = boxier, bigger = pointier. col: a color or a function (u, ly) giving one.
+function ellip(mb, c, ax, ay, az, rx, ry, rz, e1, e2, nr, ns, col, bones, mode, jit, jseed) {
+  const bb = bones || [0, 0, 0];
+  loft(mb, nr, ns, (i, j, v) => {
+    const ph = -Math.PI / 2 + Math.PI * i / (nr - 1), la = TAU * j / ns;
+    const cp = sgnpow(Math.cos(ph), e1), spp = sgnpow(Math.sin(ph), e1), cl = sgnpow(Math.cos(la), e2), sl = sgnpow(Math.sin(la), e2);
+    let k = 1;
+    if (jit) k = 1 + (vn3(cp * cl * 2.3 + (jseed || 0), spp * 2.3, cp * sl * 2.3) - 0.5) * jit;
+    const lx = rx * cp * cl * k, ly = ry * spp * k, lz = rz * cp * sl * k;
+    v.x = c[0] + ax[0] * lx + ay[0] * ly + az[0] * lz;
+    v.y = c[1] + ax[1] * lx + ay[1] * ly + az[1] * lz;
+    v.z = c[2] + ax[2] * lx + ay[2] * ly + az[2] * lz;
+    const cc = typeof col === 'function' ? col(spp, cp * cl, cp * sl) : col;
+    v.r = cc[0]; v.g = cc[1]; v.b = cc[2];
+    v.b0 = bb[0]; v.b1 = bb[1]; v.w = bb[2];
+  }, mode);
+}
+const AX = [1, 0, 0], AY = [0, 1, 0], AZ = [0, 0, 1];
+function ball(mb, c, r, col, bones, mode, nr, ns) { ellip(mb, c, AX, AY, AZ, r, r, r, 1, 1, nr || 12, ns || 16, col, bones, mode || MODE.plain); }
+function norm3(x, y, z) { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; }
+function cross3(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+function perp(a) { const r = Math.abs(a[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]; const u = norm3(...cross3(r, a)); return [u, cross3(a, u)]; }
+// A cone (horn, tooth, claw, spike) from base to tip, bending toward bend.
+function spike(mb, base, tip, r, col, bones, ns, bend, mode, tipCol) {
+  const ax = [tip[0] - base[0], tip[1] - base[1], tip[2] - base[2]];
+  const [u, w] = perp(norm3(...ax));
+  const bb = bones || [0, 0, 0], bd = bend || [0, 0, 0], NR = 6;
+  loft(mb, NR, ns, (i, j, v) => {
+    const t = i / (NR - 1), a = TAU * j / ns, rr = r * Math.pow(1 - t, 0.85);
+    const ca = Math.cos(a) * rr, sa = Math.sin(a) * rr, bt = t * t;
+    v.x = base[0] + ax[0] * t + bd[0] * bt + u[0] * ca + w[0] * sa;
+    v.y = base[1] + ax[1] * t + bd[1] * bt + u[1] * ca + w[1] * sa;
+    v.z = base[2] + ax[2] * t + bd[2] * bt + u[2] * ca + w[2] * sa;
+    const cc = tipCol ? mixc(col, tipCol, t) : col;
+    v.r = cc[0]; v.g = cc[1]; v.b = cc[2]; v.b0 = bb[0]; v.b1 = bb[1]; v.w = bb[2];
+  }, mode === undefined ? MODE.gloss : mode);
+}
+// A smooth tube through points with radii (legs, arms, necks of plants). boneFn(u) gives [b0, b1, w] where u runs
+// from 0 at the first point to (points - 1) at the last. colFn(u, up) gives a color. The ends are closed.
+function tubePath(mb, pts, radii, nr, ns, colFn, boneFn, mode, flat, sway) {
+  const n = pts.length, cs = [], rs = [], us = [];
+  for (let i = 0; i < nr; i++) {
+    const u = i / (nr - 1) * (n - 1), sg = Math.min(n - 2, Math.floor(u)), f = u - sg;
+    const i0 = Math.max(0, sg - 1), i3 = Math.min(n - 1, sg + 2);
+    cs.push([0, 1, 2].map(k => catmull(pts[i0][k], pts[sg][k], pts[sg + 1][k], pts[i3][k], f)));
+    rs.push(Math.max(0.0005, catmull(radii[i0], radii[sg], radii[sg + 1], radii[i3], f)));
+    us.push(u);
+  }
+  const T = cs.map((c, i) => { const a = cs[Math.max(0, i - 1)], b = cs[Math.min(nr - 1, i + 1)]; return norm3(b[0] - a[0], b[1] - a[1], b[2] - a[2]); });
+  let [nv] = perp(T[0]);
+  const frames = [];
+  for (let i = 0; i < nr; i++) {
+    const t = T[i];
+    const d = nv[0] * t[0] + nv[1] * t[1] + nv[2] * t[2];
+    nv = norm3(nv[0] - t[0] * d, nv[1] - t[1] * d, nv[2] - t[2] * d);
+    frames.push([nv, cross3(t, nv)]);
+  }
+  const R = nr + 2;
+  const sw = sway || [0, 0];
+  loft(mb, R, ns, (i, j, v) => {
+    const k = Math.min(nr - 1, Math.max(0, i - 1));
+    const c = cs[k], t = T[k];
+    let r = rs[k], cx = c[0], cy = c[1], cz = c[2];
+    if (i === 0) r = 0;
+    if (i === R - 1) { r = 0; cx += t[0] * rs[k] * 0.6; cy += t[1] * rs[k] * 0.6; cz += t[2] * rs[k] * 0.6; }
+    const a = TAU * j / ns, [n1, n2] = frames[k], ca = Math.cos(a) * r * (flat || 1), sa = Math.sin(a) * r;
+    v.x = cx + n1[0] * ca + n2[0] * sa; v.y = cy + n1[1] * ca + n2[1] * sa; v.z = cz + n1[2] * ca + n2[2] * sa;
+    const up = (n1[1] * Math.cos(a) + n2[1] * Math.sin(a));
+    const cc = typeof colFn === 'function' ? colFn(us[k], up) : colFn;
+    v.r = cc[0]; v.g = cc[1]; v.b = cc[2];
+    v.s = lerp(sw[0], sw[1], us[k] / (n - 1));
+    const bb = boneFn ? boneFn(us[k]) : [0, 0, 0];
+    v.b0 = bb[0]; v.b1 = bb[1]; v.w = bb[2];
+  }, mode === undefined ? MODE.skin : mode);
+}
+// which two bones a point along a chain belongs to: pivots at positions piv[k] (increasing), bones[k]; h = blend width
+function chainW(u, piv, bones, h) {
+  let k = 0;
+  for (let i = 1; i < piv.length; i++) if (piv[i] - h <= u) k = i;
+  if (k === 0) return [bones[0], bones[0], 0];
+  return [bones[k - 1], bones[k], smoothstep(piv[k] - h, piv[k] + h, u)];
+}
+
+/* =====================================================================
+   Skeletons. Bones (parents always come first):
+   0 root (hips)  1 chest  2 neck  3 neck2  4 head  5 jaw  6-10 tail (base to tip)
+   11 left thigh  12 left shin  13 left foot  14 right thigh  15 right shin  16 right foot
+   17 left upper arm / front leg  18 left forearm  19 right upper arm  20 right forearm
+   ===================================================================== */
+const BN = { root: 0, chest: 1, neck: 2, neck2: 3, head: 4, jaw: 5, t1: 6, t2: 7, t3: 8, t4: 9, t5: 10,
+  thL: 11, shL: 12, ftL: 13, thR: 14, shR: 15, ftR: 16, fuL: 17, flL: 18, fuR: 19, flR: 20 };
+const BONE_PARENT = [-1, 0, 1, 2, 3, 4, 0, 6, 7, 8, 9, 0, 11, 12, 0, 14, 15, 1, 17, 1, 19];
+
+/* =====================================================================
+   Building a dinosaur from its description
+   ===================================================================== */
+function dinoGeom(sp) {
+  if (sp._g) return sp._g;
+  const quad = sp.plan === 'quad', L = sp.L, hip = sp.hip, bulk = sp.bulk || 1;
+  const bd = 0.085 * L * bulk, bw = bd * (sp.wide || 0.78);
+  const HL = L * (sp.headF || 0.14), HH = HL * (sp.headH || 0.45), HW = HL * (sp.headW || 0.32) * 0.5;
+  const NL = L * (sp.neckF || 0.08), TL = L * (sp.tailF || 0.47), TOR = L - HL - NL - TL;
+  const front = quad ? (sp.front || hip * 0.8) : 0;
+  const yH = hip + bd * (quad ? 0.3 : 0.2), yS = quad ? front + bd * 0.4 : hip + bd * 0.02;
+  const st = [];
+  const S = (z, y, w, ht, hb, sq, reg) => st.push({ z, y, w, ht, hb, sq, reg });
+  const tu = sp.tailUp || 0, tc = sp.tailCurl || 0, rB = bd * 0.72;
+  const tailY = t => yH + tu * TL * Math.pow(t, 1.3) + tc * TL * Math.pow(t, 5) - bd * 0.15 * t;
+  S(-TL * 1.012, tailY(1.012), 0.0005, 0.0005, 0.0005, 2, 'tail');
+  for (let k = 6; k >= 1; k--) {
+    const t = k / 6, r = lerp(rB, 0.014 * L, Math.pow(t, 0.85));
+    S(-TL * t, tailY(t), r * 0.82, r * 0.95, r * 1.05, 2, 'tail');
+  }
+  const iRoot = st.length;
+  S(0, yH, bw * 0.92, bd * 0.78, bd * 0.92, 2, 'body');
+  const iChest = st.length;
+  S(TOR * 0.45, lerp(yH, yS, 0.45) - bd * 0.05, bw, bd * 0.72, bd * 1.2 * (sp.belly || 1), 2, 'body');
+  S(TOR * 0.82, lerp(yH, yS, 0.82), bw * 0.86, bd * 0.68, bd * 1.05, 2, 'body');
+  const iNeck = st.length;
+  S(TOR, yS + bd * 0.05, bw * 0.62, bd * 0.58, bd * 0.72, 2, 'neck');
+  const na = sp.neckA === undefined ? 0.5 : sp.neckA;
+  const nz0 = TOR, ny0 = yS + bd * 0.05;
+  const nEnd = [nz0 + NL * Math.cos(na), ny0 + NL * Math.sin(na)];
+  const iNeck2 = st.length;
+  S(nz0 + NL * 0.5 * Math.cos(na), ny0 + NL * 0.5 * Math.sin(na) + NL * 0.06, lerp(bw * 0.62, HW * 0.8, 0.55), lerp(bd * 0.58, HH * 0.42, 0.55), lerp(bd * 0.72, HH * 0.42, 0.55), 2, 'neck');
+  const tilt = sp.headTilt || 0;
+  const fv = [Math.cos(tilt), -Math.sin(tilt)], uv = [Math.sin(tilt), Math.cos(tilt)];   // (z, y)
+  const O = [nEnd[0] - uv[0] * 0.3 * HH, nEnd[1] - uv[1] * 0.3 * HH];
+  const snout = sp.snout || 0.5;
+  const hTop = f => HH * (0.3 + 0.55 * (1 - Math.pow(f, 1.4))), hBot = f => -HH * 0.08 * (1 - 0.5 * f), hW = f => HW * (1 - (1 - snout) * Math.pow(f, 1.15));
+  const headPt = (x, up, f) => [x, O[1] + fv[1] * f * HL + uv[1] * up, O[0] + fv[0] * f * HL + uv[0] * up];    // (x, y, z)
+  const iHead = st.length;
+  for (const f of [0, 0.14, 0.32, 0.52, 0.72, 0.88, 0.97]) {
+    const cu = (hTop(f) + hBot(f)) / 2, hh = (hTop(f) - hBot(f)) / 2, p = headPt(0, cu, f);
+    S(p[2], p[1], hW(f), hh, hh, sp.beak ? 2.2 : 2.6, 'head');
+  }
+  { const f = 1.012, cu = (hTop(1) + hBot(1)) / 2, p = headPt(0, cu, f); S(p[2], p[1], 0.0005, 0.0005, 0.0005, 2, 'head'); }
+  // station parameter u (index), and arc length s
+  const n = st.length;
+  const sampleU = u => {
+    const sg = Math.min(n - 2, Math.max(0, Math.floor(u))), f = u - sg, i0 = Math.max(0, sg - 1), i3 = Math.min(n - 1, sg + 2);
+    const o = {};
+    for (const k of ['z', 'y', 'w', 'ht', 'hb', 'sq']) o[k] = catmull(st[i0][k], st[sg][k], st[sg + 1][k], st[i3][k], f);
+    o.w = Math.max(0.0004, o.w); o.ht = Math.max(0.0004, o.ht); o.hb = Math.max(0.0004, o.hb);
+    return o;
+  };
+  const FINE = 1200, sTab = new Float32Array(FINE + 1);
+  let prev = sampleU(0);
+  for (let i = 1; i <= FINE; i++) { const c = sampleU(i / FINE * (n - 1)); sTab[i] = sTab[i - 1] + Math.hypot(c.z - prev.z, c.y - prev.y); prev = c; }
+  const sOfU = u => { const x = u / (n - 1) * FINE, i = Math.min(FINE - 1, Math.floor(x)); return lerp(sTab[i], sTab[i + 1], x - i); };
+  const uOfS = s => {
+    let lo = 0, hi = FINE;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (sTab[m] < s) lo = m; else hi = m; }
+    const f = (s - sTab[lo]) / Math.max(1e-9, sTab[hi] - sTab[lo]);
+    return (lo + cl01(f)) / FINE * (n - 1);
+  };
+  const sTot = sTab[FINE];
+  const bodyAt = s => {     // center, tangent, up and sizes of the body at arc length s
+    const u = uOfS(clamp(s, 0, sTot)), o = sampleU(u);
+    const a = sampleU(Math.max(0, u - 0.02)), b = sampleU(Math.min(n - 1, u + 0.02));
+    let tz = b.z - a.z, ty = b.y - a.y; const l = Math.hypot(tz, ty) || 1; tz /= l; ty /= l;
+    o.tz = tz; o.ty = ty; o.uy = tz; o.uz = -ty; o.u = u;
+    return o;
+  };
+  const sRoot = sOfU(iRoot), sChest = sOfU(iChest), sNeck = sOfU(iNeck), sNeck2 = sOfU(iNeck2), sHead = sOfU(iHead);
+  const tailS = [5, 4, 3, 2, 1].map(k => sOfU(iRoot - k));    // tail stations nearest the hips first: t=1/6..5/6
+  const tailD = [0, ...tailS.map(s => sRoot - s)], tailB = [BN.root, BN.t1, BN.t2, BN.t3, BN.t4, BN.t5];
+  const frontD = [0, sChest - sRoot, sNeck - sRoot, sNeck2 - sRoot, sHead - sRoot], frontB = [BN.root, BN.chest, BN.neck, BN.neck2, BN.head];
+  const hT = Math.min(...tailD.slice(1).map((d, i) => d - tailD[i])) * 0.35, hF = Math.min(...frontD.slice(1).map((d, i) => d - frontD[i])) * 0.35;
+  const spineBones = s => s < sRoot ? chainW(sRoot - s, tailD, tailB, hT) : chainW(s - sRoot, frontD, frontB, hF);
+  // pivots
+  const piv = new Float32Array(NB * 3);
+  const setP = (b, x, y, z) => { piv[b * 3] = x; piv[b * 3 + 1] = y; piv[b * 3 + 2] = z; };
+  const atS = (b, s) => { const o = bodyAt(s); setP(b, 0, o.y, o.z); };
+  atS(BN.root, sRoot); atS(BN.chest, sChest); atS(BN.neck, sNeck); atS(BN.neck2, sNeck2); atS(BN.head, sHead);
+  tailS.forEach((s, i) => atS(BN.t1 + i, s));
+  const jawP = headPt(0, hBot(0.1), 0.1); setP(BN.jaw, jawP[0], jawP[1], jawP[2]);
+  // legs
+  const legs = {};
+  for (const side of [-1, 1]) {
+    const x = side * bw * 0.62;
+    let pts, rad;
+    if (!quad) {
+      const lt = sp.legT || 1;
+      pts = [[x * 0.4, hip + bd * 0.5, 0.02 * L], [x, hip, 0.02 * L], [side * bw * 0.68, hip * 0.5, hip * 0.2], [x, hip * 0.14, -hip * 0.08], [x, hip * 0.045, hip * 0.07]];
+      rad = [bd * 0.3 * lt, bd * 0.48 * lt, bd * 0.25 * lt, bd * 0.12 * lt, bd * 0.1 * lt];
+    } else {
+      pts = [[x * 0.4, hip + bd * 0.45, 0], [x, hip, 0], [x, hip * 0.52, hip * 0.1], [x, hip * 0.15, -hip * 0.05], [x, hip * 0.06, hip * 0.04]];
+      rad = [bd * 0.3, bd * 0.46, bd * 0.3, bd * 0.24, bd * 0.26];
+    }
+    const b = side < 0 ? [BN.thL, BN.shL, BN.ftL] : [BN.thR, BN.shR, BN.ftR];
+    setP(b[0], ...pts[1]); setP(b[1], ...pts[2]); setP(b[2], ...pts[3]);
+    legs[side] = { pts, rad, b };
+    // front legs (quad) or arms (biped)
+    let apts, arad;
+    const fb = side < 0 ? [BN.fuL, BN.flL] : [BN.fuR, BN.flR];
+    if (quad) {
+      const fx = side * bw * 0.66, z0 = TOR * 0.88;
+      apts = [[fx * 0.4, front + bd * 0.4, z0], [fx, front, z0], [fx, front * 0.5, z0 + front * 0.04], [fx, front * 0.14, z0], [fx, front * 0.06, z0 + front * 0.05]];
+      arad = [bd * 0.25, bd * 0.36, bd * 0.24, bd * 0.2, bd * 0.22];
+      setP(fb[0], ...apts[1]); setP(fb[1], ...apts[2]);
+    } else {
+      const arm = L * (sp.armF || 0.08), at = sp.armT || 1;
+      const chest = bodyAt(sChest + (sNeck - sChest) * 0.55);
+      const S0 = [side * bw * 0.55, chest.y - bd * 0.42, chest.z];
+      const E = [S0[0] + side * arm * 0.08, S0[1] - arm * 0.45, S0[2] + arm * 0.12];
+      const H = [E[0], E[1] - arm * 0.12, E[2] + arm * 0.45];
+      apts = [[S0[0] * 0.7, S0[1] + bd * 0.1, S0[2]], S0, E, H];
+      arad = [bd * 0.16 * at, bd * 0.14 * at, bd * 0.09 * at, bd * 0.065 * at];
+      setP(fb[0], ...S0); setP(fb[1], ...E);
+    }
+    legs[side].apts = apts; legs[side].arad = arad; legs[side].fb = fb;
+  }
+  const head = bodyAt(sHead);
+  const G = { quad, L, hip, bd, bw, HL, HH, HW, NL, TL, TOR, front, yH, yS, sp, st, n, sampleU, uOfS, sOfU, sTot, bodyAt,
+    sRoot, sChest, sNeck, sNeck2, sHead, spineBones, piv, legs, headPt, hTop, hBot, hW, fv, uv, O,
+    reach: head.z + HL, headY: head.y,
+    radius: bw * 1.15, mid: TOR * 0.35, front0: -TL * 0.45, front1: TOR + NL * 0.6 };
+  sp._g = G;
+  return G;
+}
+function dinoColor(sp, G, s, th, p) {
+  const C = sp.col, up = Math.cos(th);
+  const side = C.side || mixc(C.top, C.belly, 0.4);
+  let c = up > 0 ? mixc(side, C.top, smoothstep(0.0, 0.55, up)) : mixc(side, C.belly, smoothstep(-0.05, -0.6, up));
+  const pat = C.pat;
+  const topMask = smoothstep(-0.25, 0.25, up);
+  if (pat) {
+    let k = 0;
+    if (pat.type === 'blotch') {
+      const nn = vn3(p[0] * pat.scale * 1.7 + 3.1, p[1] * pat.scale * 1.7, p[2] * pat.scale);
+      k = smoothstep(0.55, 0.68, nn) * topMask;
+    } else if (pat.type === 'stripes' || pat.type === 'streaks') {
+      const wob = (vn3(p[0] * 0.9, p[1] * 0.9, p[2] * 0.6) - 0.5) * 2.4;
+      const w = Math.sin(s * (pat.freq || 1.5) * 2.2 + wob + Math.abs(p[0]) * 0.8);
+      k = smoothstep(pat.type === 'streaks' ? 0.78 : 0.45, pat.type === 'streaks' ? 0.92 : 0.7, w) * topMask;
+      if (pat.type === 'streaks') k *= smoothstep(0.35, 0.55, vn3(p[0] * 2, p[1] * 2, p[2] * 0.7));
+    }
+    c = mixc(c, pat.col, k * (pat.amt || 0.6));
+  }
+  if (C.stripe && s > G.sRoot - G.TL * 0.75 && s < G.sHead + G.HL * 0.6) {
+    const k = 1 - smoothstep(C.stripeW || 0.2, (C.stripeW || 0.2) + 0.1, Math.abs(th) / Math.PI);
+    c = mixc(c, C.stripe, k);
+  }
+  if (C.jaw && s > G.sNeck && up < -0.2) c = mixc(c, C.jaw, smoothstep(-0.2, -0.55, up) * smoothstep(G.sNeck, G.sNeck2, s));
+  if (s > G.sHead + G.HL * 0.15 && up < -0.72 && !sp.beak) c = mixc(c, C.mouth || [0.6, 0.2, 0.2], smoothstep(-0.72, -0.9, up));
+  if (sp.beak && s > G.sTot - G.HL * 0.28) c = mixc(c, C.beak || [0.2, 0.2, 0.18], 0.85);
+  return c;
+}
+function buildDino(sp, lod) {
+  const G = dinoGeom(sp), C = sp.col, mb = new MB();
+  const hi = lod === 0;
+  const RINGS = hi ? 220 : 64, SEGS = hi ? 56 : 18, LR = hi ? 44 : 12, LS = hi ? 26 : 10, SM = hi ? 14 : 6;
+  // body: one long loft from tail tip to nose
+  loft(mb, RINGS, SEGS, (i, j, v) => {
+    const s = (1 - Math.cos(Math.PI * i / (RINGS - 1))) * 0.5;      // more rings at the ends (nose and tail tip)
+    const ss = lerp(s * G.sTot, i / (RINGS - 1) * G.sTot, 0.55);
+    const o = G.bodyAt(ss);
+    const th = TAU * j / SEGS, e = 2 / o.sq;
+    const sx = sgnpow(Math.sin(th), e), su = sgnpow(Math.cos(th), e), h = su >= 0 ? o.ht : o.hb;
+    v.x = o.w * sx; v.y = o.y + o.uy * h * su; v.z = o.z + o.uz * h * su;
+    const c = dinoColor(sp, G, ss, th > Math.PI ? th - TAU : th, [v.x, v.y, v.z]);
+    v.r = c[0]; v.g = c[1]; v.b = c[2];
+    const bb = G.spineBones(ss); v.b0 = bb[0]; v.b1 = bb[1]; v.w = bb[2];
+  }, MODE.skin);
+  const H = [BN.head, BN.head, 0], J = [BN.jaw, BN.jaw, 0];
+  // lower jaw
+  const jawD = sp.jawD || 1, JR = hi ? 48 : 14, JS = hi ? 32 : 12;
+  const jawCol = C.jaw || mixc(C.side || C.top, C.belly, 0.6);
+  loft(mb, JR, JS, (i, j, v) => {
+    const t = i / (JR - 1), f = lerp(0.02, 0.985, t);
+    let top = G.hBot(f) + 0.03 * G.HH, bot = -G.HH * (0.42 - 0.25 * f) * jawD;
+    let w = G.hW(f) * 0.9;
+    const endK = Math.min(1, Math.sin(Math.PI * Math.min(t * 4, 1) * 0.5), Math.sin(Math.PI * Math.min((1 - t) * 9, 1) * 0.5));
+    if (sp.beak) { top = G.hBot(f); bot = -G.HH * (0.28 - 0.12 * f); }
+    const cu = (top + bot) / 2, hh = (top - bot) / 2 * endK; w *= endK;
+    const th = TAU * j / JS, cs = Math.cos(th), sn = Math.sin(th);
+    const p = G.headPt(w * sn, cu + hh * cs, f);
+    v.x = p[0]; v.y = p[1]; v.z = p[2];
+    let c = cs > 0.55 && !sp.beak ? (C.mouth || [0.6, 0.2, 0.2]) : jawCol;
+    if (sp.beak && f > 0.72) c = C.beak || c;
+    v.r = c[0]; v.g = c[1]; v.b = c[2]; v.b0 = BN.jaw; v.b1 = BN.jaw; v.w = 0;
+  }, MODE.skin);
+  // teeth
+  const tooth = [0.96, 0.94, 0.86], claw = C.claw || [0.16, 0.13, 0.11];
+  if (sp.teeth > 0) {
+    const nT = hi ? sp.teeth : Math.ceil(sp.teeth / 2), tl0 = G.HH * 0.13 * (sp.toothL || 1);
+    const rnd = mulberry32(sp.id.length * 77 + 5);
+    for (const side of [-1, 1]) for (let k = 0; k < nT; k++) {
+      const f = 0.3 + 0.64 * k / (nT - 1), tl = tl0 * (0.75 + 0.5 * rnd()) * (1 - 0.35 * f);
+      const x = side * G.hW(f) * 0.82, y0 = G.hBot(f);
+      spike(mb, G.headPt(x, y0 + tl * 0.4, f), G.headPt(x * 0.96, y0 - tl, f + 0.006), tl * 0.22, tooth, H, hi ? 8 : 4, null, MODE.gloss);
+      const fl = f - 0.02, xl = side * G.hW(fl) * 0.74, yl = G.hBot(fl) + 0.03 * G.HH;
+      const tl2 = tl * 0.8;
+      spike(mb, G.headPt(xl, yl - tl2 * 0.4, fl), G.headPt(xl * 0.97, yl + tl2, fl - 0.004), tl2 * 0.22, tooth, J, hi ? 8 : 4, null, MODE.gloss);
+    }
+  }
+  // eyes
+  for (const side of [-1, 1]) {
+    const f = sp.beak ? 0.28 : 0.2, re = G.HH * (sp.beak ? 0.13 : 0.1);
+    const ec = G.headPt(side * G.hW(f) * 0.86, G.hTop(f) * 0.72, f);
+    ball(mb, ec, re, C.eye || [0.9, 0.6, 0.1], H, MODE.gloss, SM, SM + 4);
+    const dir = norm3(side, 0.12, 0.3);
+    ball(mb, [ec[0] + dir[0] * re * 0.55, ec[1] + dir[1] * re * 0.55, ec[2] + dir[2] * re * 0.55], re * 0.55, [0.03, 0.03, 0.03], H, MODE.gloss, SM - 2, SM + 2);
+    // a bony brow over the eye
+    ellip(mb, [ec[0] - side * re * 0.1, ec[1] + re * 0.75, ec[2] - re * 0.1], AX, AY, AZ, re * 0.9, re * 0.45, re * 1.4, 1, 1, SM - 2, SM + 2, mixc(C.top, C.side || C.top, 0.5), H, MODE.skin);
+  }
+  // legs, feet, toes
+  for (const side of [-1, 1]) {
+    const lg = G.legs[side];
+    const legCol = (u, up) => up > 0.2 ? mixc(C.side || C.top, C.top, 0.4) : mixc(C.side || C.top, C.belly, u < 1.5 ? 0.5 : 0.15);
+    const lb = u => chainW(u, [1, 2, 3], lg.b, 0.32);
+    tubePath(mb, lg.pts, lg.rad, LR, LS, legCol, lb, MODE.skin);
+    const F = lg.pts[4], fr = lg.rad[4], toes = G.quad ? 4 : 3;
+    for (let k = 0; k < toes; k++) {
+      const a = (k - (toes - 1) / 2) * (G.quad ? 0.32 : 0.38), len = G.quad ? fr * 1.1 : G.hip * 0.2;
+      const dx = Math.sin(a), dz = Math.cos(a);
+      const tip = [F[0] + dx * len, fr * 0.35, F[2] + dz * len];
+      const fb = [lg.b[2], lg.b[2], 0];
+      if (!G.quad) {
+        tubePath(mb, [[F[0], F[1], F[2]], [F[0] + dx * len * 0.5, fr * 0.6, F[2] + dz * len * 0.5], tip], [fr * 0.55, fr * 0.4, fr * 0.28], hi ? 10 : 5, hi ? 10 : 6, legCol(3, 0), () => fb, MODE.skin);
+        spike(mb, tip, [tip[0] + dx * fr * 0.9, 0.02, tip[2] + dz * fr * 0.9], fr * 0.24, claw, fb, hi ? 8 : 4, [0, -fr * 0.2, 0]);
+      } else {
+        ellip(mb, [F[0] + dx * fr * 0.8, fr * 0.3, F[2] + dz * fr * 0.8], [dz, 0, -dx], AY, [dx, 0, dz], fr * 0.3, fr * 0.28, fr * 0.35, 1, 1, SM - 4, SM, claw, fb, MODE.gloss);
+      }
+    }
+    // arms or front legs
+    const fbn = lg.fb;
+    if (G.quad) {
+      const ab = u => chainW(u, [1, 2], [fbn[0], fbn[1]], 0.3);
+      tubePath(mb, lg.apts, lg.arad, LR, LS, legCol, ab, MODE.skin);
+      const F2 = lg.apts[4], fr2 = lg.arad[4];
+      for (let k = 0; k < 4; k++) {
+        const a = (k - 1.5) * 0.36, dx = Math.sin(a), dz = Math.cos(a);
+        ellip(mb, [F2[0] + dx * fr2 * 0.8, fr2 * 0.3, F2[2] + dz * fr2 * 0.8], [dz, 0, -dx], AY, [dx, 0, dz], fr2 * 0.28, fr2 * 0.26, fr2 * 0.32, 1, 1, SM - 4, SM, claw, [fbn[1], fbn[1], 0], MODE.gloss);
+      }
+    } else {
+      const ab = u => chainW(u, [1, 2], [fbn[0], fbn[1]], 0.3);
+      tubePath(mb, lg.apts, lg.arad, hi ? 26 : 8, hi ? 16 : 8, legCol, ab, MODE.skin);
+      const Hd = lg.apts[3], r = lg.arad[3], nf = sp.fingers || 2;
+      for (let k = 0; k < nf; k++) {
+        const a = (k - (nf - 1) / 2) * 0.35;
+        const base = [Hd[0] + Math.sin(a) * r * 0.5, Hd[1], Hd[2] + r * 0.5];
+        spike(mb, base, [base[0] + Math.sin(a) * r * 0.8, base[1] - r * 1.3, base[2] + r * 1.6], r * 0.32, claw, [fbn[1], fbn[1], 0], hi ? 8 : 4, [0, -r * 0.4, 0]);
+      }
+    }
+  }
+  // extras
+  const onBody = (s, th, out) => {      // a point on the skin: arc length s, angle th (0 = top)
+    const o = G.bodyAt(s), e = 2 / o.sq, sx = sgnpow(Math.sin(th), e), su = sgnpow(Math.cos(th), e), h = su >= 0 ? o.ht : o.hb;
+    return [o.w * sx * (out || 1), o.y + o.uy * h * su * (out || 1), o.z + o.uz * h * su * (out || 1), o];
+  };
+  const bonesAt = s => G.spineBones(s);
+  if (sp.plates) {
+    const pl = sp.plates, s0 = G.sNeck2, s1 = G.sRoot - G.TL * 0.62;
+    for (let k = 0; k < pl.n; k++) {
+      const t = k / (pl.n - 1), s = lerp(s0, s1, t);
+      const bell = Math.sin(Math.PI * Math.pow(t, 0.8)), ph = L_(sp) * pl.h * (0.35 + 0.65 * bell);
+      const side = k % 2 ? 1 : -1;
+      const [x, y, z, o] = onBody(s, side * 0.12, 0.92);
+      const up = [0, o.uy, o.uz], tg = [0, o.ty, o.tz], lean = norm3(side * 0.18, up[1], up[2]);
+      const ctr = [x + lean[0] * ph * 0.42, y + lean[1] * ph * 0.42, z + lean[2] * ph * 0.42];
+      ellip(mb, ctr, norm3(1, -side * 0.18 * up[1], 0), lean, tg, ph * 0.06, ph * 0.55, ph * 0.5, 1.7, 1, hi ? 14 : 6, hi ? 16 : 6,
+        (ly) => mixc(pl.col, pl.edge || pl.col, smoothstep(0.1, 0.9, ly)), bonesAt(s), MODE.skin);
+    }
+  }
+  if (sp.tailSpikes) {
+    const ts = sp.tailSpikes, len = sp.L * ts.len;
+    for (let k = 0; k < ts.n; k++) {
+      const side = k % 2 ? 1 : -1, s = G.sRoot - G.TL * (0.8 + 0.1 * Math.floor(k / 2));
+      const [x, y, z, o] = onBody(s, side * 0.7, 0.85);
+      const dir = norm3(side * 0.75, 0.55 * o.uy - 0.45 * o.ty, 0.55 * o.uz - 0.45 * o.tz);
+      spike(mb, [x, y, z], [x + dir[0] * len, y + dir[1] * len, z + dir[2] * len], len * 0.11, ts.col, bonesAt(s), hi ? 10 : 5, null, MODE.gloss, mixc(ts.col, [0.95, 0.92, 0.85], 0.5));
+    }
+  }
+  if (sp.crest) {
+    const ch = G.HL * sp.crest.h;
+    for (const f of [0.5, 0.62, 0.74]) {
+      const p = G.headPt(0, G.hTop(f) + ch * 0.25, f);
+      ellip(mb, p, AX, G.headPt(0, 1, 0).map((q, i) => i === 0 ? 0 : (i === 1 ? G.uv[1] : G.uv[0])), [0, G.fv[1], G.fv[0]], G.HW * 0.12, ch * 0.55, G.HL * 0.09, 1.5, 1, hi ? 12 : 6, hi ? 14 : 6, sp.crest.col, H, MODE.skin);
+    }
+  }
+  if (sp.browHorns) {
+    const bh = sp.browHorns, col = Array.isArray(bh.col) ? bh.col : C.top;
+    for (const side of [-1, 1]) {
+      const f = 0.26, base = G.headPt(side * G.hW(f) * 0.7, G.hTop(f) * 0.95, f), len = G.HH * 0.22 * bh.size;
+      spike(mb, base, [base[0] + side * len * 0.3, base[1] + len, base[2] + len * 0.2], len * 0.4, col, H, hi ? 10 : 5, null, MODE.skin);
+    }
+  }
+  if (sp.headBumps) {
+    for (const side of [-1, 1]) for (let k = 0; k < sp.headBumps.n; k++) {
+      const f = 0.12 + k * 0.13, p = G.headPt(side * G.hW(f) * 0.62, G.hTop(f) * 0.93, f);
+      ball(mb, p, G.HH * 0.075 * (1.2 - k * 0.12), C.bump || C.top, H, MODE.skin, hi ? 8 : 5, hi ? 10 : 6);
+    }
+  }
+  if (sp.backBumps) {
+    for (let k = 0; k < sp.backBumps.n; k++) {
+      const s = lerp(G.sNeck2, G.sRoot - G.TL * 0.55, k / (sp.backBumps.n - 1));
+      for (const side of [-1, 1]) {
+        const [x, y, z, o] = onBody(s, side * 0.3, 0.97);
+        ball(mb, [x, y, z], o.w * 0.1 + 0.05, C.bump || C.top, bonesAt(s), MODE.skin, hi ? 8 : 5, hi ? 10 : 6);
+      }
+    }
+  }
+  if (sp.backSpikes) {
+    for (let k = 0; k < sp.backSpikes.n; k++) {
+      const s = lerp(G.sNeck2, G.sRoot - G.TL * 0.7, k / (sp.backSpikes.n - 1));
+      const [x, y, z, o] = onBody(s, 0, 0.95), h = sp.L * sp.backSpikes.h * (0.6 + 0.4 * Math.sin(Math.PI * k / sp.backSpikes.n));
+      spike(mb, [x, y, z], [x, y + o.uy * h - o.ty * h * 0.4, z + o.uz * h - o.tz * h * 0.4], h * 0.3, C.spike || C.top, bonesAt(s), hi ? 8 : 4, null, MODE.skin);
+    }
+  }
+  return upload(mb);
+}
+const L_ = sp => sp.L;
+function dinoModel(sp, lod) {
+  sp._m = sp._m || [null, null];
+  if (!sp._m[lod]) sp._m[lod] = buildDino(sp, lod);
+  return sp._m[lod];
+}
+
+/* ---------- people (the ranger and the visitors) ---------- */
+// bones used: 0 hips, 1 chest, 4 head, 11/12 left thigh/shin, 14/15 right thigh/shin, 17/18 left arm, 19/20 right arm
+const PERSON_PIV = new Float32Array(NB * 3);
+{
+  const set = (b, x, y, z) => { PERSON_PIV[b * 3] = x; PERSON_PIV[b * 3 + 1] = y; PERSON_PIV[b * 3 + 2] = z; };
+  set(0, 0, 0.95, 0); set(1, 0, 1.15, 0); set(4, 0, 1.5, 0);
+  set(11, -0.1, 0.92, 0); set(12, -0.1, 0.5, 0); set(14, 0.1, 0.92, 0); set(15, 0.1, 0.5, 0);
+  set(17, -0.22, 1.42, 0); set(18, -0.25, 1.15, 0); set(19, 0.22, 1.42, 0); set(20, 0.25, 1.15, 0);
+}
+function buildPerson(o) {
+  const mb = new MB(), hi = !!o.hi, R = hi ? 14 : 7, S = hi ? 16 : 8;
+  const skin = o.skin, shirt = o.shirt, pants = o.pants, shoe = [0.2, 0.16, 0.13];
+  for (const side of [-1, 1]) {
+    const x = side * 0.1, bt = side < 0 ? 11 : 14, bs = side < 0 ? 12 : 15;
+    tubePath(mb, [[x, 1.0, 0], [x, 0.92, 0], [x, 0.5, 0.02], [x, 0.1, 0]], [0.09, 0.085, 0.065, 0.055], R, S - 4, pants, u => chainW(u, [1, 2], [bt, bs], 0.15), MODE.plain);
+    ellip(mb, [x, 0.06, 0.05], AX, AY, AZ, 0.065, 0.06, 0.12, 1, 0.6, 8, 10, shoe, [bs, bs, 0], MODE.plain);
+    const ba = side < 0 ? 17 : 19, bf = side < 0 ? 18 : 20;
+    tubePath(mb, [[side * 0.2, 1.44, 0], [side * 0.23, 1.42, 0], [side * 0.25, 1.15, 0.0], [side * 0.26, 0.9, 0.02]], [0.06, 0.058, 0.048, 0.04], R, S - 4,
+      u => u < 1.6 ? shirt : skin, u => chainW(u, [1, 2], [ba, bf], 0.12), MODE.plain);
+    ball(mb, [side * 0.26, 0.86, 0.02], 0.05, skin, [bf, bf, 0], MODE.plain, 6, 8);
+  }
+  ellip(mb, [0, 1.0, 0], AX, AY, AZ, 0.17, 0.12, 0.11, 1, 0.8, R, S, pants, [0, 0, 0], MODE.plain);
+  ellip(mb, [0, 1.27, 0], AX, AY, AZ, 0.2, 0.25, 0.12, 0.9, 0.7, R, S, shirt, [1, 1, 0], MODE.plain);
+  ellip(mb, [0, 1.47, 0], AX, AY, AZ, 0.05, 0.06, 0.05, 1, 1, 6, 8, skin, [4, 4, 0], MODE.plain);
+  ellip(mb, [0, 1.62, 0.01], AX, AY, AZ, 0.105, 0.125, 0.11, 1, 1, R, S, skin, [4, 4, 0], MODE.plain);
+  for (const side of [-1, 1]) ball(mb, [side * 0.04, 1.64, 0.1], 0.016, [0.05, 0.05, 0.05], [4, 4, 0], MODE.gloss, 5, 6);
+  if (o.hat === 'ranger') {
+    ellip(mb, [0, 1.71, 0], AX, AY, AZ, 0.2, 0.018, 0.2, 1, 1, 6, S, o.hatCol, [4, 4, 0], MODE.plain);
+    ellip(mb, [0, 1.77, 0], AX, AY, AZ, 0.11, 0.07, 0.11, 0.6, 1, 8, S, o.hatCol, [4, 4, 0], MODE.plain);
+    ellip(mb, [0, 1.735, 0], AX, AY, AZ, 0.115, 0.018, 0.115, 1, 1, 5, S, [0.35, 0.22, 0.12], [4, 4, 0], MODE.plain);
+  } else if (o.hat === 'cap') {
+    ellip(mb, [0, 1.71, 0], AX, AY, AZ, 0.11, 0.07, 0.115, 1, 1, 8, S, o.hatCol, [4, 4, 0], MODE.plain);
+    ellip(mb, [0, 1.69, 0.12], AX, AY, AZ, 0.08, 0.012, 0.08, 1, 1, 5, S, o.hatCol, [4, 4, 0], MODE.plain);
+  } else {
+    ellip(mb, [0, 1.68, -0.01], AX, AY, AZ, 0.112, 0.09, 0.118, 1, 1, R, S, o.hair, [4, 4, 0], MODE.plain);
+  }
+  if (o.dartGun) {
+    tubePath(mb, [[0.27, 0.95, 0.04], [0.27, 0.97, 0.45]], [0.035, 0.03], 4, 8, [0.25, 0.27, 0.3], () => [20, 20, 0], MODE.gloss);
+    ellip(mb, [0.27, 0.93, 0.1], AX, AY, AZ, 0.04, 0.06, 0.09, 0.5, 0.5, 6, 8, [0.95, 0.55, 0.12], [20, 20, 0], MODE.plain);
+  }
+  return upload(mb);
+}
+const SKINS = [[0.95, 0.78, 0.62], [0.84, 0.62, 0.46], [0.66, 0.46, 0.32], [0.48, 0.32, 0.22], [0.9, 0.72, 0.55]];
+const HAIRS = [[0.12, 0.09, 0.07], [0.32, 0.2, 0.1], [0.62, 0.42, 0.2], [0.85, 0.7, 0.4], [0.2, 0.14, 0.1]];
+const SHIRTS = [[0.85, 0.2, 0.22], [0.2, 0.45, 0.85], [0.98, 0.78, 0.2], [0.25, 0.7, 0.35], [0.6, 0.3, 0.7], [0.98, 0.5, 0.15], [0.95, 0.95, 0.95], [0.2, 0.75, 0.75]];
+const PANTS = [[0.2, 0.25, 0.4], [0.3, 0.3, 0.32], [0.55, 0.45, 0.32], [0.15, 0.15, 0.18], [0.4, 0.3, 0.6]];
+
+/* ---------- the jeep ---------- */
+// bones: 0 body; wheels on bones whose parents never move: 11 front-left, 14 front-right, 6 back-left, 17 back-right
+const JEEP_PIV = new Float32Array(NB * 3);
+const JEEP_WHEELS = [[11, -1.05, 0.48, 1.45], [14, 1.05, 0.48, 1.45], [6, -1.05, 0.48, -1.35], [17, 1.05, 0.48, -1.35]];
+for (const [b, x, y, z] of JEEP_WHEELS) { JEEP_PIV[b * 3] = x; JEEP_PIV[b * 3 + 1] = y; JEEP_PIV[b * 3 + 2] = z; }
+function buildJeep() {
+  const mb = new MB(), body = [0.2, 0.42, 0.24], dark = [0.12, 0.12, 0.13], tan = [0.88, 0.78, 0.55], B0 = [0, 0, 0];
+  ellip(mb, [0, 1.0, 0], AX, AY, AZ, 1.05, 0.38, 2.15, 0.22, 0.22, 16, 28, body, B0, MODE.gloss);
+  ellip(mb, [0, 1.42, 1.25], AX, AY, AZ, 0.98, 0.12, 0.85, 0.25, 0.25, 10, 24, body, B0, MODE.gloss);
+  ellip(mb, [0, 1.62, 0.42], AX, AY, AZ, 0.95, 0.38, 0.04, 0.2, 0.2, 8, 20, [0.55, 0.75, 0.85], B0, MODE.gloss);
+  for (const sx of [-1, 1]) {
+    ellip(mb, [sx * 0.45, 1.5, -0.55], AX, AY, AZ, 0.36, 0.42, 0.36, 0.4, 0.4, 10, 14, tan, B0, MODE.plain);
+    tubePath(mb, [[sx * 0.9, 1.3, -0.1], [sx * 0.9, 2.25, -0.3], [sx * 0.9, 2.25, -1.6], [sx * 0.9, 1.3, -1.8]], [0.05, 0.05, 0.05, 0.05], 20, 8, dark, null, MODE.gloss);
+    ball(mb, [sx * 0.7, 1.1, 2.17], 0.13, [1, 0.97, 0.8], B0, MODE.glow, 8, 10);
+  }
+  tubePath(mb, [[-0.9, 2.25, -0.95], [0.9, 2.25, -0.95]], [0.05, 0.05], 4, 8, dark, null, MODE.gloss);
+  ellip(mb, [0, 0.82, 2.2], AX, AY, AZ, 1.0, 0.14, 0.12, 0.3, 0.3, 6, 16, dark, B0, MODE.gloss);
+  ellip(mb, [0, 1.0, -2.2], AX, AY, AZ, 0.4, 0.4, 0.15, 1, 0.3, 10, 16, dark, B0, MODE.plain);
+  for (const [b, x, y, z] of JEEP_WHEELS) {
+    ellip(mb, [x, y, z], AY, AX, AZ, 0.48, 0.2, 0.48, 0.35, 1, 10, 24, (ly, cx) => Math.abs(ly) > 0.8 ? [0.6, 0.6, 0.62] : dark, [b, b, 0], MODE.plain);
+    ellip(mb, [x * 1.02, y, z], AY, AX, AZ, 0.22, 0.21, 0.22, 0.3, 1, 6, 12, [0.75, 0.75, 0.78], [b, b, 0], MODE.gloss);
+  }
+  return upload(mb);
+}
+
+/* =====================================================================
+   Bones: each frame every bone gets a turn (rx, ry, rz) and a push (tx, ty, tz) in its pose,
+   then the bone matrices are worked out from parent to child.
+   ===================================================================== */
+const TMPL = new Float32Array(16);
+function boneLocal(o, px, py, pz, rx, ry, rz, tx, ty, tz) {
+  const cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry), cz = Math.cos(rz), sz = Math.sin(rz);
+  // R = Ry * Rx * Rz
+  const a00 = cy, a01 = sy * sx, a02 = sy * cx, a10 = 0, a11 = cx, a12 = -sx, a20 = -sy, a21 = cy * sx, a22 = cy * cx;
+  const r00 = a00 * cz + a01 * sz, r01 = -a00 * sz + a01 * cz, r02 = a02;
+  const r10 = a10 * cz + a11 * sz, r11 = -a10 * sz + a11 * cz, r12 = a12;
+  const r20 = a20 * cz + a21 * sz, r21 = -a20 * sz + a21 * cz, r22 = a22;
+  o[0] = r00; o[1] = r10; o[2] = r20; o[3] = 0;
+  o[4] = r01; o[5] = r11; o[6] = r21; o[7] = 0;
+  o[8] = r02; o[9] = r12; o[10] = r22; o[11] = 0;
+  o[12] = px + tx - (r00 * px + r01 * py + r02 * pz);
+  o[13] = py + ty - (r10 * px + r11 * py + r12 * pz);
+  o[14] = pz + tz - (r20 * px + r21 * py + r22 * pz);
+  o[15] = 1;
+}
+function mulInto(out, oo, a, ao, b) {        // out[oo..] = a[ao..] * b
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++)
+    out[oo + c * 4 + r] = a[ao + r] * b[c * 4] + a[ao + 4 + r] * b[c * 4 + 1] + a[ao + 8 + r] * b[c * 4 + 2] + a[ao + 12 + r] * b[c * 4 + 3];
+}
+function solveBones(piv, pose, out) {
+  for (let i = 0; i < NB; i++) {
+    const q = i * 6;
+    boneLocal(TMPL, piv[i * 3], piv[i * 3 + 1], piv[i * 3 + 2], pose[q], pose[q + 1], pose[q + 2], pose[q + 3], pose[q + 4], pose[q + 5]);
+    const p = BONE_PARENT[i];
+    if (p < 0) out.set(TMPL, i * 16); else mulInto(out, i * 16, out, p * 16, TMPL);
+  }
+}
+
+/* ---------- dinosaur animation ---------- */
+function legPose(q, th, sh, ft, a, g, lift) {
+  const s = Math.sin(a), c = Math.cos(a);
+  const swing = g * 0.48 * s, bend = g * (lift || 0.8) * Math.max(0, -c);
+  q[th * 6] += swing; q[sh * 6] += bend;
+  if (ft >= 0) q[ft * 6] += -(swing + bend) * 0.85 + g * 0.2 * Math.max(0, c) * s;
+}
+function animDino(d, dt) {
+  const A = d.anim, sp = d.sp, G = dinoGeom(sp), q = d.pose;
+  q.fill(0);
+  A.t += dt;
+  const stride = Math.max(0.6, G.hip * d.scale * 1.15);
+  A.phase += Math.PI * d.speed / stride * dt;
+  const gt = clamp(d.speed / Math.max(0.5, d.stat.walk * 0.7), 0, 1.35);
+  A.g += (gt - A.g) * Math.min(1, dt * 6);
+  const g = A.g, ph = A.phase, t = A.t, P = (b, k) => b * 6 + k;
+  legPose(q, BN.thL, BN.shL, BN.ftL, ph, g);
+  legPose(q, BN.thR, BN.shR, BN.ftR, ph + Math.PI, g);
+  if (G.quad) {
+    legPose(q, BN.fuL, BN.flL, -1, ph + Math.PI, g * 0.85, 0.9);
+    legPose(q, BN.fuR, BN.flR, -1, ph, g * 0.85, 0.9);
+  } else {
+    q[P(BN.fuL, 0)] = -0.1 * g * Math.sin(ph) + 0.05 * Math.sin(t * 1.1);
+    q[P(BN.fuR, 0)] = 0.1 * g * Math.sin(ph) + 0.05 * Math.sin(t * 1.1 + 1);
+    q[P(BN.flL, 0)] = -0.15; q[P(BN.flR, 0)] = -0.15;
+  }
+  const breathe = Math.sin(t * 1.6) * 0.012;
+  q[P(BN.root, 4)] = -g * 0.025 * G.hip * Math.cos(2 * ph) + breathe * G.bd;
+  q[P(BN.root, 2)] = g * 0.03 * Math.sin(ph);
+  q[P(BN.chest, 0)] = breathe;
+  for (let k = 0; k < 5; k++) {
+    const b = BN.t1 + k;
+    q[P(b, 1)] = 0.075 * g * Math.sin(ph - k * 0.55) + 0.05 * Math.sin(t * 0.9 - k * 0.7) - A.turn * 0.08;
+    q[P(b, 0)] = 0.02 * Math.sin(t * 1.3 - k * 0.5) + g * 0.02 * Math.cos(2 * ph - k * 0.5);
+  }
+  q[P(BN.neck, 0)] = g * 0.03 * Math.cos(2 * ph);
+  q[P(BN.neck, 1)] = -A.turn * 0.12 + 0.07 * Math.sin(t * 0.37) * (1 - Math.min(1, g));
+  q[P(BN.head, 0)] = -g * 0.03 * Math.cos(2 * ph);
+  q[P(BN.head, 1)] = 0.05 * Math.sin(t * 0.53 + 1);
+  q[P(BN.jaw, 0)] = 0.02 + 0.015 * Math.sin(t * 1.7);
+  // actions
+  if (A.bite >= 0) {
+    const p = A.bite / A.biteDur, w = A.windup;
+    if (p < w) { const k = p / w; q[P(BN.neck, 0)] -= 0.22 * k; q[P(BN.jaw, 0)] += 0.55 * k; }
+    else {
+      const k = (p - w) / (1 - w), sn = Math.sin(Math.PI * k);
+      q[P(BN.neck, 0)] += -0.22 + 0.5 * sn; q[P(BN.head, 0)] += 0.15 * sn;
+      q[P(BN.jaw, 0)] += 0.55 * (1 - smoothstep(0.3, 0.5, k));
+      q[P(BN.root, 5)] += sn * 0.05 * G.L;
+    }
+  }
+  if (A.roar >= 0) {
+    const p = A.roar / 1.5, env = Math.sin(Math.PI * Math.min(1, p * 1.25));
+    q[P(BN.neck, 0)] -= 0.3 * env; q[P(BN.head, 0)] -= 0.25 * env; q[P(BN.jaw, 0)] += 0.8 * env;
+    q[P(BN.head, 1)] += 0.06 * Math.sin(t * 28) * env; q[P(BN.root, 0)] -= 0.04 * env;
+  }
+  if (A.eat >= 0) {
+    const p = A.eat / 1.3, env = Math.sin(Math.PI * p);
+    q[P(BN.neck, 0)] += (G.quad ? 0.3 : 0.5) * env; q[P(BN.head, 0)] += 0.35 * env;
+    q[P(BN.jaw, 0)] += 0.22 * env * (0.5 + 0.5 * Math.sin(t * 14));
+  }
+  if (A.swipe >= 0) {
+    const p = A.swipe / 0.9, env = Math.sin(Math.PI * p);
+    for (let k = 0; k < 5; k++) q[P(BN.t1 + k, 1)] += A.swipeSide * 0.3 * env * (1 + k * 0.15);
+    q[P(BN.root, 1)] -= A.swipeSide * 0.18 * env;
+  }
+  if (A.hurt > 0) { q[P(BN.neck, 0)] -= 0.2 * A.hurt; q[P(BN.jaw, 0)] += 0.4 * A.hurt; }
+  const k = A.sleep;
+  if (k > 0) {
+    for (let i = 0; i < NB * 6; i++) q[i] *= 1 - k;
+    q[P(BN.root, 2)] = k * 1.32;
+    q[P(BN.root, 4)] = -k * (G.quad ? G.hip * 0.42 : G.hip * 0.62);
+    q[P(BN.thL, 0)] = -k * 0.5; q[P(BN.thR, 0)] = -k * 0.3; q[P(BN.shL, 0)] = k * 0.9; q[P(BN.shR, 0)] = k * 0.7;
+    q[P(BN.neck, 0)] = k * 0.15; q[P(BN.neck, 2)] = -k * 0.4; q[P(BN.jaw, 0)] = 0.02 + 0.04 * Math.sin(t * 1.2) * k;
+    for (let j = 0; j < 5; j++) q[P(BN.t1 + j, 2)] = -k * 0.12;
+  }
+  solveBones(G.piv, q, d.bones);
+}
+function animPerson(h, dt) {
+  const q = h.pose; q.fill(0);
+  h.t += dt;
+  h.phase += h.speed * dt * 4.2;
+  const g = clamp(h.speed / 1.5, 0, 1.3), s = Math.sin(h.phase);
+  q[11 * 6] = -0.5 * g * s; q[14 * 6] = 0.5 * g * s;
+  q[12 * 6] = 0.7 * g * Math.max(0, Math.cos(h.phase)); q[15 * 6] = 0.7 * g * Math.max(0, -Math.cos(h.phase));
+  q[17 * 6] = 0.45 * g * s; q[19 * 6] = -0.45 * g * s;
+  q[18 * 6] = -0.25 * g; q[20 * 6] = -0.25 * g;
+  q[0 * 6 + 4] = -0.03 * g * Math.abs(Math.cos(h.phase));
+  if (h.aim) { q[19 * 6] = -1.35; q[20 * 6] = -0.15; q[17 * 6] = -1.1; q[17 * 6 + 1] = -0.5; q[18 * 6] = -0.3; }
+  if (h.wave > 0) { q[17 * 6 + 2] = -2.4; q[18 * 6 + 2] = -0.3 + 0.4 * Math.sin(h.t * 9); }
+  if (h.down > 0) {
+    q[0 * 6] = -1.45 * h.down; q[0 * 6 + 4] = -0.75 * h.down;
+  }
+  solveBones(PERSON_PIV, q, h.bones);
+}
+
+/* =====================================================================
+   The park layout: ten paddock lots, paths, buildings
+   ===================================================================== */
+const PLOTS = [
+  { x0: -56, x1: -6, z0: -40, z1: -4 }, { x0: 6, x1: 56, z0: -40, z1: -4 }, { x0: -56, x1: -6, z0: 4, z1: 40 }, { x0: 6, x1: 56, z0: 4, z1: 40 },
+  { x0: 72, x1: 118, z0: -44, z1: -4 }, { x0: 72, x1: 118, z0: 4, z1: 44 }, { x0: -118, x1: -72, z0: -44, z1: -4 }, { x0: -118, x1: -72, z0: 4, z1: 44 },
+  { x0: -56, x1: -6, z0: 56, z1: 98 }, { x0: 6, x1: 56, z0: 56, z1: 98 },
+];
+const PLOT_NAMES = ['Paddock 1', 'Paddock 2', 'Paddock 3', 'Paddock 4', 'East Paddock A', 'East Paddock B', 'West Paddock A', 'West Paddock B', 'South Paddock A', 'South Paddock B'];
+const BUILD_SPOTS = { gift: { x: -42, z: -78, w: 18, d: 12 }, food: { x: 42, z: -78, w: 20, d: 13 }, tower: { x: -96, z: -80 }, hotel: { x: 96, z: -80, w: 28, d: 18 } };
+const HATCHERY = { x: -95, z: 76 };
+const LOOP = { x: 63, z: 47, w: 8 };
+const JEEP_SPOT = { x: 0, z: -78, yaw: Math.PI };
+const RANGER_SPOT = { x: 7, z: -96, yaw: 0 };
+function onPath(x, z) {
+  const ax = Math.abs(x), az = Math.abs(z), hw = LOOP.w / 2;
+  if (Math.abs(ax - LOOP.x) < hw && az < LOOP.z + hw) return true;
+  if (Math.abs(az - LOOP.z) < hw && ax < LOOP.x + hw) return true;
+  if (ax < hw && z < LOOP.z) return true;                 // the north-south path from the gate through the middle
+  if (az < hw && ax < LOOP.x) return true;                // the east-west path through the middle
+  if (Math.abs(x) < hw && z < -LOOP.z) return true;
+  return false;
+}
+
+/* =====================================================================
+   The world: ground and plants in chunks of 100 m
+   ===================================================================== */
+const SUN = norm3(0.45, 0.72, 0.38);
+const CH = 100, NCH = Math.ceil(2 * HALF / CH), CH0 = -NCH * CH / 2, GSTEP = 4;
+const chunks = [];
+const GRASS = [0.36, 0.55, 0.22], GRASS2 = [0.45, 0.6, 0.25], FORESTF = [0.27, 0.38, 0.17], SAND = [0.82, 0.74, 0.52], MUD = [0.42, 0.34, 0.24];
+const ROCK = [0.5, 0.47, 0.43], BASALT = [0.22, 0.2, 0.2], LAWN = [0.42, 0.66, 0.26], PATHC = [0.82, 0.72, 0.52], LAVA = [1.0, 0.42, 0.08];
+const forestK = (x, z) => fbm(x * 0.0042 + 9.1, z * 0.0042 - 3.3, 3);
+function groundInfo(x, z) {
+  const h = terrainH(x, z);
+  const e = 1.2, hx = terrainH(x + e, z) - terrainH(x - e, z), hz = terrainH(x, z + e) - terrainH(x, z - e);
+  const n = norm3(-hx, 2 * e, -hz);
+  const slope = 1 - n[1];
+  let c, mode = MODE.ground;
+  const dv = Math.hypot(x - VOLC.x, z - VOLC.z);
+  if (inPark(x, z) || parkDist(x, z) < 3) c = LAWN;
+  else {
+    const f = forestK(x, z);
+    c = mixc(GRASS, GRASS2, cl01(fbm(x * 0.02, z * 0.02, 2) * 0.5 + 0.5));
+    c = mixc(c, FORESTF, smoothstep(0.0, 0.25, f));
+    if (h < 1.6) c = mixc(c, SAND, smoothstep(1.6, 0.6, h));
+    if (h < 0) c = mixc(SAND, MUD, smoothstep(0, -2, h));
+    c = mixc(c, ROCK, smoothstep(0.12, 0.3, slope));
+    if (dv < VOLC.r) c = mixc(c, BASALT, smoothstep(VOLC.r, VOLC.r * 0.55, dv));
+    if (dv < 24) { c = LAVA; mode = MODE.glow; }
+    const sq = Math.max(Math.abs(x), Math.abs(z));
+    if (sq > EDGE) c = mixc(c, mixc(ROCK, [0.95, 0.96, 0.98], smoothstep(EDGE + 40, HALF, sq) * smoothstep(40, 70, h)), smoothstep(EDGE, EDGE + 50, sq));
+  }
+  return { h, n, c, mode, slope };
+}
+// plant builders (all smooth, made from lofts)
+function coneLeaf(mb, cx, yb, cz, r, h, col, ns, sway) {
+  const NR = 5;
+  loft(mb, NR, ns, (i, j, v) => {
+    const a = TAU * j / ns;
+    let rr, y;
+    if (i === 0) { rr = 0; y = yb + h * 0.1; }
+    else if (i === NR - 1) { rr = 0; y = yb + h; }
+    else { const t = (i - 1) / (NR - 3); rr = r * (1 - t * 0.55) * (1 + 0.12 * Math.sin(a * 5 + cx)); y = yb + t * h * 0.42 - (1 - t) * h * 0.06; }
+    v.x = cx + Math.cos(a) * rr; v.y = y; v.z = cz + Math.sin(a) * rr;
+    const k = 0.85 + 0.25 * ((y - yb) / h);
+    v.r = col[0] * k; v.g = col[1] * k; v.b = col[2] * k; v.s = sway * ((y - yb) / h);
+  }, MODE.leaf);
+}
+/* tree trunks you can bump into (and the camera slides in front of) */
+const TRUNKS = new Map(), trunkSeen = new Set(), trunkTmp = [];
+function addTrunk(x, z, r) {
+  const k = Math.round(x * 4) + ',' + Math.round(z * 4);
+  if (trunkSeen.has(k)) return;
+  trunkSeen.add(k);
+  const c = Math.floor(x / 10) + ',' + Math.floor(z / 10);
+  let a = TRUNKS.get(c); if (!a) TRUNKS.set(c, a = []);
+  a.push([x, z, r]);
+}
+function trunksNear(x0, z0, x1, z1) {
+  trunkTmp.length = 0;
+  for (let i = Math.floor(Math.min(x0, x1) / 10); i <= Math.floor(Math.max(x0, x1) / 10); i++)
+    for (let j = Math.floor(Math.min(z0, z1) / 10); j <= Math.floor(Math.max(z0, z1) / 10); j++) {
+      const a = TRUNKS.get(i + ',' + j); if (a) for (const t of a) trunkTmp.push(t);
+    }
+  return trunkTmp;
+}
+function pushOutTrunks(o, r) {
+  for (const t of trunksNear(o.x - r - 1, o.z - r - 1, o.x + r + 1, o.z + r + 1)) {
+    const dx = o.x - t[0], dz = o.z - t[1], d = Math.hypot(dx, dz), m = r + t[2];
+    if (d < m && d > 1e-4) { o.x = t[0] + dx / d * m; o.z = t[1] + dz / d * m; if (o.speed) o.speed *= 0.97; }
+  }
+}
+// how far (0..1) along the line from the player to the camera before a trunk gets in the way
+function camTrunkT(tx, tz, ex, ez) {
+  const dx = ex - tx, dz = ez - tz, L2 = dx * dx + dz * dz;
+  if (L2 < 1e-4) return 1;
+  let best = 1;
+  for (const t of trunksNear(Math.min(tx, ex) - 2, Math.min(tz, ez) - 2, Math.max(tx, ex) + 2, Math.max(tz, ez) + 2)) {
+    const r = t[2] + 0.35, fx = tx - t[0], fz = tz - t[1];
+    const b = fx * dx + fz * dz, c = fx * fx + fz * fz - r * r;
+    if (c < 0) continue;                                   // the player is inside / touching it: ignore
+    const disc = b * b - L2 * c;
+    if (disc < 0) continue;
+    const h = (-b - Math.sqrt(disc)) / L2;
+    if (h > 0 && h < best) best = h;
+  }
+  return best;
+}
+function conifer(mb, x, y, z, H, rnd) {
+  addTrunk(x, z, H * 0.03);
+  const trunk = [0.42, 0.3, 0.2];
+  tubePath(mb, [[x, y - 0.5, z], [x, y + H * 0.5, z], [x, y + H * 0.92, z]], [H * 0.03, H * 0.02, H * 0.008], 4, 8, trunk, null, MODE.plain);
+  const n = 4 + Math.floor(rnd() * 2), col = mixc([0.16, 0.3, 0.16], [0.22, 0.38, 0.18], rnd());
+  for (let k = 0; k < n; k++) {
+    const t = k / n, r = H * 0.24 * (1 - t * 0.75), yb = y + H * (0.28 + 0.66 * t);
+    coneLeaf(mb, x, yb, z, r, H * 0.3, shade(col, 0.9 + 0.2 * rnd()), 11, 0.15 + t * 0.3);
+  }
+}
+function frond(mb, x, y, z, yaw, len, rise, droop, w, col, sway) {
+  const N = 7, dx = Math.sin(yaw), dz = Math.cos(yaw), px = Math.cos(yaw), pz = -Math.sin(yaw);
+  loft(mb, N, 4, (i, j, v) => {
+    const t = i / (N - 1), along = len * t, up = rise * t - droop * t * t;
+    const ww = w * Math.sin(Math.PI * Math.min(1, t * 1.15)) * (j === 1 || j === 3 ? 0.0 : 1) * (j === 0 ? 1 : -1);
+    const fold = (j === 1 ? 0.06 : j === 3 ? -0.06 : 0) * w;
+    v.x = x + dx * along + px * ww; v.y = y + up + fold + Math.abs(ww) * 0.15; v.z = z + dz * along + pz * ww;
+    const k = 0.8 + 0.3 * t;
+    v.r = col[0] * k; v.g = col[1] * k; v.b = col[2] * k; v.s = sway * t;
+  }, MODE.leaf);
+}
+function cycad(mb, x, y, z, H, rnd) {
+  const trunk = [0.45, 0.36, 0.24];
+  tubePath(mb, [[x, y - 0.3, z], [x + 0.1, y + H * 0.5, z], [x, y + H, z]], [H * 0.13, H * 0.11, H * 0.09], 5, 10, (u) => shade(trunk, 0.9 + 0.1 * Math.sin(u * 9)), null, MODE.plain);
+  const n = 9 + Math.floor(rnd() * 4), col = mixc([0.24, 0.45, 0.16], [0.35, 0.52, 0.2], rnd());
+  for (let k = 0; k < n; k++) frond(mb, x, y + H, z, k / n * TAU + rnd() * 0.3, H * (0.9 + rnd() * 0.4), H * 0.6, H * 0.9, H * 0.12, col, 0.35);
+}
+function treeFern(mb, x, y, z, H, rnd) {
+  addTrunk(x + 0.1, z, 0.22);
+  tubePath(mb, [[x, y - 0.3, z], [x + 0.2, y + H * 0.5, z - 0.1], [x, y + H, z]], [0.22, 0.17, 0.15], 6, 8, [0.32, 0.24, 0.16], null, MODE.plain);
+  const n = 10, col = [0.26, 0.5, 0.2];
+  for (let k = 0; k < n; k++) frond(mb, x, y + H, z, k / n * TAU + rnd() * 0.3, H * 0.55, H * 0.3, H * 0.55, 0.45, col, 0.4);
+}
+function fern(mb, x, y, z, s, rnd) {
+  const col = mixc([0.3, 0.55, 0.2], [0.42, 0.62, 0.22], rnd());
+  for (let k = 0; k < 7; k++) frond(mb, x, y, z, k / 7 * TAU + rnd() * 0.5, s * (0.9 + rnd() * 0.4), s * 0.8, s * 0.9, s * 0.18, col, 0.25);
+}
+function rockAt(mb, x, y, z, s, rnd, col) {
+  const yaw = rnd() * TAU, c = col || mixc(ROCK, [0.6, 0.56, 0.5], rnd());
+  ellip(mb, [x, y + s * 0.25, z], [Math.cos(yaw), 0, -Math.sin(yaw)], AY, [Math.sin(yaw), 0, Math.cos(yaw)], s, s * 0.6, s * 0.8, 0.8, 0.8, 7, 10, c, null, MODE.plain, 0.5, rnd() * 50);
+}
+function bush(mb, x, y, z, s, rnd) {
+  ellip(mb, [x, y + s * 0.55, z], AX, AY, AZ, s, s * 0.7, s, 1, 1, 8, 12, mixc([0.2, 0.42, 0.16], [0.26, 0.48, 0.2], rnd()), null, MODE.leaf, 0.5, rnd() * 30);
+}
+const bushes = [];          // Stomp Fruit bushes: dinosaurs can eat the glowing fruit
+const BUSH_R = 2.2;
+function buildChunk(ci, cj) {
+  const x0 = CH0 + ci * CH, z0 = CH0 + cj * CH, mb = new MB(), N = CH / GSTEP + 1;
+  const G = [];
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) G.push(groundInfo(x0 + i * GSTEP, z0 + j * GSTEP));
+  const base = mb.nv;
+  let hs = 0, hmax = -1e9, hmin = 1e9;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const g = G[j * N + i];
+    mb.add(x0 + i * GSTEP, g.h, z0 + j * GSTEP, g.n[0], g.n[1], g.n[2], g.mode, g.c[0], g.c[1], g.c[2], 0, 0, 0, 0);
+    hs += g.h; hmax = Math.max(hmax, g.h); hmin = Math.min(hmin, g.h);
+  }
+  for (let j = 0; j < N - 1; j++) for (let i = 0; i < N - 1; i++) {
+    const a = base + j * N + i, b = a + 1, c = a + N + 1, d = a + N;
+    mb.ix.push(a, d, c, a, c, b);
+  }
+  // plants
+  const SP = 9;
+  for (let gz = 0; gz < CH / SP; gz++) for (let gx = 0; gx < CH / SP; gx++) {
+    const wx = Math.floor((x0 + gx * SP) / SP), wz = Math.floor((z0 + gz * SP) / SP);
+    const rnd = mulberry32((wx * 73856093) ^ (wz * 19349663) ^ 0x2545);
+    const x = x0 + gx * SP + rnd() * SP, z = z0 + gz * SP + rnd() * SP;
+    if (x < x0 || z < z0 || x >= x0 + CH || z >= z0 + CH) continue;
+    if (parkDist(x, z) < 14) continue;
+    if (Math.hypot(x - KING_HOME.x, z - KING_HOME.z) < KING_HOME.r) continue;
+    const sq = Math.max(Math.abs(x), Math.abs(z));
+    if (sq > HALF - 20) continue;
+    const g = groundInfo(x, z);
+    if (g.h < 0.4 || g.slope > 0.3 || g.mode === MODE.glow) continue;
+    const dv = Math.hypot(x - VOLC.x, z - VOLC.z);
+    if (dv < VOLC.r * 0.62) { if (rnd() < 0.08) rockAt(mb, x, g.h, z, 1 + rnd() * 2.5, rnd, BASALT); continue; }
+    const f = forestK(x, z), r = rnd();
+    if (f > 0.04 && r < 0.62 + f) conifer(mb, x, g.h, z, 15 + rnd() * 14, rnd);
+    else if (g.h < 3 && r < 0.3) treeFern(mb, x, g.h, z, 4 + rnd() * 3, rnd);
+    else if (r < 0.12) cycad(mb, x, g.h, z, 2.2 + rnd() * 2.2, rnd);
+    else if (r < 0.16) rockAt(mb, x, g.h, z, 0.8 + rnd() * 2.2, rnd);
+    else if (r < 0.185 && sq < EDGE - 30) {
+      bush(mb, x, g.h, z, BUSH_R, rnd);
+      bushes.push({ x, z, y: g.h, has: true, t: 0 });
+    }
+    if (rnd() < 0.55) fern(mb, x + (rnd() - 0.5) * 6, terrainH(x, z), z + (rnd() - 0.5) * 6, 0.9 + rnd() * 0.9, rnd);
+  }
+  return { ci, cj, x0, z0, cx: x0 + CH / 2, cz: z0 + CH / 2, cy: hs / (N * N), hmin, hmax, mesh: upload(mb) };
+}
+let chunkQueue = [];
+function queueChunks() {
+  for (let cj = 0; cj < NCH; cj++) for (let ci = 0; ci < NCH; ci++) chunkQueue.push([ci, cj]);
+  chunkQueue.sort((a, b) => Math.hypot(CH0 + a[0] * CH + 50, CH0 + a[1] * CH + 50) - Math.hypot(CH0 + b[0] * CH + 50, CH0 + b[1] * CH + 50));
+}
+function buildSomeChunks(budgetMs) {
+  const t0 = performance.now();
+  while (chunkQueue.length && performance.now() - t0 < budgetMs) {
+    const [ci, cj] = chunkQueue.shift();
+    chunks.push(buildChunk(ci, cj));
+  }
+  document.getElementById('loading').style.display = chunkQueue.length ? 'block' : 'none';
+}
+
+/* ---------- the park's fences, paths and buildings (rebuilt when you buy something) ---------- */
+let parkMesh = null;
+function box(mb, x0, y0, z0, x1, y1, z1, col, mode, round) {
+  ellip(mb, [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], AX, AY, AZ, (x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2, round || 0.12, round || 0.12, 6, 12, col, null, mode === undefined ? MODE.plain : mode);
+}
+function postRail(mb, xa, za, xb, zb, y, style) {
+  const L = Math.hypot(xb - xa, zb - za), n = Math.max(1, Math.round(L / style.gap));
+  for (let i = 0; i <= n; i++) {
+    const x = lerp(xa, xb, i / n), z = lerp(za, zb, i / n);
+    if (style.kind === 'wood') {
+      tubePath(mb, [[x, y - 0.3, z], [x, y + style.h, z]], [0.16, 0.14], 3, 8, [0.45, 0.32, 0.2], null, MODE.plain);
+    } else if (style.kind === 'stone') {
+      if (i < n) { const x2 = lerp(xa, xb, (i + 1) / n), z2 = lerp(za, zb, (i + 1) / n); const dx = x2 - x, dz = z2 - z;
+        ellip(mb, [(x + x2) / 2, y + style.h / 2, (z + z2) / 2], norm3(dx, 0, dz), AY, norm3(-dz, 0, dx), Math.hypot(dx, dz) / 2 + 0.1, style.h / 2, 0.45, 0.25, 0.25, 6, 10,
+          shade([0.6, 0.58, 0.54], 0.9 + 0.2 * hash2(Math.round(x * 3), Math.round(z * 3))), null, MODE.plain, 0.08, x + z); }
+    } else {
+      tubePath(mb, [[x, y - 0.3, z], [x, y + style.h, z]], [0.2, 0.2], 3, 10, [0.32, 0.34, 0.38], null, MODE.gloss);
+      ball(mb, [x, y + style.h + 0.1, z], 0.26, [0.98, 0.78, 0.1], null, MODE.gloss, 6, 8);
+    }
+  }
+  if (style.kind === 'wood') for (const ry of [0.9, 1.9]) tubePath(mb, [[xa, y + ry, za], [xb, y + ry, zb]], [0.09, 0.09], 2, 6, [0.55, 0.4, 0.26], null, MODE.plain);
+  if (style.kind === 'steel') for (const ry of [0.8, 2.0, 3.2, 4.3]) tubePath(mb, [[xa, y + ry, za], [xb, y + ry, zb]], [0.07, 0.07], 2, 6, [0.4, 0.42, 0.46], null, MODE.gloss);
+}
+const FENCE_STYLE = [null, { kind: 'wood', h: 2.4, gap: 3.5 }, { kind: 'stone', h: 3.0, gap: 4 }, { kind: 'steel', h: 4.5, gap: 4 }];
+function buildPark() {
+  const mb = new MB(), y = PARK.y;
+  // paths
+  const pathQuad = (x0, z0, x1, z1) => {
+    const b = mb.nv;
+    for (const [x, z] of [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]) mb.add(x, y + 0.06, z, 0, 1, 0, MODE.ground, PATHC[0], PATHC[1], PATHC[2], 0, 0, 0, 0);
+    mb.ix.push(b, b + 1, b + 2, b, b + 2, b + 3);
+  };
+  const hw = LOOP.w / 2;
+  pathQuad(-LOOP.x - hw, -LOOP.z - hw, LOOP.x + hw, -LOOP.z + hw); pathQuad(-LOOP.x - hw, LOOP.z - hw, LOOP.x + hw, LOOP.z + hw);
+  pathQuad(-LOOP.x - hw, -LOOP.z + hw, -LOOP.x + hw, LOOP.z - hw); pathQuad(LOOP.x - hw, -LOOP.z + hw, LOOP.x + hw, LOOP.z - hw);
+  pathQuad(-hw, PARK.z0 - 6, hw, LOOP.z - hw); pathQuad(-LOOP.x + hw, -hw, LOOP.x - hw, hw);
+  // the outer fence with the gate
+  const outer = { kind: 'steel', h: 4.5, gap: 5 };
+  postRail(mb, PARK.x0, PARK.z0, -9, PARK.z0, y, outer); postRail(mb, 9, PARK.z0, PARK.x1, PARK.z0, y, outer);
+  postRail(mb, PARK.x1, PARK.z0, PARK.x1, PARK.z1, y, outer); postRail(mb, PARK.x1, PARK.z1, PARK.x0, PARK.z1, y, outer);
+  postRail(mb, PARK.x0, PARK.z1, PARK.x0, PARK.z0, y, outer);
+  // the big gate arch
+  for (const sx of [-1, 1]) {
+    tubePath(mb, [[sx * 9.5, y - 0.5, PARK.z0], [sx * 9.5, y + 11, PARK.z0]], [1.1, 0.95], 3, 14, [0.55, 0.38, 0.24], null, MODE.plain);
+    for (let k = 0; k < 5; k++) spike(mb, [sx * 9.5 + (k - 2) * 0.35, y + 10.5, PARK.z0], [sx * 9.5 + (k - 2) * 0.6, y + 13 + (k % 2), PARK.z0], 0.25, [0.95, 0.85, 0.3], null, 8);
+  }
+  box(mb, -11, y + 8.2, PARK.z0 - 0.8, 11, y + 10.8, PARK.z0 + 0.8, [0.2, 0.5, 0.25], MODE.plain, 0.2);
+  for (let k = 0; k < 9; k++) ball(mb, [-8 + k * 2, y + 9.5, PARK.z0 - 0.9], 0.45, k % 2 ? [0.98, 0.8, 0.2] : [0.95, 0.4, 0.15], null, MODE.glow, 6, 8);
+  // paddocks
+  for (let i = 0; i < NPLOT; i++) {
+    const P = PLOTS[i], lv = park.plots[i].lv;
+    if (lv === 0) {
+      // an empty lot: corner stakes and a "for sale" sign
+      for (const [x, z] of [[P.x0, P.z0], [P.x1, P.z0], [P.x1, P.z1], [P.x0, P.z1]]) tubePath(mb, [[x, y, z], [x, y + 1.2, z]], [0.1, 0.08], 2, 6, [0.95, 0.6, 0.15], null, MODE.plain);
+      const sx = (P.x0 + P.x1) / 2, sz = Math.abs(P.z0) < Math.abs(P.z1) ? P.z0 : P.z1;
+      tubePath(mb, [[sx, y, sz], [sx, y + 2.4, sz]], [0.12, 0.1], 2, 6, [0.5, 0.36, 0.22], null, MODE.plain);
+      box(mb, sx - 1.6, y + 2.2, sz - 0.1, sx + 1.6, y + 3.6, sz + 0.1, [0.95, 0.85, 0.3], MODE.plain, 0.15);
+      continue;
+    }
+    const st = FENCE_STYLE[lv];
+    postRail(mb, P.x0, P.z0, P.x1, P.z0, y, st); postRail(mb, P.x1, P.z0, P.x1, P.z1, y, st);
+    postRail(mb, P.x1, P.z1, P.x0, P.z1, y, st); postRail(mb, P.x0, P.z1, P.x0, P.z0, y, st);
+    // a pond and some plants inside
+    const rnd = mulberry32(i * 911 + lv);
+    const px = lerp(P.x0, P.x1, 0.25 + rnd() * 0.5), pz = lerp(P.z0, P.z1, 0.25 + rnd() * 0.5);
+    ellip(mb, [px, y + 0.02, pz], AX, AY, AZ, 5, 0.04, 3.5, 1, 1, 4, 20, [0.2, 0.45, 0.55], null, MODE.gloss);
+    for (let k = 0; k < 4; k++) {
+      const x = lerp(P.x0 + 3, P.x1 - 3, rnd()), z = lerp(P.z0 + 3, P.z1 - 3, rnd());
+      if (Math.hypot(x - px, z - pz) < 7) continue;
+      if (k % 2) cycad(mb, x, y, z, 2.5 + rnd() * 2, rnd); else fern(mb, x, y, z, 1.2, rnd);
+    }
+    rockAt(mb, lerp(P.x0 + 4, P.x1 - 4, rnd()), y, lerp(P.z0 + 4, P.z1 - 4, rnd()), 1.5 + rnd(), rnd);
+  }
+  // trees and benches along the paths
+  const rnd = mulberry32(77);
+  for (const [x, z] of [[-68, -60], [68, -60], [-68, 60], [68, 60], [-118, -60], [118, -60], [-20, -96], [20, -60], [-118, 100], [118, 100], [0, 102], [-64, 102], [64, 102]]) conifer(mb, x, y, z, 12 + rnd() * 6, rnd);
+  for (let k = -2; k <= 2; k++) {
+    if (k === 0) continue;
+    for (const sz of [-1, 1]) { const x = k * 22, z = sz * (LOOP.z + 6); box(mb, x - 1.2, y + 0.45, z - 0.3, x + 1.2, y + 0.6, z + 0.3, [0.55, 0.38, 0.22]); }
+  }
+  // lamps
+  for (const [x, z] of [[-LOOP.x - 5, -LOOP.z - 5], [LOOP.x + 5, -LOOP.z - 5], [-LOOP.x - 5, LOOP.z + 5], [LOOP.x + 5, LOOP.z + 5], [-6, -70], [6, -70]]) {
+    tubePath(mb, [[x, y, z], [x, y + 5, z]], [0.12, 0.08], 2, 8, [0.2, 0.22, 0.25], null, MODE.gloss);
+    ball(mb, [x, y + 5.2, z], 0.4, [1, 0.95, 0.7], null, MODE.glow, 8, 10);
+  }
+  // the hatchery: a glass dome with eggs
+  {
+    const H = HATCHERY;
+    box(mb, H.x - 10, y, H.z - 10, H.x + 10, y + 1, H.z + 10, [0.85, 0.82, 0.75], MODE.plain, 0.3);
+    ellip(mb, [H.x, y + 1, H.z], AX, AY, AZ, 9, 8, 9, 1, 1, 14, 28, [0.65, 0.85, 0.9], null, MODE.gloss);
+    for (let k = 0; k < 7; k++) { const a = k / 7 * TAU; ellip(mb, [H.x + Math.cos(a) * 4, y + 1.9, H.z + Math.sin(a) * 4], AX, AY, AZ, 0.6, 0.85, 0.6, 1, 1, 8, 10, k % 2 ? [0.95, 0.92, 0.8] : [0.9, 0.85, 0.6], null, MODE.gloss); }
+  }
+  // buildings you can buy
+  const B = park.build;
+  if (B.gift) {
+    const s = BUILD_SPOTS.gift;
+    box(mb, s.x - s.w / 2, y, s.z - s.d / 2, s.x + s.w / 2, y + 5, s.z + s.d / 2, [0.98, 0.9, 0.8], MODE.plain, 0.1);
+    for (let k = 0; k < 8; k++) box(mb, s.x - s.w / 2 + k * s.w / 8, y + 4.6, s.z + s.d / 2, s.x - s.w / 2 + (k + 1) * s.w / 8, y + 5.4, s.z + s.d / 2 + 2.5, k % 2 ? [0.95, 0.95, 0.95] : [0.9, 0.25, 0.4], MODE.plain, 0.4);
+    box(mb, s.x - s.w / 2 - 0.4, y + 5, s.z - s.d / 2 - 0.4, s.x + s.w / 2 + 0.4, y + 6, s.z + s.d / 2 + 0.4, [0.85, 0.3, 0.45], MODE.plain, 0.3);
+    ellip(mb, [s.x, y + 8.5, s.z], AX, AY, AZ, 1.6, 2.4, 1.6, 1, 1, 10, 14, [0.4, 0.75, 0.35], null, MODE.gloss);
+  }
+  if (B.food) {
+    const s = BUILD_SPOTS.food;
+    box(mb, s.x - s.w / 2, y, s.z - s.d / 2, s.x + s.w / 2, y + 5, s.z + s.d / 2, [0.95, 0.95, 0.9], MODE.plain, 0.1);
+    box(mb, s.x - s.w / 2 - 0.4, y + 5, s.z - s.d / 2 - 0.4, s.x + s.w / 2 + 0.4, y + 6, s.z + s.d / 2 + 0.4, [0.2, 0.45, 0.85], MODE.plain, 0.3);
+    ellip(mb, [s.x, y + 7.3, s.z], AX, AY, AZ, 3.2, 1.2, 3.2, 1, 1, 12, 20, [0.85, 0.55, 0.2], null, MODE.plain);
+    ellip(mb, [s.x, y + 8.4, s.z], AX, AY, AZ, 3.3, 0.5, 3.3, 1, 1, 8, 20, [0.4, 0.22, 0.12], null, MODE.plain);
+    ellip(mb, [s.x, y + 8.9, s.z], AX, AY, AZ, 3.4, 0.2, 3.4, 1, 1, 6, 20, [0.35, 0.75, 0.2], null, MODE.plain);
+    ellip(mb, [s.x, y + 9.7, s.z], AX, AY, AZ, 3.2, 1.0, 3.2, 1, 1, 10, 20, [0.9, 0.62, 0.25], null, MODE.plain);
+    for (let k = 0; k < 4; k++) { const x = s.x - 6 + k * 4, z = s.z + s.d / 2 + 4; tubePath(mb, [[x, y, z], [x, y + 3, z]], [0.06, 0.06], 2, 6, [0.4, 0.4, 0.4], null, MODE.plain); coneLeaf(mb, x, y + 2.6, z, 1.6, 0.8, k % 2 ? [0.95, 0.3, 0.3] : [0.98, 0.9, 0.3], 10, 0); }
+  }
+  if (B.tower) {
+    const s = BUILD_SPOTS.tower;
+    for (const [dx, dz] of [[-2, -2], [2, -2], [2, 2], [-2, 2]]) tubePath(mb, [[s.x + dx * 1.4, y, s.z + dz * 1.4], [s.x + dx * 0.6, y + 26, s.z + dz * 0.6]], [0.35, 0.3], 2, 8, [0.5, 0.52, 0.56], null, MODE.gloss);
+    for (let k = 1; k < 6; k++) box(mb, s.x - 2.6 + k * 0.2, y + k * 5 - 0.2, s.z - 2.6 + k * 0.2, s.x + 2.6 - k * 0.2, y + k * 5 + 0.2, s.z + 2.6 - k * 0.2, [0.5, 0.52, 0.56], MODE.gloss, 0.3);
+    ellip(mb, [s.x, y + 27, s.z], AX, AY, AZ, 4.5, 1.5, 4.5, 0.4, 1, 8, 20, [0.95, 0.95, 0.9], null, MODE.plain);
+    coneLeaf(mb, s.x, y + 28.4, s.z, 5.2, 3.5, [0.85, 0.25, 0.2], 18, 0);
+  }
+  if (B.hotel) {
+    const s = BUILD_SPOTS.hotel;
+    box(mb, s.x - s.w / 2, y, s.z - s.d / 2, s.x + s.w / 2, y + 18, s.z + s.d / 2, [0.92, 0.85, 0.72], MODE.plain, 0.06);
+    for (let f = 0; f < 5; f++) for (let k = 0; k < 8; k++) box(mb, s.x - s.w / 2 + 1.5 + k * 3.3, y + 2 + f * 3.3, s.z + s.d / 2, s.x - s.w / 2 + 3.3 + k * 3.3, y + 4 + f * 3.3, s.z + s.d / 2 + 0.25, [0.55, 0.78, 0.92], MODE.gloss, 0.2);
+    box(mb, s.x - s.w / 2 - 1, y + 18, s.z - s.d / 2 - 1, s.x + s.w / 2 + 1, y + 19.2, s.z + s.d / 2 + 1, [0.2, 0.5, 0.3], MODE.plain, 0.3);
+  }
+  freeMesh(parkMesh);
+  parkMesh = upload(mb);
+}
+let waterMesh = null;
+function buildWater() {
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  const H = HALF + 200, y = WATER_Y;
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-H, y, -H, H, y, -H, H, y, H, -H, y, -H, H, y, H, -H, y, H]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
+  gl.bindVertexArray(null);
+  waterMesh = { vao, count: 6 };
+}
+const ballMesh = (() => { const mb = new MB(); ball(mb, [0, 0, 0], 1, [1, 1, 1], null, MODE.plain, 10, 14); return upload(mb); })();
+const glowMesh = (() => { const mb = new MB(); ball(mb, [0, 0, 0], 1, [1, 1, 1], null, MODE.glow, 10, 14); return upload(mb); })();
+const fruitMesh = (() => {
+  const mb = new MB(), rnd = mulberry32(3);
+  for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; ball(mb, [Math.cos(a) * 1.5, 1.4 + rnd() * 1.2, Math.sin(a) * 1.5], 0.32, k % 2 ? [1, 0.55, 0.1] : [1, 0.82, 0.2], null, MODE.glow, 8, 10); }
+  return upload(mb);
+})();
+const dartMesh = (() => {
+  const mb = new MB();
+  tubePath(mb, [[0, 0, -0.25], [0, 0, 0.2]], [0.03, 0.03], 3, 8, [0.85, 0.85, 0.9], null, MODE.gloss);
+  spike(mb, [0, 0, 0.2], [0, 0, 0.38], 0.03, [0.7, 0.7, 0.75], null, 8);
+  for (let k = 0; k < 3; k++) { const a = k / 3 * TAU; spike(mb, [0, 0, -0.2], [Math.cos(a) * 0.08, Math.sin(a) * 0.08, -0.32], 0.03, [0.3, 0.6, 1], null, 4, null, MODE.plain); }
+  return upload(mb);
+})();
+
+/* =====================================================================
+   Input: Xbox controller (standard gamepad), keyboard, mouse
+   ===================================================================== */
+const keys = new Set();
+let mouseDX = 0, mouseDY = 0, mouseL = false, mouseLPressed = false;
+const pad = { connected: false, lx: 0, ly: 0, rx: 0, ry: 0, lt: 0, rt: 0, btn: [], prev: [], gp: null, lastId: null, rtPrev: 0 };
+function deadzone(x, y, dz) {
+  const m = Math.hypot(x, y);
+  if (m < dz) return [0, 0];
+  const k = Math.min(1, (m - dz) / (1 - dz)) / m;
+  return [x * k, y * k];
+}
+const isNintendo = gp => /057e|nintendo|pro controller|joy-?con/i.test(gp.id || '');
+const padEvt = {}, padPresses = {};
+let padActive = -1;
+addEventListener('gamepadconnected', e => { padEvt[e.gamepad.index] = e.gamepad; });
+addEventListener('gamepaddisconnected', e => { delete padEvt[e.gamepad.index]; if (padActive === e.gamepad.index) padActive = -1; });
+function realPads() {
+  let raw = [];
+  try { raw = navigator.getGamepads ? Array.from(navigator.getGamepads() || []) : []; } catch (e) { raw = []; }
+  if (!raw.some(p => p)) raw = Object.values(padEvt);
+  const list = raw.filter(p => p && p.connected !== false && p.buttons && p.buttons.length >= 6 && p.axes && p.axes.length >= 2);
+  for (const p of list) {
+    let n = 0; for (const b of p.buttons) if (b && (b.pressed || b.value > 0.6)) n++;
+    if (n > (padPresses[p.index] || 0)) padActive = p.index;
+    padPresses[p.index] = n;
+  }
+  if (!list.some(p => p.index === padActive)) padActive = -1;
+  return list.sort((a, b) => (b.index === padActive) - (a.index === padActive) || (b.mapping === 'standard') - (a.mapping === 'standard') || b.buttons.length - a.buttons.length);
+}
+function pollPad() {
+  const list = realPads(), gp = list[0] || null;
+  pad.prev = pad.btn; pad.rtPrev = pad.rt;
+  if (!gp) { pad.btn = []; pad.lx = pad.ly = pad.rx = pad.ry = pad.lt = pad.rt = 0; pad.gp = null; }
+  else {
+    pad.gp = gp;
+    [pad.lx, pad.ly] = deadzone(gp.axes[0] || 0, gp.axes[1] || 0, 0.15);
+    [pad.rx, pad.ry] = deadzone(gp.axes[2] || 0, gp.axes[3] || 0, 0.15);
+    pad.btn = gp.buttons.map(b => b.pressed);
+    if (isNintendo(gp)) { const b = pad.btn; [b[0], b[1]] = [b[1], b[0]]; [b[2], b[3]] = [b[3], b[2]]; }
+    pad.lt = gp.buttons[6] ? gp.buttons[6].value : 0;
+    pad.rt = gp.buttons[7] ? gp.buttons[7].value : 0;
+  }
+  if (!!gp !== pad.connected || (gp && gp.id !== pad.lastId)) { pad.connected = !!gp; pad.lastId = gp && gp.id; padChanged(gp); }
+}
+const pressed = i => !!pad.btn[i] && !pad.prev[i];
+const rtPressed = () => pad.rt > 0.5 && pad.rtPrev <= 0.5;
+function rumble(strong, weak, ms) {
+  try { const act = pad.gp && pad.gp.vibrationActuator; if (act && act.playEffect) act.playEffect('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak }).catch(() => {}); } catch (e) {}
+}
+
+/* =====================================================================
+   Sound: roars, stomps, darts, coins, jungle birds, and music
+   ===================================================================== */
+let actx = null, sfxBus, musicBus, whiteBuf, brownBuf, delayIn;
+const music = { nextT: 0, beat: 0 };
+function initAudio() {
+  if (!actx) {
+    try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    const master = actx.createGain(); master.gain.value = 0.9; master.connect(actx.destination);
+    sfxBus = actx.createGain(); sfxBus.gain.value = settings.sfx ? 1 : 0; sfxBus.connect(master);
+    musicBus = actx.createGain(); musicBus.gain.value = settings.music ? 1 : 0; musicBus.connect(master);
+    const len = actx.sampleRate * 3;
+    whiteBuf = actx.createBuffer(1, len, actx.sampleRate); brownBuf = actx.createBuffer(1, len, actx.sampleRate);
+    const w = whiteBuf.getChannelData(0), br = brownBuf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) { w[i] = Math.random() * 2 - 1; last = (last + 0.02 * w[i]) / 1.02; br[i] = last * 3.5; }
+    const wsrc = actx.createBufferSource(); wsrc.buffer = brownBuf; wsrc.loop = true;
+    const wf = actx.createBiquadFilter(); wf.type = 'lowpass'; wf.frequency.value = 380;
+    const wg = actx.createGain(); wg.gain.value = 0.05;
+    wsrc.connect(wf); wf.connect(wg); wg.connect(sfxBus); wsrc.start();
+    delayIn = actx.createGain(); delayIn.gain.value = 0.25;
+    const dl = actx.createDelay(2); dl.delayTime.value = 0.36;
+    const fb = actx.createGain(); fb.gain.value = 0.28;
+    const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2000;
+    delayIn.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(musicBus);
+    music.nextT = actx.currentTime + 0.4;
+  }
+  if (actx.state === 'suspended') actx.resume().catch(() => {});
+}
+const audioOn = () => actx && actx.state === 'running';
+function setBus(bus, on) { if (actx && bus) bus.gain.setTargetAtTime(on ? 1 : 0, actx.currentTime, 0.1); }
+function noiseHit(type, freq, q, dur, vol, sweepTo, delay) {
+  if (!audioOn() || !settings.sfx || vol < 0.002) return;
+  const t = actx.currentTime + (delay || 0);
+  const src = actx.createBufferSource(); src.buffer = whiteBuf;
+  const f = actx.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(freq, t); f.Q.value = q;
+  if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t + dur);
+  const g = actx.createGain();
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f); f.connect(g); g.connect(sfxBus);
+  src.start(t, Math.random() * 2, dur + 0.05);
+}
+function tone(type, f0, f1, dur, vol, delay, lp, bus) {
+  if (!audioOn() || (!bus && !settings.sfx) || vol < 0.002) return;
+  const t = actx.currentTime + (delay || 0);
+  const o = actx.createOscillator(); o.type = type;
+  o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  const g = actx.createGain();
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  let n = o;
+  if (lp) { const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; o.connect(f); n = f; }
+  n.connect(g); g.connect(bus || sfxBus);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+function roarSound(size, vol) {           // size: 0.5 (small) .. 2.5 (giant)
+  if (!audioOn() || !settings.sfx || vol < 0.01) return;
+  const t = actx.currentTime, dur = 0.9 + 0.45 * size, f0 = 230 / size;
+  const o = actx.createOscillator(); o.type = 'sawtooth';
+  o.frequency.setValueAtTime(f0 * 0.8, t); o.frequency.linearRampToValueAtTime(f0 * 1.15, t + dur * 0.3); o.frequency.exponentialRampToValueAtTime(f0 * 0.55, t + dur);
+  const trem = actx.createOscillator(); trem.frequency.value = 26 + Math.random() * 10;
+  const tg = actx.createGain(); tg.gain.value = 0.35;
+  const g = actx.createGain();
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2 * vol, t + 0.12); g.gain.setValueAtTime(0.2 * vol, t + dur * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  trem.connect(tg); tg.connect(g.gain);
+  const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(900 / Math.sqrt(size), t); f.frequency.linearRampToValueAtTime(400 / size, t + dur);
+  o.connect(f); f.connect(g); g.connect(sfxBus);
+  o.start(t); o.stop(t + dur + 0.05); trem.start(t); trem.stop(t + dur + 0.05);
+  noiseHit('bandpass', 700 / size, 0.8, dur, 0.35 * vol, 220 / size);
+}
+const sfx = {
+  dart() { noiseHit('highpass', 2500, 0.7, 0.12, 0.18); tone('triangle', 900, 500, 0.08, 0.06); },
+  thunk() { tone('square', 260, 140, 0.08, 0.06, 0, 1200); },
+  sleepy() { tone('sine', 700, 350, 0.5, 0.06); tone('sine', 520, 260, 0.6, 0.05, 0.25); },
+  catch() { [523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, f, 0.25, 0.08, i * 0.09)); },
+  coin() { tone('sine', 1320, 1320, 0.08, 0.07); tone('sine', 1760, 1760, 0.14, 0.06, 0.07); },
+  buy() { tone('sine', 880, 880, 0.1, 0.08); tone('sine', 1100, 1100, 0.1, 0.08, 0.1); tone('sine', 1320, 1320, 0.2, 0.08, 0.2); },
+  nope() { tone('square', 220, 180, 0.15, 0.05, 0, 900); },
+  click() { tone('sine', 700, 760, 0.05, 0.05); },
+  bite() { noiseHit('bandpass', 1200, 1.2, 0.09, 0.3, 500); tone('square', 160, 80, 0.08, 0.06, 0.02, 800); },
+  swish() { noiseHit('bandpass', 500, 0.8, 0.35, 0.25, 1800); },
+  hurt() { tone('sawtooth', 320, 140, 0.22, 0.08, 0, 1400); noiseHit('lowpass', 700, 0.7, 0.15, 0.22); },
+  munch() { for (let i = 0; i < 3; i++) noiseHit('bandpass', 1400, 1.5, 0.07, 0.25, 700, i * 0.12); },
+  step(size, vol) { noiseHit('lowpass', 260 / Math.sqrt(size), 0.7, 0.12 + 0.05 * size, 0.08 * vol * size); tone('sine', 70 / Math.sqrt(size), 40 / Math.sqrt(size), 0.15, 0.08 * vol * Math.min(2, size)); },
+  footstep() { noiseHit('lowpass', 600, 0.8, 0.07, 0.05); },
+  engine(on) {},
+  hatch() { noiseHit('bandpass', 2500, 2, 0.06, 0.2); noiseHit('bandpass', 2000, 2, 0.06, 0.2, 0, 0.12); [784, 988, 1175].forEach((f, i) => tone('triangle', f, f, 0.3, 0.07, 0.25 + i * 0.1)); },
+  fanfare() { [[523, 0], [659, 0.15], [784, 0.3], [1047, 0.5], [1319, 0.75]].forEach(([f, d]) => { tone('triangle', f, f, 0.45, 0.09, d); tone('sine', f * 2, f * 2, 0.25, 0.03, d); }); },
+  bird() { const f = 2200 + Math.random() * 1500; for (let i = 0; i < 3; i++) tone('sine', f, f * (1.2 + Math.random() * 0.3), 0.08, 0.025, i * 0.12); },
+  horn() { tone('square', 330, 330, 0.25, 0.05, 0, 1500); tone('square', 415, 415, 0.25, 0.04, 0, 1500); },
+};
+// music: a bright marimba tune over soft drums (pentatonic, so it always sounds happy)
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+const SCALE = [60, 62, 64, 67, 69, 72, 74, 76];
+const BASS = [36, 36, 41, 43];
+const MBEAT = 0.22;
+function marimba(f, t, vol) {
+  const o = actx.createOscillator(), g = actx.createGain(), o2 = actx.createOscillator(), g2 = actx.createGain();
+  o.type = 'sine'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 4;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+  g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(vol * 0.3, t + 0.004); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+  o.connect(g); o2.connect(g2); g.connect(musicBus); g2.connect(musicBus); g.connect(delayIn);
+  o.start(t); o.stop(t + 0.55); o2.start(t); o2.stop(t + 0.1);
+}
+function drum(t, low) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(low ? 110 : 190, t); o.frequency.exponentialRampToValueAtTime(low ? 55 : 120, t + 0.18);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(low ? 0.14 : 0.07, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+  o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + 0.3);
+}
+let melody = [];
+function scheduleMusic() {
+  if (!audioOn() || !settings.music) { if (actx) music.nextT = actx.currentTime + 0.2; return; }
+  while (music.nextT < actx.currentTime + 0.4) {
+    const t = music.nextT, b = music.beat % 64;
+    if (b === 0 || melody.length === 0) {
+      melody = []; let i = 3;
+      for (let k = 0; k < 32; k++) { i = clamp(i + Math.floor(Math.random() * 5) - 2, 0, SCALE.length - 1); melody.push(Math.random() < 0.72 ? SCALE[i] : -1); }
+    }
+    if (b % 2 === 0) { const n = melody[(b / 2) % 32]; if (n > 0) marimba(mtof(n), t, 0.06); }
+    if (b % 8 === 0) marimba(mtof(BASS[Math.floor(b / 16) % 4]), t, 0.08);
+    if (b % 8 === 0 || b % 8 === 3 || b % 8 === 6) drum(t, b % 8 === 0);
+    music.nextT += MBEAT; music.beat++;
+  }
+}
+
+/* =====================================================================
+   Game state
+   ===================================================================== */
+let mode = 'menu';          // 'menu', 'park' (the Park manager), 'play'
+let started = false;
+let ctrl = 'ranger';        // what you control: 'ranger', 'jeep' or 'dino'
+let gameT = 0;
+const ranger = { x: RANGER_SPOT.x, z: RANGER_SPOT.z, y: PARK.y, yaw: 0, vy: 0, onGround: true, hp: 100, maxHp: 100, speed: 0, phase: 0, t: 0,
+  aim: true, wave: 0, down: 0, lastHit: -99, pose: new Float32Array(NB * 6), bones: new Float32Array(NB * 16), mesh: null, dartCd: 0 };
+const jeep = { x: JEEP_SPOT.x, z: JEEP_SPOT.z, y: PARK.y, yaw: JEEP_SPOT.yaw, pitch: 0, roll: 0, speed: 0, steer: 0, wheel: 0,
+  pose: new Float32Array(NB * 6), bones: new Float32Array(NB * 16), mesh: null };
+let rider = null, riderRec = null;      // the dinosaur you're playing as, and its park record
+const wild = [], pens = [], visitors = [], darts = [], parts = [];
+const cam = { yaw: 0, pitch: -0.22, x: 0, y: 40, z: -150, fx: 0, fy: 0, fz: 1, dist: 7 };
+let king = null;
+
+function dinoStats(sp, scale, isKing) {
+  const L = sp.L * scale, bulk = sp.bulk || 1;
+  return { hp: Math.round(14 * L * bulk * (isKing ? 3.5 : 1)), atk: Math.round(1.6 * L * (sp.attack === 'tail' ? 1.2 : 1)),
+    walk: 2 + 0.3 * L, run: (2 + 0.3 * L) * 2.1, sleepNeed: Math.round((3 + 0.35 * L * bulk) * (isKing ? 6 : 1)) };
+}
+function makeDino(sp, scale, x, z, yaw, kind) {
+  const d = { sp, scale, x, z, y: terrainH(x, z), yaw, pitch: 0, speed: 0, kind, king: false,
+    anim: { phase: Math.random() * 6, g: 0, t: Math.random() * 10, bite: -1, biteDur: 0.5, windup: 0.25, roar: -1, eat: -1, swipe: -1, swipeSide: 1, hurt: 0, sleep: 0, turn: 0 },
+    pose: new Float32Array(NB * 6), bones: new Float32Array(NB * 16), flash: 0,
+    ai: { state: 'wander', tx: x, tz: z, timer: Math.random() * 4, cool: 0, alert: 0, flee: 0, napT: 0, roarT: 5 + Math.random() * 20 },
+    sleepy: 0, lastDart: -99, hitDone: false, stepPh: 0, dist: 0, seenT: 0 };
+  d.stat = dinoStats(sp, scale, false);
+  d.hp = d.stat.hp;
+  return d;
+}
+const sizeOf = d => d.sp.L * d.scale;
+function capsule(d) {          // the body as a line with a radius, in the world
+  const G = dinoGeom(d.sp), s = d.scale, fx = Math.sin(d.yaw), fz = Math.cos(d.yaw);
+  const y = d.y + (G.quad ? (G.hip + G.front) / 2 : G.hip) * s * (1 - d.anim.sleep * 0.6) + G.bd * 0.2 * s;
+  return { ax: d.x + fx * G.front0 * s, az: d.z + fz * G.front0 * s, bx: d.x + fx * G.front1 * s, bz: d.z + fz * G.front1 * s, y, r: G.radius * s * 1.25 + 0.4, h: G.bd * 2.2 * s };
+}
+function distToCapsule(c, x, z) {
+  const dx = c.bx - c.ax, dz = c.bz - c.az, l2 = dx * dx + dz * dz || 1;
+  const t = clamp(((x - c.ax) * dx + (z - c.az) * dz) / l2, 0, 1);
+  return Math.hypot(x - (c.ax + dx * t), z - (c.az + dz * t));
+}
+function headPos(d) {
+  const G = dinoGeom(d.sp), s = d.scale, fx = Math.sin(d.yaw), fz = Math.cos(d.yaw);
+  return { x: d.x + fx * G.reach * 0.92 * s, z: d.z + fz * G.reach * 0.92 * s, y: d.y + G.headY * s };
+}
+
+/* ---------- walls: the park fence (with its gate) and the built paddocks ---------- */
+let walls = [];
+function buildWalls() {
+  walls = [[PARK.x0, PARK.z0, -9, PARK.z0], [9, PARK.z0, PARK.x1, PARK.z0], [PARK.x1, PARK.z0, PARK.x1, PARK.z1], [PARK.x1, PARK.z1, PARK.x0, PARK.z1], [PARK.x0, PARK.z1, PARK.x0, PARK.z0]];
+  for (let i = 0; i < NPLOT; i++) if (park.plots[i].lv > 0) {
+    const P = PLOTS[i];
+    walls.push([P.x0, P.z0, P.x1, P.z0], [P.x1, P.z0, P.x1, P.z1], [P.x1, P.z1, P.x0, P.z1], [P.x0, P.z1, P.x0, P.z0]);
+  }
+}
+function pushOutWalls(o, r) {
+  for (const w of walls) {
+    const dx = w[2] - w[0], dz = w[3] - w[1], l2 = dx * dx + dz * dz;
+    const t = clamp(((o.x - w[0]) * dx + (o.z - w[1]) * dz) / l2, 0, 1);
+    const px = w[0] + dx * t, pz = w[1] + dz * t, ex = o.x - px, ez = o.z - pz, d = Math.hypot(ex, ez);
+    if (d < r) {
+      if (d < 1e-4) { o.x += r; continue; }
+      o.x = px + ex / d * r; o.z = pz + ez / d * r;
+      if (o.speed !== undefined && o === jeep) o.speed *= 0.5;
+    }
+  }
+}
+function clampWorld(o) { o.x = clamp(o.x, -HALF + 30, HALF - 30); o.z = clamp(o.z, -HALF + 30, HALF - 30); }
+
+/* ---------- the park: dinos in paddocks, income, eggs ---------- */
+function plotCap(i) { return FENCE_LV[park.plots[i].lv].cap; }
+function plotCount(i) { return park.dinos.filter(d => d.plot === i).length; }
+function findRoom(spId) {
+  let best = -1;
+  for (let i = 0; i < NPLOT; i++) if (plotCount(i) < plotCap(i)) {
+    if (park.dinos.some(d => d.plot === i && d.sp === spId)) return i;
+    if (best < 0) best = i;
+  }
+  return best;
+}
+function spawnPen(rec) {
+  const P = PLOTS[rec.plot], sp = SPECIES_BY_ID[rec.sp];
+  const x = lerp(P.x0 + 6, P.x1 - 6, Math.random()), z = lerp(P.z0 + 6, P.z1 - 6, Math.random());
+  const d = makeDino(sp, rec.scale, x, z, Math.random() * TAU, 'pen');
+  d.rec = rec; d.king = !!rec.king;
+  if (d.king) d.stat = dinoStats(sp, rec.scale, true);
+  d.ai.tx = x; d.ai.tz = z;
+  pens.push(d);
+  return d;
+}
+function syncPens() {
+  for (let i = pens.length - 1; i >= 0; i--) if (!park.dinos.includes(pens[i].rec)) pens.splice(i, 1);
+  for (const rec of park.dinos) if (!pens.some(p => p.rec === rec)) spawnPen(rec);
+}
+function addParkDino(spId, scale, isKing) {
+  const plot = findRoom(spId);
+  if (plot < 0) return -1;
+  const rec = { id: dinoUid++, sp: spId, plot, scale, king: !!isKing };
+  park.dinos.push(rec);
+  spawnPen(rec);
+  if (!park.caught.includes(spId)) park.caught.push(spId);
+  if (!park.seen.includes(spId)) park.seen.push(spId);
+  return plot;
+}
+function dinoValue(rec) { const sp = SPECIES_BY_ID[rec.sp]; return sp.value * rec.scale * (rec.king ? 6 : 1); }
+function incomeRate() {
+  let base = 0; const kinds = new Set();
+  for (const r of park.dinos) { base += dinoValue(r); kinds.add(r.sp); }
+  let mult = 1 + Math.max(0, kinds.size - 1) * 0.1;
+  for (const b of BUILDINGS) if (park.build[b.id]) mult += b.bonus;
+  return base * mult;
+}
+const visitorCount = () => Math.round(incomeRate() * 0.9);
+function hatchTime(sp) { return 20 + sp.rarity * 15; }
+function updateEggs(dt) {
+  for (let i = park.eggs.length - 1; i >= 0; i--) {
+    const e = park.eggs[i];
+    e.left = Math.max(0, e.left - dt);
+    if (e.left > 0) continue;
+    const plot = findRoom(e.sp);
+    if (plot < 0) { if (!e.warned) { e.warned = true; feed('🥚 An egg is ready to hatch, but there is no room! Build or upgrade a paddock.'); } continue; }
+    park.eggs.splice(i, 1);
+    const sp = SPECIES_BY_ID[e.sp];
+    addParkDino(e.sp, 0.9 + Math.random() * 0.2, false);
+    sfx.hatch();
+    toast('🥚 A ' + sp.name + ' hatched! It went to ' + PLOT_NAMES[plot] + '.');
+    writeSave();
+  }
+}
+let parkDirty = true;
+function refreshPark() { buildPark(); buildWalls(); syncPens(); parkDirty = false; }
+
+/* ---------- wild dinosaurs ---------- */
+function pickWildSpecies() {
+  const w = SPECIES.map(s => (park.caught.includes(s.id) ? 1 : 2.5) / Math.sqrt(s.rarity));
+  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < SPECIES.length; i++) { r -= w[i]; if (r <= 0) return SPECIES[i]; }
+  return SPECIES[0];
+}
+function avatar() { return ctrl === 'dino' ? rider : ctrl === 'jeep' ? jeep : ranger; }
+function spawnWild() {
+  const a = avatar(), fx = cam.fx, fz = cam.fz, base = Math.atan2(fx, fz);
+  for (let tries = 0; tries < 12; tries++) {
+    const ang = base + (Math.random() - 0.5) * 2.2, dist = 70 + Math.random() * 140;
+    const x = a.x + Math.sin(ang) * dist, z = a.z + Math.cos(ang) * dist;
+    if (Math.max(Math.abs(x), Math.abs(z)) > EDGE - 40 || parkDist(x, z) < 50) continue;
+    const h = terrainH(x, z);
+    if (h < 0.5 || Math.hypot(x - VOLC.x, z - VOLC.z) < VOLC.r * 0.55) continue;
+    const sp = pickWildSpecies(), herd = sp.diet === 'plant' ? 1 + Math.floor(Math.random() * 3) : 1;
+    for (let k = 0; k < herd; k++) {
+      const d = makeDino(sp, 0.8 + Math.random() * 0.35, x + (Math.random() - 0.5) * 20 * k, z + (Math.random() - 0.5) * 20 * k, Math.random() * TAU, 'wild');
+      wild.push(d);
+    }
+    return true;
+  }
+  return false;
+}
+function makeKing() {
+  const sp = SPECIES_BY_ID.destrex;
+  king = makeDino(sp, 2.0, KING_HOME.x, KING_HOME.z, Math.random() * TAU, 'wild');
+  king.king = true; king.stat = dinoStats(sp, 2.0, true); king.hp = king.stat.hp;
+  wild.push(king);
+}
+let spawnT = 0;
+function manageWild(dt) {
+  const a = avatar();
+  spawnT -= dt;
+  const near = wild.filter(d => !d.king && Math.hypot(d.x - a.x, d.z - a.z) < 250).length;
+  if (spawnT <= 0 && near < 14 && parkDist(a.x, a.z) > -1) { spawnWild(); spawnT = 0.8; }
+  for (let i = wild.length - 1; i >= 0; i--) {
+    const d = wild[i];
+    if (d.king) continue;
+    if (Math.hypot(d.x - a.x, d.z - a.z) > 320) wild.splice(i, 1);
+  }
+  if (!king && !park.king && gameT > 3) makeKing();
+}
+function wildAI(d, dt) {
+  const A = d.anim, ai = d.ai, a = avatar(), G = dinoGeom(d.sp);
+  const dx = a.x - d.x, dz = a.z - d.z, dist = Math.hypot(dx, dz);
+  d.dist = dist;
+  if (ai.napT > 0) {
+    ai.napT -= dt; A.sleep = Math.min(1, A.sleep + dt * 0.8); d.speed = 0;
+    if (Math.random() < dt * 0.7) puff(d, 'z');
+    if (ai.napT <= 0) { ai.state = 'wander'; ai.cool = 40; d.sleepy = 0; d.hp = d.stat.hp; ai.tx = d.x + (Math.random() - 0.5) * 80; ai.tz = d.z + (Math.random() - 0.5) * 80; }
+    return;
+  }
+  A.sleep = Math.max(0, A.sleep - dt * 0.8);
+  if (gameT - d.lastDart > 6) d.sleepy = Math.max(0, d.sleepy - d.stat.sleepNeed * 0.025 * dt);
+  ai.cool -= dt; ai.alert -= dt; ai.flee -= dt; ai.timer -= dt; ai.roarT -= dt;
+  if (dist < 60 && !park.seen.includes(d.sp.id)) { park.seen.push(d.sp.id); feed('📖 You spotted ' + aName(d.sp.name) + '! Catch it to add it to your Dino Book.'); }
+  const meat = d.sp.diet === 'meat', chaseOk = settings.battles === 'chase' && mode === 'play' && ranger.down <= 0;
+  const target = ctrl === 'dino' ? sizeOf(rider) : 1.8;
+  const brave = d.king || (meat && sizeOf(d) > target * 0.75);
+  let goal = null, spd = 0;
+  if (ai.flee > 0) {
+    goal = [d.x - dx / (dist || 1) * 50, d.z - dz / (dist || 1) * 50]; spd = d.stat.run * 0.8;
+  } else if (chaseOk && brave && ai.cool <= 0 && (ai.alert > 0 || dist < (d.king ? 70 : 38)) && dist < 120 && parkDist(a.x, a.z) > 6 &&
+      (!d.king || Math.hypot(d.x - KING_HOME.x, d.z - KING_HOME.z) < 130)) {
+    ai.state = 'chase';
+    goal = [a.x, a.z]; spd = d.stat.run * (d.king ? 0.62 : 0.58);
+    const hp = headPos(d), reach = Math.hypot(a.x - hp.x, a.z - hp.z);
+    const near = reach < (ctrl === 'dino' ? G.radius * rider.scale + 2 + G.HL * d.scale * 0.6 : 3 + G.HL * d.scale * 0.5);
+    if (near) spd = 0;
+    if (near && A.bite < 0 && ai.cool <= 0) { A.bite = 0; A.biteDur = 1.0; A.windup = 0.45; d.hitDone = false; tone('sawtooth', 120 / d.scale, 80 / d.scale, 0.4, 0.05 * vol3(d), 0, 600); }
+  } else {
+    if (ai.state === 'chase') { ai.state = 'wander'; ai.timer = 0; }
+    if (ai.timer <= 0) {
+      if (ai.state === 'wander' && Math.random() < 0.45) { ai.state = 'graze'; ai.timer = 3 + Math.random() * 5; if (!meat || Math.random() < 0.3) A.eat = 0; }
+      else {
+        ai.state = 'wander'; ai.timer = 8 + Math.random() * 10;
+        let tx = d.x + (Math.random() - 0.5) * 90, tz = d.z + (Math.random() - 0.5) * 90;
+        if (Math.random() < 0.35 && dist < 300) { tx = lerp(d.x, a.x, 0.5) + (Math.random() - 0.5) * 60; tz = lerp(d.z, a.z, 0.5) + (Math.random() - 0.5) * 60; }
+        if (d.king) { tx = KING_HOME.x + (Math.random() - 0.5) * 70; tz = KING_HOME.z + (Math.random() - 0.5) * 70; }
+        ai.tx = tx; ai.tz = tz;
+      }
+    }
+    if (ai.state === 'wander') { goal = [ai.tx, ai.tz]; spd = d.stat.walk * 0.55; }
+    if (meat && ai.roarT <= 0 && dist < 200) { ai.roarT = 20 + Math.random() * 30; A.roar = 0; roarSound(sizeOf(d) / 9, vol3(d) * 0.8); }
+  }
+  if (A.bite >= 0 && A.biteDur >= 0.9) {      // a wild dino's bite: it pulls back first, so you can get away
+    const p = A.bite / A.biteDur;
+    if (p > 0.62 && !d.hitDone) {
+      d.hitDone = true;
+      const hp = headPos(d), r = Math.hypot(a.x - hp.x, a.z - hp.z);
+      const reach = ctrl === 'dino' ? G.radius * rider.scale + 3 + G.HL * d.scale * 0.6 : 3.4 + G.HL * d.scale * 0.5;
+      if (r < reach) { sfx.bite(); hurtAvatar(d.stat.atk, d); }
+      ai.cool = 1.4 + Math.random();
+    }
+  }
+  steer(d, goal, spd, dt);
+  if (parkDist(d.x, d.z) < 12) {            // wild dinos stay out of the park
+    const cx = clamp(d.x, PARK.x0, PARK.x1), cz = clamp(d.z, PARK.z0, PARK.z1), ex = d.x - cx, ez = d.z - cz, l = Math.hypot(ex, ez) || 1;
+    d.x = cx + ex / l * 12; d.z = cz + ez / l * 12;
+    ai.tx = d.x + ex / l * 60; ai.tz = d.z + ez / l * 60;
+  }
+}
+function steer(d, goal, spd, dt) {
+  const A = d.anim;
+  let turn = 0;
+  if (goal) {
+    const gx = goal[0] - d.x, gz = goal[1] - d.z, gd = Math.hypot(gx, gz);
+    if (gd < 2) spd = 0;
+    const want = Math.atan2(gx, gz);
+    let dy = want - d.yaw; while (dy > Math.PI) dy -= TAU; while (dy < -Math.PI) dy += TAU;
+    turn = clamp(dy, -1, 1);
+    d.yaw += clamp(dy, -2.2 * dt, 2.2 * dt);
+    if (Math.abs(dy) > 1.6) spd *= 0.3;
+  }
+  if (A.bite >= 0 || A.roar >= 0 || A.eat >= 0) spd = 0;
+  const water = d.y < WATER_Y - 0.5 ? 0.6 : 1;
+  d.speed += (spd * water - d.speed) * Math.min(1, dt * 2.5);
+  A.turn += (turn - A.turn) * Math.min(1, dt * 3);
+  d.x += Math.sin(d.yaw) * d.speed * dt; d.z += Math.cos(d.yaw) * d.speed * dt;
+  clampWorld(d);
+}
+function settleDino(d, dt) {
+  const G = dinoGeom(d.sp), s = d.scale, fx = Math.sin(d.yaw), fz = Math.cos(d.yaw), L = G.L * s * 0.3;
+  const hc = terrainH(d.x, d.z), hf = terrainH(d.x + fx * L, d.z + fz * L), hb = terrainH(d.x - fx * L, d.z - fz * L);
+  const ty = inPark(d.x, d.z) ? PARK.y : Math.min(hc, (hf + hb) / 2 + 0.3);
+  d.y += (ty - d.y) * Math.min(1, dt * 10);
+  const tp = clamp(-Math.atan2(hf - hb, 2 * L), -0.35, 0.35) * (1 - d.anim.sleep);
+  d.pitch += (tp - d.pitch) * Math.min(1, dt * 5);
+  const A = d.anim;
+  for (const k of ['bite', 'roar', 'eat', 'swipe']) if (A[k] >= 0) { A[k] += dt; const dur = k === 'bite' ? A.biteDur : k === 'roar' ? 1.5 : k === 'eat' ? 1.3 : 0.9; if (A[k] > dur) A[k] = -1; }
+  A.hurt = Math.max(0, A.hurt - dt * 3); d.flash = Math.max(0, d.flash - dt * 4);
+}
+function vol3(d) { const c = avatar(); const r = Math.hypot(d.x - c.x, d.z - c.z); return clamp(1.2 - r / 140, 0, 1); }
+function penAI(d, dt) {
+  const ai = d.ai, A = d.anim, P = PLOTS[d.rec.plot], G = dinoGeom(d.sp), m = G.L * d.scale * 0.3 + 2;
+  ai.timer -= dt; ai.roarT -= dt;
+  let goal = null, spd = 0;
+  if (ai.timer <= 0) {
+    if (Math.random() < 0.4) { ai.state = 'graze'; ai.timer = 4 + Math.random() * 6; if (Math.random() < 0.6) A.eat = 0; }
+    else { ai.state = 'wander'; ai.timer = 6 + Math.random() * 8; ai.tx = lerp(P.x0 + m, P.x1 - m, Math.random()); ai.tz = lerp(P.z0 + m, P.z1 - m, Math.random()); }
+  }
+  if (ai.state === 'wander') { goal = [ai.tx, ai.tz]; spd = d.stat.walk * 0.4; }
+  if (ai.roarT <= 0) { ai.roarT = 25 + Math.random() * 40; if (vol3(d) > 0.3) { A.roar = 0; roarSound(sizeOf(d) / 9, vol3(d) * 0.6); } }
+  steer(d, goal, spd, dt);
+  const mx = Math.min(m, (P.x1 - P.x0) / 2 - 1), mz = Math.min(m, (P.z1 - P.z0) / 2 - 1);
+  d.x = clamp(d.x, P.x0 + mx, P.x1 - mx); d.z = clamp(d.z, P.z0 + mz, P.z1 - mz);
+}
+function separate(list) {
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    const a = list[i], b = list[j];
+    const ra = dinoGeom(a.sp).radius * a.scale * 1.6, rb = dinoGeom(b.sp).radius * b.scale * 1.6;
+    const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), m = ra + rb;
+    if (d < m && d > 0.01) {
+      const push = (m - d) * 0.5, ux = dx / d, uz = dz / d;
+      const wa = a === rider ? 0.2 : 1, wb = b === rider ? 0.2 : 1;
+      a.x -= ux * push * wa; a.z -= uz * push * wa; b.x += ux * push * wb; b.z += uz * push * wb;
+    }
+  }
+}
+
+/* ---------- darts ---------- */
+function shootDart() {
+  if (ranger.dartCd > 0 || ranger.down > 0) return;
+  ranger.dartCd = 0.32;
+  const rx = -Math.cos(ranger.yaw), rz = Math.sin(ranger.yaw);
+  const ox = ranger.x + rx * 0.3 + Math.sin(ranger.yaw) * 0.5, oy = ranger.y + 1.4, oz = ranger.z + rz * 0.3 + Math.cos(ranger.yaw) * 0.5;
+  // aim at what's in the middle of the screen
+  let tx = cam.x + cam.fx * 300, ty = cam.y + cam.fy * 300, tz = cam.z + cam.fz * 300;
+  for (let t = 4; t < 300; t += 2) {
+    const x = cam.x + cam.fx * t, y = cam.y + cam.fy * t, z = cam.z + cam.fz * t;
+    if (y < terrainH(x, z)) { tx = x; ty = y; tz = z; break; }
+    let hit = false;
+    for (const d of wild) { if (Math.abs(d.x - x) > 40 || Math.abs(d.z - z) > 40) continue; const c = capsule(d); if (distToCapsule(c, x, z) < c.r && Math.abs(y - c.y) < c.h) { hit = true; break; } }
+    if (hit) { tx = x; ty = y; tz = z; break; }
+  }
+  const dl = Math.hypot(tx - ox, ty - oy, tz - oz) || 1, sp = 110;
+  darts.push({ x: ox, y: oy, z: oz, vx: (tx - ox) / dl * sp, vy: (ty - oy) / dl * sp + 0.8, vz: (tz - oz) / dl * sp, life: 3, stuck: null });
+  sfx.dart();
+}
+function updateDarts(dt) {
+  for (let i = darts.length - 1; i >= 0; i--) {
+    const D = darts[i];
+    D.life -= dt;
+    if (D.life <= 0) { darts.splice(i, 1); continue; }
+    if (D.stuck) continue;
+    const steps = 4;
+    for (let k = 0; k < steps && !D.stuck; k++) {
+      const h = dt / steps;
+      D.vy -= 6 * h; D.x += D.vx * h; D.y += D.vy * h; D.z += D.vz * h;
+      if (D.y < terrainH(D.x, D.z)) { D.stuck = 'ground'; D.life = 1.2; break; }
+      for (const d of wild) {
+        if (d.ai.napT > 0) continue;
+        const c = capsule(d);
+        if (Math.abs(D.y - c.y) < c.h && distToCapsule(c, D.x, D.z) < c.r) { dartHit(d, D); D.stuck = d; D.life = 0.01; break; }
+      }
+    }
+  }
+}
+function dartHit(d, D) {
+  const pow = DART_LV[park.dart].pow;
+  d.sleepy += pow; d.lastDart = gameT; d.flash = 0.6; d.anim.hurt = 0.6;
+  sfx.thunk();
+  floatNum(D.x, D.y + 1, D.z, '💤', '#9fd0ff');
+  const ai = d.ai;
+  if (d.sleepy >= d.stat.sleepNeed) {
+    ai.napT = d.king ? 120 : 60; d.speed = 0; d.anim.bite = -1;
+    sfx.sleepy();
+    toast(d.sp.name + ' is asleep! Walk up to it and press E (or A) to catch it.');
+    hint('Walk up to the sleeping ' + d.sp.name + ' and press E (or A) to catch it.', 6);
+    return;
+  }
+  if (d.sp.diet === 'meat' && settings.battles === 'chase') { ai.alert = 10; ai.cool = Math.min(ai.cool, 0.5); }
+  else ai.flee = 6;
+  if (Math.random() < 0.5) { d.anim.roar = 0; roarSound(sizeOf(d) / 9, vol3(d) * 0.7); }
+}
+function nearestSleeper(x, z, r) {
+  let best = null, bd = r;
+  for (const d of wild) {
+    if (d.ai.napT <= 0) continue;
+    const c = capsule(d), dd = distToCapsule(c, x, z) - c.r;
+    if (dd < bd) { bd = dd; best = d; }
+  }
+  return best;
+}
+function catchDino(d) {
+  const plot = findRoom(d.sp.id);
+  if (plot < 0) { sfx.nope(); toast('No room! Build a paddock or a bigger fence in the Park manager (Tab or View).'); return; }
+  const isKing = d.king;
+  addParkDino(d.sp.id, Math.round(d.scale * 100) / 100, isKing);
+  wild.splice(wild.indexOf(d), 1);
+  for (let k = 0; k < 24; k++) parts.push({ x: d.x + (Math.random() - 0.5) * 6 * d.scale, y: d.y + Math.random() * 4 * d.scale, z: d.z + (Math.random() - 0.5) * 6 * d.scale,
+    vx: (Math.random() - 0.5) * 3, vy: 3 + Math.random() * 4, vz: (Math.random() - 0.5) * 3, life: 1.4, max: 1.4, s: 0.35, col: [1, 0.9, 0.4], glow: true });
+  sfx.catch();
+  if (isKing) { king = null; park.king = true; sfx.fanfare(); toast('👑 You caught the Volcano King! It earns ' + fmtMoney(dinoValue(park.dinos[park.dinos.length - 1])) + ' a second!'); }
+  else toast('🚚 You caught ' + aName(d.sp.name) + '! It\'s on its way to ' + PLOT_NAMES[plot] + '.');
+  feed('📖 ' + d.sp.name + ' is in your Dino Book.');
+  parkDirty = true;
+  writeSave();
+}
+
+/* ---------- getting hurt ---------- */
+let koT = 0;
+function hurtAvatar(atk, from) {
+  if (koT > 0) return;
+  if (ctrl === 'dino') {
+    rider.hp -= atk * 0.45; rider.flash = 0.5; rider.anim.hurt = 0.8;
+    floatNum(rider.x, rider.y + dinoGeom(rider.sp).hip * rider.scale * 2, rider.z, '-' + Math.round(atk * 0.45), '#ff8a7a');
+    if (rider.hp <= 0) knockedOut('Your ' + rider.sp.name + ' needs a nap!');
+  } else {
+    const dmg = Math.min(30, Math.round(atk * 0.55)) * (ctrl === 'jeep' ? 0.6 : 1);
+    ranger.hp -= dmg; ranger.lastHit = gameT;
+    if (ctrl === 'jeep') { jeep.speed *= 0.3; const ux = jeep.x - from.x, uz = jeep.z - from.z, l = Math.hypot(ux, uz) || 1; jeep.x += ux / l * 2; jeep.z += uz / l * 2; }
+    if (ranger.hp <= 0) knockedOut('You got knocked down!');
+  }
+  sfx.hurt(); rumble(0.8, 0.5, 250); shakeT = 0.35;
+  document.getElementById('hurt').style.opacity = 1;
+}
+function knockedOut(text) {
+  koT = 3;
+  document.getElementById('koText').innerHTML = text + '<small>Waking up at the park gate with full health…</small>';
+  document.getElementById('ko').classList.add('show');
+}
+function wakeUp() {
+  document.getElementById('ko').classList.remove('show');
+  if (ctrl === 'dino') endRide(true);
+  ctrl = 'ranger';
+  ranger.hp = ranger.maxHp; ranger.down = 0;
+  placeRanger(RANGER_SPOT.x, RANGER_SPOT.z, 0);
+  if (Math.hypot(jeep.x - JEEP_SPOT.x, jeep.z - JEEP_SPOT.z) > 40) { jeep.x = JEEP_SPOT.x; jeep.z = JEEP_SPOT.z; jeep.yaw = JEEP_SPOT.yaw; jeep.speed = 0; }
+  for (const d of wild) { d.ai.cool = 25; d.ai.alert = 0; if (d.ai.state === 'chase') d.ai.state = 'wander'; }
+  cam.yaw = 0;
+}
+function placeRanger(x, z, yaw) { ranger.x = x; ranger.z = z; ranger.y = terrainH(x, z); ranger.yaw = yaw; ranger.vy = 0; cam.yaw = yaw; }
+
+/* ---------- playing as one of your dinosaurs ---------- */
+function startRide(rec) {
+  const sp = SPECIES_BY_ID[rec.sp];
+  if (ctrl === 'jeep') leaveJeep();
+  const x = 0, z = PARK.z0 - 30;
+  rider = makeDino(sp, rec.scale, x, z, Math.PI, 'player');
+  if (rec.king) rider.stat = dinoStats(sp, rec.scale, true);
+  rider.hp = rider.stat.hp; riderRec = rec;
+  const pi = pens.findIndex(p => p.rec === rec);
+  if (pi >= 0) pens.splice(pi, 1);
+  ctrl = 'dino';
+  cam.yaw = Math.PI;
+  closeOverlays(); setMode('play');
+  hint('You are ' + aName(sp.name) + '! Click or RT: ' + (sp.attack === 'tail' ? 'tail swipe' : 'bite') + ' · R or Y: roar · E or A: eat Stomp Fruit · Esc: menu (Back to ranger)', 9);
+  roarSound(sizeOf(rider) / 9, 1); rider.anim.roar = 0;
+}
+function endRide(ko) {
+  if (!rider) return;
+  const x = rider.x, z = rider.z;
+  rider = null;
+  if (riderRec && park.dinos.includes(riderRec)) spawnPen(riderRec);
+  riderRec = null;
+  ctrl = 'ranger';
+  if (!ko) { const sx = parkDist(x, z) > 0 ? x : 0, sz = parkDist(x, z) > 0 ? z : PARK.z0 - 20; placeRanger(sx + 6, sz, cam.yaw); }
+}
+function riderAttack() {
+  const d = rider, A = d.anim;
+  if (A.bite >= 0 || A.swipe >= 0 || A.roar >= 0) return;
+  if (d.sp.attack === 'tail') { A.swipe = 0; A.swipeSide = -A.swipeSide; sfx.swish(); }
+  else { A.bite = 0; A.biteDur = 0.5; A.windup = 0.22; sfx.bite(); }
+  d.hitDone = false;
+}
+function riderHits() {
+  const d = rider, A = d.anim, G = dinoGeom(d.sp);
+  let ready = false, hx, hz, reach;
+  if (A.bite >= 0 && A.bite / A.biteDur > 0.45 && !d.hitDone) { const hp = headPos(d); hx = hp.x; hz = hp.z; reach = G.HL * d.scale * 0.8 + 1.5; ready = true; }
+  if (A.swipe >= 0 && A.swipe / 0.9 > 0.4 && !d.hitDone) {
+    const b = G.TL * 0.75 * d.scale; hx = d.x - Math.sin(d.yaw) * b; hz = d.z - Math.cos(d.yaw) * b; reach = G.TL * 0.45 * d.scale + 1.5; ready = true;
+  }
+  if (!ready) return;
+  d.hitDone = true;
+  for (const w of wild) {
+    if (w.ai.napT > 0) continue;
+    const c = capsule(w);
+    if (distToCapsule(c, hx, hz) < c.r + reach) {
+      const dmg = Math.round(d.stat.atk * (0.85 + Math.random() * 0.3));
+      w.hp -= dmg; w.flash = 0.6; w.anim.hurt = 0.7;
+      floatNum(w.x, w.y + dinoGeom(w.sp).hip * w.scale * 2, w.z, '-' + dmg, '#ffe066');
+      sfx.bite(); rumble(0.4, 0.4, 120);
+      if (w.hp <= 0) { w.ai.napT = 45; w.speed = 0; sfx.sleepy(); toast(w.sp.name + ' is taking a nap! Press E (or A) next to it to catch it.'); }
+      else if (w.sp.diet === 'meat' && settings.battles === 'chase') { w.ai.alert = 12; w.ai.cool = 0.4; }
+      else w.ai.flee = 6;
+    }
+  }
+}
+function riderRoar() {
+  const d = rider;
+  if (d.anim.roar >= 0) return;
+  d.anim.roar = 0;
+  roarSound(sizeOf(d) / 9, 1); shakeT = 0.25; rumble(0.6, 0.3, 300);
+  let scared = 0;
+  for (const w of wild) {
+    if (w.ai.napT > 0 || Math.hypot(w.x - d.x, w.z - d.z) > 80) continue;
+    if (sizeOf(w) < sizeOf(d) * 1.1 && !w.king) { w.ai.flee = 7; w.ai.cool = 20; scared++; }
+    else if (w.king) { w.anim.roar = 0; setTimeout(() => roarSound(sizeOf(w) / 9, vol3(w)), 600); }
+  }
+  if (scared) feed('😱 ' + scared + (scared === 1 ? ' dino ran away!' : ' dinos ran away!'));
+}
+
+/* =====================================================================
+   Updating the player each frame
+   ===================================================================== */
+let shakeT = 0, invert = 1;
+function moveInput() {
+  let mx = 0, my = 0;
+  if (keys.has('KeyW') || keys.has('ArrowUp')) my += 1;
+  if (keys.has('KeyS') || keys.has('ArrowDown')) my -= 1;
+  if (keys.has('KeyA') || keys.has('ArrowLeft')) mx -= 1;
+  if (keys.has('KeyD') || keys.has('ArrowRight')) mx += 1;
+  mx += pad.lx; my -= pad.ly;
+  const m = Math.hypot(mx, my);
+  if (m > 1) { mx /= m; my /= m; }
+  return [mx, my];
+}
+const running = () => keys.has('ShiftLeft') || keys.has('ShiftRight') || !!pad.btn[2] || !!pad.btn[10];
+function updateCameraInput(dt) {
+  const sens = 0.0024;
+  cam.yaw -= mouseDX * sens; cam.pitch -= mouseDY * sens * (settings.invert ? -1 : 1);
+  cam.yaw -= pad.rx * dt * 2.6; cam.pitch -= pad.ry * dt * 1.8 * (settings.invert ? -1 : 1);
+  mouseDX = mouseDY = 0;
+  cam.pitch = clamp(cam.pitch, -1.2, 0.55);
+}
+function updateRanger(dt) {
+  const R = ranger;
+  R.dartCd -= dt; R.t += dt;
+  if (R.down > 0) { R.speed = 0; animPerson(R, dt); return; }
+  const [mx, my] = moveInput();
+  const fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw), rx = -fz, rz = fx;
+  const spd = running() ? 9 : 4.5;
+  const vx = (fx * my + rx * mx) * spd, vz = (fz * my + rz * mx) * spd;
+  R.x += vx * dt; R.z += vz * dt;
+  R.speed = Math.hypot(vx, vz) * (my < 0 ? -1 : 1);
+  let dy = cam.yaw - R.yaw; while (dy > Math.PI) dy -= TAU; while (dy < -Math.PI) dy += TAU;
+  R.yaw += dy * Math.min(1, dt * 12);
+  pushOutWalls(R, 0.5); pushOutTrunks(R, 0.45); clampWorld(R);
+  for (const d of [...wild, ...pens]) {         // can't walk through dinosaurs
+    const c = capsule(d), dd = distToCapsule(c, R.x, R.z);
+    if (dd < c.r * 0.8) { const ex = R.x - d.x, ez = R.z - d.z, l = Math.hypot(ex, ez) || 1; R.x += ex / l * (c.r * 0.8 - dd); R.z += ez / l * (c.r * 0.8 - dd); }
+  }
+  const g = inPark(R.x, R.z) ? PARK.y : terrainH(R.x, R.z);
+  const ground = Math.max(g, WATER_Y - 1.3);
+  if ((keys.has('Space') || pressed(4)) && R.onGround) { R.vy = 6; R.onGround = false; }
+  R.vy -= 18 * dt; R.y += R.vy * dt;
+  if (R.y <= ground) { R.y = ground; R.vy = 0; R.onGround = true; }
+  R.stepT = (R.stepT || 0) + Math.abs(R.speed) * dt;
+  if (R.stepT > 1.4 && R.onGround) { R.stepT = 0; sfx.footstep(); }
+  if (gameT - R.lastHit > 6) R.hp = Math.min(R.maxHp, R.hp + 8 * dt);
+  R.aim = true;
+  animPerson({ ...R, speed: Math.abs(R.speed) / 2.2 }, dt);
+  // animPerson works on a copy for speed scaling, so copy the results back
+  R.phase += Math.abs(R.speed) / 2.2 * dt * 4.2;
+}
+function updateJeep(dt) {
+  const J = jeep, top = JEEP_LV[park.jeep].top;
+  let [mx, my] = moveInput();
+  if (pad.rt > 0.1) my = Math.max(my, pad.rt);
+  if (pad.lt > 0.1) my = Math.min(my, -pad.lt);
+  const target = my > 0 ? top * my * (running() ? 1 : 0.8) : my < 0 ? -top * 0.35 * -my : 0;
+  J.speed += (target - J.speed) * Math.min(1, dt * (my === 0 ? 0.9 : 1.6));
+  J.steer += (mx - J.steer) * Math.min(1, dt * 6);
+  const yawRate = -J.steer * clamp(J.speed / 8, -1, 1) * 1.4;
+  J.yaw += yawRate * dt;
+  J.x += Math.sin(J.yaw) * J.speed * dt; J.z += Math.cos(J.yaw) * J.speed * dt;
+  if (terrainH(J.x, J.z) < WATER_Y - 0.6) J.speed *= 1 - dt * 1.5;
+  pushOutWalls(J, 2.2); pushOutTrunks(J, 1.6); clampWorld(J);
+  for (const d of [...wild, ...pens]) {
+    const c = capsule(d), dd = distToCapsule(c, J.x, J.z);
+    if (dd < c.r + 1.6) { const ex = J.x - d.x, ez = J.z - d.z, l = Math.hypot(ex, ez) || 1; J.x += ex / l * (c.r + 1.6 - dd); J.z += ez / l * (c.r + 1.6 - dd); J.speed *= 0.6; }
+  }
+  const fx = Math.sin(J.yaw), fz = Math.cos(J.yaw), rx = -fz, rz = fx;
+  const h = (x, z) => inPark(x, z) ? PARK.y : terrainH(x, z);
+  const hf = h(J.x + fx * 1.5, J.z + fz * 1.5), hb = h(J.x - fx * 1.4, J.z - fz * 1.4), hl = h(J.x - rx * 1, J.z - rz * 1), hr = h(J.x + rx * 1, J.z + rz * 1);
+  J.y += ((hf + hb) / 2 - J.y) * Math.min(1, dt * 12);
+  J.pitch = -Math.atan2(hf - hb, 2.9); J.roll = Math.atan2(hr - hl, 2);
+  J.wheel += J.speed * dt / 0.48;
+  const q = J.pose; q.fill(0);
+  for (const [b] of JEEP_WHEELS) q[b * 6] = J.wheel;
+  q[11 * 6 + 1] = -J.steer * 0.45; q[14 * 6 + 1] = -J.steer * 0.45;
+  q[0 * 6 + 2] = J.roll * 0.5;
+  solveBones(JEEP_PIV, q, J.bones);
+  ranger.x = J.x; ranger.z = J.z; ranger.y = J.y; ranger.yaw = J.yaw;
+  if (gameT - ranger.lastHit > 6) ranger.hp = Math.min(ranger.maxHp, ranger.hp + 8 * dt);
+  // the camera swings behind the jeep when you drive
+  if (Math.abs(J.speed) > 3 && Math.abs(pad.rx) < 0.1 && performance.now() - lastMouseT > 1500) {
+    let dy = J.yaw - cam.yaw; while (dy > Math.PI) dy -= TAU; while (dy < -Math.PI) dy += TAU;
+    cam.yaw += dy * Math.min(1, dt * 1.6);
+  }
+}
+function enterJeep() { ctrl = 'jeep'; sfx.horn(); hint('W or RT: drive · S or LT: back up · A/D or left stick: steer · E or A: get out', 6); }
+function leaveJeep() {
+  ctrl = 'ranger';
+  const rx = -Math.cos(jeep.yaw), rz = Math.sin(jeep.yaw);
+  placeRanger(jeep.x - rx * 2.4, jeep.z - rz * 2.4, cam.yaw);
+  jeep.speed = 0;
+}
+function updateRider(dt) {
+  const d = rider, A = d.anim;
+  const [mx, my] = moveInput();
+  const fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw), rx = -fz, rz = fx;
+  const vx = fx * my + rx * mx, vz = fz * my + rz * mx, m = Math.hypot(vx, vz);
+  let spd = 0, turn = 0;
+  if (m > 0.05) {
+    spd = (running() ? d.stat.run : d.stat.walk) * 1.3 * Math.min(1, m);
+    const want = Math.atan2(vx, vz);
+    let dy = want - d.yaw; while (dy > Math.PI) dy -= TAU; while (dy < -Math.PI) dy += TAU;
+    d.yaw += clamp(dy, -3 * dt, 3 * dt); turn = clamp(dy, -1, 1);
+    if (Math.abs(dy) > 2) spd *= 0.4;
+  }
+  if (A.bite >= 0 || A.eat >= 0 || A.roar >= 0) spd *= 0.3;
+  const water = d.y < WATER_Y - 0.5 ? 0.65 : 1;
+  d.speed += (spd * water - d.speed) * Math.min(1, dt * 3);
+  A.turn += (turn - A.turn) * Math.min(1, dt * 3);
+  d.x += Math.sin(d.yaw) * d.speed * dt; d.z += Math.cos(d.yaw) * d.speed * dt;
+  const G = dinoGeom(d.sp);
+  pushOutWalls(d, G.radius * d.scale * 1.3); clampWorld(d);
+  if (gameT - (d.lastHurt || -99) > 8) d.hp = Math.min(d.stat.hp, d.hp + d.stat.hp * 0.02 * dt);
+  // footsteps you can feel
+  const st = Math.floor(A.phase / Math.PI);
+  if (st !== d.stepPh) { d.stepPh = st; if (d.speed > 1) { sfx.step(sizeOf(d) / 9, 1); if (sizeOf(d) > 12) shakeT = Math.max(shakeT, 0.08); } }
+  riderHits();
+  // eat Stomp Fruit
+  if (A.eat >= 0 && A.eat > 0.6 && !d.ateNow) {
+    d.ateNow = true;
+    const b = nearestBush(headPos(d), 6 + G.HL * d.scale);
+    if (b) { b.has = false; b.t = 60; d.hp = Math.min(d.stat.hp, d.hp + d.stat.hp * 0.35); sfx.munch(); floatNum(b.x, b.y + 3, b.z, '+❤', '#ff9ab0'); }
+  }
+  if (A.eat < 0) d.ateNow = false;
+}
+function nearestBush(p, r) {
+  let best = null, bd = r;
+  for (const b of bushes) { if (!b.has) continue; const dd = Math.hypot(b.x - p.x, b.z - p.z); if (dd < bd) { bd = dd; best = b; } }
+  return best;
+}
+
+/* ---------- visitors walking around the park ---------- */
+const LOOP_LEN = 4 * LOOP.x + 4 * LOOP.z;
+function loopPos(p) {
+  p = ((p % LOOP_LEN) + LOOP_LEN) % LOOP_LEN;
+  const X = LOOP.x, Z = LOOP.z;
+  if (p < 2 * X) return [-X + p, -Z, 0];
+  p -= 2 * X; if (p < 2 * Z) return [X, -Z + p, 1];
+  p -= 2 * Z; if (p < 2 * X) return [X - p, Z, 2];
+  p -= 2 * X; return [-X, Z - p, 3];
+}
+const visitorMeshes = [];
+function makeVisitorMeshes() {
+  const rnd = mulberry32(99);
+  for (let i = 0; i < 10; i++) {
+    const hats = ['none', 'cap', 'none', 'none'];
+    visitorMeshes.push([0, 1].map(lod => buildPerson({ hi: lod === 0, skin: SKINS[i % SKINS.length], hair: HAIRS[Math.floor(rnd() * HAIRS.length)], shirt: SHIRTS[i % SHIRTS.length],
+      pants: PANTS[Math.floor(rnd() * PANTS.length)], hat: hats[Math.floor(rnd() * 4)], hatCol: SHIRTS[Math.floor(rnd() * SHIRTS.length)] })));
+  }
+}
+function updateVisitors(dt) {
+  const want = Math.min(70, Math.floor(visitorCount() / 2) + (park.dinos.length ? 4 : 0));
+  while (visitors.length < want) visitors.push({ p: Math.random() * LOOP_LEN, dir: Math.random() < 0.5 ? 1 : -1, off: (Math.random() - 0.5) * 5, sp: 1 + Math.random() * 0.5,
+    m: Math.floor(Math.random() * 10), pause: 0, next: 10 + Math.random() * 30, t: Math.random() * 9, phase: 0, speed: 0, wave: 0, pose: new Float32Array(NB * 6), bones: new Float32Array(NB * 16), x: 0, z: 0, yaw: 0, scale: 0.85 + Math.random() * 0.25 });
+  while (visitors.length > want) visitors.pop();
+  for (const v of visitors) {
+    v.next -= dt;
+    if (v.pause > 0) { v.pause -= dt; v.speed = 0; v.wave = v.pause > 1 && v.pause < 3 ? 1 : 0; }
+    else { v.p += v.dir * v.sp * dt; v.speed = v.sp; v.wave = 0; if (v.next <= 0) { v.pause = 3 + Math.random() * 4; v.next = 15 + Math.random() * 30; } }
+    const [x, z, side] = loopPos(v.p), off = v.off;
+    const ox = side === 1 ? off : side === 3 ? -off : 0, oz = side === 0 ? -off : side === 2 ? off : 0;
+    v.x = x + ox; v.z = z + oz;
+    const dirs = [[1, 0], [0, 1], [-1, 0], [0, -1]][side];
+    const walkYaw = Math.atan2(dirs[0] * v.dir, dirs[1] * v.dir);
+    const lookYaw = Math.atan2(-x * (side % 2 ? 1 : 0), side % 2 ? 0 : -z) ;
+    const ty = v.pause > 0 ? Math.atan2(-Math.sign(x) * (side % 2 === 1 ? 1 : 0) || 0.0001, side % 2 === 0 ? -Math.sign(z) : 0.0001) : walkYaw;
+    let dy = ty - v.yaw; while (dy > Math.PI) dy -= TAU; while (dy < -Math.PI) dy += TAU;
+    v.yaw += dy * Math.min(1, dt * 4);
+    void lookYaw;
+  }
+}
+
+/* =====================================================================
+   Particles, floating numbers, labels
+   ===================================================================== */
+function puff(d, kind) {
+  if (kind === 'z') { const hp = headPos(d); floatNum(hp.x, hp.y + 2 * d.scale, hp.z, 'Z', '#cfe6ff', true); }
+}
+const nums = [];
+function floatNum(x, y, z, text, color, small) {
+  let el = nums.find(n => n.life <= 0);
+  if (!el) { if (nums.length > 30) return; const e = document.createElement('div'); e.className = 'num'; document.getElementById('bars').appendChild(e); el = { e, life: 0 }; nums.push(el); }
+  el.x = x; el.y = y; el.z = z; el.life = 1.2; el.vy = 2.2; el.e.textContent = text; el.e.style.color = color || '#ffe066'; el.e.style.fontSize = small ? '20px' : '26px';
+}
+function updateParts(dt) {
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i];
+    p.life -= dt;
+    if (p.life <= 0) { parts.splice(i, 1); continue; }
+    p.vy -= (p.grav === undefined ? 6 : p.grav) * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+  }
+  // smoke from the volcano
+  smokeT -= dt;
+  if (smokeT <= 0) {
+    smokeT = 0.35;
+    parts.push({ x: VOLC.x + (Math.random() - 0.5) * 20, y: volcanoH(0) + 10, z: VOLC.z + (Math.random() - 0.5) * 20, vx: 1.5, vy: 6, vz: 0.5, grav: -0.3, life: 14, max: 14, s: 8, grow: 2.2, col: [0.35, 0.33, 0.33] });
+  }
+  for (const b of bushes) if (!b.has) { b.t -= dt; if (b.t <= 0) b.has = true; }
+}
+let smokeT = 0;
+
+/* =====================================================================
+   Camera and drawing
+   ===================================================================== */
+const VP = new Float32Array(16), PROJ = new Float32Array(16), VIEW = new Float32Array(16), MODEL = new Float32Array(16), IDENT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+const LIGHTVP = new Float32Array(16), LVIEW = new Float32Array(16), LPROJ = new Float32Array(16);
+const ID_BONES = new Float32Array(NB * 16);
+for (let i = 0; i < NB; i++) ID_BONES.set(IDENT, i * 16);
+function m4mul(o, a, b) {
+  const r = new Float32Array(16);
+  for (let c = 0; c < 4; c++) for (let k = 0; k < 4; k++) r[c * 4 + k] = a[k] * b[c * 4] + a[4 + k] * b[c * 4 + 1] + a[8 + k] * b[c * 4 + 2] + a[12 + k] * b[c * 4 + 3];
+  o.set(r); return o;
+}
+function perspective(o, fovy, asp, n, f) { const t = 1 / Math.tan(fovy / 2); o.fill(0); o[0] = t / asp; o[5] = t; o[10] = (f + n) / (n - f); o[11] = -1; o[14] = 2 * f * n / (n - f); }
+function ortho(o, l, r, b, t, n, f) { o.fill(0); o[0] = 2 / (r - l); o[5] = 2 / (t - b); o[10] = -2 / (f - n); o[12] = -(r + l) / (r - l); o[13] = -(t + b) / (t - b); o[14] = -(f + n) / (f - n); o[15] = 1; }
+function lookAt(o, e, c, up) {
+  const z = norm3(e[0] - c[0], e[1] - c[1], e[2] - c[2]), x = norm3(...cross3(up, z)), y = cross3(z, x);
+  o[0] = x[0]; o[1] = y[0]; o[2] = z[0]; o[3] = 0;
+  o[4] = x[1]; o[5] = y[1]; o[6] = z[1]; o[7] = 0;
+  o[8] = x[2]; o[9] = y[2]; o[10] = z[2]; o[11] = 0;
+  o[12] = -(x[0] * e[0] + x[1] * e[1] + x[2] * e[2]); o[13] = -(y[0] * e[0] + y[1] * e[1] + y[2] * e[2]); o[14] = -(z[0] * e[0] + z[1] * e[1] + z[2] * e[2]); o[15] = 1;
+  return [x, y, z];
+}
+function modelMat(o, x, y, z, yaw, pitch, s, roll) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  o[0] = cy * s; o[1] = 0; o[2] = -sy * s; o[3] = 0;
+  o[4] = sy * sp * s; o[5] = cp * s; o[6] = cy * sp * s; o[7] = 0;
+  o[8] = sy * cp * s; o[9] = -sp * s; o[10] = cy * cp * s; o[11] = 0;
+  o[12] = x; o[13] = y; o[14] = z; o[15] = 1;
+  if (roll) {   // tip sideways around the forward axis
+    const cr = Math.cos(roll), sr = Math.sin(roll), x0 = o[0], x1 = o[1], x2 = o[2], y0 = o[4], y1 = o[5], y2 = o[6];
+    o[0] = x0 * cr + y0 * sr; o[1] = x1 * cr + y1 * sr; o[2] = x2 * cr + y2 * sr;
+    o[4] = y0 * cr - x0 * sr; o[5] = y1 * cr - x1 * sr; o[6] = y2 * cr - x2 * sr;
+  }
+  return o;
+}
+let renderScale = 1, fpsLow = 0;
+function resize() {
+  const dpr = settings.gfx === 'best' ? Math.min(window.devicePixelRatio || 1, 2) : Math.min(window.devicePixelRatio || 1, 1);
+  const w = Math.round(innerWidth * dpr * renderScale), h = Math.round(innerHeight * dpr * renderScale);
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+}
+// shadow map
+let shadowTex = null, shadowFbo = null, shadowSize = 0;
+function makeShadow() {
+  const size = settings.gfx === 'best' ? 2048 : 1024;
+  if (size === shadowSize) return;
+  if (shadowTex) { gl.deleteTexture(shadowTex); gl.deleteFramebuffer(shadowFbo); }
+  shadowSize = size;
+  shadowTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, size, size);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+  shadowFbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowTex, 0);
+  gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+const SH_R = 70;
+let camFov = 1.05;
+let camOverride = null;      // for tests and photos: { x, y, z, fx, fy, fz }
+function updateCamera(dt) {
+  if (camOverride) { Object.assign(cam, camOverride); return; }
+  let tx, ty, tz, dist;
+  if (mode !== 'play' && !started) {
+    const t = performance.now() / 1000 * 0.05;
+    cam.x = Math.sin(t) * 170; cam.z = Math.cos(t) * 170 - 10; cam.y = PARK.y + 70;
+    const f = norm3(-cam.x, PARK.y + 5 - cam.y, -cam.z - 10);
+    cam.fx = f[0]; cam.fy = f[1]; cam.fz = f[2];
+    return;
+  }
+  if (ctrl === 'dino') {
+    const G = dinoGeom(rider.sp), s = rider.scale;
+    tx = rider.x; tz = rider.z; ty = rider.y + G.hip * s * 1.5 + 1; dist = G.L * s * 0.95 + 6;
+  } else if (ctrl === 'jeep') { tx = jeep.x; tz = jeep.z; ty = jeep.y + 2.6; dist = 11; }
+  else { tx = ranger.x; ty = ranger.y + 1.65; tz = ranger.z; dist = 4.6; }
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  const fx = Math.sin(cam.yaw) * cp, fy = sp, fz = Math.cos(cam.yaw) * cp;
+  let ex = tx - fx * dist, ey = ty - fy * dist + (ctrl === 'ranger' ? 0.25 : 0), ez = tz - fz * dist;
+  if (ctrl === 'ranger') { const rx = -Math.cos(cam.yaw), rz = Math.sin(cam.yaw); ex += rx * 0.9; ez += rz * 0.9; }
+  { // slide in front of tree trunks so they never hide the player
+    const ht = camTrunkT(tx, tz, ex, ez);
+    if (ht < 1) { const k = Math.max(0.12, ht - 0.05); ex = tx + (ex - tx) * k; ez = tz + (ez - tz) * k; ey = ty + (ey - ty) * k; }
+  }
+  const gh = Math.max(inPark(ex, ez) ? PARK.y : terrainH(ex, ez), WATER_Y) + 0.8;
+  if (ey < gh) ey = gh;
+  if (shakeT > 0) { shakeT -= dt; ex += (Math.random() - 0.5) * shakeT; ey += (Math.random() - 0.5) * shakeT; }
+  cam.x = ex; cam.y = ey; cam.z = ez;
+  const f = norm3(tx + fx * 30 - ex + (ctrl === 'ranger' ? -Math.cos(cam.yaw) * 0.9 : 0), ty + fy * 30 - ey, tz + fz * 30 - ez + (ctrl === 'ranger' ? Math.sin(cam.yaw) * 0.9 : 0));
+  cam.fx = f[0]; cam.fy = f[1]; cam.fz = f[2];
+}
+function useMain(vp, eye) {
+  const u = progMain.u;
+  gl.useProgram(progMain.p);
+  gl.uniformMatrix4fv(u.uVP, false, vp);
+  gl.uniform3fv(u.uSun, SUN); gl.uniform3f(u.uCam, eye[0], eye[1], eye[2]);
+  const far = settings.gfx === 'best' ? 1 : 0.8;
+  gl.uniform1f(u.uFogD, 430 * far); gl.uniform1f(u.uFogEnd, 640 * far);
+  gl.uniform1f(u.uTime, performance.now() / 1000);
+  gl.uniformMatrix4fv(u.uShadowVP, false, LIGHTVP);
+  gl.uniform1f(u.uShadowOn, 1);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, shadowTex); gl.uniform1i(u.uShadowMap, 0);
+  gl.uniform1f(u.uFlash, 0); gl.uniform4f(u.uTint, 0, 0, 0, 0);
+}
+let curProg = null;
+function drawMesh(prog, mesh, model, bones, flash, tint) {
+  if (!mesh) return;
+  const u = prog.u;
+  gl.uniformMatrix4fv(u.uModel, false, model);
+  if (bones) { gl.uniform1f(u.uSkin, 1); gl.uniformMatrix4fv(u.uBones, false, bones); } else gl.uniform1f(u.uSkin, 0);
+  if (u.uFlash) gl.uniform1f(u.uFlash, flash || 0);
+  if (u.uTint) { if (tint) gl.uniform4f(u.uTint, tint[0], tint[1], tint[2], tint[3] === undefined ? 1 : tint[3]); else gl.uniform4f(u.uTint, 0, 0, 0, 0); }
+  gl.bindVertexArray(mesh.vao);
+  gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, 0);
+}
+function visibleSphere(x, y, z, r) {
+  const dx = x - cam.x, dy = y - cam.y, dz = z - cam.z, d = Math.hypot(dx, dy, dz);
+  if (d < r + 5) return true;
+  if (d - r > 700) return false;
+  const dot = (dx * cam.fx + dy * cam.fy + dz * cam.fz) / d;
+  return Math.acos(clamp(dot, -1, 1)) < camFov * 0.95 + Math.asin(Math.min(1, r / d));
+}
+function allDinos() { const l = [...wild, ...pens]; if (rider) l.push(rider); return l; }
+function dinoDraw(prog, d, shadowPass) {
+  const G = dinoGeom(d.sp), s = d.scale;
+  const cx = d.x + Math.sin(d.yaw) * G.mid * s, cz = d.z + Math.cos(d.yaw) * G.mid * s, r = G.L * s * 0.6;
+  if (!shadowPass && !visibleSphere(cx, d.y + G.hip * s, cz, r)) return;
+  const dist = Math.hypot(cx - cam.x, cz - cam.z);
+  const lod = (d === rider || dist < 45 + G.L * s * 2) && !shadowPass ? 0 : 1;
+  modelMat(MODEL, d.x, d.y, d.z, d.yaw, d.pitch, s);
+  drawMesh(prog, dinoModel(d.sp, shadowPass ? (dist < 40 ? 0 : 1) : lod), MODEL, d.bones, d.flash * 0.6);
+}
+function personDraw(prog, h, lodPick, shadowPass, meshPair, x, y, z, yaw, s) {
+  if (!shadowPass && !visibleSphere(x, y + 1, z, 1.2 * (s || 1))) return;
+  const dist = Math.hypot(x - cam.x, z - cam.z);
+  if (dist > 260) return;
+  modelMat(MODEL, x, y, z, yaw, 0, s || 1);
+  drawMesh(prog, meshPair[dist < 30 ? 0 : 1], MODEL, h.bones);
+}
+function drawScene(prog, shadowPass) {
+  // ground and plants
+  const fogEnd = 640 * (settings.gfx === 'best' ? 1 : 0.8);
+  const fx = cam.fx, fy = cam.fy, fz = cam.fz;
+  drawMesh(prog, parkMesh, IDENT, null);
+  const focus = shadowPass ? avatarPos() : null;
+  for (const c of chunks) {
+    if (!c.mesh) continue;
+    if (shadowPass) { if (Math.abs(c.cx - focus[0]) > SH_R + 60 || Math.abs(c.cz - focus[2]) > SH_R + 60) continue; }
+    else {
+      const dx = c.cx - cam.x, dy = c.cy - cam.y, dz = c.cz - cam.z, d = Math.hypot(dx, dy, dz);
+      if (d > fogEnd + 80) continue;
+      if (d > 110) { const dot = (dx * fx + dy * fy + dz * fz) / d; if (Math.acos(clamp(dot, -1, 1)) > camFov * 0.95 + Math.asin(Math.min(1, 85 / d))) continue; }
+    }
+    drawMesh(prog, c.mesh, IDENT, null);
+  }
+  // dinosaurs
+  for (const d of allDinos()) {
+    if (shadowPass && (Math.abs(d.x - focus[0]) > SH_R + 20 || Math.abs(d.z - focus[2]) > SH_R + 20)) continue;
+    dinoDraw(prog, d, shadowPass);
+  }
+  // people and the jeep
+  if (ranger.mesh && ctrl !== 'dino') {
+    const R = ranger;
+    if (ctrl === 'jeep') { modelMat(MODEL, jeep.x, jeep.y + 0.45, jeep.z, jeep.yaw, jeep.pitch, 1, jeep.roll * 0.5); const rx = -Math.cos(jeep.yaw) * 0.45, rz = Math.sin(jeep.yaw) * 0.45; MODEL[12] += rx * 1; MODEL[14] += rz * 1; MODEL[13] -= 0.25; drawMesh(prog, ranger.mesh, MODEL, R.bones); }
+    else if (!shadowPass || true) { modelMat(MODEL, R.x, R.y, R.z, R.yaw, 0, 1); drawMesh(prog, ranger.mesh, MODEL, R.bones); }
+  }
+  if (jeep.mesh && (!shadowPass || Math.hypot(jeep.x - focus[0], jeep.z - focus[2]) < SH_R)) {
+    if (shadowPass || visibleSphere(jeep.x, jeep.y + 1, jeep.z, 3)) { modelMat(MODEL, jeep.x, jeep.y, jeep.z, jeep.yaw, jeep.pitch, 1, jeep.roll); drawMesh(prog, jeep.mesh, MODEL, jeep.bones); }
+  }
+  for (const v of visitors) {
+    if (shadowPass && Math.hypot(v.x - focus[0], v.z - focus[2]) > SH_R) continue;
+    personDraw(prog, v, 0, shadowPass, visitorMeshes[v.m], v.x, PARK.y, v.z, v.yaw, v.scale);
+  }
+  if (shadowPass) return;
+  // fruit, darts, particles
+  for (const b of bushes) {
+    if (!b.has) continue;
+    if (Math.abs(b.x - cam.x) > 160 || Math.abs(b.z - cam.z) > 160) continue;
+    if (!visibleSphere(b.x, b.y + 2, b.z, 3)) continue;
+    modelMat(MODEL, b.x, b.y, b.z, 0, 0, 1);
+    drawMesh(prog, fruitMesh, MODEL, null);
+  }
+  for (const D of darts) {
+    const yaw = Math.atan2(D.vx, D.vz), pitch = -Math.atan2(D.vy, Math.hypot(D.vx, D.vz));
+    modelMat(MODEL, D.x, D.y, D.z, yaw, pitch, 1.4);
+    drawMesh(prog, dartMesh, MODEL, null);
+  }
+  for (const p of parts) {
+    const k = p.life / p.max, s = p.s * (p.grow ? 1 + (1 - k) * p.grow : k);
+    modelMat(MODEL, p.x, p.y, p.z, 0, 0, s);
+    drawMesh(prog, p.glow ? glowMesh : ballMesh, MODEL, null, 0, [p.col[0], p.col[1], p.col[2], 1]);
+  }
+}
+function avatarPos() {
+  if (!started) return [0, PARK.y, 0];
+  const a = avatar();
+  return [a.x, a.y, a.z];
+}
+function render() {
+  resize();
+  makeShadow();
+  const W = canvas.width, H = canvas.height, asp = W / H;
+  // the sun's view, for shadows
+  const fc = avatarPos();
+  const texel = 2 * SH_R / shadowSize;
+  {
+    const up = [0, 1, 0], z = SUN, x = norm3(...cross3(up, z)), y = cross3(z, x);
+    let lx = x[0] * fc[0] + x[1] * fc[1] + x[2] * fc[2], ly = y[0] * fc[0] + y[1] * fc[1] + y[2] * fc[2];
+    const sx = Math.round(lx / texel) * texel - lx, sy = Math.round(ly / texel) * texel - ly;
+    const c = [fc[0] + x[0] * sx + y[0] * sy, fc[1] + x[1] * sx + y[1] * sy, fc[2] + x[2] * sx + y[2] * sy];
+    lookAt(LVIEW, [c[0] + SUN[0] * 300, c[1] + SUN[1] * 300, c[2] + SUN[2] * 300], c, up);
+    ortho(LPROJ, -SH_R, SH_R, -SH_R, SH_R, 100, 520);
+    m4mul(LIGHTVP, LPROJ, LVIEW);
+  }
+  gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
+  if (started || mode === 'play') {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFbo);
+    gl.viewport(0, 0, shadowSize, shadowSize);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3);
+    gl.useProgram(progShadow.p);
+    gl.uniformMatrix4fv(progShadow.u.uVP, false, LIGHTVP);
+    drawScene(progShadow, true);
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  } else {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFbo); gl.viewport(0, 0, shadowSize, shadowSize); gl.clear(gl.DEPTH_BUFFER_BIT); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+  gl.viewport(0, 0, W, H);
+  gl.clearColor(0.6, 0.75, 0.9, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  perspective(PROJ, camFov, asp, 0.3, 1500);
+  const eye = [cam.x, cam.y, cam.z];
+  const [rx, ry, rz] = lookAt(VIEW, eye, [cam.x + cam.fx, cam.y + cam.fy, cam.z + cam.fz], [0, 1, 0]);
+  m4mul(VP, PROJ, VIEW);
+  // sky
+  gl.depthMask(false);
+  gl.useProgram(progSky.p);
+  const su = progSky.u;
+  gl.uniform3f(su.uFwd, cam.fx, cam.fy, cam.fz); gl.uniform3f(su.uRight, rx[0], rx[1], rx[2]); gl.uniform3f(su.uUp, ry[0], ry[1], ry[2]);
+  gl.uniform1f(su.uTanY, Math.tan(camFov / 2)); gl.uniform1f(su.uAspect, asp); gl.uniform1f(su.uTime, performance.now() / 1000); gl.uniform3fv(su.uSun, SUN);
+  gl.bindVertexArray(emptyVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.depthMask(true);
+  useMain(VP, eye);
+  drawScene(progMain, false);
+  // water
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.useProgram(progWater.p);
+  const wu = progWater.u;
+  gl.uniformMatrix4fv(wu.uVP, false, VP); gl.uniform3fv(wu.uSun, SUN); gl.uniform3f(wu.uCam, eye[0], eye[1], eye[2]);
+  const far = settings.gfx === 'best' ? 1 : 0.8;
+  gl.uniform1f(wu.uFogD, 430 * far); gl.uniform1f(wu.uFogEnd, 640 * far); gl.uniform1f(wu.uTime, performance.now() / 1000);
+  gl.bindVertexArray(waterMesh.vao); gl.drawArrays(gl.TRIANGLES, 0, 6);
+  gl.disable(gl.BLEND);
+  gl.bindVertexArray(null);
+}
+function project(x, y, z) {
+  const v = VP, w = v[3] * x + v[7] * y + v[11] * z + v[15];
+  if (w < 0.1) return null;
+  const sx = (v[0] * x + v[4] * y + v[8] * z + v[12]) / w, sy = (v[1] * x + v[5] * y + v[9] * z + v[13]) / w;
+  return [(sx * 0.5 + 0.5) * innerWidth, (0.5 - sy * 0.5) * innerHeight, w];
+}
+
+/* =====================================================================
+   HUD, labels, toasts
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+let toastT = 0, hintT = 0;
+function toast(t) { $('toast').textContent = t; $('toast').classList.add('show'); toastT = 3.2; }
+function hint(t, s) { $('hint').textContent = t; $('hint').classList.add('show'); hintT = s || 6; }
+function feed(t) {
+  const el = document.createElement('div'); el.textContent = t; $('feed').appendChild(el);
+  setTimeout(() => el.classList.add('fade'), 5000); setTimeout(() => el.remove(), 5700);
+  while ($('feed').children.length > 5) $('feed').firstChild.remove();
+}
+const barPool = [];
+function updateLabels(dt) {
+  let used = 0;
+  const showBar = (x, y, z, name, frac, cls, icon) => {
+    const p = project(x, y, z);
+    if (!p || p[2] > 140) return;
+    let b = barPool[used];
+    if (!b) { const e = document.createElement('div'); e.className = 'ebar'; e.innerHTML = '<b></b><i></i><div class="track"><div class="fill"></div></div>'; $('bars').appendChild(e); b = { e, b: e.querySelector('b'), i: e.querySelector('i'), f: e.querySelector('.fill'), t: e.querySelector('.track') }; barPool.push(b); }
+    used++;
+    b.e.style.display = 'flex';
+    b.e.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) translate(-50%, -100%)`;
+    b.b.textContent = name; b.i.textContent = icon || '';
+    b.t.style.display = frac === null ? 'none' : 'block';
+    if (frac !== null) { b.f.style.width = (clamp(frac, 0, 1) * 100).toFixed(0) + '%'; b.f.className = 'fill' + (cls ? ' ' + cls : ''); }
+  };
+  if (mode === 'play') for (const d of wild) {
+    if (d.dist > 90 || d.king) continue;
+    const G = dinoGeom(d.sp), top = d.y + (G.hip + G.bd * 2.6) * d.scale;
+    if (d.ai.napT > 0) showBar(d.x, top, d.z, d.sp.name, null, '', '💤');
+    else if (ctrl === 'dino' && d.hp < d.stat.hp) showBar(d.x, top, d.z, d.sp.name, d.hp / d.stat.hp, 'hp');
+    else if (d.sleepy > 0) showBar(d.x, top, d.z, d.sp.name, d.sleepy / d.stat.sleepNeed);
+    else if (d.dist < 50) showBar(d.x, top, d.z, d.sp.name, null);
+  }
+  for (let i = used; i < barPool.length; i++) barPool[i].e.style.display = 'none';
+  for (const n of nums) {
+    if (n.life <= 0) continue;
+    n.life -= dt; n.y += n.vy * dt;
+    const p = project(n.x, n.y, n.z);
+    if (!p || n.life <= 0) { n.e.style.display = 'none'; continue; }
+    n.e.style.display = 'block';
+    n.e.style.opacity = Math.min(1, n.life * 2).toFixed(2);
+    n.e.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) translate(-50%, -50%)`;
+  }
+  // the Volcano King's bar
+  if (king && mode === 'play' && Math.hypot(king.x - avatar().x, king.z - avatar().z) < 160) {
+    $('boss').classList.add('show');
+    $('bossName').textContent = king.ai.napT > 0 ? '👑 The Volcano King is asleep! Catch it!' : '👑 The Volcano King';
+    const f = ctrl === 'dino' ? king.hp / king.stat.hp : king.sleepy / king.stat.sleepNeed;
+    $('bossFill').style.width = (clamp(king.ai.napT > 0 ? 1 : f, 0, 1) * 100).toFixed(1) + '%';
+    $('bossFill').style.background = ctrl === 'dino' ? 'linear-gradient(#ff8a5b,#d6402a)' : '';
+  } else $('boss').classList.remove('show');
+}
+const ARROWS = ['⬆', '↖', '⬅', '↙', '⬇', '↘', '➡', '↗'];
+let hudT = 0;
+function updateHud(dt) {
+  hudT -= dt;
+  if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('show'); }
+  if (hintT > 0) { hintT -= dt; if (hintT <= 0) $('hint').classList.remove('show'); }
+  const hurt = $('hurt'); if (+hurt.style.opacity > 0) hurt.style.opacity = Math.max(0, +hurt.style.opacity - dt * 2).toFixed(2);
+  if (hudT > 0) return;
+  hudT = 0.1;
+  const rate = incomeRate();
+  $('hMoney').innerHTML = fmtMoney(park.money) + '<small>+' + fmtMoney(rate) + ' a second</small>';
+  $('hVisitors').textContent = '🧍 ' + visitorCount().toLocaleString('en-US') + ' visitors · 🦖 ' + park.dinos.length + ' dinos';
+  $('hBook').textContent = '📖 Dino Book: ' + park.caught.length + ' / ' + SPECIES.length;
+  const a = avatar();
+  if (ctrl === 'dino') { $('hWho').textContent = '🦖'; $('hpFill').style.width = (clamp(rider.hp / rider.stat.hp, 0, 1) * 100) + '%'; $('hMode').textContent = 'Stomping as ' + rider.sp.name; }
+  else { $('hWho').textContent = '🧢'; $('hpFill').style.width = (clamp(ranger.hp / ranger.maxHp, 0, 1) * 100) + '%'; $('hMode').textContent = ctrl === 'jeep' ? '🚙 Driving the jeep' : '🧢 Ranger · darts: ' + ['normal', 'strong', 'super', 'mega', 'ultra'][park.dart]; }
+  let where;
+  if (inPark(a.x, a.z)) where = '🏞️ In your park';
+  else {
+    const dx = GATE.x - a.x, dz = GATE.z - 10 - a.z, d = Math.hypot(dx, dz);
+    let ang = Math.atan2(dx, dz) - cam.yaw; ang = ((ang % TAU) + TAU) % TAU;
+    const dirI = Math.round(ang / (TAU / 8)) % 8;
+    const near = Math.hypot(a.x - VOLC.x, a.z - VOLC.z) < VOLC.r + 80 ? '🌋 By the volcano' : '🌲 The wild valley';
+    where = near + ' · ' + ARROWS[dirI] + ' Park gate ' + Math.round(d) + ' m';
+  }
+  $('hWhere').textContent = where;
+  $('sound').classList.toggle('show', started && mode === 'play' && !audioOn());
+  // what you can do right here
+  let pr = '';
+  if (mode === 'play' && koT <= 0) {
+    if (ctrl === 'ranger') {
+      const s = nearestSleeper(ranger.x, ranger.z, 7);
+      if (s) pr = '<kbd>E</kbd> or <kbd>A</kbd> Catch the ' + s.sp.name;
+      else if (Math.hypot(jeep.x - ranger.x, jeep.z - ranger.z) < 4.5) pr = '<kbd>E</kbd> or <kbd>A</kbd> Get in the jeep';
+    } else if (ctrl === 'jeep') {
+      const s = nearestSleeper(jeep.x, jeep.z, 7);
+      pr = s ? '<kbd>E</kbd> or <kbd>A</kbd> Get out (to catch the ' + s.sp.name + ')' : '';
+    } else if (ctrl === 'dino') {
+      const s = nearestSleeper(rider.x, rider.z, dinoGeom(rider.sp).L * rider.scale * 0.5);
+      if (s) pr = '<kbd>E</kbd> or <kbd>A</kbd> Catch the ' + s.sp.name;
+      else if (nearestBush(headPos(rider), 6 + dinoGeom(rider.sp).HL * rider.scale)) pr = '<kbd>E</kbd> or <kbd>A</kbd> Eat Stomp Fruit';
+    }
+  }
+  $('prompt').innerHTML = pr; $('prompt').classList.toggle('show', !!pr);
+  $('cross').classList.toggle('show', mode === 'play' && ctrl === 'ranger');
+}
+
+/* =====================================================================
+   Menus and the Park manager
+   ===================================================================== */
+function setMode(m) {
+  mode = m;
+  $('menu').classList.toggle('show', m === 'menu');
+  $('park').classList.toggle('show', m === 'park');
+  $('hud').classList.toggle('show', started && m === 'play');
+  $('topRight').classList.toggle('show', started && m === 'play');
+  if (m !== 'play' && document.pointerLockElement) document.exitPointerLock();
+  if (m === 'menu') refreshMenu();
+  if (m === 'park') renderPark();
+  focusIdx = 0; markFocus();
+}
+function closeOverlays() { $('menu').classList.remove('show'); $('park').classList.remove('show'); }
+function refreshMenu() {
+  const b = q => document.querySelector(`#menuBtns [data-act="${q}"]`);
+  b('play').textContent = started ? (ctrl === 'dino' ? 'Keep stomping' : 'Keep playing') : 'Play';
+  b('battles').textContent = 'Wild dinos: ' + settings.battles;
+  b('music').textContent = 'Music: ' + (settings.music ? 'on' : 'off');
+  b('sfx').textContent = 'Sounds: ' + (settings.sfx ? 'on' : 'off');
+  b('gfx').textContent = 'Graphics: ' + settings.gfx;
+  b('invert').textContent = 'Look: ' + (settings.invert ? 'inverted' : 'normal');
+  let back = document.querySelector('#menuBtns [data-act="ranger"]');
+  if (ctrl === 'dino' && started) {
+    if (!back) { back = document.createElement('button'); back.dataset.act = 'ranger'; back.textContent = 'Back to ranger'; b('park').after(back); }
+  } else if (back) back.remove();
+}
+function startGame() {
+  if (!started) {
+    started = true;
+    placeRanger(RANGER_SPOT.x, RANGER_SPOT.z, 0);
+    cam.pitch = -0.15;
+    hint('WASD or left stick: walk · Mouse or right stick: look · Tab or View: Park manager · Go out the gate to catch wild dinos!', 9);
+    if (!park.dinos.length) setTimeout(() => toast('Welcome to Roarhaven! Build a paddock in the Park manager (Tab or View), then catch or hatch a dino.'), 800);
+  }
+  setMode('play');
+  lockPointer();
+}
+function lockPointer() { try { const p = canvas.requestPointerLock && canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+let parkTab = 'paddocks';
+function btnHtml(label, a, arg, ok, cls) { return `<button data-a="${a}" data-arg="${arg}" class="${cls || ''}${ok ? '' : ' cant'}">${label}</button>`; }
+const sw = c => `<span class="swatch" style="background:rgb(${c.map(v => Math.round(v * 255)).join(',')})"></span>`;
+function renderPark() {
+  $('pkMoney').innerHTML = '💰 ' + fmtMoney(park.money) + ' &nbsp; · &nbsp; +' + fmtMoney(incomeRate()) + ' a second &nbsp; · &nbsp; 🧍 ' + visitorCount().toLocaleString('en-US') + ' visitors';
+  for (const t of document.querySelectorAll('#pkTabs button')) t.classList.toggle('on', t.dataset.tab === parkTab);
+  let h = '';
+  if (parkTab === 'paddocks') {
+    for (let i = 0; i < NPLOT; i++) {
+      const lv = park.plots[i].lv, F = FENCE_LV[lv], next = FENCE_LV[lv + 1];
+      const ds = park.dinos.filter(d => d.plot === i);
+      h += `<div class="card"><h3>${PLOT_NAMES[i]}<small>${lv ? F.name + ' · ' + ds.length + ' / ' + F.cap + ' dinos' : 'Empty lot'}</small></h3>`;
+      for (const r of ds) {
+        const sp = SPECIES_BY_ID[r.sp], sell = Math.round(sp.egg * 0.4 * r.scale * (r.king ? 10 : 1));
+        h += `<div class="dino">${sw(sp.col.side || sp.col.top)}<span>${r.king ? '👑 ' : ''}${sp.name}<br><small>+${fmtMoney(dinoValue(r))} a second · size ${Math.round(r.scale * 100)}%</small></span>` +
+          btnHtml('Stomp as it', 'ride', r.id, true) + btnHtml('Sell ' + fmtMoney(sell), 'sell', r.id, true) + '</div>';
+      }
+      if (next) h += '<div class="row">' + btnHtml((lv ? 'Upgrade to ' : 'Build a ') + next.name + ' (' + next.cap + ' dinos) ' + fmtMoney(next.cost), 'fence', i, park.money >= next.cost, 'buy') + '</div>';
+      h += '</div>';
+    }
+  } else if (parkTab === 'hatchery') {
+    if (park.eggs.length) h += '<div class="card"><h3>🥚 Eggs hatching</h3>' + park.eggs.map(e => `<p>${SPECIES_BY_ID[e.sp].name}: ${e.left > 0 ? Math.ceil(e.left) + ' seconds' : 'ready, needs room in a paddock!'}</p>`).join('') + '</div>';
+    for (const sp of SPECIES) {
+      h += `<div class="card"><h3>${sw(sp.col.side || sp.col.top)}${sp.name}<small>${RARITY[sp.rarity]} · ${sp.diet === 'meat' ? 'meat eater' : 'plant eater'}</small></h3>` +
+        `<p>Earns about ${fmtMoney(sp.value)} a second. Hatches in ${hatchTime(sp)} seconds.</p><p style="color:var(--muted)">${sp.fact}</p>` +
+        '<div class="row">' + btnHtml('Buy egg ' + fmtMoney(sp.egg), 'egg', sp.id, park.money >= sp.egg, 'buy') + '</div></div>';
+    }
+  } else if (parkTab === 'build') {
+    for (const b of BUILDINGS) {
+      h += `<div class="card"><h3>${b.icon} ${b.name}</h3><p>${b.text}</p><p>Your park earns <b>${Math.round(b.bonus * 100)}% more</b>.</p>` +
+        (park.build[b.id] ? '<p style="color:#8fe36b">✓ Built</p>' : '<div class="row">' + btnHtml('Build ' + fmtMoney(b.cost), 'build', b.id, park.money >= b.cost, 'buy') + '</div>') + '</div>';
+    }
+    const kinds = new Set(park.dinos.map(r => r.sp)).size;
+    h += `<div class="card"><h3>🦕 Variety bonus</h3><p>Every different kind of dino in your park adds 10% more money. You have ${kinds} ${kinds === 1 ? 'kind' : 'kinds'} (+${Math.max(0, kinds - 1) * 10}%).</p></div>`;
+  } else if (parkTab === 'gear') {
+    const dn = DART_LV[park.dart + 1];
+    h += `<div class="card"><h3>💉 Sleepy darts</h3><p>Each dart makes a dino ${DART_LV[park.dart].pow}× sleepy. Stronger darts catch big dinos faster.</p>` +
+      (dn ? '<div class="row">' + btnHtml('Upgrade (' + dn.pow + '×) ' + fmtMoney(dn.cost), 'dart', 0, park.money >= dn.cost, 'buy') + '</div>' : '<p style="color:#8fe36b">✓ The strongest darts</p>') + '</div>';
+    const jn = JEEP_LV[park.jeep + 1];
+    h += `<div class="card"><h3>🚙 Jeep engine</h3><p>Top speed ${JEEP_LV[park.jeep].top} m/s.</p>` +
+      (jn ? '<div class="row">' + btnHtml('Upgrade (' + jn.top + ' m/s) ' + fmtMoney(jn.cost), 'jeep', 0, park.money >= jn.cost, 'buy') + '</div>' : '<p style="color:#8fe36b">✓ The fastest engine</p>') + '</div>';
+    h += `<div class="card"><h3>🚚 Bring the jeep back</h3><p>Lost the jeep? This puts it back at the park gate.</p><div class="row">${btnHtml('Bring it back', 'jeepback', 0, true)}</div></div>`;
+  } else if (parkTab === 'book') {
+    h += `<div class="card"><h3>📖 ${park.caught.length} / ${SPECIES.length} caught</h3><p>Catch one of every dinosaur! More kinds are coming to the valley soon.</p>${park.king ? '<p>👑 You caught the Volcano King!</p>' : '<p>👑 The Volcano King is still out by the volcano.</p>'}</div>`;
+    for (const sp of SPECIES) {
+      const c = park.caught.includes(sp.id), s = park.seen.includes(sp.id);
+      h += `<div class="card${c ? '' : ' locked'}"><h3>${c ? sw(sp.col.side || sp.col.top) + sp.name : s ? '👀 ' + sp.name : '❓ ???'}<small>${c ? '✓ Caught' : s ? 'Seen, not caught yet' : 'Not found yet'}</small></h3>` +
+        `<p>${c || s ? sp.fact : 'Somewhere out in the valley…'}</p><p>${c || s ? RARITY[sp.rarity] + ' · ' + sp.L + ' m long · ' + (sp.diet === 'meat' ? 'meat eater' : 'plant eater') : ''}</p></div>`;
+    }
+  }
+  $('parkBody').innerHTML = h;
+  markFocus();
+}
+function parkAction(a, arg) {
+  initAudio();
+  const buy = cost => { if (park.money < cost) { sfx.nope(); toast('You need ' + fmtMoney(cost - park.money) + ' more.'); return false; } park.money -= cost; sfx.buy(); return true; };
+  if (a === 'fence') { const i = +arg, next = FENCE_LV[park.plots[i].lv + 1]; if (next && buy(next.cost)) { park.plots[i].lv++; parkDirty = true; toast('🔨 ' + PLOT_NAMES[i] + ' now has a ' + next.name + '!'); } }
+  else if (a === 'egg') { const sp = SPECIES_BY_ID[arg]; if (sp && park.eggs.length >= 6) { sfx.nope(); toast('The hatchery is full (6 eggs). Wait for one to hatch.'); } else if (sp && buy(sp.egg)) { park.eggs.push({ sp: sp.id, left: hatchTime(sp) }); toast('🥚 ' + aName(sp.name).replace(/^a/, 'A') + ' egg is in the hatchery!'); } }
+  else if (a === 'build') { const b = BUILDINGS.find(x => x.id === arg); if (b && !park.build[b.id] && buy(b.cost)) { park.build[b.id] = true; parkDirty = true; toast(b.icon + ' Your ' + b.name + ' is open!'); } }
+  else if (a === 'dart') { const n = DART_LV[park.dart + 1]; if (n && buy(n.cost)) park.dart++; }
+  else if (a === 'jeep') { const n = JEEP_LV[park.jeep + 1]; if (n && buy(n.cost)) park.jeep++; }
+  else if (a === 'jeepback') { if (ctrl === 'jeep') leaveJeep(); jeep.x = JEEP_SPOT.x; jeep.z = JEEP_SPOT.z; jeep.yaw = JEEP_SPOT.yaw; jeep.speed = 0; sfx.click(); toast('The jeep is back at the park gate.'); }
+  else if (a === 'sell') {
+    const r = park.dinos.find(d => d.id === +arg);
+    if (r) {
+      if (riderRec === r) { toast('You are stomping as that dino right now!'); return; }
+      const sp = SPECIES_BY_ID[r.sp], val = Math.round(sp.egg * 0.4 * r.scale * (r.king ? 10 : 1));
+      park.dinos.splice(park.dinos.indexOf(r), 1); park.money += val; sfx.coin(); toast('Sold the ' + sp.name + ' for ' + fmtMoney(val) + '.');
+      if (r.king) { park.king = false; }
+      syncPens();
+    }
+  }
+  else if (a === 'ride') { const r = park.dinos.find(d => d.id === +arg); if (r) { if (!started) startGame(); if (rider) endRide(false); startRide(r); writeSave(); return; } }
+  writeSave();
+  renderPark();
+}
+$('parkBody').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (b) parkAction(b.dataset.a, b.dataset.arg); });
+$('pkTabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) { parkTab = b.dataset.tab; sfx.click(); renderPark(); } });
+document.querySelector('#park [data-close]').addEventListener('click', () => closePark());
+function openPark() { initAudio(); setMode('park'); }
+function closePark() { setMode(started ? 'play' : 'menu'); if (started && !pad.connected) lockPointer(); }
+function menuAction(act) {
+  initAudio();
+  if (act === 'play') startGame();
+  else if (act === 'park') openPark();
+  else if (act === 'ranger') { endRide(false); startGame(); }
+  else if (act === 'battles') { settings.battles = settings.battles === 'chase' ? 'calm' : 'chase'; }
+  else if (act === 'music') { settings.music = !settings.music; setBus(musicBus, settings.music); }
+  else if (act === 'sfx') { settings.sfx = !settings.sfx; setBus(sfxBus, settings.sfx); }
+  else if (act === 'gfx') { settings.gfx = settings.gfx === 'best' ? 'fast' : 'best'; renderScale = 1; }
+  else if (act === 'invert') { settings.invert = !settings.invert; }
+  else if (act === 'fullscreen') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); }
+  else if (act === 'reset') {
+    if (!confirm('Start over? Your whole park, money and Dino Book will be gone.')) return;
+    if (rider) endRide(true);
+    park = freshPark(); wild.length = 0; king = null; pens.length = 0; ctrl = 'ranger';
+    placeRanger(RANGER_SPOT.x, RANGER_SPOT.z, 0); jeep.x = JEEP_SPOT.x; jeep.z = JEEP_SPOT.z; jeep.yaw = JEEP_SPOT.yaw;
+    parkDirty = true; toast('A brand new park!');
+  }
+  else if (act === 'home') { location.href = '../'; return; }
+  writeSave();
+  if (mode === 'menu') refreshMenu();
+}
+document.getElementById('menuBtns').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  if (b.dataset.act === 'home') return;
+  e.preventDefault();
+  menuAction(b.dataset.act);
+});
+
+/* ---------- controller / keyboard navigation in menus ---------- */
+let focusIdx = 0;
+function focusables() {
+  const root = mode === 'park' ? $('park') : $('menu');
+  return [...root.querySelectorAll('button, a')].filter(b => b.offsetParent !== null);
+}
+function markFocus() {
+  for (const b of document.querySelectorAll('.sel')) b.classList.remove('sel');
+  if (!pad.connected || mode === 'play') return;
+  const list = focusables();
+  if (!list.length) return;
+  focusIdx = clamp(focusIdx, 0, list.length - 1);
+  list[focusIdx].classList.add('sel');
+  list[focusIdx].scrollIntoView({ block: 'nearest' });
+}
+function moveFocus(dx, dy) {
+  const list = focusables();
+  if (!list.length) return;
+  const cur = list[clamp(focusIdx, 0, list.length - 1)].getBoundingClientRect();
+  const cx = cur.left + cur.width / 2, cy = cur.top + cur.height / 2;
+  let best = -1, bs = 1e9;
+  list.forEach((b, i) => {
+    if (i === focusIdx) return;
+    const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, ex = x - cx, ey = y - cy;
+    const main = dx ? ex * dx : ey * dy, side = dx ? Math.abs(ey) : Math.abs(ex);
+    if (main <= 4) return;
+    const s = main + side * 2.5;
+    if (s < bs) { bs = s; best = i; }
+  });
+  if (best >= 0) { focusIdx = best; sfx.click(); markFocus(); }
+}
+function padMenu() {
+  if (pressed(12)) moveFocus(0, -1);
+  if (pressed(13)) moveFocus(0, 1);
+  if (pressed(14)) moveFocus(-1, 0);
+  if (pressed(15)) moveFocus(1, 0);
+  const ly = pad.ly, lx = pad.lx;
+  padMenu.held = padMenu.held || 0;
+  if (Math.abs(ly) > 0.6 || Math.abs(lx) > 0.6) { if (padMenu.held <= 0) { if (Math.abs(ly) > Math.abs(lx)) moveFocus(0, Math.sign(ly)); else moveFocus(Math.sign(lx), 0); padMenu.held = 0.25; } }
+  else padMenu.held = 0;
+  if (pressed(0)) { const l = focusables(); if (l[focusIdx]) { const el = l[focusIdx]; if (el.dataset.act === 'home') location.href = '../'; else el.click(); } }
+  if (mode === 'park') {
+    if (pressed(1) || pressed(8)) closePark();
+    if (pressed(4) || pressed(5)) {
+      const tabs = ['paddocks', 'hatchery', 'build', 'gear', 'book'];
+      parkTab = tabs[(tabs.indexOf(parkTab) + (pressed(5) ? 1 : 4)) % 5]; sfx.click(); renderPark(); focusIdx = 0; markFocus();
+    }
+  } else if (mode === 'menu') {
+    if ((pressed(1) || pressed(9)) && started) startGame();
+  }
+}
+function padChanged(gp) {
+  const s = $('padStatus');
+  if (gp) { s.textContent = '🎮 Controller ready: ' + (gp.id || 'gamepad').split('(')[0].trim(); s.classList.add('on'); toast('🎮 Controller connected'); }
+  else {
+    s.textContent = 'Controller disconnected. Plug it back in and press a button.'; s.classList.remove('on'); toast('🎮 Controller disconnected');
+    if (mode === 'play') setMode('menu');
+  }
+  markFocus();
+}
+
+/* ---------- keyboard and mouse ---------- */
+let lastMouseT = 0;
+addEventListener('keydown', e => {
+  initAudio();
+  if (e.code === 'Tab') e.preventDefault();
+  if (e.repeat) return;
+  keys.add(e.code);
+  if (mode === 'play') {
+    if (e.code === 'Escape') { setMode('menu'); return; }
+    if (e.code === 'Tab' || e.code === 'KeyP') { openPark(); return; }
+    if (koT > 0) return;
+    if (e.code === 'KeyE' || e.code === 'KeyF') actionButton();
+    if (e.code === 'KeyR' && ctrl === 'dino') riderRoar();
+    if (e.code === 'KeyJ') attackButton();
+  } else if (mode === 'park') {
+    if (e.code === 'Escape' || e.code === 'Tab' || e.code === 'KeyP') closePark();
+  } else if (mode === 'menu') {
+    if (e.code === 'Escape' && started) startGame();
+  }
+});
+addEventListener('keyup', e => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+canvas.addEventListener('mousedown', e => {
+  initAudio();
+  if (mode !== 'play') return;
+  if (!document.pointerLockElement && !pad.connected) { lockPointer(); return; }
+  if (e.button === 0) attackButton();
+});
+addEventListener('mousemove', e => { if (document.pointerLockElement === canvas) { mouseDX += e.movementX; mouseDY += e.movementY; lastMouseT = performance.now(); } });
+addEventListener('contextmenu', e => { if (mode === 'play') e.preventDefault(); });
+function attackButton() {
+  if (koT > 0) return;
+  if (ctrl === 'ranger') shootDart();
+  else if (ctrl === 'dino') riderAttack();
+}
+function actionButton() {
+  if (ctrl === 'ranger') {
+    const s = nearestSleeper(ranger.x, ranger.z, 7);
+    if (s) { catchDino(s); return; }
+    if (Math.hypot(jeep.x - ranger.x, jeep.z - ranger.z) < 4.5) enterJeep();
+  } else if (ctrl === 'jeep') leaveJeep();
+  else if (ctrl === 'dino') {
+    const s = nearestSleeper(rider.x, rider.z, dinoGeom(rider.sp).L * rider.scale * 0.5);
+    if (s) { catchDino(s); return; }
+    if (rider.anim.eat < 0) rider.anim.eat = 0;
+  }
+}
+
+/* =====================================================================
+   The main loop
+   ===================================================================== */
+let lastT = performance.now(), birdT = 3, fpsN = 0, fpsT = 0, fps = 60, saveTimer = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+  fpsN++; fpsT += dt;
+  if (fpsT > 2) {
+    fps = fpsN / fpsT; fpsN = 0; fpsT = 0;
+    if (mode === 'play' && fps < 40 && renderScale > 0.6) renderScale = Math.max(0.6, renderScale - 0.1);
+    else if (fps > 57 && renderScale < 1) renderScale = Math.min(1, renderScale + 0.05);
+  }
+  buildSomeChunks(chunkQueue.length > 150 ? 14 : 6);
+  if (parkDirty) refreshPark();
+  pollPad();
+  if (mode !== 'play') padMenu();
+  if (started) {
+    // the park earns money all the time
+    const earn = incomeRate() * dt;
+    park.money += earn; park.total += earn;
+    updateEggs(dt);
+    saveTimer += dt;
+    if (saveTimer > 5) { saveTimer = 0; writeSave(); }
+  }
+  if (mode === 'play') {
+    gameT += dt;
+    if (pressed(9)) setMode('menu');
+    else if (pressed(8)) openPark();
+    if (koT > 0) { koT -= dt; if (koT <= 0) wakeUp(); }
+    else {
+      if (pressed(0)) actionButton();
+      if (rtPressed() || (pad.rt > 0.5 && ctrl === 'ranger' && ranger.dartCd <= -0.15)) { if (ctrl !== 'jeep') attackButton(); }
+      if (pressed(3) && ctrl === 'dino') riderRoar();
+      if (pressed(1) && ctrl === 'dino' && rider.anim.eat < 0) actionButton();
+    }
+    updateCameraInput(dt);
+    if (ctrl === 'ranger') updateRanger(dt);
+    else if (ctrl === 'jeep') { updateJeep(dt); animPerson(ranger, 0); }
+    else if (ctrl === 'dino') updateRider(dt);
+    manageWild(dt);
+    for (const d of wild) { wildAI(d, dt); }
+    updateDarts(dt);
+    birdT -= dt; if (birdT <= 0) { birdT = 4 + Math.random() * 8; if (!inPark(avatar().x, avatar().z)) sfx.bird(); }
+  } else {
+    mouseDX = mouseDY = 0;
+  }
+  if (started && mode !== 'play') for (const d of wild) d.speed *= 0.9;
+  for (const d of pens) penAI(d, dt);
+  separate([...wild.filter(d => d.dist < 200), ...(rider ? [rider] : [])]);
+  for (const d of allDinos()) { settleDino(d, dt); animDino(d, dt); }
+  updateVisitors(dt);
+  for (const v of visitors) { if (Math.hypot(v.x - cam.x, v.z - cam.z) < 260) animPerson(v, dt); }
+  if (ctrl !== 'jeep') {
+    // the jeep sits still when you're not in it
+    const q = jeep.pose; q.fill(0); for (const [b] of JEEP_WHEELS) q[b * 6] = jeep.wheel; solveBones(JEEP_PIV, q, jeep.bones);
+    jeep.y = inPark(jeep.x, jeep.z) ? PARK.y : terrainH(jeep.x, jeep.z);
+  }
+  updateParts(dt);
+  updateCamera(dt);
+  render();
+  updateLabels(dt);
+  updateHud(dt);
+  scheduleMusic();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- start ---------- */
+loadSave();
+{
+  // money earned while you were away (half speed, up to one hour)
+  const away = Math.min(3600, Math.max(0, (Date.now() - park.lastT) / 1000));
+  const earned = incomeRate() * away * 0.5;
+  if (earned >= 1 && park.dinos.length) { park.money += earned; setTimeout(() => toast('While you were away, your park earned ' + fmtMoney(earned) + '!'), 600); }
+}
+ranger.mesh = buildPerson({ hi: true, skin: SKINS[0], hair: HAIRS[1], shirt: [0.76, 0.66, 0.42], pants: [0.42, 0.38, 0.28], hat: 'ranger', hatCol: [0.7, 0.58, 0.36], dartGun: true });
+jeep.mesh = buildJeep();
+makeVisitorMeshes();
+buildWater();
+queueChunks();
+buildSomeChunks(400);
+refreshPark();
+refreshMenu();
+for (const s of SPECIES) dinoModel(s, 1);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

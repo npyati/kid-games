@@ -82,6 +82,41 @@ footer a{color:var(--muted)}
    art is an inline SVG (viewBox 0 0 320 180) shown at the top of the card. */
 const GAMES = [
   {
+    folder: 'roarhaven',
+    title: 'Roarhaven',
+    blurb: 'Run your own dinosaur park! Build paddocks, hatch eggs and build shops so visitors pay to see your dinos. Head out into the wild valley with sleepy darts to catch Stegosaurus, T. rex, Dread Rex and more, drive the jeep, beware the Volcano King, and stomp around as any dino in your park.',
+    tags: ['3D', 'Dinosaurs', 'Park builder', 'Controller'],
+    accent: '#7ed957', artBg: '#8cc8e8',
+    art: `<svg viewBox="0 0 320 180" aria-hidden="true">
+      <defs><linearGradient id="rhSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa6e6"/><stop offset="1" stop-color="#cfe8f2"/></linearGradient></defs>
+      <rect width="320" height="180" fill="url(#rhSky)"/>
+      <path d="M210 96 L250 40 Q258 32 266 40 L306 96Z" fill="#6a5a52"/>
+      <path d="M246 46 Q258 30 270 46 L262 58 L254 52Z" fill="#ff6a2a"/>
+      <circle cx="252" cy="24" r="7" fill="#c8c4c0" opacity=".8"/><circle cx="262" cy="16" r="9" fill="#d8d4d0" opacity=".7"/>
+      <path d="M0 100 Q80 84 160 98 T320 94 V180 H0Z" fill="#5fae4a"/>
+      ${[14,34,58,286,304].map((x,i) => `<path d="M${x} ${104-i%2*6} l10 -34 l10 34Z" fill="#2f6a34"/><rect x="${x+8}" y="${104-i%2*6}" width="4" height="6" fill="#5a3a24"/>`).join('')}
+      <path d="M0 132 Q160 120 320 132 V180 H0Z" fill="#79c25a"/>
+      <path d="M130 180 L150 132 L170 132 L190 180Z" fill="#e8d29a"/>
+      <g transform="translate(96 118)">
+        <path d="M-70 -4 Q-40 -10 -18 -16" stroke="#3e6a2a" stroke-width="12" fill="none" stroke-linecap="round"/>
+        <ellipse cx="0" cy="-22" rx="28" ry="18" fill="#4f8a34"/>
+        <path d="M18 -32 Q34 -52 52 -56" stroke="#4f8a34" stroke-width="14" fill="none" stroke-linecap="round"/>
+        <path d="M44 -66 Q66 -70 76 -58 Q74 -48 56 -46 Q46 -48 44 -56Z" fill="#4f8a34"/>
+        <path d="M58 -50 L74 -54" stroke="#b8302a" stroke-width="3"/>
+        ${[60,64,68,72].map(x => `<path d="M${x} -53 l1.5 3 l1.5 -3Z" fill="#fff"/>`).join('')}
+        <circle cx="60" cy="-61" r="2.6" fill="#ffd23f"/><circle cx="60.6" cy="-61" r="1.2" fill="#1a1a1a"/>
+        <path d="M-10 -8 L-14 16 L-6 16 L-2 -4Z M10 -8 L8 16 L16 16 L18 -6Z" fill="#3e6a2a"/>
+        <path d="M24 -24 l8 8 M28 -28 l8 7" stroke="#3e6a2a" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      ${[0,1,2,3,4,5,6,7,8].map(i => `<rect x="${8+i*14}" y="126" width="4" height="26" fill="#8a5a34"/>`).join('')}
+      <rect x="6" y="132" width="120" height="4" fill="#a8703e"/><rect x="6" y="142" width="120" height="4" fill="#a8703e"/>
+      ${[0,1,2,3,4,5,6,7].map(i => `<rect x="${206+i*14}" y="126" width="4" height="26" fill="#8a5a34"/>`).join('')}
+      <rect x="204" y="132" width="112" height="4" fill="#a8703e"/><rect x="204" y="142" width="112" height="4" fill="#a8703e"/>
+      <g transform="translate(250 112)"><path d="M-18 0 L-14 -26 L14 -26 L18 0Z" fill="#c8a058"/><path d="M-22 -26 L0 -40 L22 -26Z" fill="#d8443a"/><rect x="-5" y="-12" width="10" height="12" fill="#7a4a2a"/></g>
+      <g transform="translate(176 160)"><circle cy="-20" r="4.5" fill="#c48a62"/><path d="M-7 -23 h14 l-2 -4 h-10Z" fill="#8a6a3a"/><path d="M-5 -15 h10 l2 15 h-14Z" fill="#b89a5a"/></g>
+    </svg>`,
+  },
+  {
     folder: 'grand-vizier',
     title: 'The Grand Vizier',
     blurb: 'The wells of Alzara are drying up, and the Sultan sends you, his Grand Vizier, to find the Treasure of the Ancient Ones. Trade in the busy bazaar, travel the long roads past four villages with 21 side quests, fight skeleton warriors that climb out of the dunes, and beat three guardians: the golden Skeleton King, the Roc (a giant bright condor with 20,000 health), and Dunemaw, a gargantuan sandworm with 50,000 health and a round mouth full of teeth.',
