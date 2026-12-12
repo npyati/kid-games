@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Roarhaven</title>
-<meta name="description" content="Build your own dinosaur park. Catch wild dinosaurs in a big 3D valley, hatch eggs, build paddocks and shops, and earn money from visitors.">
+<meta name="description" content="Collect dinosaurs, level them up and battle with them. Catch wild dinosaurs in a big 3D valley, hatch eggs and build your own park.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
 <style>
 :root{
   --night:#15123f;
@@ -18,7 +18,7 @@
   --leaf:#7ed957;
   --sun:#ffd23f;
   --ink:#151233;
-  --display:"Lilita One","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;
+  --display:"Bungee","Lilita One","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;
   --body:"Nunito","Avenir Next","Segoe UI",system-ui,sans-serif;
   color-scheme:dark;
 }
@@ -48,9 +48,9 @@ button:focus-visible,a:focus-visible{outline:none;border-color:var(--sun);box-sh
 .tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .tabs button{font:inherit;font-size:16px;color:var(--cream);background:var(--night);border:3px solid var(--edge);border-radius:999px;padding:7px 14px;cursor:pointer}
 .tabs button.on{background:var(--edge);border-color:var(--leaf)}
-#parkBody{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;padding:4px;min-height:200px}
+#parkBody{overflow-y:auto;overflow-x:hidden;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;padding:4px;min-height:200px}
 .card{background:rgba(21,18,63,.85);border:3px solid var(--edge);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.35}
-.card h3{margin:0;font-family:var(--display);font-weight:400;font-size:22px;color:var(--sun)}
+.card h3{margin:0;font-family:var(--display);font-weight:400;font-size:19px;line-height:1.1;color:var(--sun);overflow-wrap:anywhere}
 .card h3 small{font-family:var(--body);font-size:13px;color:var(--muted);margin-left:6px}
 .card p{margin:0}
 .card .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -63,6 +63,81 @@ button:focus-visible,a:focus-visible{outline:none;border-color:var(--sun);box-sh
 .swatch{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:2px solid rgba(255,255,255,.3)}
 .closeRow{display:flex;justify-content:center;gap:10px}
 .parkTip{margin:0;text-align:center;font-size:13px;color:var(--muted)}
+
+/* collection cards */
+#parkBody .grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.dcard{font:inherit;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px 10px;cursor:pointer;color:var(--cream);
+  background:linear-gradient(180deg,var(--rc,#433db0) 0%,rgba(21,18,63,.95) 70%);border:4px solid var(--rc,#433db0);border-radius:18px;text-align:center}
+.dcard img{width:118px;height:118px;border-radius:14px;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.35),rgba(0,0,0,.15) 70%)}
+.dcard b{font-family:var(--display);font-weight:400;font-size:15px;line-height:1.1;overflow-wrap:anywhere;max-width:100%}
+.dcard b.long{font-size:12px}
+.dcard small{font-size:13px;color:var(--muted)}
+.dcard.locked img{filter:brightness(0) opacity(.55)}
+.dcard.locked{opacity:.75}
+.dcard.picked{box-shadow:0 0 0 4px var(--sun)}
+.dcard i{position:absolute;top:6px;right:8px;font-style:normal;font-family:var(--display);background:var(--sun);color:var(--ink);border-radius:999px;width:28px;height:28px;line-height:28px}
+.r0{--rc:#8f9aa6}.r1{--rc:#4fb35a}.r2{--rc:#3f8ee0}.r3{--rc:#a55bf0}.r4{--rc:#f0a020}.r5{--rc:#ff5a4f}.r6{--rc:#ff4fd2}
+.card.wide{grid-column:1/-1}
+.card.detail,.card.shop{border-color:var(--rc)}
+.dtop{display:flex;gap:10px;align-items:center}
+.dtop>div{min-width:0}
+.dtop img{width:96px;height:96px;border-radius:14px;border:3px solid var(--rc,#433db0);background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.3),rgba(0,0,0,.2) 70%);flex:none}
+.card .lvl{font-family:var(--display);font-size:20px;color:var(--leaf)}
+.bigstats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bigstats div{background:rgba(255,255,255,.08);border-radius:12px;padding:6px 10px}
+.bigstats span{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.bigstats b{font-family:var(--display);font-weight:400;font-size:28px;color:var(--cream)}
+.card h4{margin:4px 0 0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--sun)}
+.stages{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.stages div{background:rgba(255,255,255,.05);border-radius:10px;padding:4px 8px;font-size:13px;opacity:.6}
+.stages div.got{opacity:1;background:rgba(126,217,87,.18)}
+.stages b{display:block;color:var(--leaf)}
+.card .fact{font-size:14px;color:#e6e2ff;background:rgba(255,255,255,.05);border-radius:10px;padding:6px 8px}
+.muted{color:var(--muted)}
+/* looking at one dino: the panel moves to the side so you can watch it */
+#park.side{justify-content:flex-end;background:linear-gradient(90deg,transparent 40%,rgba(21,18,63,.55))}
+#park.side .panel{width:min(420px,100%);margin:0}
+#park.side #parkBody{grid-template-columns:1fr}
+/* battles */
+.bt{position:fixed;inset:0;display:none;z-index:9;pointer-events:none}
+.bt.show{display:block}
+.btTop{position:absolute;left:0;right:0;top:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:0 14px}
+.btSide{width:min(400px,42vw);background:rgba(21,18,63,.85);border:4px solid var(--edge);border-radius:18px;padding:8px 12px;display:flex;flex-direction:column;gap:3px;transition:border-color .3s,box-shadow .3s}
+.btSide.turn{border-color:var(--sun);box-shadow:0 0 18px rgba(255,210,63,.5)}
+.btSide.right{text-align:right;align-items:flex-end}
+.btSide .who{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.btSide .nm{font-family:var(--display);font-size:21px;line-height:1.1}
+.btSide .nm small{font-family:var(--body);font-size:13px;margin-left:4px}
+.btSide .bar{width:100%;height:18px;background:#3a1530;border:3px solid #15123f;border-radius:999px;overflow:hidden}
+.btSide.right .bar{transform:scaleX(-1)}
+.btSide .fill{height:100%;background:linear-gradient(#8ff06b,#3fae3a);transition:width .5s;border-radius:999px}
+.btSide .fill.low{background:linear-gradient(#ff7b8f,#e2365a)}
+.btSide .hpn{font-size:15px}
+.btSide .st{font-size:15px;color:var(--sun);min-height:20px}
+.btSide .dots{display:flex;gap:6px}
+.btSide .dots img{width:40px;height:40px;border-radius:10px;border:3px solid var(--edge);background:rgba(255,255,255,.15)}
+.btSide .dots img.cur{border-color:var(--sun)}
+.btSide .dots img.out{filter:grayscale(1) brightness(.5)}
+.vs{font-family:var(--display);font-size:40px;color:var(--sun);text-shadow:0 4px 0 #8a4b00;margin-top:18px}
+.btBottom{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(760px,calc(100% - 24px));display:flex;flex-direction:column;align-items:center;gap:8px}
+#btSay{background:rgba(21,18,63,.88);border-radius:999px;padding:8px 18px;font-size:18px;text-align:center}
+#btSay.pop{animation:pop .35s}
+@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+#btActs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;pointer-events:auto;transition:opacity .3s}
+#btActs.off{opacity:.35;pointer-events:none}
+#btActs button{font-family:var(--display);font-size:26px;color:var(--ink);border:4px solid #fff6;border-radius:18px;padding:10px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+#btActs button small{font-family:var(--body);font-size:13px;font-weight:800}
+#btAtk{background:linear-gradient(#ff9f6b,#e2553a)}
+#btBlk{background:linear-gradient(#9fd8ff,#3f8ee0)}
+#btChg{background:linear-gradient(#ffe27a,#f0a020)}
+#btActs button.cant{opacity:.45}
+#btActs.p2 button{box-shadow:0 0 0 3px #ff5a4f}
+.btKeys{font-size:13px;color:var(--cream);background:rgba(21,18,63,.7);border-radius:999px;padding:3px 12px;pointer-events:auto}
+#btQuit{font:inherit;font-size:13px;color:var(--cream);background:var(--shelf);border:2px solid var(--edge);border-radius:999px;padding:2px 10px;margin-left:8px;cursor:pointer}
+#btEnd{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(21,18,63,.45);pointer-events:auto}
+#btEnd.show{display:flex}
+#btEnd h2{font-family:var(--display);font-weight:400;font-size:40px;margin:0;color:var(--sun);text-align:center}
+#btEnd p{margin:4px 0;text-align:center;font-size:17px}
 /* HUD */
 #hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:calc(100% - 32px);box-sizing:border-box;background:rgba(21,18,63,.82);
   border-radius:999px;padding:10px 18px;font-size:15px;text-align:center;opacity:0;transition:opacity .8s;pointer-events:none}
@@ -119,7 +194,7 @@ button:focus-visible,a:focus-visible{outline:none;border-color:var(--sun);box-sh
 <div id="menu" class="overlay show">
   <div class="panel">
     <h1>Roarhaven</h1>
-    <p class="tagline">Build the best dinosaur park ever! Catch wild dinos in the valley, hatch eggs, build paddocks and shops, and earn money from your visitors.</p>
+    <p class="tagline">Collect dinosaurs, level them up and battle! Catch wild dinos in the valley, hatch eggs, and build the strongest team.</p>
     <nav id="menuBtns">
       <button class="primary" data-act="play">Play</button>
       <button data-act="park">Park manager</button>
@@ -133,12 +208,14 @@ button:focus-visible,a:focus-visible{outline:none;border-color:var(--sun);box-sh
       <a data-act="home" href="../">All games</a>
     </nav>
     <div class="howto">
-      <div><b>Your park</b>Visitors pay to see your dinosaurs. Every dino earns money every second, and big or rare dinos earn the most. Open the Park manager (Tab, P, or the View button) to build paddocks, buy dino eggs, and build shops, a diner, a viewing tower and a hotel that make visitors spend more.</div>
-      <div><b>Catching wild dinos</b>Go out the park gate into the valley. Shoot sleepy darts at a wild dino until its sleep bar fills up and it lies down for a nap. Then walk up to it and press E (or A) to catch it. A truck takes it to an empty spot in one of your paddocks. Meat-eaters may chase you, so keep your distance! Wild dinos are hard to find, so explore far. Every dino has a rarity: Common, Uncommon, Rare, Super Rare, Legendary, Super Legendary and Exotic. The last three almost never turn up! The hatchery only sells eggs up to Super Rare. Buy better darts and a jeep in the Gear tab.</div>
+      <div><b>Your dinos</b>Open the Park manager (Tab, P, or the View button). The Dinos tab shows a card for every kind of dino. Tap one to watch it in its paddock and see its health, damage, level and fact. Spend coins to level it up (up to level 30): every level gives it more health and damage.</div>
+      <div><b>Battles</b>In the Battle tab, pick up to 3 of your dinos and fight the computer, or play two players on one computer. On your turn choose Attack, Block (take much less damage until your next turn) or Save up (your next attack hits much harder). When a dino runs out of health it gets tired and takes a nap, and the next one comes in. Win battles for coins, trophies, sometimes amber, and once in a while a surprise dino egg!</div>
+      <div><b>Coins and amber</b>You get coins from catching dinos and winning battles. Amber is rare: you get it from catching rare dinos and sometimes from battles. In the Shop, amber buys an egg of any dino, even the rarest. Coins buy eggs up to Super Rare.</div>
+      <div><b>Catching wild dinos</b>Go out the park gate into the valley. Shoot sleepy darts at a wild dino until its sleep bar fills up and it lies down for a nap. Then walk up to it and press E (or A) to catch it. A truck takes it to an empty spot in one of your paddocks (build paddocks in the Paddocks tab). Meat-eaters may chase you, so keep your distance! Wild dinos are hard to find, so explore far. Every dino has a rarity: Common, Uncommon, Rare, Super Rare, Legendary, Super Legendary and Exotic. The last three almost never turn up! Buy better darts and a faster jeep in the Gear tab.</div>
       <div><b>Xbox controller</b>Left stick: walk · Right stick: look · RT: shoot a dart (or bite as a dino) · A: catch, get in or out of the jeep, eat fruit (as a dino) · X: run · Y: roar (as a dino) · LB: jump · View: park manager · Start: menu</div>
       <div><b>Keyboard and mouse</b>WASD: walk · Mouse: look (click the game first) · Click: shoot a dart · E: catch or get in the jeep · Shift: run · Space: jump · R: roar · Tab or P: park manager · Esc: menu</div>
       <div><b>Be a dinosaur</b>In the Park manager, pick any dino in your park and press "Stomp as it". Bite (click), roar (R) to scare smaller dinos, and eat glowing Stomp Fruit (E). Press Esc and "Back to ranger" to put it back.</div>
-      <div><b>Getting knocked down</b>If a wild dino knocks you down, you wake up at the park gate with full health and keep everything. Set "Wild dinos: calm" if you don't want them to chase you.</div>
+      <div><b>Getting knocked down</b>If a wild dino knocks you down, you wake up at the park gate with full health and keep everything. Set "Wild dinos: calm" if you don't want them to chase you. In battles nobody gets hurt: tired dinos just take a nap.</div>
     </div>
     <p id="padStatus">Got an Xbox or PlayStation controller? Connect it, then press a button on it.</p>
   </div>
@@ -149,18 +226,35 @@ button:focus-visible,a:focus-visible{outline:none;border-color:var(--sun);box-sh
     <h2>Roarhaven Park</h2>
     <p class="money" id="pkMoney"></p>
     <div class="tabs" id="pkTabs">
-      <button data-tab="paddocks" class="on">Paddocks</button>
-      <button data-tab="hatchery">Hatchery</button>
-      <button data-tab="build">Buildings</button>
+      <button data-tab="dinos" class="on">🦖 Dinos</button>
+      <button data-tab="battle">⚔️ Battle</button>
+      <button data-tab="shop">🔶 Shop</button>
+      <button data-tab="paddocks">Paddocks</button>
       <button data-tab="gear">Gear</button>
-      <button data-tab="book">Dino Book</button>
     </div>
     <div id="parkBody"></div>
     <div class="closeRow"><button class="btn" data-close>Close (B)</button></div>
-    <p class="parkTip">Controller: d-pad to move, A to choose, LB / RB to change tabs, B to close.</p>
+    <p class="parkTip">Controller: d-pad to move, A to choose, LB / RB to change tabs, B to go back.</p>
   </div>
 </div>
 
+<div id="battle" class="bt">
+  <div class="btTop">
+    <div class="btSide" id="btL"><div class="who"></div><div class="nm"></div><div class="bar"><div class="fill"></div></div><div class="hpn"></div><div class="st"></div><div class="dots"></div></div>
+    <div class="vs">VS</div>
+    <div class="btSide right" id="btR"><div class="who"></div><div class="nm"></div><div class="bar"><div class="fill"></div></div><div class="hpn"></div><div class="st"></div><div class="dots"></div></div>
+  </div>
+  <div class="btBottom">
+    <div id="btSay"></div>
+    <div id="btActs">
+      <button data-b="attack" id="btAtk">⚔️ Attack</button>
+      <button data-b="block" id="btBlk">🛡️ Block<small>take much less damage</small></button>
+      <button data-b="charge" id="btChg">⚡ Save up<small>next attack hits harder</small></button>
+    </div>
+    <div class="btKeys">Keys 1, 2, 3 · Controller: d-pad and A <button id="btQuit">Give up</button></div>
+  </div>
+  <div id="btEnd"><div class="panel"><h2 id="btEndTitle"></h2><div id="btEndText"></div><div class="closeRow"><button class="btn" id="btAgain">Battle again</button><button class="btn" id="btHome">Back to my dinos</button></div></div></div>
+</div>
 <div id="bars"></div>
 <div id="hud">
   <div class="pill" id="hMoney">$0</div>
@@ -214,7 +308,8 @@ function vn3(x, y, z) {
               lerp(lerp(c(0, 0, 1), c(1, 0, 1), fx), lerp(c(0, 1, 1), c(1, 1, 1), fx), fy), fz);
 }
 function smoothstep(a, b, x) { const t = cl01((x - a) / (b - a)); return t * t * (3 - 2 * t); }
-const fmtMoney = n => '$' + Math.floor(n).toLocaleString('en-US');
+const fmtMoney = n => '🪙 ' + Math.floor(n).toLocaleString('en-US');
+const fmtAmber = n => '🔶 ' + Math.floor(n).toLocaleString('en-US');
 const aName = s => (/^[AEIOU]/i.test(s) ? 'an ' : 'a ') + s;
 
 /* =====================================================================
@@ -291,7 +386,7 @@ function terrainH(x, z) {
    value: dollars a second it earns in the park.  egg: price of an egg in the Hatchery.
    ===================================================================== */
 const SPECIES = [
-  { id: 'stego', name: 'Stegosaurus', plan: 'quad', diet: 'plant', attack: 'tail',
+  { id: 'stego', hp: 400, dmg: 120, name: 'Stegosaurus', plan: 'quad', diet: 'plant', attack: 'tail',
     L: 9, hip: 2.4, front: 1.45, bulk: 1.3, wide: 0.85, belly: 1.05,
     headF: 0.07, headH: 0.62, headW: 0.62, headTilt: 0.4, snout: 0.62,
     neckF: 0.075, neckA: -0.3, tailF: 0.42, tailUp: 0.1,
@@ -301,35 +396,35 @@ const SPECIES = [
     plates: { n: 19, h: 0.16, col: [0.2, 0.23, 0.27], edge: [0.3, 0.32, 0.34], tail: 0.85 },
     tailSpikes: { n: 4, len: 0.09, col: [0.6, 0.57, 0.5] },
     fact: 'Its four tail spikes could be almost 1 meter long. Scientists nicknamed them the "thagomizer".' },
-  { id: 'alberto', name: 'Albertosaurus', plan: 'biped', diet: 'meat',
+  { id: 'alberto', hp: 1250, dmg: 400, name: 'Albertosaurus', plan: 'biped', diet: 'meat',
     L: 9, hip: 2.5, bulk: 0.85, headF: 0.13, headH: 0.52, headW: 0.3, snout: 0.45, neckF: 0.08, neckA: 0.7, tailF: 0.48, armF: 0.065,
     teeth: 13, value: 28, egg: 8000, rarity: 3, jawRest: 0.32,
     col: { top: [0.15, 0.18, 0.15], side: [0.2, 0.23, 0.19], belly: [0.3, 0.31, 0.27], stripe: [0.72, 0.16, 0.14], stripeW: 0.56, stripeTo: 0.4,
       mouth: [0.9, 0.62, 0.6], eye: [0.95, 0.75, 0.15] },
     browHorns: { size: 0.6, col: [0.32, 0.12, 0.1] },
     fact: 'Named after Alberta, Canada, where its bones were first found. Its long legs made it a fast runner for its size.' },
-  { id: 'yangchuan', name: 'Yangchuanosaurus', plan: 'biped', diet: 'meat',
+  { id: 'yangchuan', hp: 1500, dmg: 430, name: 'Yangchuanosaurus', plan: 'biped', diet: 'meat',
     L: 10, hip: 2.6, bulk: 0.95, headF: 0.13, headH: 0.56, headW: 0.32, snout: 0.5, neckF: 0.09, neckA: 0.85, tailF: 0.48, tailCurl: -0.04, armF: 0.13, armT: 1.15, fingers: 3,
     teeth: 12, value: 30, egg: 9000, rarity: 3, jawRest: 0.38,
     col: { top: [0.5, 0.5, 0.3], side: [0.6, 0.6, 0.36], belly: [0.78, 0.75, 0.5], pat: { type: 'blotch', col: [0.42, 0.36, 0.24], amt: 0.45, scale: 0.6 },
       stripe: [0.33, 0.2, 0.24], stripeW: 0.14, mouth: [0.85, 0.5, 0.45], eye: [0.9, 0.55, 0.1] },
     crest: { h: 0.18, col: [0.5, 0.1, 0.14] }, browHorns: { size: 0.5, col: [0.5, 0.1, 0.14] },
     fact: 'Lived in China about 160 million years ago, and had a bumpy ridge on top of its nose.' },
-  { id: 'trex', name: 'T. rex', plan: 'biped', diet: 'meat',
+  { id: 'trex', hp: 3000, dmg: 900, name: 'T. rex', plan: 'biped', diet: 'meat',
     L: 12, hip: 3.1, bulk: 1.2, headF: 0.15, headH: 0.6, headW: 0.44, snout: 0.5, neckF: 0.07, neckA: 0.8, tailF: 0.45, tailUp: 0.02, armF: 0.06, armT: 0.9,
     teeth: 12, value: 120, egg: 40000, rarity: 4, jawRest: 0.12,
     col: { top: [0.13, 0.17, 0.11], side: [0.18, 0.23, 0.14], belly: [0.34, 0.36, 0.22], jaw: [0.86, 0.82, 0.62], pat: { type: 'stripes', col: [0.08, 0.11, 0.07], amt: 0.6, freq: 1.3 },
       neckStreak: [0.72, 0.68, 0.5],
       mouth: [0.62, 0.18, 0.18], eye: [0.95, 0.6, 0.1] },
     fact: 'T. rex had one of the strongest bites of any land animal that ever lived.' },
-  { id: 'dreadrex', name: 'Dread Rex', plan: 'biped', diet: 'meat',
+  { id: 'dreadrex', hp: 40000, dmg: 9000, name: 'Dread Rex', plan: 'biped', diet: 'meat',
     L: 15, hip: 3.6, bulk: 1.0, headF: 0.14, headH: 0.55, headW: 0.36, snout: 0.5, neckF: 0.08, neckA: 0.7, tailF: 0.5, tailUp: 0.04, tailCurl: 0.38, jawRest: 0.06,
     armF: 0.13, armT: 1.1, fingers: 3, teeth: 14, value: 300, egg: 120000, rarity: 5,
     col: { top: [0.7, 0.7, 0.68], side: [0.78, 0.78, 0.75], belly: [0.88, 0.87, 0.84], pat: { type: 'blotch', col: [0.55, 0.55, 0.53], amt: 0.55, scale: 0.7 },
       mouth: [0.7, 0.2, 0.22], eye: [0.85, 0.12, 0.05], bump: [0.6, 0.6, 0.57], brow: [0.32, 0.32, 0.32] },
     backBumps: { n: 14 }, headBumps: { n: 5 },
     fact: 'A huge pale hunter with a curly tail, spiky bumps down its back and glowing red eyes. Hardly anyone has ever seen one.' },
-  { id: 'destrex', name: 'Destruction Rex', plan: 'quad', knuckle: true, diet: 'meat',
+  { id: 'destrex', hp: 82427, dmg: 16500, name: 'Destruction Rex', plan: 'quad', knuckle: true, diet: 'meat',
     L: 14, hip: 3.4, front: 3.7, bulk: 1.45, wide: 0.82, belly: 1.1, headF: 0.165, headH: 0.86, headW: 0.62, headTilt: 0.42, snout: 0.82,
     neckF: 0.06, neckA: -0.15, tailF: 0.43, tailUp: 0.05, tailCurl: 0.14,
     teeth: 9, toothL: 1.2, jawRest: 0.42, jawD: 1.25, fangs: { len: 0.075, col: [0.95, 0.93, 0.86] },
@@ -345,6 +440,13 @@ const RARITY = ['Common', 'Uncommon', 'Rare', 'Super Rare', 'Legendary', 'Super 
 const RARITY_COL = ['#c8c8d0', '#7ee07a', '#5ab4ff', '#c07aff', '#ffc93a', '#ff7a3a', '#ff5ad8'];
 const RARITY_W = [100, 40, 15, 5, 0.25, 0.04, 0.008];   // chance of turning up in the wild, shared by every species in the tier
 const EGG_MAX_TIER = 3;
+// battle stats: hp and dmg in SPECIES are at the top level; level 1 has 40% of that
+const MAXLV = 30;
+const AMBER_PRICE = [5, 10, 20, 40, 150, 600, 2500];      // buying a dino egg with amber, by rarity
+const LV_BASE = [40, 60, 90, 150, 500, 1500, 5000];      // coins for the first level up, by rarity (each level costs 15% more)
+const statAt = (sp, lv) => { const k = 0.4 + 0.6 * (clamp(lv, 1, MAXLV) - 1) / (MAXLV - 1); return { hp: Math.round(sp.hp * k), dmg: Math.round(sp.dmg * k) }; };
+const levelCost = (sp, lv) => Math.round(LV_BASE[sp.rarity] * Math.pow(1.15, lv - 1));
+const CATCH_COINS = [60, 100, 160, 300, 1500, 5000, 15000], CATCH_AMBER = [0, 0, 0, 1, 5, 20, 80];
 const rarityTag = sp => `<span style="color:${RARITY_COL[sp.rarity]};font-weight:800">${RARITY[sp.rarity]}</span>`;
 
 /* =====================================================================
@@ -370,7 +472,7 @@ const DART_LV = [{ pow: 1 }, { pow: 1.6, cost: 2500 }, { pow: 2.5, cost: 8000 },
 const JEEP_LV = [{ top: 24 }, { top: 32, cost: 6000 }, { top: 42, cost: 18000 }];
 function freshPark() {
   return { money: 2500, plots: Array.from({ length: NPLOT }, (_, i) => ({ lv: 0 })), build: {}, dart: 0, jeep: 0,
-    dinos: [], eggs: [], caught: [], seen: [], lastT: Date.now(), total: 0 };
+    dinos: [], eggs: [], caught: [], seen: [], lastT: Date.now(), total: 0, amber: 0, levels: {}, trophies: 0, wins: 0, losses: 0, team: [] };
 }
 let park = freshPark();
 let dinoUid = 1;
@@ -388,6 +490,10 @@ function loadSave() {
     if (typeof s.invert === 'boolean') settings.invert = s.invert;
     const p = d.park || {}, P = freshPark();
     if (isNum(p.money, 0, 1e13)) P.money = p.money;
+    if (isNum(p.amber, 0, 1e9)) P.amber = Math.floor(p.amber);
+    if (p.levels && typeof p.levels === 'object') for (const sp of SPECIES) if (isNum(p.levels[sp.id], 1, MAXLV)) P.levels[sp.id] = Math.floor(p.levels[sp.id]);
+    for (const k of ['trophies', 'wins', 'losses']) if (isNum(p[k], 0, 1e7)) P[k] = Math.floor(p[k]);
+    if (Array.isArray(p.team)) P.team = [...new Set(p.team.filter(k => typeof k === 'string' && SPECIES_BY_ID[k]))].slice(0, 3);
     if (isNum(p.total, 0, 1e14)) P.total = p.total;
     if (Array.isArray(p.plots)) p.plots.slice(0, NPLOT).forEach((q, i) => { if (q && isNum(q.lv, 0, FENCE_LV.length - 1)) P.plots[i].lv = Math.floor(q.lv); });
     if (p.build && typeof p.build === 'object') for (const b of BUILDINGS) if (p.build[b.id] === true) P.build[b.id] = true;
@@ -414,7 +520,7 @@ function writeSave() {
   park.lastT = Date.now();
   const data = { settings, park: { money: park.money, total: park.total, plots: park.plots, build: park.build, dart: park.dart, jeep: park.jeep,
     dinos: park.dinos.map(d => ({ sp: d.sp, plot: d.plot, scale: Math.round(d.scale * 100) / 100 })),
-    eggs: park.eggs, caught: park.caught, seen: park.seen, lastT: park.lastT } };
+    eggs: park.eggs, caught: park.caught, seen: park.seen, amber: park.amber, levels: park.levels, trophies: park.trophies, wins: park.wins, losses: park.losses, team: park.team, lastT: park.lastT } };
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (e) {}
 }
 
@@ -1438,7 +1544,7 @@ function animDino(d, dt) {
   q[P(BN.root, 2)] += A.turn * 0.07 * Math.min(1, g);
   // little things dinos do when they're standing around
   const busy = A.bite >= 0 || A.roar >= 0 || A.eat >= 0 || A.swipe >= 0 || A.sleep > 0.01 || A.hurt > 0;
-  if (!A.idle && !busy && d !== rider && d.speed < 0.3 && Math.random() < dt * 0.15) {
+  if (!A.idle && !busy && d !== rider && d.speed < 0.3 && Math.random() < dt * 0.15 * (d.idleBoost || 1)) {
     const list = ['look', 'sniff', 'shake', 'yawn', 'tilt', 'tailwag', 'rest', G.quad ? 'graze' : 'scratch'];
     if (sp.diet === 'meat') list.push('stomp', 'stretch');
     const type = list[Math.floor(Math.random() * list.length)];
@@ -2315,15 +2421,10 @@ function addParkDino(spId, scale) {
   if (!park.seen.includes(spId)) park.seen.push(spId);
   return plot;
 }
-function dinoValue(rec) { const sp = SPECIES_BY_ID[rec.sp]; return sp.value * rec.scale; }
-function incomeRate() {
-  let base = 0; const kinds = new Set();
-  for (const r of park.dinos) { base += dinoValue(r); kinds.add(r.sp); }
-  let mult = 1 + Math.max(0, kinds.size - 1) * 0.1;
-  for (const b of BUILDINGS) if (park.build[b.id]) mult += b.bonus;
-  return base * mult;
-}
-const visitorCount = () => Math.round(incomeRate() * 0.9);
+// dinos don't earn money: coins come from catching wild dinos and winning battles. Visitors just come to look.
+const visitorCount = () => park.dinos.length * 12 + new Set(park.dinos.map(r => r.sp)).size * 20;
+const dinoLv = id => park.levels[id] || 1;
+const ownedSpecies = () => SPECIES.filter(sp => park.dinos.some(r => r.sp === sp.id));
 function hatchTime(sp) { return 20 + sp.rarity * 15; }
 function updateEggs(dt) {
   for (let i = park.eggs.length - 1; i >= 0; i--) {
@@ -2394,7 +2495,7 @@ function wildAI(d, dt) {
   A.sleep = Math.max(0, A.sleep - dt * 0.8);
   if (gameT - d.lastDart > 6) d.sleepy = Math.max(0, d.sleepy - d.stat.sleepNeed * 0.025 * dt);
   ai.cool -= dt; ai.alert -= dt; ai.flee -= dt; ai.timer -= dt; ai.roarT -= dt;
-  if (dist < 60 && !park.seen.includes(d.sp.id)) { park.seen.push(d.sp.id); feed((d.sp.rarity >= 4 ? '🌟 WOW! ' : '📖 ') + 'You spotted ' + aName(d.sp.name) + ' (' + RARITY[d.sp.rarity] + ')! Catch it to add it to your Dino Book.'); if (d.sp.rarity >= 4) sfx.fanfare(); }
+  if (dist < 60 && !park.seen.includes(d.sp.id)) { park.seen.push(d.sp.id); feed((d.sp.rarity >= 4 ? '🌟 WOW! ' : '📖 ') + 'You spotted ' + aName(d.sp.name) + ' (' + RARITY[d.sp.rarity] + ')! Catch it to add it to your collection.'); if (d.sp.rarity >= 4) sfx.fanfare(); }
   const meat = d.sp.diet === 'meat', chaseOk = settings.battles === 'chase' && mode === 'play' && ranger.down <= 0;
   const target = ctrl === 'dino' ? sizeOf(rider) : 1.8;
   const brave = meat && sizeOf(d) > target * 0.75;
@@ -2569,8 +2670,11 @@ function catchDino(d) {
   for (let k = 0; k < 24; k++) parts.push({ x: d.x + (Math.random() - 0.5) * 6 * d.scale, y: d.y + Math.random() * 4 * d.scale, z: d.z + (Math.random() - 0.5) * 6 * d.scale,
     vx: (Math.random() - 0.5) * 3, vy: 3 + Math.random() * 4, vz: (Math.random() - 0.5) * 3, life: 1.4, max: 1.4, s: 0.35, col: [1, 0.9, 0.4], glow: true });
   sfx.catch();
+  const cc = CATCH_COINS[d.sp.rarity], ca = CATCH_AMBER[d.sp.rarity];
+  park.money += cc; park.amber += ca;
+  floatNum(d.x, d.y + 4 * d.scale, d.z, '+' + cc.toLocaleString('en-US') + ' 🪙' + (ca ? '  +' + ca + ' 🔶' : ''), '#ffd84a');
   toast((d.sp.rarity >= 4 ? '🌟 ' + RARITY[d.sp.rarity] + '! ' : '🚚 ') + 'You caught ' + aName(d.sp.name) + '! It\'s on its way to ' + PLOT_NAMES[plot] + '.');
-  feed('📖 ' + d.sp.name + ' is in your Dino Book.');
+  feed('📖 ' + d.sp.name + ' is in your collection (Park manager, Dinos tab).');
   parkDirty = true;
   writeSave();
 }
@@ -2946,6 +3050,8 @@ let camFov = 1.05;
 let camOverride = null;      // for tests and photos: { x, y, z, fx, fy, fz }
 function updateCamera(dt) {
   if (camOverride) { Object.assign(cam, camOverride); return; }
+  if (mode === 'battle' && BT) { battleCamera(); return; }
+  if (mode === 'park' && showDino) { showCamera(dt); return; }
   let tx, ty, tz, dist;
   if (mode !== 'play' && !started) {
     const t = performance.now() / 1000 * 0.05;
@@ -3006,7 +3112,7 @@ function visibleSphere(x, y, z, r) {
   const dot = (dx * cam.fx + dy * cam.fy + dz * cam.fz) / d;
   return Math.acos(clamp(dot, -1, 1)) < camFov * 0.95 + Math.asin(Math.min(1, r / d));
 }
-function allDinos() { const l = [...wild, ...pens]; if (rider) l.push(rider); return l; }
+function allDinos() { const l = [...wild, ...pens, ...arena]; if (rider) l.push(rider); return l; }
 function dinoDraw(prog, d, shadowPass) {
   const G = dinoGeom(d.sp), s = d.scale;
   const cx = d.x + Math.sin(d.yaw) * G.mid * s, cz = d.z + Math.cos(d.yaw) * G.mid * s, r = G.L * s * 0.6;
@@ -3054,11 +3160,12 @@ function drawScene(prog, shadowPass) {
     if (ctrl === 'jeep') { modelMat(MODEL, jeep.x, jeep.y + 0.45, jeep.z, jeep.yaw, jeep.pitch, 1, jeep.roll * 0.5); const rx = -Math.cos(jeep.yaw) * 0.45, rz = Math.sin(jeep.yaw) * 0.45; MODEL[12] += rx * 1; MODEL[14] += rz * 1; MODEL[13] -= 0.25; drawMesh(prog, ranger.mesh, MODEL, R.bones); }
     else if (!shadowPass || true) { modelMat(MODEL, R.x, R.y, R.z, R.yaw, 0, 1); drawMesh(prog, ranger.mesh, MODEL, R.bones); }
   }
-  if (jeep.mesh && (!shadowPass || Math.hypot(jeep.x - focus[0], jeep.z - focus[2]) < SH_R)) {
+  if (jeep.mesh && !(mode === 'battle' && Math.hypot(jeep.x - ARENA.x, jeep.z - ARENA.z) < 40) && (!shadowPass || Math.hypot(jeep.x - focus[0], jeep.z - focus[2]) < SH_R)) {
     if (shadowPass || visibleSphere(jeep.x, jeep.y + 1, jeep.z, 3)) { modelMat(MODEL, jeep.x, jeep.y, jeep.z, jeep.yaw, jeep.pitch, 1, jeep.roll); drawMesh(prog, jeep.mesh, MODEL, jeep.bones); }
   }
   for (const v of visitors) {
     if (shadowPass && Math.hypot(v.x - focus[0], v.z - focus[2]) > SH_R) continue;
+    if (mode === 'battle' && Math.hypot(v.x - cam.x, v.z - cam.z) < 9) continue;
     personDraw(prog, v, 0, shadowPass, visitorMeshes[v.m], v.x, PARK.y, v.z, v.yaw, v.scale);
   }
   if (shadowPass) return;
@@ -3120,6 +3227,8 @@ function drawGrass(eye) {
   curProg = null;
 }
 function avatarPos() {
+  if (mode === 'battle') return [ARENA.x, PARK.y, ARENA.z];
+  if (mode === 'park' && showDino) return [showDino.x, showDino.y, showDino.z];
   if (!started) return [0, PARK.y, 0];
   const a = avatar();
   return [a.x, a.y, a.z];
@@ -3141,7 +3250,7 @@ function render() {
     m4mul(LIGHTVP, LPROJ, LVIEW);
   }
   gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
-  if (started || mode === 'play') {
+  if (started || mode === 'play' || mode === 'battle' || (mode === 'park' && showDino)) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFbo);
     gl.viewport(0, 0, shadowSize, shadowSize);
     gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -3245,10 +3354,9 @@ function updateHud(dt) {
   const hurt = $('hurt'); if (+hurt.style.opacity > 0) hurt.style.opacity = Math.max(0, +hurt.style.opacity - dt * 2).toFixed(2);
   if (hudT > 0) return;
   hudT = 0.1;
-  const rate = incomeRate();
-  $('hMoney').innerHTML = fmtMoney(park.money) + '<small>+' + fmtMoney(rate) + ' a second</small>';
+  $('hMoney').innerHTML = fmtMoney(park.money) + '<small>' + fmtAmber(park.amber) + ' amber</small>';
   $('hVisitors').textContent = '🧍 ' + visitorCount().toLocaleString('en-US') + ' visitors · 🦖 ' + park.dinos.length + ' dinos';
-  $('hBook').textContent = '📖 Dino Book: ' + park.caught.length + ' / ' + SPECIES.length;
+  $('hBook').textContent = '🦖 Collection: ' + park.caught.length + ' / ' + SPECIES.length;
   const a = avatar();
   if (ctrl === 'dino') { $('hWho').textContent = '🦖'; $('hpFill').style.width = (clamp(rider.hp / rider.stat.hp, 0, 1) * 100) + '%'; $('hMode').textContent = 'Stomping as ' + rider.sp.name; }
   else { $('hWho').textContent = '🧢'; $('hpFill').style.width = (clamp(ranger.hp / ranger.maxHp, 0, 1) * 100) + '%'; $('hMode').textContent = ctrl === 'jeep' ? '🚙 Driving the jeep' : '🧢 Ranger · darts: ' + ['normal', 'strong', 'super', 'mega', 'ultra'][park.dart]; }
@@ -3290,14 +3398,18 @@ function setMode(m) {
   mode = m;
   $('menu').classList.toggle('show', m === 'menu');
   $('park').classList.toggle('show', m === 'park');
+  $('battle').classList.toggle('show', m === 'battle');
+  if (m === 'battle') { $('hint').classList.remove('show'); hintT = 0; }
+  if (m !== 'park' && showDino) showcase(null);
   $('hud').classList.toggle('show', started && m === 'play');
   $('topRight').classList.toggle('show', started && m === 'play');
   if (m !== 'play' && document.pointerLockElement) document.exitPointerLock();
   if (m === 'menu') refreshMenu();
   if (m === 'park') renderPark();
-  focusIdx = 0; markFocus();
+  focusIdx = 0; if (m === 'park') focusBody(); markFocus();
 }
-function closeOverlays() { $('menu').classList.remove('show'); $('park').classList.remove('show'); }
+function closeOverlays() { $('menu').classList.remove('show'); $('park').classList.remove('show'); $('battle').classList.remove('show'); }
+function focusBody() { const l = focusables(), b = l.findIndex(e => $('parkBody').contains(e)); focusIdx = Math.max(0, b); markFocus(); }
 function refreshMenu() {
   const b = q => document.querySelector(`#menuBtns [data-act="${q}"]`);
   b('play').textContent = started ? (ctrl === 'dino' ? 'Keep stomping' : 'Keep playing') : 'Play';
@@ -3316,47 +3428,81 @@ function startGame() {
     started = true;
     placeRanger(RANGER_SPOT.x, RANGER_SPOT.z, 0);
     cam.pitch = -0.15;
-    hint('WASD or left stick: walk · Mouse or right stick: look · Tab or View: Park manager · Go out the gate to catch wild dinos!', 9);
+    hint('WASD or left stick: walk · Mouse or right stick: look · Tab or View: Park manager (your dinos, battles and the shop) · Go out the gate to catch wild dinos!', 9);
     if (!park.dinos.length) setTimeout(() => toast('Welcome to Roarhaven! Build a paddock in the Park manager (Tab or View), then catch or hatch a dino.'), 800);
   }
   setMode('play');
   lockPointer();
 }
 function lockPointer() { try { const p = canvas.requestPointerLock && canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
-let parkTab = 'paddocks';
+let parkTab = 'dinos';
+const PARK_TABS = ['dinos', 'battle', 'shop', 'paddocks', 'gear'];
 function btnHtml(label, a, arg, ok, cls) { return `<button data-a="${a}" data-arg="${arg}" class="${cls || ''}${ok ? '' : ' cant'}">${label}</button>`; }
 const sw = c => `<span class="swatch" style="background:rgb(${c.map(v => Math.round(v * 255)).join(',')})"></span>`;
+let detailSp = null, pickSide = 0, pickTeams = [[], []], pickMode = 'ai';
+function statLine(sp, lv) { const st = statAt(sp, lv); return `❤️ ${st.hp.toLocaleString('en-US')} &nbsp; ⚔️ ${st.dmg.toLocaleString('en-US')}`; }
+function faceCard(sp, opts) {
+  const own = park.dinos.some(r => r.sp === sp.id), seen = own || park.seen.includes(sp.id) || park.caught.includes(sp.id);
+  const sel = opts && opts.sel, act = opts ? opts.act : 'detail';
+  return `<button class="dcard r${sp.rarity}${own ? '' : ' locked'}${sel ? ' picked' : ''}" data-a="${act}" data-arg="${sp.id}">` +
+    `<img alt="" src="${faceOf(sp)}"><b${sp.name.length > 13 ? ' class="long"' : ''}>${seen ? sp.name : '???'}</b><small>${own ? 'Lv ' + dinoLv(sp.id) : seen ? 'Not caught yet' : 'Not found yet'}</small>` +
+    (sel ? `<i>${sel}</i>` : '') + `</button>`;
+}
 function renderPark() {
-  $('pkMoney').innerHTML = '💰 ' + fmtMoney(park.money) + ' &nbsp; · &nbsp; +' + fmtMoney(incomeRate()) + ' a second &nbsp; · &nbsp; 🧍 ' + visitorCount().toLocaleString('en-US') + ' visitors';
-  for (const t of document.querySelectorAll('#pkTabs button')) t.classList.toggle('on', t.dataset.tab === parkTab);
+  $('pkMoney').innerHTML = fmtMoney(park.money) + ' coins &nbsp; · &nbsp; ' + fmtAmber(park.amber) + ' amber &nbsp; · &nbsp; 🏆 ' + park.trophies.toLocaleString('en-US');
+  for (const t of document.querySelectorAll('#pkTabs button')) t.classList.toggle('on', t.dataset.tab === parkTab || (parkTab === 'detail' && t.dataset.tab === 'dinos'));
+  $('park').classList.toggle('side', parkTab === 'detail');
+  if (parkTab !== 'detail') showcase(null);
+  else if (!showDino) showcase(detailSp);
   let h = '';
-  if (parkTab === 'paddocks') {
+  if (parkTab === 'dinos') {
+    h += `<div class="grid">${SPECIES.map(sp => faceCard(sp)).join('')}</div>`;
+  } else if (parkTab === 'detail') {
+    const sp = SPECIES_BY_ID[detailSp], own = park.dinos.some(r => r.sp === sp.id), lv = dinoLv(sp.id), st = statAt(sp, lv);
+    const cost = levelCost(sp, lv);
+    h += `<div class="card detail r${sp.rarity}"><div class="dtop"><img alt="" src="${faceOf(sp)}"><div><h3>${sp.name}</h3><p>${rarityTag(sp)} · ${sp.diet === 'meat' ? 'meat eater' : 'plant eater'} · ${sp.L} m long</p>` +
+      (own ? `<p class="lvl">Level ${lv} / ${MAXLV}</p>` : '<p class="lvl">Not in your park yet</p>') + `</div></div>` +
+      `<div class="bigstats"><div><span>❤️ Health</span><b>${st.hp.toLocaleString('en-US')}</b></div><div><span>⚔️ Damage</span><b>${st.dmg.toLocaleString('en-US')}</b></div></div>`;
+    if (own) h += lv < MAXLV ? `<div class="row">${btnHtml('Level up to ' + (lv + 1) + ' · ' + fmtMoney(cost), 'levelup', sp.id, park.money >= cost, 'buy')}</div>` +
+      `<p class="muted">Next level: ${statLine(sp, lv + 1)}</p>` : '<p style="color:#8fe36b">✓ Max level!</p>';
+    h += `<h4>Stages</h4><div class="stages">${[1, 10, 20, MAXLV].map(L => `<div class="${own && lv >= L ? 'got' : ''}"><b>Lv ${L}</b><span>${statLine(sp, L)}</span></div>`).join('')}</div>`;
+    h += `<p class="fact">${sp.fact}</p>`;
+    const rec = park.dinos.find(r => r.sp === sp.id);
+    h += `<div class="row">${btnHtml('◀ All dinos', 'tab', 'dinos', true)}${rec ? btnHtml('Stomp as it', 'ride', rec.id, true) : ''}</div></div>`;
+  } else if (parkTab === 'battle') {
+    const owned = ownedSpecies();
+    h += `<div class="card wide"><h3>⚔️ Battle<small>🏆 ${park.trophies} trophies · ${park.wins} wins · ${park.losses} losses</small></h3>` +
+      `<p>Pick up to 3 of your dinos. On your turn, <b>Attack</b>, <b>Block</b> (take much less damage until your next turn) or <b>Save up</b> (your next attack hits much harder). Tire out all of the other team's dinos to win!</p>` +
+      `<div class="row">${btnHtml('🤖 Against the computer', 'pickmode', 'ai', true, pickMode === 'ai' ? 'buy' : '')}${btnHtml('👫 Two players, one computer', 'pickmode', 'pvp', true, pickMode === 'pvp' ? 'buy' : '')}</div></div>`;
+    if (!owned.length) h += '<div class="card wide"><p>You need at least one dino in your park first! Catch one in the valley or hatch one in the Shop.</p></div>';
+    else {
+      const T = pickTeams[pickSide];
+      h += `<div class="card wide"><h3>${pickMode === 'pvp' ? (pickSide ? '🟥 Player 2' : '🟦 Player 1') + ', pick your team' : 'Pick your team'}<small>${T.length} / 3</small></h3>` +
+        `<div class="grid">${owned.map(sp => faceCard(sp, { act: 'pick', sel: T.includes(sp.id) ? String(T.indexOf(sp.id) + 1) : '' })).join('')}</div>` +
+        `<div class="row">${btnHtml(pickMode === 'pvp' && pickSide === 0 ? 'Next: Player 2 picks ▶' : 'Battle! ⚔️', 'gobattle', 0, T.length > 0, 'buy')}${pickSide ? btnHtml('◀ Back', 'pickback', 0, true) : ''}</div></div>`;
+    }
+  } else if (parkTab === 'shop') {
+    if (park.eggs.length) h += '<div class="card wide"><h3>🥚 Eggs hatching</h3>' + park.eggs.map(e => `<p>${SPECIES_BY_ID[e.sp].name}: ${e.left > 0 ? Math.ceil(e.left) + ' seconds' : 'ready, needs room in a paddock!'}</p>`).join('') + '</div>';
+    h += `<div class="card wide"><h3>🔶 Amber shop</h3><p>Amber is hard to get: win battles and catch rare dinos in the valley. Use it to buy an egg of any dino, even the rarest.</p></div>`;
+    for (const sp of SPECIES) {
+      const ap = AMBER_PRICE[sp.rarity];
+      h += `<div class="card shop r${sp.rarity}"><div class="dtop"><img alt="" src="${faceOf(sp)}"><div><h3>${sp.name}</h3><p>${rarityTag(sp)}</p><p class="muted">Max: ${statLine(sp, MAXLV)}</p></div></div>` +
+        '<div class="row">' + btnHtml('Egg ' + fmtAmber(ap), 'amberegg', sp.id, park.amber >= ap, 'buy') +
+        (sp.rarity <= EGG_MAX_TIER ? btnHtml('Egg ' + fmtMoney(sp.egg), 'egg', sp.id, park.money >= sp.egg, 'buy') : '') + '</div></div>';
+    }
+  } else if (parkTab === 'paddocks') {
     for (let i = 0; i < NPLOT; i++) {
       const lv = park.plots[i].lv, F = FENCE_LV[lv], next = FENCE_LV[lv + 1];
       const ds = park.dinos.filter(d => d.plot === i);
       h += `<div class="card"><h3>${PLOT_NAMES[i]}<small>${lv ? F.name + ' · ' + ds.length + ' / ' + F.cap + ' dinos' : 'Empty lot'}</small></h3>`;
       for (const r of ds) {
         const sp = SPECIES_BY_ID[r.sp], sell = Math.round(sp.egg * 0.4 * r.scale);
-        h += `<div class="dino">${sw(sp.col.side || sp.col.top)}<span>${sp.name}<br><small>+${fmtMoney(dinoValue(r))} a second · size ${Math.round(r.scale * 100)}%</small></span>` +
+        h += `<div class="dino">${sw(sp.col.side || sp.col.top)}<span>${sp.name}<br><small>Lv ${dinoLv(sp.id)} · size ${Math.round(r.scale * 100)}%</small></span>` +
           btnHtml('Stomp as it', 'ride', r.id, true) + btnHtml('Sell ' + fmtMoney(sell), 'sell', r.id, true) + '</div>';
       }
       if (next) h += '<div class="row">' + btnHtml((lv ? 'Upgrade to ' : 'Build a ') + next.name + ' (' + next.cap + ' dinos) ' + fmtMoney(next.cost), 'fence', i, park.money >= next.cost, 'buy') + '</div>';
       h += '</div>';
     }
-  } else if (parkTab === 'hatchery') {
-    if (park.eggs.length) h += '<div class="card"><h3>🥚 Eggs hatching</h3>' + park.eggs.map(e => `<p>${SPECIES_BY_ID[e.sp].name}: ${e.left > 0 ? Math.ceil(e.left) + ' seconds' : 'ready, needs room in a paddock!'}</p>`).join('') + '</div>';
-    for (const sp of SPECIES) {
-      h += `<div class="card"><h3>${sw(sp.col.side || sp.col.top)}${sp.name}<small>${rarityTag(sp)} · ${sp.diet === 'meat' ? 'meat eater' : 'plant eater'}</small></h3>` +
-        `<p>Earns about ${fmtMoney(sp.value)} a second. Hatches in ${hatchTime(sp)} seconds.</p><p style="color:var(--muted)">${sp.fact}</p>` +
-        '<div class="row">' + (sp.rarity <= EGG_MAX_TIER ? btnHtml('Buy egg ' + fmtMoney(sp.egg), 'egg', sp.id, park.money >= sp.egg, 'buy') : '<span style="color:var(--muted)">No eggs for sale. Only found in the wild, and almost never.</span>') + '</div></div>';
-    }
-  } else if (parkTab === 'build') {
-    for (const b of BUILDINGS) {
-      h += `<div class="card"><h3>${b.icon} ${b.name}</h3><p>${b.text}</p><p>Your park earns <b>${Math.round(b.bonus * 100)}% more</b>.</p>` +
-        (park.build[b.id] ? '<p style="color:#8fe36b">✓ Built</p>' : '<div class="row">' + btnHtml('Build ' + fmtMoney(b.cost), 'build', b.id, park.money >= b.cost, 'buy') + '</div>') + '</div>';
-    }
-    const kinds = new Set(park.dinos.map(r => r.sp)).size;
-    h += `<div class="card"><h3>🦕 Variety bonus</h3><p>Every different kind of dino in your park adds 10% more money. You have ${kinds} ${kinds === 1 ? 'kind' : 'kinds'} (+${Math.max(0, kinds - 1) * 10}%).</p></div>`;
   } else if (parkTab === 'gear') {
     const dn = DART_LV[park.dart + 1];
     h += `<div class="card"><h3>💉 Sleepy darts</h3><p>Each dart makes a dino ${DART_LV[park.dart].pow}× sleepy. Stronger darts catch big dinos faster.</p>` +
@@ -3365,13 +3511,6 @@ function renderPark() {
     h += `<div class="card"><h3>🚙 Jeep engine</h3><p>Top speed ${JEEP_LV[park.jeep].top} m/s.</p>` +
       (jn ? '<div class="row">' + btnHtml('Upgrade (' + jn.top + ' m/s) ' + fmtMoney(jn.cost), 'jeep', 0, park.money >= jn.cost, 'buy') + '</div>' : '<p style="color:#8fe36b">✓ The fastest engine</p>') + '</div>';
     h += `<div class="card"><h3>🚚 Bring the jeep back</h3><p>Lost the jeep? This puts it back at the park gate.</p><div class="row">${btnHtml('Bring it back', 'jeepback', 0, true)}</div></div>`;
-  } else if (parkTab === 'book') {
-    h += `<div class="card"><h3>📖 ${park.caught.length} / ${SPECIES.length} caught</h3><p>Catch one of every dinosaur! More kinds are coming to the valley soon.</p></div>`;
-    for (const sp of SPECIES) {
-      const c = park.caught.includes(sp.id), s = park.seen.includes(sp.id);
-      h += `<div class="card${c ? '' : ' locked'}"><h3>${c ? sw(sp.col.side || sp.col.top) + sp.name : s ? '👀 ' + sp.name : '❓ ???'}<small>${c ? '✓ Caught' : s ? 'Seen, not caught yet' : 'Not found yet'}</small></h3>` +
-        `<p>${c || s ? sp.fact : 'Somewhere out in the valley…'}</p><p>${c || s ? rarityTag(sp) + ' · ' + sp.L + ' m long · ' + (sp.diet === 'meat' ? 'meat eater' : 'plant eater') : ''}</p></div>`;
-    }
   }
   $('parkBody').innerHTML = h;
   markFocus();
@@ -3381,7 +3520,21 @@ function parkAction(a, arg) {
   const buy = cost => { if (park.money < cost) { sfx.nope(); toast('You need ' + fmtMoney(cost - park.money) + ' more.'); return false; } park.money -= cost; sfx.buy(); return true; };
   if (a === 'fence') { const i = +arg, next = FENCE_LV[park.plots[i].lv + 1]; if (next && buy(next.cost)) { park.plots[i].lv++; parkDirty = true; toast('🔨 ' + PLOT_NAMES[i] + ' now has a ' + next.name + '!'); } }
   else if (a === 'egg') { const sp = SPECIES_BY_ID[arg]; if (sp && sp.rarity > EGG_MAX_TIER) { sfx.nope(); } else if (sp && park.eggs.length >= 6) { sfx.nope(); toast('The hatchery is full (6 eggs). Wait for one to hatch.'); } else if (sp && buy(sp.egg)) { park.eggs.push({ sp: sp.id, left: hatchTime(sp) }); toast('🥚 ' + aName(sp.name).replace(/^a/, 'A') + ' egg is in the hatchery!'); } }
-  else if (a === 'build') { const b = BUILDINGS.find(x => x.id === arg); if (b && !park.build[b.id] && buy(b.cost)) { park.build[b.id] = true; parkDirty = true; toast(b.icon + ' Your ' + b.name + ' is open!'); } }
+  else if (a === 'detail') { detailSp = arg; parkTab = 'detail'; sfx.click(); showcase(arg); }
+  else if (a === 'tab') { parkTab = arg; sfx.click(); }
+  else if (a === 'levelup') { const sp = SPECIES_BY_ID[arg], lv = dinoLv(arg); if (sp && lv < MAXLV && park.dinos.some(r => r.sp === arg) && buy(levelCost(sp, lv))) { park.levels[arg] = lv + 1; sfx.fanfare(); toast('⬆️ ' + sp.name + ' is now level ' + (lv + 1) + '!'); const d = pens.find(p => p.sp.id === arg); if (d) d.anim.roar = 0; } }
+  else if (a === 'amberegg') { const sp = SPECIES_BY_ID[arg], ap = sp ? AMBER_PRICE[sp.rarity] : 0;
+    if (sp && park.eggs.length >= 6) { sfx.nope(); toast('The hatchery is full (6 eggs). Wait for one to hatch.'); }
+    else if (sp && park.amber < ap) { sfx.nope(); toast('You need ' + fmtAmber(ap - park.amber) + ' more amber.'); }
+    else if (sp) { park.amber -= ap; sfx.buy(); park.eggs.push({ sp: sp.id, left: hatchTime(sp) }); toast('🥚 ' + aName(sp.name).replace(/^a/, 'A') + ' egg is in the hatchery!'); } }
+  else if (a === 'pickmode') { pickMode = arg; pickSide = 0; pickTeams = [savedTeam(), []]; sfx.click(); }
+  else if (a === 'pick') { const T = pickTeams[pickSide], i = T.indexOf(arg); if (i >= 0) T.splice(i, 1); else if (T.length < 3) T.push(arg); else { sfx.nope(); toast('A team has 3 dinos. Tap one to take it out first.'); } sfx.click(); }
+  else if (a === 'pickback') { pickSide = 0; sfx.click(); }
+  else if (a === 'gobattle') {
+    if (!pickTeams[pickSide].length) return;
+    if (pickMode === 'pvp' && pickSide === 0) { pickSide = 1; sfx.click(); }
+    else { if (pickMode === 'ai') park.team = pickTeams[0].slice(); writeSave(); startBattle(pickMode, pickTeams[0].slice(), pickMode === 'pvp' ? pickTeams[1].slice() : null); return; }
+  }
   else if (a === 'dart') { const n = DART_LV[park.dart + 1]; if (n && buy(n.cost)) park.dart++; }
   else if (a === 'jeep') { const n = JEEP_LV[park.jeep + 1]; if (n && buy(n.cost)) park.jeep++; }
   else if (a === 'jeepback') { if (ctrl === 'jeep') leaveJeep(); jeep.x = JEEP_SPOT.x; jeep.z = JEEP_SPOT.z; jeep.yaw = JEEP_SPOT.yaw; jeep.speed = 0; sfx.click(); toast('The jeep is back at the park gate.'); }
@@ -3397,9 +3550,17 @@ function parkAction(a, arg) {
   else if (a === 'ride') { const r = park.dinos.find(d => d.id === +arg); if (r) { if (!started) startGame(); if (rider) endRide(false); startRide(r); writeSave(); return; } }
   writeSave();
   renderPark();
+  if (['detail', 'tab', 'pickmode', 'pickback', 'gobattle'].includes(a)) focusBody();
 }
 $('parkBody').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (b) parkAction(b.dataset.a, b.dataset.arg); });
-$('pkTabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) { parkTab = b.dataset.tab; sfx.click(); renderPark(); } });
+$('pkTabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) { setParkTab(b.dataset.tab); sfx.click(); } });
+function savedTeam() {
+  const t = park.team.filter(id => park.dinos.some(r => r.sp === id));
+  if (t.length) return t;
+  // no team yet: start with your three strongest dinos
+  return ownedSpecies().map(sp => ({ id: sp.id, p: statAt(sp, dinoLv(sp.id)).hp * statAt(sp, dinoLv(sp.id)).dmg })).sort((a, b) => b.p - a.p).slice(0, 3).map(x => x.id);
+}
+function setParkTab(t) { parkTab = t; if (t === 'battle') { pickSide = 0; pickTeams = [savedTeam(), []]; } renderPark(); focusBody(); }
 document.querySelector('#park [data-close]').addEventListener('click', () => closePark());
 function openPark() { initAudio(); setMode('park'); }
 function closePark() { setMode(started ? 'play' : 'menu'); if (started && !pad.connected) lockPointer(); }
@@ -3415,7 +3576,7 @@ function menuAction(act) {
   else if (act === 'invert') { settings.invert = !settings.invert; }
   else if (act === 'fullscreen') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); }
   else if (act === 'reset') {
-    if (!confirm('Start over? Your whole park, money and Dino Book will be gone.')) return;
+    if (!confirm('Start over? Your whole park, dinos, levels, coins and amber will be gone.')) return;
     if (rider) endRide(true);
     park = freshPark(); wild.length = 0; pens.length = 0; ctrl = 'ranger';
     placeRanger(RANGER_SPOT.x, RANGER_SPOT.z, 0); jeep.x = JEEP_SPOT.x; jeep.z = JEEP_SPOT.z; jeep.yaw = JEEP_SPOT.yaw;
@@ -3436,7 +3597,7 @@ document.getElementById('menuBtns').addEventListener('click', e => {
 /* ---------- controller / keyboard navigation in menus ---------- */
 let focusIdx = 0;
 function focusables() {
-  const root = mode === 'park' ? $('park') : $('menu');
+  const root = mode === 'park' ? $('park') : mode === 'battle' ? $('battle') : $('menu');
   return [...root.querySelectorAll('button, a')].filter(b => b.offsetParent !== null);
 }
 function markFocus() {
@@ -3475,10 +3636,11 @@ function padMenu() {
   else padMenu.held = 0;
   if (pressed(0)) { const l = focusables(); if (l[focusIdx]) { const el = l[focusIdx]; if (el.dataset.act === 'home') location.href = '../'; else el.click(); } }
   if (mode === 'park') {
-    if (pressed(1) || pressed(8)) closePark();
+    if (pressed(1) && parkTab === 'detail') { setParkTab('dinos'); sfx.click(); }
+    else if (pressed(1) || pressed(8)) closePark();
     if (pressed(4) || pressed(5)) {
-      const tabs = ['paddocks', 'hatchery', 'build', 'gear', 'book'];
-      parkTab = tabs[(tabs.indexOf(parkTab) + (pressed(5) ? 1 : 4)) % 5]; sfx.click(); renderPark(); focusIdx = 0; markFocus();
+      const tabs = PARK_TABS, cur = parkTab === 'detail' ? 0 : Math.max(0, tabs.indexOf(parkTab));
+      setParkTab(tabs[(cur + (pressed(5) ? 1 : tabs.length - 1)) % tabs.length]); sfx.click();
     }
   } else if (mode === 'menu') {
     if ((pressed(1) || pressed(9)) && started) startGame();
@@ -3509,7 +3671,11 @@ addEventListener('keydown', e => {
     if (e.code === 'KeyR' && ctrl === 'dino') riderRoar();
     if (e.code === 'KeyJ') attackButton();
   } else if (mode === 'park') {
-    if (e.code === 'Escape' || e.code === 'Tab' || e.code === 'KeyP') closePark();
+    if (e.code === 'Escape' && parkTab === 'detail') setParkTab('dinos');
+    else if (e.code === 'Escape' || e.code === 'Tab' || e.code === 'KeyP') closePark();
+  } else if (mode === 'battle') {
+    const k = { Digit1: 'attack', Digit2: 'block', Digit3: 'charge', Numpad1: 'attack', Numpad2: 'block', Numpad3: 'charge' }[e.code];
+    if (k) battleAction(k);
   } else if (mode === 'menu') {
     if (e.code === 'Escape' && started) startGame();
   }
@@ -3561,10 +3727,8 @@ function frame(now) {
   if (parkDirty) refreshPark();
   pollPad();
   if (mode !== 'play') padMenu();
+  if (mode === 'battle') updateBattle(dt);
   if (started) {
-    // the park earns money all the time
-    const earn = incomeRate() * dt;
-    park.money += earn; park.total += earn;
     updateEggs(dt);
     saveTimer += dt;
     if (saveTimer > 5) { saveTimer = 0; writeSave(); }
@@ -3613,12 +3777,6 @@ function frame(now) {
 
 /* ---------- start ---------- */
 loadSave();
-{
-  // money earned while you were away (half speed, up to one hour)
-  const away = Math.min(3600, Math.max(0, (Date.now() - park.lastT) / 1000));
-  const earned = incomeRate() * away * 0.5;
-  if (earned >= 1 && park.dinos.length) { park.money += earned; setTimeout(() => toast('While you were away, your park earned ' + fmtMoney(earned) + '!'), 600); }
-}
 ranger.mesh = buildPerson({ hi: true, skin: SKINS[0], hair: HAIRS[1], shirt: [0.76, 0.66, 0.42], pants: [0.42, 0.38, 0.28], hat: 'ranger', hatCol: [0.7, 0.58, 0.36], dartGun: true });
 jeep.mesh = buildJeep();
 makeVisitorMeshes();
@@ -3629,6 +3787,355 @@ refreshPark();
 refreshMenu();
 for (const s of SPECIES) dinoModel(s, 2);
 requestAnimationFrame(frame);
+
+/* =====================================================================
+   Face pictures for the collection (drawn once, offscreen, with the real model)
+   ===================================================================== */
+let faceFbo = null, faceTex = null, faceDepth = null;
+const FACE_PX = 192;
+function faceOf(sp) {
+  if (sp._face) return sp._face;
+  try {
+    if (!faceFbo) {
+      faceFbo = gl.createFramebuffer();
+      faceTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, faceTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, FACE_PX, FACE_PX, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      faceDepth = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, faceDepth);
+      gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, FACE_PX, FACE_PX);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, faceFbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, faceTex, 0);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, faceDepth);
+    }
+    const G = dinoGeom(sp);
+    // fit the whole head (with its open mouth) into the picture, seen from the front and a bit to the side
+    const pts = [];
+    for (let i = 0; i <= 8; i++) { const f = i / 8; for (const up of [G.hTop(f), G.hBot(f) - G.HH * 0.25]) for (const x of [-G.hW(f), G.hW(f)]) pts.push(G.headPt(x, up, f)); }
+    let tx = 0, ty = 0, tz = 0;
+    for (const p of pts) { tx += p[0]; ty += p[1]; tz += p[2]; }
+    tx /= pts.length; ty /= pts.length; tz /= pts.length;
+    let rad = 0; for (const p of pts) rad = Math.max(rad, Math.hypot(p[0] - tx, p[1] - ty, p[2] - tz));
+    const dir = norm3(1.15, 0.3, 1), dist = rad / Math.sin(0.31) * 1.0;
+    const eye = [tx + dir[0] * dist, ty + dir[1] * dist, tz + dir[2] * dist];
+    const P = new Float32Array(16), V = new Float32Array(16), M = new Float32Array(16);
+    perspective(P, 0.62, 1, 0.05, 200);
+    lookAt(V, eye, [tx, ty, tz], [0, 1, 0]);
+    m4mul(M, P, V);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, faceFbo);
+    gl.viewport(0, 0, FACE_PX, FACE_PX);
+    gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    useMain(M, eye, progDino);
+    gl.uniform1f(progDino.u.uShadowOn, 0);
+    gl.uniform1f(progDino.u.uFogD, 5000); gl.uniform1f(progDino.u.uFogEnd, 9000);
+    const q = new Float32Array(NB * 6), bones = new Float32Array(NB * 16);
+    q[BN.jaw * 6] = 0.22;   // a little open-mouthed grin
+    solveBones(G.piv, q, bones);
+    drawMesh(progDino, dinoModel(sp, 1), IDENT, bones);
+    const px = new Uint8Array(FACE_PX * FACE_PX * 4);
+    gl.readPixels(0, 0, FACE_PX, FACE_PX, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindVertexArray(null);
+    const c = document.createElement('canvas'); c.width = c.height = FACE_PX;
+    const cx = c.getContext('2d'), img = cx.createImageData(FACE_PX, FACE_PX);
+    for (let y = 0; y < FACE_PX; y++) img.data.set(px.subarray((FACE_PX - 1 - y) * FACE_PX * 4, (FACE_PX - y) * FACE_PX * 4), y * FACE_PX * 4);
+    cx.putImageData(img, 0, 0);
+    sp._face = c.toDataURL('image/png');
+  } catch (e) { sp._face = ''; }
+  return sp._face;
+}
+
+/* =====================================================================
+   The showcase: the camera circles one of your dinos while you look at its card
+   ===================================================================== */
+let showDino = null, showT = 0;
+function showcase(spId) {
+  if (showDino) { showDino.idleBoost = 1; if (showDino.kind === 'show') { const i = arena.indexOf(showDino); if (i >= 0) arena.splice(i, 1); } }
+  showDino = null;
+  if (!spId) return;
+  const sp = SPECIES_BY_ID[spId];
+  let d = pens.find(p => p.sp.id === spId);
+  if (!d) {   // not in your park yet: a hologram-free stand-in on the lawn
+    const G = dinoGeom(sp);
+    d = makeDino(sp, 1, -G.L * 0.15, ARENA.z, Math.PI / 2, 'show');
+    d.y = PARK.y;
+    arena.push(d);
+  }
+  d.idleBoost = 6;
+  d.ai.state = 'graze'; d.ai.timer = 1e4; d.speed = 0;
+  showDino = d; showT = 0;
+}
+
+/* =====================================================================
+   Battles: pick up to 3 dinos, then take turns to Attack, Block or Save up
+   ===================================================================== */
+const ARENA = { x: 0, z: -62 };
+const arena = [];                 // dinos standing in the battle ring (and showcase stand-ins)
+const CHARGE_MULT = [1, 2.2, 3.5];
+const BLOCK_TAKE = 0.35;
+const RIVALS = ['Ranger Juniper', 'Captain Pebble', 'Professor Fern', 'Ranger Ozzie', 'Keeper Marisol', 'Dr. Thistle', 'Ranger Bo', 'Keeper Wren', 'Commander Tansy', 'Ranger Quill'];
+let BT = null;
+function fighter(spId, lv) {
+  const sp = SPECIES_BY_ID[spId], st = statAt(sp, lv);
+  return { sp, lv, max: st.hp, hp: st.hp, dmg: st.dmg, charge: 0, block: false, out: false };
+}
+const power = f => f.max * f.dmg;
+function aiTeam(mine) {
+  // the computer picks dinos about as strong as yours (a bit weaker or stronger)
+  return mine.map(f => {
+    const target = power(f) * (0.65 + Math.random() * 0.55);
+    const opts = [];
+    for (const sp of SPECIES) {
+      if (sp.rarity > Math.max(3, f.sp.rarity)) continue;          // no surprise Exotics against your Stegosaurus
+      let best = 1, bd = 1e18;
+      for (let lv = 1; lv <= MAXLV; lv++) { const s = statAt(sp, lv), e = Math.abs(Math.log(s.hp * s.dmg / target)); if (e < bd) { bd = e; best = lv; } }
+      opts.push({ sp, lv: best, err: bd });
+    }
+    opts.sort((a, b) => a.err - b.err);
+    const pick = opts[Math.random() < 0.6 ? 0 : Math.min(opts.length - 1, 1 + Math.floor(Math.random() * Math.min(2, opts.length - 1)))];
+    return fighter(pick.sp.id, pick.lv);
+  });
+}
+function startBattle(kind, teamA, teamB) {
+  showcase(null);
+  const a = teamA.map(id => fighter(id, dinoLv(id)));
+  const b = kind === 'pvp' ? teamB.map(id => fighter(id, dinoLv(id))) : aiTeam(a);
+  const rival = RIVALS[Math.floor(Math.random() * RIVALS.length)];
+  BT = { kind, side: [{ name: kind === 'pvp' ? 'Player 1' : 'You', team: a, cur: 0, d: null }, { name: kind === 'pvp' ? 'Player 2' : rival, team: b, cur: 0, d: null }],
+    turn: 0, busy: 0.8, queue: [], over: false, aiT: 0, camT: 0, log: '' };
+  for (let s = 0; s < 2; s++) bringIn(s, true);
+  setMode('battle');
+  $('btEnd').classList.remove('show');
+  battleSay(kind === 'pvp' ? 'Player 1 goes first!' : BT.side[1].name + ' wants a battle!');
+  sfx.fanfare();
+  renderBattle();
+}
+function arenaSpot(s) {
+  const A = BT.side[0].team[BT.side[0].cur], B = BT.side[1].team[BT.side[1].cur];
+  const gap = (dinoGeom(A.sp).reach + dinoGeom(B.sp).reach) * 0.9 + 6;
+  return s === 0 ? ARENA.x - gap / 2 : ARENA.x + gap / 2;
+}
+function bringIn(s, first) {
+  const S = BT.side[s], f = S.team[S.cur];
+  if (S.d) { const i = arena.indexOf(S.d); if (i >= 0) arena.splice(i, 1); }
+  const G = dinoGeom(f.sp), yaw = s === 0 ? Math.PI / 2 : -Math.PI / 2;
+  const d = makeDino(f.sp, 1, 0, ARENA.z, yaw, 'arena');
+  d.y = PARK.y; d.ai.state = 'graze'; d.ai.timer = 1e4;
+  S.d = d; arena.push(d);
+  // stand back from the middle so the snouts don't touch
+  for (let k = 0; k < 2; k++) if (BT.side[k].d) { const D = BT.side[k].d, g = dinoGeom(D.sp); D.homeX = arenaSpot(k) - Math.sin(D.yaw) * g.reach * 0.45; D.x = D.homeX; }
+  if (!first) { d.x = d.homeX + (s === 0 ? -25 : 25); d.walkIn = true; }
+  d.anim.roar = first ? -1 : 0.2;
+}
+function battleSay(t) { BT.log = t; const el = $('btSay'); el.textContent = t; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+function activeF(s) { const S = BT.side[s]; return S.team[S.cur]; }
+function whose(s) { const n = BT.side[s].name; return n === 'You' ? 'Your ' : n + "'s "; }
+function canAct() { return BT && !BT.over && BT.busy <= 0 && !(BT.kind === 'ai' && BT.turn === 1); }
+function battleAction(act) {
+  if (!canAct()) return;
+  initAudio();
+  doMove(BT.turn, act);
+}
+function doMove(s, act) {
+  const me = activeF(s), foe = activeF(1 - s), D = BT.side[s].d, E = BT.side[1 - s].d;
+  me.block = false;      // a block only lasts until your next turn
+  if (act === 'attack') {
+    const mult = CHARGE_MULT[me.charge] * (0.9 + Math.random() * 0.2);
+    let dmg = Math.round(me.dmg * mult);
+    const blocked = foe.block;
+    if (blocked) dmg = Math.round(dmg * BLOCK_TAKE);
+    const big = me.charge > 0;
+    me.charge = 0;
+    if (me.sp.attack === 'tail') { D.anim.swipe = 0; D.anim.swipeSide = s === 0 ? -1 : 1; } else { D.anim.bite = 0; D.anim.biteDur = 0.6; D.anim.windup = 0.25; }
+    D.lunge = 0;
+    sfx.click();
+    BT.busy = 1.5;
+    BT.queue.push({ t: 0.42, fn: () => {
+      foe.hp = Math.max(0, foe.hp - dmg);
+      E.flash = 1; E.anim.hurt = 1; shakeT = big ? 0.6 : 0.25;
+      const hp = headPos(E); floatNum(hp.x, hp.y + 1.5, hp.z, '-' + dmg.toLocaleString('en-US') + (blocked ? ' 🛡️' : ''), big ? '#ff9f43' : '#ffe066');
+      roarSound(sizeOf(D) / 9, 0.5); sfx.hit && sfx.hit();
+      battleSay(whose(s) + me.sp.name + (big ? ' unleashes a super attack' : ' attacks') + (blocked ? ', but ' + whose(1 - s).replace(/^Your/, 'your') + foe.sp.name + ' blocks most of it!' : '!') + ' -' + dmg.toLocaleString('en-US'));
+      renderBattle();
+    } });
+    BT.queue.push({ t: 1.2, fn: () => { if (foe.hp <= 0) tiredOut(1 - s); else nextTurn(); } });
+  } else if (act === 'block') {
+    me.block = true;
+    BT.busy = 1.0;
+    const hp = headPos(D); floatNum(hp.x, hp.y + 1.5, hp.z, '🛡️ Block', '#9fd8ff');
+    D.anim.idle = { type: 'stomp', t: 0, dur: 1.2, side: 1 };
+    sfx.click();
+    battleSay(whose(s) + me.sp.name + ' gets ready to block!');
+    BT.queue.push({ t: 1.0, fn: nextTurn });
+  } else if (act === 'charge') {
+    if (me.charge >= 2) { sfx.nope(); battleSay(me.sp.name + ' is already fully powered up. Attack!'); return; }
+    me.charge++;
+    BT.busy = 1.4;
+    D.anim.roar = 0; roarSound(sizeOf(D) / 9, 0.6);
+    const hp = headPos(D); floatNum(hp.x, hp.y + 1.5, hp.z, '⚡'.repeat(me.charge) + ' Saving up', '#ffd23f');
+    for (let i = 0; i < 26; i++) parts.push({ x: D.x + (Math.random() - 0.5) * sizeOf(D) * 0.5, y: D.y + Math.random() * 2, z: D.z + (Math.random() - 0.5) * 3, vx: 0, vy: 3 + Math.random() * 4, vz: 0, grav: -1, life: 1.3, max: 1.3, s: 0.35, glow: true, col: [1, 0.85, 0.3] });
+    battleSay(whose(s) + me.sp.name + ' is saving up power! Next attack: ×' + CHARGE_MULT[me.charge]);
+    BT.queue.push({ t: 1.3, fn: nextTurn });
+  }
+  renderBattle();
+}
+function tiredOut(s) {
+  const S = BT.side[s], f = S.team[S.cur];
+  f.out = true; f.charge = 0; f.block = false;
+  S.d.napping = true;
+  battleSay(whose(s) + f.sp.name + ' is all tired out and lies down for a nap!');
+  sfx.nope();
+  const next = S.team.findIndex(x => !x.out);
+  BT.busy = 2.6;
+  if (next < 0) { BT.queue.push({ t: 2.2, fn: () => endBattle(1 - s) }); return; }
+  BT.queue.push({ t: 2.2, fn: () => {
+    S.cur = next; bringIn(s, false);
+    battleSay(BT.side[s].name + ' sends in ' + aName(S.team[next].sp.name) + '!');
+    renderBattle();
+  } });
+  BT.queue.push({ t: 3.6, fn: () => { BT.turn = s; afterTurnSwitch(); } });   // the new dino gets to go first
+}
+function nextTurn() { BT.turn = 1 - BT.turn; afterTurnSwitch(); }
+function afterTurnSwitch() {
+  BT.busy = 0;
+  const f = activeF(BT.turn);
+  if (BT.kind === 'ai' && BT.turn === 1) { BT.aiT = 0.9 + Math.random() * 0.6; battleSay(BT.side[1].name + ' is thinking…'); }
+  else battleSay(BT.kind === 'pvp' ? (BT.turn ? '🟥 Player 2' : '🟦 Player 1') + ': your turn! What will ' + f.sp.name + ' do?' : 'Your turn! What will ' + f.sp.name + ' do?');
+  renderBattle();
+  focusIdx = 0; markFocus();
+}
+function aiChoose() {
+  const me = activeF(1), foe = activeF(0);
+  const hits = Math.ceil(foe.hp / me.dmg);
+  if (me.charge >= 2) return 'attack';
+  if (hits <= CHARGE_MULT[me.charge] && foe.block === false) return 'attack';     // can finish it off
+  if (foe.charge > 0 && Math.random() < 0.55) return 'block';
+  if (me.hp < me.max * 0.35 && Math.random() < 0.3) return 'block';
+  if (foe.block && Math.random() < 0.6) return me.charge < 2 ? 'charge' : 'attack';
+  if (Math.random() < 0.22) return 'charge';
+  return 'attack';
+}
+function endBattle(winner) {
+  BT.over = true;
+  const vsAI = BT.kind === 'ai';
+  let title, lines = [];
+  if (!vsAI) { title = (winner === 0 ? '🟦 Player 1' : '🟥 Player 2') + ' wins!'; lines.push('Great battle! Want a rematch?'); }
+  else if (winner === 0) {
+    const coins = 150 + Math.min(park.trophies, 3000);
+    park.money += coins; park.trophies += 30; park.wins++;
+    title = '🏆 You win!';
+    lines.push('+' + fmtMoney(coins) + ' coins', '+30 trophies');
+    if (Math.random() < 0.3) { const a = 1 + Math.floor(Math.random() * 3); park.amber += a; lines.push('+' + fmtAmber(a) + ' amber!'); }
+    if (Math.random() < 0.04) {
+      const sp = pickUnlock();
+      park.eggs.push({ sp: sp.id, left: hatchTime(sp) });
+      lines.push('🎁 WOW! You unlocked ' + aName(sp.name) + ' egg (' + RARITY[sp.rarity] + ')! It is in the hatchery.');
+    }
+    sfx.fanfare();
+  } else {
+    park.money += 40; park.trophies = Math.max(0, park.trophies - 15); park.losses++;
+    title = 'Nice try!';
+    lines.push(BT.side[1].name + ' won this time.', '+' + fmtMoney(40) + ' coins for trying', '-15 trophies', 'Tip: level up your dinos in the Dinos tab, or try Block when the other dino is saving up.');
+  }
+  writeSave();
+  $('btEndTitle').textContent = title;
+  $('btEndText').innerHTML = lines.map(l => '<p>' + l + '</p>').join('');
+  $('btEnd').classList.add('show');
+  for (let s = 0; s < 2; s++) { const D = BT.side[s].d; if (s === winner && D && !D.napping) { D.anim.roar = 0; roarSound(sizeOf(D) / 9, 0.8); } }
+  renderBattle();
+  focusIdx = 0; markFocus();
+}
+function pickUnlock() {
+  let tot = 0; for (const sp of SPECIES) tot += RARITY_W[sp.rarity];
+  let r = Math.random() * tot;
+  for (const sp of SPECIES) { r -= RARITY_W[sp.rarity]; if (r <= 0) return sp; }
+  return SPECIES[0];
+}
+function leaveBattle(again) {
+  if (BT && !BT.over && BT.kind === 'ai') { park.trophies = Math.max(0, park.trophies - 15); park.losses++; writeSave(); }
+  for (let s = 0; s < 2; s++) { const D = BT && BT.side[s].d; if (D) { const i = arena.indexOf(D); if (i >= 0) arena.splice(i, 1); } }
+  BT = null;
+  $('btEnd').classList.remove('show');
+  parkTab = again ? 'battle' : 'dinos'; pickSide = 0; pickTeams = [savedTeam(), []];
+  setMode('park');
+}
+function renderBattle() {
+  if (!BT) return;
+  for (let s = 0; s < 2; s++) {
+    const S = BT.side[s], f = S.team[S.cur], el = $(s ? 'btR' : 'btL');
+    el.querySelector('.who').textContent = S.name;
+    el.querySelector('.nm').innerHTML = f.sp.name + ' <small style="color:' + RARITY_COL[f.sp.rarity] + '">Lv ' + f.lv + ' · ' + RARITY[f.sp.rarity] + '</small>';
+    el.querySelector('.fill').style.width = (100 * f.hp / f.max).toFixed(1) + '%';
+    el.querySelector('.fill').classList.toggle('low', f.hp < f.max * 0.3);
+    el.querySelector('.hpn').textContent = f.hp.toLocaleString('en-US') + ' / ' + f.max.toLocaleString('en-US') + '  ·  ⚔️ ' + f.dmg.toLocaleString('en-US');
+    el.querySelector('.st').textContent = (f.block ? '🛡️ Blocking ' : '') + (f.charge ? '⚡'.repeat(f.charge) + ' ×' + CHARGE_MULT[f.charge] : '');
+    el.querySelector('.dots').innerHTML = S.team.map((x, i) => `<img alt="" src="${faceOf(x.sp)}" class="${x.out ? 'out' : ''}${i === S.cur ? ' cur' : ''}">`).join('');
+    el.classList.toggle('turn', !BT.over && BT.turn === s);
+  }
+  const mine = !BT.over && BT.busy <= 0 && !(BT.kind === 'ai' && BT.turn === 1);
+  $('btActs').classList.toggle('off', !mine);
+  $('btActs').style.display = BT.over ? 'none' : ''; document.querySelector('.btKeys').style.display = BT.over ? 'none' : '';
+  $('btActs').classList.toggle('p2', BT.kind === 'pvp' && BT.turn === 1);
+  const f = activeF(BT.turn);
+  $('btAtk').innerHTML = '⚔️ Attack<small>' + Math.round(f.dmg * CHARGE_MULT[f.charge]).toLocaleString('en-US') + ' damage</small>';
+  $('btChg').classList.toggle('cant', f.charge >= 2);
+  markFocus();
+}
+function updateBattle(dt) {
+  if (!BT) return;
+  // timed steps (hits land part-way through a bite, and so on)
+  if (BT.queue.length) {
+    BT.qT = (BT.qT || 0) + dt;
+    while (BT.queue.length && BT.qT >= BT.queue[0].t) { const s = BT.queue.shift(); s.fn(); if (!BT) return; }
+    if (!BT.queue.length) BT.qT = 0;
+  } else BT.busy = Math.max(0, BT.busy - dt);
+  if (!BT.over && BT.kind === 'ai' && BT.turn === 1 && BT.busy <= 0 && !BT.queue.length) {
+    BT.aiT -= dt;
+    if (BT.aiT <= 0) doMove(1, aiChoose());
+  }
+  for (let s = 0; s < 2; s++) {
+    const D = BT.side[s].d; if (!D) continue;
+    const A = D.anim;
+    A.sleep = D.napping ? Math.min(1, A.sleep + dt * 1.2) : Math.max(0, A.sleep - dt);
+    if (D.napping && Math.random() < dt * 0.8) puff(D, 'z');
+    // walk in from the side, then hold still
+    let tx = D.homeX;
+    if (D.lunge !== undefined) { D.lunge += dt; const k = D.lunge / 0.9; if (k >= 1) D.lunge = undefined; else tx += Math.sin(D.yaw) * Math.sin(Math.PI * Math.min(1, k)) * dinoGeom(D.sp).reach * 0.35; }
+    const dx = tx - D.x;
+    if (D.walkIn) { const v = Math.sign(dx) * Math.min(Math.abs(dx), D.stat.walk * 1.6 * dt); D.x += v; D.speed = Math.abs(v) / dt; if (Math.abs(dx) < 0.05) { D.walkIn = false; D.speed = 0; } }
+    else { D.x += dx * Math.min(1, dt * 12); D.speed = 0; }
+    D.yaw = s === 0 ? Math.PI / 2 : -Math.PI / 2;
+  }
+}
+function battleCamera() {
+  const A = BT.side[0].d, B = BT.side[1].d;
+  const span = Math.abs(B.homeX - A.homeX) + (dinoGeom(A.sp).L + dinoGeom(B.sp).L) * 0.55;
+  const h = Math.max(dinoGeom(A.sp).hip, dinoGeom(B.sp).hip);
+  BT.camT += 1 / 60;
+  // seen from the north, looking toward the gate: your dino on the left, the other one on the right
+  const asp = Math.max(0.6, innerWidth / Math.max(1, innerHeight));
+  const dist = (span / 2) / (Math.tan(camFov / 2) * asp) * 1.12 + 2, sway = Math.sin(BT.camT * 0.15) * 0.1;
+  const cx = ARENA.x + Math.sin(sway) * dist, cz = ARENA.z + Math.cos(sway) * dist;
+  const cy = PARK.y + h * 0.9 + 1.5 + Math.max(0, dist - 20) * 0.25;
+  const f = norm3(ARENA.x - cx, PARK.y + h * 0.85 - cy, ARENA.z - cz);
+  cam.x = cx; cam.y = cy; cam.z = cz; cam.fx = f[0]; cam.fy = f[1]; cam.fz = f[2];
+}
+function showCamera(dt) {
+  const d = showDino, G = dinoGeom(d.sp);
+  showT += dt;
+  const dist = G.L * d.scale * 0.95 + 5, a = showT * 0.18 + 0.6;
+  const cx = d.x + Math.sin(d.yaw) * G.mid * d.scale, cz = d.z + Math.cos(d.yaw) * G.mid * d.scale;
+  // the panel sits on the right, so look a bit to the right of the dino to keep it in the clear part of the screen
+  let ex = cx + Math.sin(a) * dist, ez = cz + Math.cos(a) * dist, ey = d.y + G.hip * d.scale * 1.3 + 2;
+  const ty = d.y + G.hip * d.scale * 0.8;
+  const rx = Math.cos(a), rz = -Math.sin(a), off = dist * 0.28;
+  const f = norm3(cx + rx * off - ex, ty - ey, cz + rz * off - ez);
+  cam.x = ex; cam.y = ey; cam.z = ez; cam.fx = f[0]; cam.fy = f[1]; cam.fz = f[2];
+}
+
+$('btActs').addEventListener('click', e => { const b = e.target.closest('button[data-b]'); if (b) battleAction(b.dataset.b); });
+$('btQuit').addEventListener('click', () => { if (!BT || BT.over) return; if (BT.kind === 'pvp' || confirm('Give up this battle? You lose 15 trophies.')) leaveBattle(true); });
+$('btAgain').addEventListener('click', () => leaveBattle(true));
+$('btHome').addEventListener('click', () => leaveBattle(false));
 </script>
 </body>
 </html>

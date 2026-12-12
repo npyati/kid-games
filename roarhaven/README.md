@@ -1,6 +1,8 @@
 # Roarhaven
 
-A 3D dinosaur park game. You run Roarhaven Park: build paddocks, fill them with dinosaurs, and earn money from the visitors who come to see them. To get more dinosaurs, buy eggs in the hatchery or go out the park gate into the wild valley and catch them with sleepy darts. You can also pick any dino in your park and stomp around as it.
+A 3D dinosaur game. Collect dinosaurs, level them up with coins, and battle with a team of three, against the computer or two players on one computer. To get more dinosaurs, go out the park gate into the wild valley and catch them with sleepy darts, or buy eggs in the Shop with coins or rare amber. You can also pick any dino in your park and stomp around as it.
+
+The look and font (Bungee for headings) are Roarhaven's own. The battle game takes turns like many collect-and-battle games, but the screens, names and art are original.
 
 The dinosaurs are modeled on the family's own toy dinosaurs (photographed from the front, side and back). Two of them have their own names here, **Dread Rex** and **Destruction Rex**, and look like the toys (Destruction Rex walks on its long dark arms and has big fangs, like the figure).
 
@@ -8,14 +10,16 @@ Plain WebGL 2 in one file, no libraries. Works from `file://`.
 
 ## How to play
 
-- **Your park:** every dino in a paddock earns money every second. Big and rare dinos earn the most, and each different species adds a +10% variety bonus. Shops make visitors spend more: Gift Shop (+25%), Dino Diner (+30%), Viewing Tower (+50%), Roarhaven Hotel (+75%). While the game is closed the park keeps earning at half speed, for up to an hour.
-- **Paddocks:** 10 plots. A plot needs a fence before dinos can live in it. Wood holds 2 dinos, stone holds 4, and steel holds 6.
-- **Hatchery:** buy eggs (up to 6 at once). They hatch after a while and go to a paddock with room. Eggs are only sold up to Super Rare.
+- **Dinos tab:** a card for every species, with a picture of its face (drawn from the real 3D model), its name and level. Species you haven't found yet show as a dark shadow. Tap a card to watch that dino in its paddock (the camera circles it while it does its idle moves) and see its rarity, level, health, damage, stages (Lv 1, 10, 20, 30) and a fun fact.
+- **Health, damage and levels:** what matters is health and damage, not money. At max level (30): Stegosaurus 400 health / 120 damage, Albertosaurus 1,250 / 400, Yangchuanosaurus 1,500 / 430, T. rex 3,000 / 900, Dread Rex 40,000 / 9,000, Destruction Rex 82,427 / 16,500. A level 1 dino has 40% of that, and it grows evenly up to level 30 (`statAt`). Levelling up costs coins (`levelCost`: grows 15% a level, and rarer dinos cost more). Levels belong to the species, so every T. rex you own is the same level.
+- **Battles:** pick up to 3 of your dinos (your last team is remembered; the first time, your 3 strongest are picked for you). Fight the computer or two players on one computer (both pick from the same collection). On your turn: **Attack** (your damage, ±10%), **Block** (take 35% damage until your next turn) or **Save up** (next attack ×2.2, or ×3.5 if you save twice). A dino that runs out of health gets tired and lies down for a nap, and the next one comes in and moves first. The computer's dinos are picked to be about as strong as yours (65–120%). The fight happens in a ring on the park lawn north of the gate.
+- **Rewards (against the computer):** win: 150 coins plus 1 per trophy (up to 3,000 more), +30 trophies, a 30% chance of 1–3 amber, and a 4% chance of a surprise egg (any species, rarer ones less likely). Lose: 40 coins, −15 trophies. Giving up counts as a loss.
+- **Coins and amber:** coins come from catching dinos (60 for a Common up to 15,000 for an Exotic) and battles. Amber is rare: Super Rare and better catches give 1–80, and battles sometimes give some. The Shop sells an egg of any species for amber (5 for Common up to 2,500 for Exotic) and eggs up to Super Rare for coins. Eggs hatch after a while (up to 6 at once) and go to a paddock with room.
+- **Paddocks:** 10 plots. A plot needs a fence before dinos can live in it. Wood holds 2 dinos, stone holds 4, and steel holds 6. Visitors still walk around the park to look at your dinos.
 - **Rarity:** Common, Uncommon, Rare, Super Rare, Legendary, Super Legendary, Exotic. Stegosaurus is Common, Yangchuanosaurus and Albertosaurus are Super Rare, T. rex is Legendary, Dread Rex is Super Legendary and Destruction Rex is Exotic. Wild dinos are hard to find (about one every 6 minutes of walking, only a couple near you at a time). Of the ones that turn up, about 1 in 400 is Legendary, 1 in 2,500 Super Legendary and 1 in 14,000 Exotic. The chance is shared by all the species in a tier (`RARITY_W`), so adding more Commons doesn't make Legendaries rarer.
 - **Catching:** in the valley, shoot sleepy darts at a wild dino until its sleep bar fills and it lies down. Walk up and press E (or A) to catch it, and a truck takes it to your park. Big dinos need more darts. Better darts are in the Gear tab.
 - **Jeep:** parked by the gate. Press E (or A) to get in or out. Faster jeeps are in the Gear tab.
 - **Be a dinosaur:** in the Park manager, press "Stomp as it" next to any dino. Bite or tail swipe (click or RT), roar (R or Y) to scare smaller dinos, eat glowing Stomp Fruit to heal (E or A). Esc, then "Back to ranger", puts it back.
-- **Dino Book:** shows every species you've spotted and caught.
 
 ## Look and sound
 
@@ -34,21 +38,22 @@ Plain WebGL 2 in one file, no libraries. Works from `file://`.
 | Catch, jeep, eat fruit | E | A |
 | Roar (as a dino) | R | Y |
 | Park manager | Tab or P | View |
+| Battle: Attack, Block, Save up | 1, 2, 3 (or click) | d-pad and A |
 | Menu | Esc | Start |
 
 The whole menu and the Park manager work with the d-pad or stick, plus A to choose and B to go back.
 
 ## Being gentle
 
-No gore. If a wild dino knocks you down, you wake up at the park gate with full health and keep everything. "Wild dinos: calm" in the menu stops them from chasing you.
+No gore. In battles nobody gets hurt: a dino that runs out of health just gets tired and takes a nap. If a wild dino knocks you down, you wake up at the park gate with full health and keep everything. "Wild dinos: calm" in the menu stops them from chasing you.
 
 ## Adding more dinosaurs
 
-Each species is one entry in the `SPECIES` array: body plan (biped or quadruped), size, proportions (head, neck, tail, arms), teeth, colors and patterns, extras (plates, tail spikes, crest, horns, back spikes, fangs, knuckle-walking arms), colors (patterns, back stripe, neck streaks, brow), resting jaw, how much it earns, egg price, rarity and a fun fact. One builder (`buildDino`) turns any entry into a smooth, skinned, animated model, in three levels of detail. Models are only built the first time a species is needed, so the list can grow to 60+ without slowing down loading.
+Each species is one entry in the `SPECIES` array: body plan (biped or quadruped), size, proportions (head, neck, tail, arms), teeth, colors and patterns, extras (plates, tail spikes, crest, horns, back spikes, fangs, knuckle-walking arms), colors (patterns, back stripe, neck streaks, brow), resting jaw, max-level health and damage (`hp`, `dmg`), egg price, rarity and a fun fact. One builder (`buildDino`) turns any entry into a smooth, skinned, animated model, in three levels of detail. Models are only built the first time a species is needed, so the list can grow to 60+ without slowing down loading.
 
 ## Saved data
 
-`localStorage` key `roarhaven.v1`: money, paddock fences, dinos, eggs, buildings, dart and jeep levels, Dino Book, and settings. Everything is checked on load. Anything broken or out of range is dropped. "Start over" in the menu wipes it.
+`localStorage` key `roarhaven.v1`: coins, amber, dino levels, battle team, trophies, wins and losses, paddock fences, dinos, eggs, dart and jeep levels, which species you've seen and caught, and settings. (Shops bought in older versions stay in the park as decoration.) Everything is checked on load. Anything broken or out of range is dropped. "Start over" in the menu wipes it.
 
 ## World
 
