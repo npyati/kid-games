@@ -219,7 +219,7 @@ button:focus-visible,a:focus-visible{outline:none;border-color:var(--sun);box-sh
       <div><b>Your dinos</b>Open the Park manager (Tab, P, or the View button). The Dinos tab shows a card for every kind of dino, from the weakest at the top to the best at the bottom. Tap one to see it in a paddock (drag, the right stick or the arrow keys turn the view; scroll or LT / RT zoom) with its health, damage, level and fact. Dinos you don't have yet show up as a dark shadow. Feed it food to level it up (up to level 50): every level gives it more health and damage, and each level needs more food. Grow food with a Food Farm (Facilities tab).</div>
       <div><b>Hybrids</b>Dread Rex and Destruction Rex are hybrids: you can't catch or buy them. Build the Hybrid Lab, collect lots of DNA from both parent dinos (by catching dinos, winning battles, and a little every minute from each dino in your park), then make the hybrid in the Hybrids tab. It's really hard!</div>
       <div><b>Battles</b>In the Battle tab, pick up to 3 of your dinos and fight the computer, or play two players on one computer. On your turn choose Attack, Block (take much less damage until your next turn) or Save up (your next attack hits much harder). When a dino runs out of health it gets tired and takes a nap, and the next one comes in. Win battles for coins, trophies, sometimes amber, and once in a while a surprise dino egg!</div>
-      <div><b>Coins and amber</b>You get coins from catching dinos and winning battles. Amber is rare: you get it from catching rare dinos and sometimes from battles. In the Shop, amber buys an egg of any dino, even the rarest. Coins buy eggs up to Super Rare, and pay for paddocks, the Food Farm and the Hybrid Lab.</div>
+      <div><b>Coins and amber</b>You get coins from catching dinos and winning battles. Amber is rare: you get it from catching rare dinos and sometimes from battles. In the Shop, amber buys an egg of any dino, even the rarest. Coins buy eggs up to Super Rare, and pay for paddocks, viewing galleries (walk up to look over the wall), the Food Farm, the Hybrid Lab and more land to make your park bigger (Facilities tab).</div>
       <div><b>Catching wild dinos</b>Go out the park gate into the valley. Shoot sleepy darts at a wild dino until its sleep bar fills up and it lies down for a nap. Then walk up to it and press E (or A) to catch it. A truck takes it to an empty paddock. Each dino needs its own paddock (build them in the Paddocks tab). Meat-eaters may chase you, so keep your distance! Wild dinos are hard to find, so explore far. Every dino has a rarity: Common, Uncommon, Rare, Super Rare, Legendary, Super Legendary and Exotic. The last three almost never turn up! Buy better darts and a faster jeep in the Gear tab.</div>
       <div><b>Xbox controller</b>Left stick: walk · Right stick: look · RT: shoot a dart (or bite as a dino) · A: catch, get in or out of the jeep, eat fruit (as a dino) · X: run · Y: roar (as a dino) · LB: jump · View: park manager · Start: menu</div>
       <div><b>Keyboard and mouse</b>WASD: walk · Mouse: look (click the game first) · Click: shoot a dart · E: catch or get in the jeep · Shift: run · Space: jump · R: roar · Tab or P: park manager · Esc: menu</div>
@@ -359,6 +359,12 @@ const HALF = 760, EDGE = 650, WATER_Y = 0;
 const PARK = { x0: -125, x1: 125, z0: -105, z1: 105, y: 4 };
 const GATE = { x: 0, z: PARK.z0 };
 const VOLC = { x: 440, z: -440, r: 250, h: 125 };
+// all the land the park can ever grow onto (East wing, West wing, North fields): it's flat lawn from the start
+const PARK_MAX = { x0: -245, x1: 245, z0: -105, z1: 225 };
+function landDist(x, z) {
+  const dx = Math.max(PARK_MAX.x0 - x, 0, x - PARK_MAX.x1), dz = Math.max(PARK_MAX.z0 - z, 0, z - PARK_MAX.z1);
+  return Math.hypot(dx, dz);
+}
 function parkDist(x, z) {           // how far outside the park fence a point is (0 inside)
   const dx = Math.max(PARK.x0 - x, 0, x - PARK.x1), dz = Math.max(PARK.z0 - z, 0, z - PARK.z1);
   return Math.hypot(dx, dz);
@@ -367,7 +373,7 @@ const inPark = (x, z) => x > PARK.x0 && x < PARK.x1 && z > PARK.z0 && z < PARK.z
 function rawH(x, z) {
   let h = 8 + fbm(x * 0.0021 + 1.3, z * 0.0021 - 2.1, 4) * 26 + fbm(x * 0.011 + 4, z * 0.011 - 7, 3) * 4.5;
   const lk = fbm(x * 0.0017 - 5.2, z * 0.0017 + 3.1, 3);
-  h -= smooth(0.14, 0.42, lk) * 16 * smooth(110, 240, parkDist(x, z));     // no lakes right next to the park
+  h -= smooth(0.14, 0.42, lk) * 16 * smooth(110, 240, landDist(x, z));     // no lakes right next to the park
   return h;
 }
 function volcanoH(dv) {
@@ -382,7 +388,7 @@ function terrainH(x, z) {
     const t = smooth(VOLC.r + 60, VOLC.r * 0.6, dv);
     h = lerp(h, Math.max(h, 7), t) + volcanoH(dv);
   }
-  const dp = parkDist(x, z);
+  const dp = landDist(x, z);
   if (dp < 70) h = lerp(PARK.y, h, smooth(4, 70, dp));
   const sq = Math.max(Math.abs(x), Math.abs(z));
   h += smooth(EDGE - 60, HALF - 10, sq) * (55 + fbm(x * 0.02, z * 0.02, 3) * 22);
@@ -460,6 +466,17 @@ const levelCost = (sp, lv) => Math.round(LV_FOOD[sp.rarity] * Math.pow(1.12, lv 
 // the Food Farm makes food every minute (also while the game is closed, for up to 2 hours)
 const FARM_LV = [{ rate: 0 }, { cost: 3000, rate: 8, name: 'Food Farm' }, { cost: 15000, rate: 20, name: 'Big Food Farm' }, { cost: 60000, rate: 50, name: 'Mega Food Farm' }, { cost: 200000, rate: 120, name: 'Giant Food Farm' }];
 const LAB_COST = 30000;
+const GALLERY_COST = 8000;
+const EXPAND = [
+  { id: 'east', name: 'East wing', cost: 50000, paddocks: 4 },
+  { id: 'west', name: 'West wing', cost: 50000, paddocks: 4 },
+  { id: 'north', name: 'North fields', cost: 120000, paddocks: 8 },
+];
+function applyExpansions() {        // the park fence moves out to the land you've bought
+  PARK.x1 = park.expand.east ? PARK_MAX.x1 : 125;
+  PARK.x0 = park.expand.west ? PARK_MAX.x0 : -125;
+  PARK.z1 = park.expand.north ? PARK_MAX.z1 : 105;
+}
 const DNA_CATCH = [60, 80, 120, 200, 400, 600, 800];      // DNA you get from catching a dino, by rarity
 const DNA_PER_MIN = 2;                                     // DNA each dino in your park gives the Hybrid Lab every minute
 const OFFLINE_MAX_MIN = 120;
@@ -477,7 +494,7 @@ const rarityTag = sp => `<span style="color:${RARITY_COL[sp.rarity]};font-weight
    ===================================================================== */
 const SAVE_KEY = 'roarhaven.v1';
 const settings = { music: true, sfx: true, battles: 'chase', gfx: 'best', invert: false };
-const NPLOT = 10;
+const NPLOT = 26;     // 10 in the first park, 4 in the East wing, 4 in the West wing, 8 in the North fields
 const BUILDINGS = [
   { id: 'gift', name: 'Gift Shop', cost: 4000, bonus: 0.25, icon: '🎁', text: 'Visitors buy dino toys and T-shirts.' },
   { id: 'food', name: 'Dino Diner', cost: 9000, bonus: 0.3, icon: '🍔', text: 'Burgers and milkshakes for hungry visitors.' },
@@ -493,7 +510,7 @@ const DART_LV = [{ pow: 1 }, { pow: 1.6, cost: 2500 }, { pow: 2.5, cost: 8000 },
 const JEEP_LV = [{ top: 24 }, { top: 32, cost: 6000 }, { top: 42, cost: 18000 }];
 function freshPark() {
   return { money: 2500, plots: Array.from({ length: NPLOT }, (_, i) => ({ lv: 0 })), build: {}, dart: 0, jeep: 0,
-    dinos: [], eggs: [], caught: [], seen: [], lastT: Date.now(), total: 0, amber: 0, levels: {}, trophies: 0, wins: 0, losses: 0, team: [], food: 0, farm: 0, dna: {} };
+    dinos: [], eggs: [], caught: [], seen: [], lastT: Date.now(), total: 0, amber: 0, levels: {}, trophies: 0, wins: 0, losses: 0, team: [], food: 0, farm: 0, dna: {}, gallery: [], expand: {} };
 }
 let park = freshPark();
 let dinoUid = 1;
@@ -518,6 +535,9 @@ function loadSave() {
     if (isNum(p.total, 0, 1e14)) P.total = p.total;
     if (Array.isArray(p.plots)) p.plots.slice(0, NPLOT).forEach((q, i) => { if (q && isNum(q.lv, 0, 3)) P.plots[i].lv = Math.min(FENCE_LV.length - 1, Math.floor(q.lv)); });   // old wood / stone / steel fences all become steel paddocks
     if (isNum(p.food, 0, 1e12)) P.food = p.food;
+    if (p.expand && typeof p.expand === 'object') for (const E of EXPAND) if (p.expand[E.id] === true) P.expand[E.id] = true;
+    for (let i = 0; i < NPLOT; i++) if (PLOTS[i].zone && !P.expand[PLOTS[i].zone]) P.plots[i].lv = 0;     // land you haven't bought has no paddocks
+    if (Array.isArray(p.gallery)) p.gallery.slice(0, NPLOT).forEach((g, i) => { if (g === true && P.plots[i].lv > 0) P.gallery[i] = true; });
     if (isNum(p.farm, 0, FARM_LV.length - 1)) P.farm = Math.floor(p.farm);
     if (p.dna && typeof p.dna === 'object') for (const sp of SPECIES) if (isNum(p.dna[sp.id], 0, 1e9)) P.dna[sp.id] = p.dna[sp.id];
     if (p.build && typeof p.build === 'object') for (const b of BUILDINGS) if (p.build[b.id] === true) P.build[b.id] = true;
@@ -530,7 +550,7 @@ function loadSave() {
       let plot = Math.floor(q.plot);
       if (P.plots[plot].lv === 0 || !free(plot)) {
         plot = [...P.plots.keys()].find(i => P.plots[i].lv > 0 && free(i));
-        if (plot === undefined) plot = [...P.plots.keys()].find(i => free(i));
+        if (plot === undefined) plot = [...P.plots.keys()].find(i => free(i) && (!PLOTS[i].zone || P.expand[PLOTS[i].zone]));
         if (plot === undefined) { P.money += Math.round(SPECIES_BY_ID[q.sp].egg * 0.5); loadNote = 'Your park only has room for one dino in each paddock, so some extra dinos were sold.'; continue; }
         P.plots[plot].lv = Math.max(1, P.plots[plot].lv);
       }
@@ -549,6 +569,7 @@ function loadSave() {
       if (f >= 1 || (P.build.lab && P.dinos.length)) loadNote = (loadNote ? loadNote + ' ' : '') + 'While you were away' + (f >= 1 ? ', your farm grew ' + fmtFood(f) + ' food' : '') + (P.build.lab && P.dinos.length ? (f >= 1 ? ' and' : ',') + ' the Hybrid Lab collected DNA' : '') + '.';
     }
     park = P;
+    applyExpansions();
   } catch (e) {
     park = freshPark();
     try { localStorage.removeItem(SAVE_KEY); } catch (e2) {}
@@ -559,7 +580,7 @@ function writeSave() {
   park.lastT = Date.now();
   const data = { settings, park: { money: park.money, total: park.total, plots: park.plots, build: park.build, dart: park.dart, jeep: park.jeep,
     dinos: park.dinos.map(d => ({ sp: d.sp, plot: d.plot, scale: Math.round(d.scale * 100) / 100 })),
-    eggs: park.eggs, caught: park.caught, seen: park.seen, amber: park.amber, levels: park.levels, trophies: park.trophies, wins: park.wins, losses: park.losses, team: park.team, food: park.food, farm: park.farm, dna: park.dna, lastT: park.lastT } };
+    eggs: park.eggs, caught: park.caught, seen: park.seen, amber: park.amber, levels: park.levels, trophies: park.trophies, wins: park.wins, losses: park.losses, team: park.team, food: park.food, farm: park.farm, dna: park.dna, gallery: park.gallery, expand: park.expand, lastT: park.lastT } };
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (e) {}
 }
 
@@ -1620,8 +1641,10 @@ function animDino(d, dt) {
         { const k = smoothstep(0.1, 0.5, p) * smoothstep(1, 0.75, p); q[P(BN.neck, 0)] -= 0.25 * k; q[P(BN.head, 0)] -= 0.3 * k; q[P(BN.jaw, 0)] += 0.85 * k; } break;
       case 'tilt':     // curious head tilt
         q[P(BN.head, 2)] += 0.4 * sd * hold; q[P(BN.neck, 1)] += 0.15 * sd * hold; break;
-      case 'tailwag':
-        for (let k = 0; k < 5; k++) q[P(BN.t1 + k, 1)] += 0.22 * Math.sin(t * 7 - k * 0.8) * env * (1 + k * 0.2); break;
+      case 'tailwag':  // a slow, smooth sway that starts at the hips and grows toward the tip (big dinos sway slower)
+        { const sp2 = 3.4 / Math.sqrt(Math.max(1, G.L * d.scale / 6)), ph2 = I.t * sp2;
+          q[P(BN.root, 1)] -= 0.025 * Math.sin(ph2) * hold;
+          for (let k = 0; k < 5; k++) q[P(BN.t1 + k, 1)] += (0.035 + 0.02 * k) * Math.sin(ph2 - k * 0.45) * hold; } break;
       case 'graze':    // nibble the ground
         q[P(BN.neck, 0)] += 0.4 * hold; q[P(BN.head, 0)] += 0.3 * hold; q[P(BN.jaw, 0)] += 0.12 * Math.max(0, Math.sin(t * 9)) * hold; break;
       case 'scratch':  // scratch an itch with a back leg
@@ -1679,8 +1702,19 @@ const PLOTS = [
   { x0: -56, x1: -6, z0: -40, z1: -4 }, { x0: 6, x1: 56, z0: -40, z1: -4 }, { x0: -56, x1: -6, z0: 4, z1: 40 }, { x0: 6, x1: 56, z0: 4, z1: 40 },
   { x0: 72, x1: 118, z0: -44, z1: -4 }, { x0: 72, x1: 118, z0: 4, z1: 44 }, { x0: -118, x1: -72, z0: -44, z1: -4 }, { x0: -118, x1: -72, z0: 4, z1: 44 },
   { x0: -56, x1: -6, z0: 56, z1: 98 }, { x0: 6, x1: 56, z0: 56, z1: 98 },
+  // East wing
+  { x0: 138, x1: 184, z0: -44, z1: -4, zone: 'east' }, { x0: 138, x1: 184, z0: 4, z1: 44, zone: 'east' }, { x0: 194, x1: 238, z0: -44, z1: -4, zone: 'east' }, { x0: 194, x1: 238, z0: 4, z1: 44, zone: 'east' },
+  // West wing
+  { x0: -184, x1: -138, z0: -44, z1: -4, zone: 'west' }, { x0: -184, x1: -138, z0: 4, z1: 44, zone: 'west' }, { x0: -238, x1: -194, z0: -44, z1: -4, zone: 'west' }, { x0: -238, x1: -194, z0: 4, z1: 44, zone: 'west' },
+  // North fields
+  { x0: -118, x1: -72, z0: 120, z1: 162, zone: 'north' }, { x0: -56, x1: -6, z0: 120, z1: 162, zone: 'north' }, { x0: 6, x1: 56, z0: 120, z1: 162, zone: 'north' }, { x0: 72, x1: 118, z0: 120, z1: 162, zone: 'north' },
+  { x0: -118, x1: -72, z0: 178, z1: 218, zone: 'north' }, { x0: -56, x1: -6, z0: 178, z1: 218, zone: 'north' }, { x0: 6, x1: 56, z0: 178, z1: 218, zone: 'north' }, { x0: 72, x1: 118, z0: 178, z1: 218, zone: 'north' },
 ];
-const PLOT_NAMES = ['Paddock 1', 'Paddock 2', 'Paddock 3', 'Paddock 4', 'East Paddock A', 'East Paddock B', 'West Paddock A', 'West Paddock B', 'South Paddock A', 'South Paddock B'];
+const plotOpen = i => !PLOTS[i].zone || !!park.expand[PLOTS[i].zone];
+const ZONE_RECT = { east: { x0: 125, x1: 245, z0: -105, z1: 105 }, west: { x0: -245, x1: -125, z0: -105, z1: 105 }, north: { x0: -125, x1: 125, z0: 105, z1: 225 } };
+const PLOT_NAMES = ['Paddock 1', 'Paddock 2', 'Paddock 3', 'Paddock 4', 'East Paddock A', 'East Paddock B', 'West Paddock A', 'West Paddock B', 'South Paddock A', 'South Paddock B',
+  'East Wing 1', 'East Wing 2', 'East Wing 3', 'East Wing 4', 'West Wing 1', 'West Wing 2', 'West Wing 3', 'West Wing 4',
+  'North Field 1', 'North Field 2', 'North Field 3', 'North Field 4', 'North Field 5', 'North Field 6', 'North Field 7', 'North Field 8'];
 const BUILD_SPOTS = { lab: { x: 95, z: 76, w: 20, d: 14 }, farm: { x: -96, z: -58, w: 22, d: 12 }, gift: { x: -42, z: -78, w: 18, d: 12 }, food: { x: 42, z: -78, w: 20, d: 13 }, tower: { x: -96, z: -80 }, hotel: { x: 96, z: -80, w: 28, d: 18 } };
 const HATCHERY = { x: -95, z: 76 };
 const LOOP = { x: 63, z: 47, w: 8 };
@@ -1693,7 +1727,28 @@ function onPath(x, z) {
   if (ax < hw && z < LOOP.z) return true;                 // the north-south path from the gate through the middle
   if (az < hw && ax < LOOP.x) return true;                // the east-west path through the middle
   if (Math.abs(x) < hw && z < -LOOP.z) return true;
+  if (az < hw && ax > LOOP.x && ax < 240 && (x > 0 ? park.expand.east : park.expand.west)) return true;     // paths into the wings
+  if (park.expand.north && ((ax < hw && z > LOOP.z && z < 220) || (Math.abs(z - 170) < hw && ax < 120))) return true;
   return false;
+}
+// the viewing galleries: a raised deck on top of the paddock wall that you can walk up to
+const DECK_H = 5.0;
+let galleryRects = [], galleryRails = [];
+function galleryGeom(i) {
+  const P = PLOTS[i];
+  const gateZ = (P.z0 + P.z1) / 2 > 0 ? P.z0 : P.z1;      // the wall facing the middle of the park (where the gate is)
+  const out = gateZ === P.z0 ? -1 : 1;                     // which way is outside the paddock
+  const len = P.x1 - P.x0, a0 = P.x0 + 1.6, a1 = a0 + Math.min(12, len * 0.26), sl = Math.min(5.5, P.x0 + len / 2 - 4.5 - a1);
+  return { z: gateZ, out, a0, a1, deck: { x0: a0, x1: a1, z0: Math.min(gateZ + out * 1.4, gateZ - out * 3.2), z1: Math.max(gateZ + out * 1.4, gateZ - out * 3.2) },
+    stairs: { x0: a1, x1: a1 + sl, z0: Math.min(gateZ + out * 0.5, gateZ + out * 2.1), z1: Math.max(gateZ + out * 0.5, gateZ + out * 2.1) } };
+}
+function parkFloor(x, z) {          // how high the ground is in the park (the galleries and their stairs are higher)
+  for (const g of galleryRects) {
+    const D = g.deck, S = g.stairs;
+    if (x > D.x0 && x < D.x1 && z > D.z0 && z < D.z1) return PARK.y + DECK_H;
+    if (x > S.x0 && x < S.x1 && z > S.z0 && z < S.z1) return PARK.y + DECK_H * (1 - (x - S.x0) / (S.x1 - S.x0));
+  }
+  return PARK.y;
 }
 
 /* =====================================================================
@@ -1895,7 +1950,7 @@ function plotPond(i) {                    // same numbers buildPark uses for the
   return [lerp(P.x0, P.x1, 0.25 + rnd() * 0.5), lerp(P.z0, P.z1, 0.25 + rnd() * 0.5)];
 }
 function grassBlocked(x, z, ponds) {
-  if (z > PARK.z0 - 7 && Math.abs(x) < PARK.x1 + 2 && onPath(x, z)) return true;
+  if (z > PARK.z0 - 7 && x > PARK.x0 - 2 && x < PARK.x1 + 2 && onPath(x, z)) return true;
   if (!inPark(x, z)) return false;
   if (Math.abs(x - HATCHERY.x) < 11 && Math.abs(z - HATCHERY.z) < 11) return true;
   for (const b of BUILDINGS) {
@@ -1903,6 +1958,7 @@ function grassBlocked(x, z, ponds) {
     const S = BUILD_SPOTS[b.id], w = (S.w || 12) / 2 + 1.5, d = (S.d || 12) / 2 + 1.5;
     if (Math.abs(x - S.x) < w && Math.abs(z - S.z) < d) return true;
   }
+  for (const g of galleryRects) { const S = g.stairs; if (x > S.x0 - 0.5 && x < S.x1 + 0.5 && z > S.z0 - 0.5 && z < S.z1 + 0.5) return true; }
   if (park.farm > 0) { const S = BUILD_SPOTS.farm; if (Math.abs(x - S.x) < S.w / 2 + 1.5 && Math.abs(z - S.z) < S.d / 2 + 1.5) return true; }
   for (const p of ponds) if (p && ((x - p[0]) / 5.6) ** 2 + ((z - p[1]) / 4.1) ** 2 < 1) return true;
   return false;
@@ -2034,9 +2090,10 @@ function steelPaddock(mb, P, y, i) {
       }
     }
     // big posts with lights at the corners and along the wall
-    const nPost = Math.max(2, Math.round(len / 12));
+    const nPost = Math.max(2, Math.round(len / 12)), gal = nm === gateSide && park.gallery[i] ? galleryGeom(i) : null;
     for (let k = 0; k <= nPost; k++) {
       const a = len * k / nPost, cx = alongX ? ax + a : ax, cz = alongX ? az : az + a;
+      if (gal && cx > gal.a0 - 1 && cx < gal.stairs.x1 + 1) continue;       // no lamp post poking through the viewing gallery
       box(mb, cx - 0.75, y, cz - 0.75, cx + 0.75, y + WALL_H + 1.6, cz + 0.75, dark, MODE.gloss, 0.15);
       box(mb, cx - 0.95, y + WALL_H + 1.5, cz - 0.95, cx + 0.95, y + WALL_H + 1.8, cz + 0.95, steel, MODE.gloss, 0.1);
       tubePath(mb, [[cx, y + WALL_H + 1.8, cz], [cx, y + WALL_H + 3.2, cz]], [0.12, 0.1], 2, 6, dark, null, MODE.gloss);
@@ -2053,6 +2110,65 @@ function steelPaddock(mb, P, y, i) {
       for (let q = 0; q <= i; q++) ball(mb, [nx - 1.2 + (q % 5) * 0.6, y + WALL_H + 1.25 + Math.floor(q / 5) * 0.4, nz + out * 0.55], 0.14, [1, 0.95, 0.6], null, MODE.glow, 4, 6);
     }
   }
+}
+/* Park benches: wooden slats, a backrest, dark metal frames and armrests. sz: which side the back is on (along z), or sx (along x) */
+function bench(mb, x, y, z, sz, sx) {
+  const wood = [0.62, 0.42, 0.24], wood2 = [0.55, 0.36, 0.2], iron = [0.18, 0.2, 0.22];
+  const alongX = !sx;      // a bench that runs along x, with its back toward +z (sz = 1) or -z (sz = -1)
+  const B = (a0, a1, h0, h1, d0, d1, col, m) => {
+    if (alongX) box(mb, x + a0, y + h0, Math.min(z + sz * d0, z + sz * d1), x + a1, y + h1, Math.max(z + sz * d0, z + sz * d1), col, m || MODE.plain, 0.05);
+    else box(mb, Math.min(x + sx * d0, x + sx * d1), y + h0, z + a0, Math.max(x + sx * d0, x + sx * d1), y + h1, z + a1, col, m || MODE.plain, 0.05);
+  };
+  const W = 1.25;
+  for (const e of [-W, W]) {                              // the two iron side frames with armrests
+    B(e - 0.05, e + 0.05, 0, 0.45, -0.25, 0.25, iron, MODE.gloss);
+    B(e - 0.05, e + 0.05, 0.42, 0.48, -0.28, 0.3, iron, MODE.gloss);
+    B(e - 0.05, e + 0.05, 0.45, 1.05, 0.26, 0.32, iron, MODE.gloss);
+    B(e - 0.07, e + 0.07, 0.68, 0.73, -0.25, 0.3, iron, MODE.gloss);
+  }
+  for (let k = 0; k < 4; k++) B(-W, W, 0.46, 0.52, -0.26 + k * 0.135, -0.16 + k * 0.135, k % 2 ? wood : wood2);     // seat slats
+  for (let k = 0; k < 3; k++) B(-W, W, 0.62 + k * 0.16, 0.73 + k * 0.16, 0.27, 0.32, k % 2 ? wood2 : wood);         // backrest slats
+}
+function binAt(mb, x, y, z) {
+  tubePath(mb, [[x, y, z], [x, y + 0.95, z]], [0.3, 0.33], 2, 12, [0.2, 0.45, 0.3], null, MODE.gloss);
+  ellip(mb, [x, y + 0.97, z], AX, AY, AZ, 0.36, 0.06, 0.36, 1, 1, 4, 12, [0.15, 0.3, 0.2], null, MODE.gloss);
+}
+function planter(mb, x, y, z, rnd) {
+  box(mb, x - 0.6, y, z - 0.6, x + 0.6, y + 0.7, z + 0.6, [0.72, 0.66, 0.58], MODE.plain, 0.15);
+  box(mb, x - 0.52, y + 0.66, z - 0.52, x + 0.52, y + 0.72, z + 0.52, [0.35, 0.25, 0.15], MODE.plain, 0.1);
+  const cols = [[0.95, 0.35, 0.45], [0.98, 0.85, 0.25], [0.6, 0.45, 0.95], [1, 0.6, 0.25]];
+  for (let k = 0; k < 7; k++) { const a = k * 0.9, r = 0.15 + (k % 3) * 0.12; ball(mb, [x + Math.cos(a) * r, y + 0.85 + (k % 2) * 0.08, z + Math.sin(a) * r], 0.11, cols[(k + Math.floor(rnd() * 4)) % 4], null, MODE.plain, 5, 6); }
+  ellip(mb, [x, y + 0.78, z], AX, AY, AZ, 0.48, 0.12, 0.48, 1, 1, 5, 10, [0.3, 0.6, 0.25], null, MODE.plain);
+}
+/* A viewing gallery: a deck that sits on top of the paddock wall, with glass rails, a roof and stairs */
+function viewingGallery(mb, i, y) {
+  const g = galleryGeom(i), D = g.deck, S = g.stairs, top = y + DECK_H;
+  galleryRects.push(g);
+  const steel = [0.36, 0.39, 0.43], glass = [0.62, 0.82, 0.92], roof = [0.2, 0.52, 0.32];
+  box(mb, D.x0, top - 0.35, D.z0, D.x1, top, D.z1, [0.58, 0.45, 0.32], MODE.plain, 0.05);          // the deck floor
+  for (const x of [D.x0 + 0.3, (D.x0 + D.x1) / 2, D.x1 - 0.3]) for (const z of [D.z0 + 0.3, D.z1 - 0.3]) {
+    box(mb, x - 0.2, y, z - 0.2, x + 0.2, top, z + 0.2, steel, MODE.gloss, 0.1);                       // legs
+    box(mb, x - 0.1, top, z - 0.1, x + 0.1, top + 4.4, z + 0.1, steel, MODE.gloss, 0.1);               // roof posts (tall, so the roof doesn't block your view)
+  }
+  box(mb, D.x0 - 0.5, top + 4.4, D.z0 - 0.6, D.x1 + 0.5, top + 4.7, D.z1 + 0.6, roof, MODE.plain, 0.1);
+  box(mb, D.x0 - 0.3, top + 4.7, D.z0 - 0.3, D.x1 + 0.3, top + 4.95, D.z1 + 0.3, [0.95, 0.92, 0.85], MODE.plain, 0.1);
+  const inZ = g.out > 0 ? D.z0 : D.z1, outZ = g.out > 0 ? D.z1 : D.z0;
+  // glass rails on the paddock side and the ends (the stairs come up on the outside corner)
+  box(mb, D.x0, top, inZ - 0.06, D.x1, top + 1.15, inZ + 0.06, glass, MODE.gloss, 0.02);
+  box(mb, D.x0, top + 1.1, inZ - 0.1, D.x1, top + 1.2, inZ + 0.1, steel, MODE.gloss, 0.05);
+  box(mb, D.x0 - 0.06, top, D.z0, D.x0 + 0.06, top + 1.15, D.z1, glass, MODE.gloss, 0.02);
+  box(mb, D.x0, top, outZ - 0.06, D.x1 - 1.8, top + 1.15, outZ + 0.06, glass, MODE.gloss, 0.02);
+  box(mb, D.x1 - 0.06, top, inZ, D.x1 + 0.06, top + 1.15, (inZ + outZ) / 2, glass, MODE.gloss, 0.02);
+  galleryRails.push([D.x0, inZ, D.x1, inZ], [D.x0, D.z0, D.x0, D.z1], [D.x0, outZ, D.x1 - 1.8, outZ], [D.x1, inZ, D.x1, (inZ + outZ) / 2]);
+  // stairs down along the outside of the wall
+  const n = 14;
+  for (let k = 0; k < n; k++) {
+    const x0 = S.x0 + (S.x1 - S.x0) * k / n, x1 = S.x0 + (S.x1 - S.x0) * (k + 1) / n, h = DECK_H * (1 - (k + 0.5) / n);
+    box(mb, x0, y, S.z0, x1, y + h, S.z1, k % 2 ? [0.58, 0.45, 0.32] : [0.52, 0.4, 0.28], MODE.plain, 0.02);
+  }
+  tubePath(mb, [[S.x0, top + 1, outZ], [S.x1, y + 1, outZ]], [0.06, 0.06], 2, 6, steel, null, MODE.gloss);
+  // a sign
+  box(mb, D.x0 + 1, top + 4.95, outZ - 0.06, D.x0 + 5, top + 5.8, outZ + 0.06, [0.15, 0.35, 0.7], MODE.plain, 0.05);     // a sign on the roof
 }
 function box(mb, x0, y0, z0, x1, y1, z1, col, mode, round) {
   ellip(mb, [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], AX, AY, AZ, (x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2, round || 0.12, round || 0.12, 6, 12, col, null, mode === undefined ? MODE.plain : mode);
@@ -2088,6 +2204,21 @@ function buildPark() {
   pathQuad(-LOOP.x - hw, -LOOP.z - hw, LOOP.x + hw, -LOOP.z + hw); pathQuad(-LOOP.x - hw, LOOP.z - hw, LOOP.x + hw, LOOP.z + hw);
   pathQuad(-LOOP.x - hw, -LOOP.z + hw, -LOOP.x + hw, LOOP.z - hw); pathQuad(LOOP.x - hw, -LOOP.z + hw, LOOP.x + hw, LOOP.z - hw);
   pathQuad(-hw, PARK.z0 - 6, hw, LOOP.z - hw); pathQuad(-LOOP.x + hw, -hw, LOOP.x - hw, hw);
+  if (park.expand.east) pathQuad(LOOP.x + hw, -hw, 240, hw);
+  if (park.expand.west) pathQuad(-240, -hw, -LOOP.x - hw, hw);
+  if (park.expand.north) { pathQuad(-hw, LOOP.z + hw, hw, 220); pathQuad(-120, 170 - hw, 120, 170 + hw); }
+  // land you can buy: flat lawn with orange stakes and a big "for sale" board
+  for (const E of EXPAND) {
+    if (park.expand[E.id]) continue;
+    const Z = ZONE_RECT[E.id], cx = (Z.x0 + Z.x1) / 2, cz = (Z.z0 + Z.z1) / 2;
+    for (let k = 0; k <= 12; k++) for (const [x, z] of [[lerp(Z.x0, Z.x1, k / 12), Z.z0 + 2], [lerp(Z.x0, Z.x1, k / 12), Z.z1 - 2], [Z.x0 + 2, lerp(Z.z0, Z.z1, k / 12)], [Z.x1 - 2, lerp(Z.z0, Z.z1, k / 12)]]) {
+      if (Math.abs(x) > 245 || z > 225) continue;
+      tubePath(mb, [[x, y, z], [x, y + 1.3, z]], [0.1, 0.08], 2, 6, [0.95, 0.55, 0.12], null, MODE.plain);
+    }
+    for (const dx of [-3, 3]) tubePath(mb, [[cx + dx, y, cz], [cx + dx, y + 5, cz]], [0.25, 0.22], 2, 8, [0.45, 0.32, 0.2], null, MODE.plain);
+    box(mb, cx - 5, y + 3, cz - 0.2, cx + 5, y + 6.5, cz + 0.2, [0.98, 0.85, 0.25], MODE.plain, 0.15);
+    box(mb, cx - 4.2, y + 4.4, cz - 0.3, cx + 4.2, y + 5.1, cz + 0.3, [0.85, 0.25, 0.2], MODE.plain, 0.1);
+  }
   // the outer fence with the gate
   const outer = { kind: 'steel', h: 4.5, gap: 5 };
   postRail(mb, PARK.x0, PARK.z0, -9, PARK.z0, y, outer); postRail(mb, 9, PARK.z0, PARK.x1, PARK.z0, y, outer);
@@ -2101,8 +2232,11 @@ function buildPark() {
   box(mb, -11, y + 8.2, PARK.z0 - 0.8, 11, y + 10.8, PARK.z0 + 0.8, [0.2, 0.5, 0.25], MODE.plain, 0.2);
   for (let k = 0; k < 9; k++) ball(mb, [-8 + k * 2, y + 9.5, PARK.z0 - 0.9], 0.45, k % 2 ? [0.98, 0.8, 0.2] : [0.95, 0.4, 0.15], null, MODE.glow, 6, 8);
   // paddocks
+  galleryRects = []; galleryRails = [];
   for (let i = 0; i < NPLOT; i++) {
     const P = PLOTS[i], lv = park.plots[i].lv;
+    if (!plotOpen(i)) continue;
+    if (lv > 0 && park.gallery[i]) viewingGallery(mb, i, y);
     if (lv === 0) {
       // an empty lot: corner stakes and a "for sale" sign
       for (const [x, z] of [[P.x0, P.z0], [P.x1, P.z0], [P.x1, P.z1], [P.x0, P.z1]]) tubePath(mb, [[x, y, z], [x, y + 1.2, z]], [0.1, 0.08], 2, 6, [0.95, 0.6, 0.15], null, MODE.plain);
@@ -2135,11 +2269,18 @@ function buildPark() {
   }
   // trees and benches along the paths
   const rnd = mulberry32(77);
-  for (const [x, z] of [[-68, -60], [68, -60], [-68, 60], [68, 60], [-118, -60], [118, -60], [-20, -96], [20, -60], [-118, 100], [118, 100], [0, 102], [-64, 102], [64, 102]]) conifer(mb, x, y, z, 12 + rnd() * 6, rnd);
+  for (const [x, z] of [[-68, -60], [68, -60], [-68, 60], [68, 60], [-118, -60], [118, -60], [-20, -96], [20, -60], [-118, 100], [118, 100], [0, 102], [-64, 102], [64, 102]]) {
+    const h = 12 + rnd() * 6;
+    if (park.expand.north && x === 0 && z === 102) continue;      // that spot is a path now
+    conifer(mb, x, y, z, h, rnd);
+  }
   for (let k = -2; k <= 2; k++) {
     if (k === 0) continue;
-    for (const sz of [-1, 1]) { const x = k * 22, z = sz * (LOOP.z + 6); box(mb, x - 1.2, y + 0.45, z - 0.3, x + 1.2, y + 0.6, z + 0.3, [0.55, 0.38, 0.22]); }
+    for (const sz of [-1, 1]) { const x = k * 22, z = sz * (LOOP.z + 6.2); bench(mb, x, y, z, sz); if (k % 2) binAt(mb, x + 2.4, y, z + sz * 0.2); else planter(mb, x + 2.6, y, z + sz * 0.3, rnd); }
   }
+  for (const sx of [-1, 1]) for (const z of [-30, 30]) { bench(mb, sx * (LOOP.x + 6.2), y, z, 0, sx); planter(mb, sx * (LOOP.x + 6.4), y, z + 3, rnd); }
+  if (park.expand.north) for (const x of [-90, -30, 30, 90]) { bench(mb, x, y, 170 - 6.2, -1); planter(mb, x + 2.8, y, 170 - 6.4, rnd); }
+  if (park.expand.east) for (const x of [150, 210]) { bench(mb, x, y, -6.2 - 46, -1); }
   // lamps
   for (const [x, z] of [[-LOOP.x - 5, -LOOP.z - 5], [LOOP.x + 5, -LOOP.z - 5], [-LOOP.x - 5, LOOP.z + 5], [LOOP.x + 5, LOOP.z + 5], [-6, -70], [6, -70]]) {
     tubePath(mb, [[x, y, z], [x, y + 5, z]], [0.12, 0.08], 2, 8, [0.2, 0.22, 0.25], null, MODE.gloss);
@@ -2506,7 +2647,9 @@ function buildWalls() {
   }
 }
 function pushOutWalls(o, r) {
-  for (const w of walls) {
+  const high = o.y !== undefined && o.y > PARK.y + WALL_H - 0.4;      // up on a viewing gallery: over the paddock walls, kept in by its rails
+  const list = high ? [...walls.slice(0, 5), ...galleryRails] : walls;
+  for (const w of list) {
     const dx = w[2] - w[0], dz = w[3] - w[1], l2 = dx * dx + dz * dz;
     const t = clamp(((o.x - w[0]) * dx + (o.z - w[1]) * dz) / l2, 0, 1);
     const px = w[0] + dx * t, pz = w[1] + dz * t, ex = o.x - px, ez = o.z - pz, d = Math.hypot(ex, ez);
@@ -2550,7 +2693,7 @@ function addParkDino(spId, scale) {
   return plot;
 }
 // dinos don't earn money: coins come from catching wild dinos and winning battles. Visitors just come to look.
-const visitorCount = () => park.dinos.length * 12 + new Set(park.dinos.map(r => r.sp)).size * 20;
+const visitorCount = () => park.dinos.length * 12 + new Set(park.dinos.map(r => r.sp)).size * 20 + park.gallery.filter(Boolean).length * 25;
 const dinoLv = id => park.levels[id] || 1;
 const ownedSpecies = () => RANKED().filter(sp => park.dinos.some(r => r.sp === sp.id));
 function hatchTime(sp) { return 20 + sp.rarity * 15; }
@@ -2953,7 +3096,7 @@ function updateRanger(dt) {
     const c = capsule(d), dd = distToCapsule(c, R.x, R.z);
     if (dd < c.r * 0.8) { const ex = R.x - d.x, ez = R.z - d.z, l = Math.hypot(ex, ez) || 1; R.x += ex / l * (c.r * 0.8 - dd); R.z += ez / l * (c.r * 0.8 - dd); }
   }
-  const g = inPark(R.x, R.z) ? PARK.y : terrainH(R.x, R.z);
+  const g = inPark(R.x, R.z) ? parkFloor(R.x, R.z) : terrainH(R.x, R.z);
   const ground = Math.max(g, WATER_Y - 1.3);
   if ((keys.has('Space') || pressed(4)) && R.onGround) { R.vy = 6; R.onGround = false; }
   R.vy -= 18 * dt; R.y += R.vy * dt;
@@ -3637,6 +3780,11 @@ function renderPark() {
     h += `<div class="card"><h3>🌽 ${park.farm ? F.name : 'Food Farm'}<small>${park.farm ? F.rate + ' food a minute' : 'not built yet'}</small></h3>` +
       `<p>Dinos level up by eating food. The farm grows food all the time, even while the game is closed (up to 2 hours). Bigger farms grow more.</p><p>You have ${fmtFood(park.food)} food.</p>` +
       (N ? `<div class="row">${btnHtml((park.farm ? 'Upgrade to ' + N.name : 'Build a Food Farm') + ' (' + N.rate + ' a minute) ' + fmtMoney(N.cost), 'farm', 0, park.money >= N.cost, 'buy')}</div>` : '<p style="color:#8fe36b">✓ The biggest farm</p>') + '</div>';
+    for (const E of EXPAND) {
+      h += `<div class="card"><h3>🏞️ ${E.name}<small>${park.expand[E.id] ? 'yours' : E.paddocks + ' paddock lots'}</small></h3><p>${E.id === 'north' ? 'Big fields north of the park.' : 'More land on the ' + E.id + ' side of the park.'} Makes your park bigger, with room for ${E.paddocks} more paddocks (one dino each).</p>` +
+        (park.expand[E.id] ? '<p style="color:#8fe36b">✓ Part of your park</p>' : `<div class="row">${btnHtml('Buy the land ' + fmtMoney(E.cost), 'expand', E.id, park.money >= E.cost, 'buy')}</div>`) + '</div>';
+    }
+    h += `<div class="card"><h3>🔭 Viewing galleries</h3><p>A raised deck with a roof and glass rails on top of a paddock wall. Visitors (and you) can walk up the stairs and look in. Buy them for each paddock in the Paddocks tab (${fmtMoney(GALLERY_COST)} each).</p><div class="row">${btnHtml('Go to Paddocks', 'tab', 'paddocks', true)}</div></div>`;
     h += `<div class="card"><h3>🧬 Hybrid Lab<small>${park.build.lab ? 'open' : 'not built yet'}</small></h3><p>Mixes DNA from two dinos to make a hybrid. Dread Rex and Destruction Rex are only made here.</p>` +
       (park.build.lab ? `<div class="row">${btnHtml('Go to the lab', 'tab', 'hybrids', true)}</div>` : `<div class="row">${btnHtml('Build the Hybrid Lab ' + fmtMoney(LAB_COST), 'lab', 0, park.money >= LAB_COST, 'buy')}</div>`) + '</div>';
   } else if (parkTab === 'shop') {
@@ -3651,6 +3799,7 @@ function renderPark() {
     }
   } else if (parkTab === 'paddocks') {
     for (let i = 0; i < NPLOT; i++) {
+      if (!plotOpen(i)) continue;
       const lv = park.plots[i].lv, F = FENCE_LV[lv], next = FENCE_LV[lv + 1];
       const ds = park.dinos.filter(d => d.plot === i);
       h += `<div class="card"><h3>${PLOT_NAMES[i]}<small>${lv ? F.name + (ds.length ? '' : ' · empty') : 'Empty lot'}</small></h3>`;
@@ -3659,6 +3808,8 @@ function renderPark() {
         h += `<div class="dino">${sw(sp.col.side || sp.col.top)}<span>${sp.name}<br><small>Lv ${dinoLv(sp.id)} · size ${Math.round(r.scale * 100)}%</small></span>` +
           btnHtml('Stomp as it', 'ride', r.id, true) + btnHtml('Sell ' + fmtMoney(sell), 'sell', r.id, true) + '</div>';
       }
+      if (lv && !park.gallery[i]) h += '<div class="row">' + btnHtml('🔭 Add a viewing gallery ' + fmtMoney(GALLERY_COST), 'gallery', i, park.money >= GALLERY_COST, 'buy') + '</div>';
+      else if (lv) h += '<p class="muted">🔭 Has a viewing gallery: walk up the stairs to look in!</p>';
       if (next) h += '<p class="muted">Thick steel walls with lights. One dino lives here.</p><div class="row">' + btnHtml('Build a ' + next.name + ' ' + fmtMoney(next.cost), 'fence', i, park.money >= next.cost, 'buy') + '</div>';
       h += '</div>';
     }
@@ -3688,6 +3839,8 @@ function parkAction(a, arg) {
       else { park.food -= cost; park.levels[arg] = lv + 1; sfx.fanfare(); toast('🍖 ' + sp.name + ' ate and is now level ' + (lv + 1) + '!'); const d = pens.find(p => p.sp.id === arg); if (d) { d.anim.eat = 0; d.anim.roar = -1; } }
     }
   }
+  else if (a === 'gallery') { const i = +arg; if (park.plots[i] && park.plots[i].lv > 0 && !park.gallery[i] && buy(GALLERY_COST)) { park.gallery[i] = true; parkDirty = true; toast('🔭 ' + PLOT_NAMES[i] + ' has a viewing gallery! Walk up the stairs to look in.'); } }
+  else if (a === 'expand') { const E = EXPAND.find(e => e.id === arg); if (E && !park.expand[E.id] && buy(E.cost)) { park.expand[E.id] = true; applyExpansions(); parkDirty = true; toast('🏞️ The ' + E.name + ' is yours! ' + E.paddocks + ' new paddock lots to build on.'); } }
   else if (a === 'farm') { const next = FARM_LV[park.farm + 1]; if (next && buy(next.cost)) { park.farm++; parkDirty = true; toast('🌽 Your ' + next.name + ' is growing ' + next.rate + ' food a minute!'); } }
   else if (a === 'lab') { if (!park.build.lab && buy(LAB_COST)) { park.build.lab = true; parkDirty = true; toast('🧬 The Hybrid Lab is open! It collects DNA from every dino in your park.'); } }
   else if (a === 'fuse') {
@@ -3755,7 +3908,7 @@ function menuAction(act) {
   else if (act === 'reset') {
     if (!confirm('Start over? Your whole park, dinos, levels, coins and amber will be gone.')) return;
     if (rider) endRide(true);
-    park = freshPark(); wild.length = 0; pens.length = 0; ctrl = 'ranger';
+    park = freshPark(); applyExpansions(); wild.length = 0; pens.length = 0; ctrl = 'ranger';
     placeRanger(RANGER_SPOT.x, RANGER_SPOT.z, 0); jeep.x = JEEP_SPOT.x; jeep.z = JEEP_SPOT.z; jeep.yaw = JEEP_SPOT.yaw;
     parkDirty = true; toast('A brand new park!');
   }
@@ -4040,7 +4193,7 @@ function showcase(spId) {
   let d = pens.find(p => p.sp.id === spId);
   if (!d) {   // not yours yet: a dark shadow of it stands in an empty paddock
     const G = dinoGeom(sp);
-    const empty = [...PLOTS.keys()].sort((a, b) => (park.plots[b].lv > 0) - (park.plots[a].lv > 0)).find(i => !park.dinos.some(r => r.plot === i));
+    const empty = [...PLOTS.keys()].filter(plotOpen).sort((a, b) => (park.plots[b].lv > 0) - (park.plots[a].lv > 0)).find(i => !park.dinos.some(r => r.plot === i));
     const P = PLOTS[empty === undefined ? 0 : empty];
     d = makeDino(sp, 1, (P.x0 + P.x1) / 2 - Math.sin(0.4) * G.mid, (P.z0 + P.z1) / 2, Math.PI * 0.5 + 0.4, 'show');
     d.y = PARK.y;
