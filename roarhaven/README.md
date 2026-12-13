@@ -29,6 +29,7 @@ Plain WebGL 2 in one file, no libraries. Works from `file://`.
 ## Look and sound
 
 - Dinosaurs come in three levels of detail: about 120k triangles up close, 45k in the middle, 6k far away. Detailed models are built in quiet frames before a dino gets close.
+- Every dino has nostrils, ear holes, a row of small scales down its back (unless it has plates, a sail or bumps), thick toes with knuckle pads and big curved claws, a small back toe, and fingers with claws. Tails stay thick near the hips and end in a point, taller than they are wide, with a gentle droop.
 - Dino lighting has a soft fill on the shady side, warm light bouncing up under the belly, a satin sheen like a painted toy, and a rim light around the edges.
 - Scales and wrinkles on the skin (bump shading in the shader), real grass blades that sway in the wind and bend when you or a dino walks through, 4096 shadow map, fog, sky.
 - Animations: walking, running (leaning in), banking on turns, biting, roaring, eating, tail swipes, sleeping, plus things they do when standing around: looking around, sniffing, shaking off, yawning, tilting the head, swaying the tail, scratching with a back leg, stomping, stretching, grazing and lying down for a rest.
@@ -56,7 +57,7 @@ No gore. In battles nobody gets hurt: a dino that runs out of health just gets t
 
 ## Adding more dinosaurs
 
-Each species is one entry in the `SPECIES` array: body plan (biped or quadruped), size, proportions (head, neck, tail, arms), teeth, colors and patterns, extras (plates, a sail, tail spikes, crest, horns, a nose horn, back spikes, fangs, knuckle-walking arms, a tiny extra pair of arms, long claws with `clawL`), colors (patterns, back stripe, neck streaks, brow, head color, back saddle, tail bands), resting jaw, max-level health and damage (`hp`, `dmg`), egg price, rarity and a fun fact. One builder (`buildDino`) turns any entry into a smooth, skinned, animated model, in three levels of detail. Models are only built the first time a species is needed, so the list can grow to 60+ without slowing down loading.
+Each species is one entry in the `SPECIES` array: body plan (biped or quadruped), size, proportions (head, neck, tail, arms), teeth, colors and patterns, extras (plates, a sail, tail spikes, crest, horns, a nose horn, back spikes, fangs, knuckle-walking arms, a tiny extra pair of arms, long claws with `clawL`, giant hanging claws with `clawLen`, a big thumb claw with `thumbClaw`, feathers on the sides of the tail with `tailFeathers`, a thin neck with `neckW`), head shape (`brow` ridge over the eyes, `snoutDip` and `rosette` for crocodile-like snouts, `cheek` for a wide T. rex skull, `ridge` along the nose, `taper` for how quickly the snout narrows), colors (patterns, back stripe, neck streaks, brow, head color, back saddle, tail bands), resting jaw, max-level health and damage (`hp`, `dmg`), egg price, rarity and a fun fact. One builder (`buildDino`) turns any entry into a smooth, skinned, animated model, in three levels of detail. Models are only built the first time a species is needed, so the list can grow to 60+ without slowing down loading.
 
 ## Saved data
 

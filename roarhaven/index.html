@@ -421,6 +421,7 @@ const SPECIES = [
     col: { top: [0.15, 0.18, 0.15], side: [0.2, 0.23, 0.19], belly: [0.3, 0.31, 0.27], stripe: [0.72, 0.16, 0.14], stripeW: 0.56, stripeTo: 0.4,
       mouth: [0.9, 0.62, 0.6], eye: [0.95, 0.75, 0.15] },
     browHorns: { size: 0.6, col: [0.32, 0.12, 0.1] },
+    cheek: 1.12, brow: 0.08, taper: 1.2,
     fact: 'Named after Alberta, Canada, where its bones were first found. Its long legs made it a fast runner for its size.' },
   { id: 'yangchuan', hp: 1548, dmg: 215, name: 'Yangchuanosaurus', plan: 'biped', diet: 'meat',
     L: 10, hip: 2.6, bulk: 0.95, headF: 0.13, headH: 0.56, headW: 0.32, snout: 0.5, neckF: 0.09, neckA: 0.85, tailF: 0.48, tailCurl: -0.04, armF: 0.13, armT: 1.15, fingers: 3,
@@ -428,6 +429,7 @@ const SPECIES = [
     col: { top: [0.5, 0.5, 0.3], side: [0.6, 0.6, 0.36], belly: [0.78, 0.75, 0.5], pat: { type: 'blotch', col: [0.42, 0.36, 0.24], amt: 0.45, scale: 0.6 },
       stripe: [0.33, 0.2, 0.24], stripeW: 0.14, mouth: [0.85, 0.5, 0.45], eye: [0.9, 0.55, 0.1] },
     crest: { h: 0.18, col: [0.5, 0.1, 0.14] }, browHorns: { size: 0.5, col: [0.5, 0.1, 0.14] },
+    ridge: 0.06, brow: 0.06,
     fact: 'Lived in China about 160 million years ago, and had a bumpy ridge on top of its nose.' },
   { id: 'trex', hp: 3172, dmg: 450, name: 'T. rex', plan: 'biped', diet: 'meat',
     L: 12.3, hip: 3.18, bulk: 1.2, headF: 0.15, headH: 0.6, headW: 0.44, snout: 0.5, neckF: 0.07, neckA: 0.8, tailF: 0.45, tailUp: 0.02, armF: 0.1, armT: 1.5,
@@ -435,12 +437,14 @@ const SPECIES = [
     col: { top: [0.13, 0.17, 0.11], side: [0.18, 0.23, 0.14], belly: [0.34, 0.36, 0.22], jaw: [0.86, 0.82, 0.62], pat: { type: 'stripes', col: [0.08, 0.11, 0.07], amt: 0.6, freq: 1.3 },
       neckStreak: [0.72, 0.68, 0.5],
       mouth: [0.62, 0.18, 0.18], eye: [0.95, 0.6, 0.1] },
+    cheek: 1.35, brow: 0.1, taper: 1.05,
     fact: 'T. rex had one of the strongest bites of any land animal that ever lived.' },
   { id: 'baryonyx', hp: 8000, dmg: 1000, name: 'Baryonyx', plan: 'biped', diet: 'meat',
     L: 8.5, hip: 2.27, bulk: 0.8, headF: 0.14, headH: 0.38, headW: 0.26, snout: 0.7, neckF: 0.11, neckA: 0.85, tailF: 0.5, tailUp: 0.06, armF: 0.14, armT: 1.05, fingers: 3, clawL: 1.8,
     teeth: 15, value: 200, egg: 90000, rarity: 5, jawRest: 0.42,
     col: { top: [0.2, 0.22, 0.25], side: [0.4, 0.42, 0.44], belly: [0.62, 0.62, 0.6], pat: { type: 'stripes', col: [0.16, 0.17, 0.2], amt: 0.5, freq: 2.2 },
       mouth: [0.8, 0.4, 0.42], eye: [0.95, 0.7, 0.15], claw: [0.15, 0.14, 0.13] },
+    snoutDip: 0.1, rosette: 0.2, brow: 0.04, taper: 0.95, headF: 0.15, headH: 0.34, snout: 0.66, thumbClaw: 2.3, bulk: 0.78,
     fact: 'It had a long snout like a crocodile and caught fish. Its name means "heavy claw" because of the big claw on its thumb.' },
   { id: 'cerato', hp: 926, dmg: 160, name: 'Ceratosaurus', plan: 'biped', diet: 'meat',
     L: 6, hip: 1.8, bulk: 0.9, headF: 0.12, headH: 0.62, headW: 0.38, snout: 0.42, neckF: 0.08, neckA: 0.75, tailF: 0.5, armF: 0.07, armT: 1.0, noseHorn: 0.5,
@@ -448,12 +452,14 @@ const SPECIES = [
     col: { top: [0.6, 0.46, 0.38], side: [0.7, 0.6, 0.5], belly: [0.82, 0.76, 0.66], head: [0.66, 0.12, 0.12], pat: { type: 'blotch', col: [0.62, 0.18, 0.16], amt: 0.7, scale: 0.7 },
       mouth: [0.8, 0.35, 0.35], eye: [0.95, 0.75, 0.2] },
     browHorns: { size: 0.75, col: [0.6, 0.12, 0.12] },
+    taper: 1.15, brow: 0.05, toothL: 1.35,
     fact: 'Its name means "horned lizard": it had a horn on its nose and two little horns over its eyes.' },
   { id: 'sucho', hp: 2693, dmg: 400, name: 'Suchomimus', plan: 'biped', diet: 'meat',
     L: 10, hip: 2.48, bulk: 0.85, headF: 0.15, headH: 0.32, headW: 0.24, snout: 0.78, neckF: 0.1, neckA: 0.6, tailF: 0.47, armF: 0.13, armT: 1.15, fingers: 3, clawL: 1.7,
     teeth: 17, value: 115, egg: 40000, rarity: 4, jawRest: 0.3,
     col: { top: [0.66, 0.34, 0.16], side: [0.78, 0.45, 0.22], belly: [0.88, 0.66, 0.44], saddle: [0.2, 0.28, 0.17],
       mouth: [0.85, 0.45, 0.42], eye: [0.95, 0.8, 0.2], claw: [0.2, 0.17, 0.15] },
+    snoutDip: 0.1, rosette: 0.22, brow: 0.05, taper: 0.95, thumbClaw: 1.8,
     fact: 'Its name means "crocodile mimic" because its long, narrow snout looked like a crocodile\'s. It caught fish with it.' },
   { id: 'carchar', hp: 1429, dmg: 210, name: 'Carcharodontosaurus', plan: 'biped', diet: 'meat',
     L: 12.5, hip: 3.13, bulk: 0.9, headF: 0.13, headH: 0.5, headW: 0.3, snout: 0.5, neckF: 0.09, neckA: 0.75, tailF: 0.49, armF: 0.12, armT: 1.1, fingers: 3,
@@ -461,6 +467,7 @@ const SPECIES = [
     col: { top: [0.2, 0.3, 0.42], side: [0.22, 0.35, 0.48], belly: [0.4, 0.5, 0.58], jaw: [0.88, 0.8, 0.62], stripe: [0.42, 0.16, 0.12], stripeW: 0.3,
       mouth: [0.85, 0.42, 0.42], eye: [0.95, 0.65, 0.12] },
     browHorns: { size: 0.55, col: [0.42, 0.16, 0.12] },
+    brow: 0.13, taper: 1.15, headW: 0.27, ridge: 0.03,
     fact: 'Its name means "shark-toothed lizard": its teeth were flat and jagged like a shark\'s. It was one of the biggest meat-eaters ever, almost as long as T. rex.' },
   { id: 'spino', hp: 3361, dmg: 425, name: 'Spinosaurus aegyptiacus', plan: 'biped', diet: 'meat',
     L: 14, hip: 2.9, bulk: 0.95, headF: 0.13, headH: 0.34, headW: 0.24, snout: 0.75, neckF: 0.1, neckA: 0.55, tailF: 0.46, tailUp: 0.03, armF: 0.12, armT: 1.15, fingers: 3, clawL: 1.3,
@@ -468,12 +475,15 @@ const SPECIES = [
     col: { top: [0.24, 0.16, 0.13], side: [0.32, 0.22, 0.17], belly: [0.48, 0.38, 0.3], tailBand: { col: [0.8, 0.42, 0.15], tip: [0.78, 0.26, 0.12], from: 0.45 },
       mouth: [0.75, 0.35, 0.35], eye: [0.95, 0.75, 0.2] },
     sail: { n: 24, h: 0.17, col: [0.42, 0.2, 0.13], stripe: [0.78, 0.4, 0.15] },
+    snoutDip: 0.13, rosette: 0.28, brow: 0.06, taper: 0.9, bulk: 0.74, belly: 0.82, armF: 0.16, armT: 1.35, thumbClaw: 1.9, clawL: 1.3,
     fact: 'The longest meat-eating dinosaur we know of, even longer than T. rex. It had a tall sail on its back and caught fish in rivers.' },
   { id: 'theri', hp: 2847, dmg: 475, name: 'Therizinosaurus', plan: 'biped', diet: 'plant',
     L: 10, hip: 3.33, bulk: 1.2, belly: 1.2, headF: 0.065, headH: 0.5, headW: 0.42, snout: 0.45, neckF: 0.2, neckA: 1.15, tailF: 0.34, tailUp: 0.05, armF: 0.15, armT: 1.25, fingers: 3, clawL: 3.4,
     teeth: 0, beak: true, value: 125, egg: 42000, rarity: 4,
     col: { top: [0.08, 0.09, 0.15], side: [0.12, 0.13, 0.2], belly: [0.2, 0.21, 0.27], stripe: [0.6, 0.12, 0.12], stripeW: 0.08, stripeTo: 0.85,
-      beak: [0.25, 0.24, 0.22], eye: [0.9, 0.65, 0.15], claw: [0.3, 0.31, 0.34] },
+      beak: [0.25, 0.24, 0.22], eye: [0.9, 0.65, 0.15], claw: [0.85, 0.8, 0.68] },
+    taper: 1.6, bulk: 0.88, belly: 1.05, neckW: 0.55, tailF: 0.4, clawLen: 0.085, armT: 1.05, armF: 0.2, legT: 1.3, hip: 2.9,
+    tailFeathers: { n: 18, len: 0.12, col: [0.1, 0.11, 0.18], col2: [0.14, 0.15, 0.24], tip: [0.5, 0.12, 0.12] },
     fact: 'It had the longest claws of any animal we know, about as long as a baseball bat! It used them to pull down branches and eat leaves.' },
   { id: 'dreadrex', hybrid: { a: 'trex', b: 'yangchuan', need: 1500, cost: 25000 }, hp: 41736, dmg: 4500, name: 'Dread Rex', plan: 'biped', diet: 'meat',
     L: 15, hip: 3.6, bulk: 1.0, headF: 0.14, headH: 0.55, headW: 0.36, snout: 0.5, neckF: 0.08, neckA: 0.7, tailF: 0.5, tailUp: 0.04, tailCurl: 0.38, jawRest: 0.06,
@@ -481,6 +491,7 @@ const SPECIES = [
     col: { top: [0.7, 0.7, 0.68], side: [0.78, 0.78, 0.75], belly: [0.88, 0.87, 0.84], pat: { type: 'blotch', col: [0.55, 0.55, 0.53], amt: 0.55, scale: 0.7 },
       mouth: [0.7, 0.2, 0.22], eye: [0.85, 0.12, 0.05], bump: [0.6, 0.6, 0.57], brow: [0.32, 0.32, 0.32] },
     backBumps: { n: 14 }, headBumps: { n: 5 },
+    brow: 0.1, cheek: 1.15,
     fact: 'A huge pale hunter with a curly tail, spiky bumps down its back and glowing red eyes. Hardly anyone has ever seen one.' },
   { id: 'destrex', hybrid: { a: 'trex', mut: 1, need: 3000, cost: 150000 }, hp: 82427, dmg: 8250, name: 'Destruction Rex', plan: 'quad', knuckle: true, diet: 'meat',
     L: 14, hip: 3.4, front: 3.7, bulk: 1.45, wide: 0.82, belly: 1.1, headF: 0.165, headH: 0.86, headW: 0.62, headTilt: 0.42, snout: 0.82,
@@ -1147,11 +1158,11 @@ function dinoGeom(sp) {
   const st = [];
   const S = (z, y, w, ht, hb, sq, reg) => st.push({ z, y, w, ht, hb, sq, reg });
   const tu = sp.tailUp || 0, tc = sp.tailCurl || 0, rB = bd * 0.72;
-  const tailY = t => yH + tu * TL * Math.pow(t, 1.3) + tc * TL * Math.pow(t, 5) - bd * 0.15 * t;
-  S(-TL * 1.012, tailY(1.012), 0.0005, 0.0005, 0.0005, 2, 'tail');
-  for (let k = 6; k >= 1; k--) {
-    const t = k / 6, r = lerp(rB, 0.014 * L, Math.pow(t, 0.85));
-    S(-TL * t, tailY(t), r * 0.82, r * 0.95, r * 1.05, 2, 'tail');
+  const tailY = t => yH + tu * TL * Math.pow(t, 1.3) + tc * TL * Math.pow(t, 5) - bd * 0.15 * t - bd * 0.32 * Math.sin(Math.PI * Math.min(1, t * 0.95));   // a gentle droop
+  S(-TL * 1.008, tailY(1.008), 0.0005, 0.0005, 0.0005, 2, 'tail');
+  for (let k = 12; k >= 1; k--) {        // thick at the hips, then a long thin whip that ends in a point
+    const t = k / 12, r = rB * Math.pow(1 - t * 0.992, 0.8) * (1 - 0.35 * t) * (1 + 0.15 * (1 - t) * (1 - t));    // stays thick and muscly near the hips
+    S(-TL * t, tailY(t), r * 0.7, r * 1.0, r * 1.18, 2, 'tail');
   }
   const iRoot = st.length;
   S(0, yH, bw * 0.92, bd * 0.78, bd * 0.92, 2, 'body');
@@ -1159,20 +1170,26 @@ function dinoGeom(sp) {
   S(TOR * 0.45, lerp(yH, yS, 0.45) - bd * 0.05, bw, bd * 0.72, bd * 1.2 * (sp.belly || 1), 2, 'body');
   S(TOR * 0.82, lerp(yH, yS, 0.82), bw * 0.86, bd * 0.68, bd * 1.05, 2, 'body');
   const iNeck = st.length;
-  S(TOR, yS + bd * 0.05, bw * 0.62, bd * 0.58, bd * 0.72, 2, 'neck');
+  const nw = sp.neckW || 1;
+  S(TOR, yS + bd * 0.05, bw * 0.62 * nw, bd * 0.58 * nw, bd * 0.72 * nw, 2, 'neck');
   const na = sp.neckA === undefined ? 0.5 : sp.neckA;
   const nz0 = TOR, ny0 = yS + bd * 0.05;
   const nEnd = [nz0 + NL * Math.cos(na), ny0 + NL * Math.sin(na)];
   const iNeck2 = st.length;
-  S(nz0 + NL * 0.5 * Math.cos(na), ny0 + NL * 0.5 * Math.sin(na) + NL * 0.06, lerp(bw * 0.62, HW * 0.8, 0.55), lerp(bd * 0.58, HH * 0.42, 0.55), lerp(bd * 0.72, HH * 0.42, 0.55), 2, 'neck');
+  S(nz0 + NL * 0.5 * Math.cos(na), ny0 + NL * 0.5 * Math.sin(na) + NL * 0.06, lerp(bw * 0.62 * nw, HW * 0.8, 0.55), lerp(bd * 0.58 * nw, HH * 0.42, 0.55), lerp(bd * 0.72 * nw, HH * 0.42, 0.55), 2, 'neck');
   const tilt = sp.headTilt || 0;
   const fv = [Math.cos(tilt), -Math.sin(tilt)], uv = [Math.sin(tilt), Math.cos(tilt)];   // (z, y)
   const O = [nEnd[0] - uv[0] * 0.3 * HH, nEnd[1] - uv[1] * 0.3 * HH];
   const snout = sp.snout || 0.5;
-  const hTop = f => HH * (0.3 + 0.55 * (1 - Math.pow(f, 1.4))), hBot = f => -HH * 0.08 * (1 - 0.5 * f), hW = f => HW * (1 - (1 - snout) * Math.pow(f, 1.15));
+  // head shape: brow ridge over the eyes, a dip and a wide rounded tip for crocodile-like snouts, wide cheeks for a T. rex
+  const bell = (f, c, w) => Math.exp(-((f - c) / w) * ((f - c) / w));
+  const brow = sp.brow || 0, dip = sp.snoutDip || 0, ros = sp.rosette || 0, cheek = sp.cheek || 1, ridge = sp.ridge || 0, tp = sp.taper || 1.4;
+  const hTop = f => HH * (0.3 + 0.55 * (1 - Math.pow(f, tp)) + brow * bell(f, 0.24, 0.09) - dip * bell(f, 0.68, 0.11) + ros * 0.45 * bell(f, 0.93, 0.06) + ridge * bell(f, 0.5, 0.2)),
+    hBot = f => -HH * 0.08 * (1 - 0.5 * f),
+    hW = f => HW * (1 - (1 - snout) * Math.pow(f, 1.15)) * (1 + (cheek - 1) * (1 - smoothstep(0.1, 0.45, f))) * (1 + ros * bell(f, 0.93, 0.07)) * (1 - dip * 0.35 * bell(f, 0.7, 0.1));
   const headPt = (x, up, f) => [x, O[1] + fv[1] * f * HL + uv[1] * up, O[0] + fv[0] * f * HL + uv[0] * up];    // (x, y, z)
   const iHead = st.length;
-  for (const f of [0, 0.14, 0.32, 0.52, 0.72, 0.88, 0.97]) {
+  for (const f of [0, 0.08, 0.16, 0.24, 0.33, 0.43, 0.53, 0.62, 0.7, 0.78, 0.85, 0.91, 0.96]) {
     const cu = (hTop(f) + hBot(f)) / 2, hh = (hTop(f) - hBot(f)) / 2, p = headPt(0, cu, f);
     S(p[2], p[1], hW(f), hh, hh, sp.beak ? 2.2 : 2.6, 'head');
   }
@@ -1205,7 +1222,8 @@ function dinoGeom(sp) {
     return o;
   };
   const sRoot = sOfU(iRoot), sChest = sOfU(iChest), sNeck = sOfU(iNeck), sNeck2 = sOfU(iNeck2), sHead = sOfU(iHead);
-  const tailS = [5, 4, 3, 2, 1].map(k => sOfU(iRoot - k));    // tail stations nearest the hips first: t=1/6..5/6
+  const sTip = sOfU(1);                                         // the tail bones, nearest the hips first, evenly along the tail
+  const tailS = [1, 2, 3, 4, 5].map(k => sRoot - (sRoot - sTip) * k / 6);
   const tailD = [0, ...tailS.map(s => sRoot - s)], tailB = [BN.root, BN.t1, BN.t2, BN.t3, BN.t4, BN.t5];
   const frontD = [0, sChest - sRoot, sNeck - sRoot, sNeck2 - sRoot, sHead - sRoot], frontB = [BN.root, BN.chest, BN.neck, BN.neck2, BN.head];
   const hT = Math.min(...tailD.slice(1).map((d, i) => d - tailD[i])) * 0.5, hF = Math.min(...frontD.slice(1).map((d, i) => d - frontD[i])) * 0.35;
@@ -1225,7 +1243,7 @@ function dinoGeom(sp) {
     if (!quad || sp.knuckle) {
       const lt = sp.legT || 1;
       pts = [[x * 0.4, hip + bd * 0.5, 0.02 * L], [x, hip, 0.02 * L], [side * bw * 0.68, hip * 0.5, hip * 0.2], [x, hip * 0.14, -hip * 0.08], [x, hip * 0.045, hip * 0.07]];
-      rad = [bd * 0.3 * lt, bd * 0.48 * lt, bd * 0.25 * lt, bd * 0.12 * lt, bd * 0.1 * lt];
+      rad = [bd * 0.3 * lt, bd * 0.52 * lt, bd * 0.31 * lt, bd * 0.19 * lt, bd * 0.17 * lt];
     } else {
       pts = [[x * 0.4, hip + bd * 0.45, 0], [x, hip, 0], [x, hip * 0.52, hip * 0.1], [x, hip * 0.15, -hip * 0.05], [x, hip * 0.06, hip * 0.04]];
       rad = [bd * 0.3, bd * 0.46, bd * 0.3, bd * 0.24, bd * 0.26];
@@ -1382,6 +1400,20 @@ function buildDino(sp, lod) {
     // a bony brow over the eye
     ellip(mb, [ec[0] - side * re * 0.1, ec[1] + re * 0.75, ec[2] - re * 0.1], AX, AY, AZ, re * (C.brow ? 1.25 : 0.9), re * 0.45, re * (C.brow ? 1.8 : 1.4), 1, 1, SM - 2, SM + 2, C.brow || mixc(C.top, C.side || C.top, 0.5), H, MODE.skin);
   }
+  // nostrils and an ear hole
+  if (hi) for (const side of [-1, 1]) {
+    const fn = sp.beak ? 0.8 : (sp.rosette ? 0.8 : 0.88), np = G.headPt(side * G.hW(fn) * 0.55, G.hTop(fn) * 0.82, fn);
+    ellip(mb, np, AX, AY, AZ, G.HW * 0.12, G.HH * 0.05, G.HL * 0.045, 1, 1, 6, 8, [0.06, 0.04, 0.04], H, MODE.plain);
+    if (!sp.beak) { const ep = G.headPt(side * G.hW(0.04) * 0.9, G.hTop(0.04) * 0.45, 0.04); ellip(mb, ep, AX, AY, AZ, G.HW * 0.06, G.HH * 0.07, G.HL * 0.03, 1, 1, 6, 8, mixc(C.side || C.top, [0, 0, 0], 0.45), H, MODE.plain); }
+  }
+  if (hi && !sp.sail && !sp.plates && !sp.backBumps && sp.scutes !== false) {
+    const n = 46, sc = mixc(C.top, [0, 0, 0], 0.22);
+    for (let k = 0; k < n; k++) {
+      const t = k / (n - 1), s = lerp(G.sNeck2 + G.L * 0.02, G.sRoot - G.TL * 0.8, t);
+      const o = G.bodyAt(s), y = o.y + o.uy * o.ht * 0.985, z = o.z + o.uz * o.ht * 0.985, r = (o.w * 0.08 + G.L * 0.004) * (0.85 + 0.3 * ((k * 7) % 3) / 2);
+      ellip(mb, [0, y, z], AX, [0, o.uy, o.uz], [0, o.ty, o.tz], r * 0.9, r * 0.6, r * 1.3, 1, 1, 6, 8, sc, G.spineBones(s), MODE.skin);
+    }
+  }
   // legs, feet, toes
   for (const side of [-1, 1]) {
     const lg = G.legs[side];
@@ -1391,16 +1423,23 @@ function buildDino(sp, lod) {
     const F = lg.pts[4], fr = lg.rad[4], toes = G.quad && !sp.knuckle ? 4 : 3;
     for (let k = 0; k < toes; k++) {
       const theroFoot = !G.quad || sp.knuckle;
-      const a = (k - (toes - 1) / 2) * (theroFoot ? 0.38 : 0.32), len = theroFoot ? G.hip * 0.2 : fr * 1.1;
+      const a = (k - (toes - 1) / 2) * (theroFoot ? 0.42 : 0.32), len = theroFoot ? G.hip * (k === 1 ? 0.27 : 0.22) : fr * 1.1;
       const dx = Math.sin(a), dz = Math.cos(a);
-      const tip = [F[0] + dx * len, fr * 0.35, F[2] + dz * len];
+      const tip = [F[0] + dx * len, fr * 0.42, F[2] + dz * len];
       const fb = [lg.b[2], lg.b[2], 0];
-      if (theroFoot) {
-        tubePath(mb, [[F[0], F[1], F[2]], [F[0] + dx * len * 0.5, fr * 0.6, F[2] + dz * len * 0.5], tip], [fr * 0.55, fr * 0.4, fr * 0.28], R(10, 5), R(10, 6), legCol(3, 0), () => fb, MODE.skin);
-        spike(mb, tip, [tip[0] + dx * fr * 0.9, 0.02, tip[2] + dz * fr * 0.9], fr * 0.24, claw, fb, R(8, 4), [0, -fr * 0.2, 0]);
+      if (theroFoot) {     // thick toes with knuckle pads, and a big curved claw on each
+        const k1 = [F[0] + dx * len * 0.38, fr * 0.62, F[2] + dz * len * 0.38], k2 = [F[0] + dx * len * 0.72, fr * 0.55, F[2] + dz * len * 0.72];
+        tubePath(mb, [[F[0], F[1], F[2]], k1, k2, tip], [fr * 0.72, fr * 0.6, fr * 0.5, fr * 0.36], R(12, 5), R(12, 6), legCol(3, 0), () => fb, MODE.skin);
+        if (hi) for (const kp of [k1, k2]) ball(mb, [kp[0], kp[1] * 0.55, kp[2]], fr * 0.42, mixc(legCol(3, 0), [0, 0, 0], 0.15), fb, MODE.skin, 6, 8);
+        spike(mb, tip, [tip[0] + dx * fr * 1.25, 0.02, tip[2] + dz * fr * 1.25], fr * 0.33, claw, fb, R(8, 4), [0, fr * 0.25, 0], MODE.gloss);
       } else {
-        ellip(mb, [F[0] + dx * fr * 0.8, fr * 0.3, F[2] + dz * fr * 0.8], [dz, 0, -dx], AY, [dx, 0, dz], fr * 0.3, fr * 0.28, fr * 0.35, 1, 1, SM - 4, SM, claw, fb, MODE.gloss);
+        ellip(mb, [F[0] + dx * fr * 0.85, fr * 0.36, F[2] + dz * fr * 0.85], [dz, 0, -dx], AY, [dx, 0, dz], fr * 0.4, fr * 0.36, fr * 0.44, 1, 1, SM - 4, SM, claw, fb, MODE.gloss);
       }
+    }
+    if (!G.quad || sp.knuckle) {      // the little back toe (dewclaw) on the inside of the foot
+      const fb = [lg.b[2], lg.b[2], 0], b0 = [F[0] - side * fr * 0.3, G.hip * 0.1, F[2] - fr * 0.4], b1 = [F[0] - side * fr * 0.7, G.hip * 0.07, F[2] - fr * 1.3];
+      tubePath(mb, [b0, b1], [fr * 0.3, fr * 0.22], R(8, 4), R(8, 5), legCol(3, 0), () => fb, MODE.skin);
+      spike(mb, b1, [b1[0] - side * fr * 0.1, b1[1] - fr * 0.4, b1[2] - fr * 0.5], fr * 0.17, claw, fb, R(6, 4), null, MODE.gloss);
     }
     // arms or front legs
     const fbn = lg.fb;
@@ -1426,12 +1465,17 @@ function buildDino(sp, lod) {
     } else {
       const ab = u => chainW(u, [1, 2], [fbn[0], fbn[1]], 0.3);
       tubePath(mb, lg.apts, lg.arad, R(26, 8), R(16, 8), legCol, ab, MODE.skin);
-      const Hd = lg.apts[3], r = lg.arad[3], nf = sp.fingers || 2;
+      const Hd = lg.apts[3], r = lg.arad[3], nf = sp.fingers || 2, hb = [fbn[1], fbn[1], 0];
       for (let k = 0; k < nf; k++) {
-        const a = (k - (nf - 1) / 2) * 0.35;
-        const base = [Hd[0] + Math.sin(a) * r * 0.5, Hd[1], Hd[2] + r * 0.5];
-        const cl = sp.clawL || 1;
-        spike(mb, base, [base[0] + Math.sin(a) * r * 0.8, base[1] - r * 1.3 * cl, base[2] + r * 1.6 * Math.sqrt(cl)], r * 0.32 * Math.min(1.4, Math.sqrt(cl)), claw, [fbn[1], fbn[1], 0], R(8, 4), [0, -r * 0.4, 0]);
+        const a = (k - (nf - 1) / 2) * 0.4, inner = k === (side < 0 ? nf - 1 : 0);
+        const cl = (sp.clawL || 1) * (inner ? sp.thumbClaw || 1 : 1), fl = r * (inner ? 0.9 : 1.25);
+        const base = [Hd[0] + Math.sin(a) * r * 0.45, Hd[1], Hd[2] + r * 0.45];
+        const kn = [base[0] + Math.sin(a) * fl * 0.5, base[1] - fl * 0.35, base[2] + fl * 0.85];
+        tubePath(mb, [base, kn], [r * 0.42, r * 0.34], R(10, 5), R(10, 5), legCol(2, 0), () => hb, MODE.skin);
+        if (sp.clawLen) {     // giant scythe claws that hang down and curve forward
+          const cL = sp.L * sp.clawLen * (inner ? 1 : 0.85 + 0.1 * k);
+          spike(mb, kn, [kn[0] + Math.sin(a) * cL * 0.1, kn[1] - cL * 0.85, kn[2] + cL * 0.15], sp.L * 0.007, claw, hb, R(10, 5), [0, cL * 0.05, cL * 0.32], MODE.gloss, mixc(claw, [0.9, 0.88, 0.8], 0.45));
+        } else spike(mb, kn, [kn[0] + Math.sin(a) * r * 0.5, kn[1] - r * 1.5 * cl, kn[2] + r * 1.3 * Math.sqrt(cl)], r * 0.36 * Math.min(1.5, Math.sqrt(cl)), claw, hb, R(8, 4), [0, r * 0.5 * Math.sqrt(cl), r * 0.3], MODE.gloss);
       }
     }
   }
@@ -1501,6 +1545,16 @@ function buildDino(sp, lod) {
       const s = lerp(G.sNeck2, G.sRoot - G.TL * 0.7, k / (sp.backSpikes.n - 1));
       const [x, y, z, o] = onBody(s, 0, 0.95), h = sp.L * sp.backSpikes.h * (0.6 + 0.4 * Math.sin(Math.PI * k / sp.backSpikes.n));
       spike(mb, [x, y, z], [x, y + o.uy * h - o.ty * h * 0.4, z + o.uz * h - o.tz * h * 0.4], h * 0.3, C.spike || C.top, bonesAt(s), R(8, 4), null, MODE.skin);
+    }
+  }
+  if (sp.tailFeathers) {
+    const tf = sp.tailFeathers, n = hi ? tf.n : Math.ceil(tf.n / 2);
+    for (let k = 0; k < n; k++) for (const side of [-1, 1]) {
+      const t = 0.3 + 0.68 * k / (n - 1), s = G.sRoot - G.TL * t, o = G.bodyAt(s);
+      const len = sp.L * tf.len * (0.55 + 0.6 * Math.sin(Math.PI * Math.min(1, t * 1.05))), out = norm3(side * 0.95, 0.02, -0.4);
+      const base = [side * o.w * 0.8, o.y + o.ht * 0.2, o.z], ctr = [base[0] + out[0] * len * 0.5, base[1] + out[1] * len * 0.5, base[2] + out[2] * len * 0.5];
+      const col = (k + (side > 0 ? 1 : 0)) % 2 ? tf.col : tf.col2 || tf.col;
+      ellip(mb, ctr, norm3(-out[2], 0, out[0]), AY, out, len * 0.11, len * 0.015, len * 0.5, 1.4, 1, R(10, 5), R(10, 6), (ly) => mixc(col, tf.tip || col, smoothstep(0.3, 1, ly)), G.spineBones(s), MODE.skin);
     }
   }
   if (sp.sail) {        // a tall striped sail along the back
