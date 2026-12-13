@@ -79,6 +79,33 @@ button:focus-visible,a:focus-visible{outline:none;border-color:var(--sun);box-sh
 .dcard.locked{opacity:.75}
 .dcard.picked{box-shadow:0 0 0 4px var(--sun)}
 .dcard i{position:absolute;top:6px;right:8px;font-style:normal;font-family:var(--display);background:var(--sun);color:var(--ink);border-radius:999px;width:28px;height:28px;line-height:28px}
+.subtabs{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.subtabs button{font:inherit;font-family:var(--display);font-size:18px;color:var(--cream);background:var(--shelf);border:3px solid var(--edge);border-radius:12px;padding:6px 16px;cursor:pointer}
+.subtabs button.on{background:var(--sun);color:#2a1d00;border-color:#fff3c0}
+.card.pack{border-color:var(--pc)}
+.packart{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px;border-radius:12px;background:linear-gradient(160deg,var(--pc),rgba(0,0,0,.45));box-shadow:inset 0 0 0 3px rgba(255,255,255,.25)}
+.packart span{font-size:44px}.packart b{font-family:var(--display);font-weight:400;font-size:22px}.packart small{color:#fff9;font-size:12px}
+.pgrid,.flips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.pcard{position:relative;width:150px;padding:6px 6px 8px 30px;border-radius:14px;border:4px solid var(--rc);background:linear-gradient(180deg,var(--rc) 0%,rgba(21,18,63,.95) 75%);display:flex;flex-direction:column;align-items:center;gap:2px}
+.pcard img{width:112px;height:133px;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.4),rgba(0,0,0,.12) 70%);border-radius:10px}
+.pside,.ocard .pside{position:absolute;left:3px;top:6px;bottom:6px;writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--display);font-size:15px;text-align:center;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5);overflow:hidden;white-space:nowrap}
+.pside.sm{font-size:11px}
+.prar{font-family:var(--display);font-weight:400;font-size:15px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+.pcard i{font-style:normal;font-weight:800;font-size:16px;color:var(--sun)}
+.pcard.big{width:170px}.pcard.big img{width:130px;height:155px}
+.fcard{width:130px;height:205px;border-radius:14px;border:4px solid #fff6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(160deg,#2e2a80,#15123f)}
+.fcard span{font-size:52px}.fcard b{font-family:var(--display);font-weight:400;font-size:24px}.fcard small{color:var(--muted);text-transform:capitalize}
+.fcard.back{background:repeating-linear-gradient(45deg,var(--pc),var(--pc) 10px,rgba(0,0,0,.35) 10px,rgba(0,0,0,.35) 20px);font-size:46px;border-color:#fff8}
+.fcard.food{border-color:#e9a25a}.fcard.coins{border-color:#ffd34a}.fcard.amber{border-color:#ff9a2a}
+.fresh{animation:flipin .5s ease-out}
+@keyframes flipin{0%{transform:perspective(600px) rotateY(90deg) scale(.9)}100%{transform:perspective(600px) rotateY(0) scale(1)}}
+.pcard.big.fresh{animation:flipin .5s ease-out,glow 1.2s ease-in-out .5s 2}
+@keyframes glow{50%{box-shadow:0 0 30px 8px var(--rc)}}
+.packopen{border-color:var(--pc)}.packmsg{text-align:center;font-size:17px;font-weight:800;color:var(--sun)}
+.card.offer{border-color:var(--rc)}
+.ocard{position:relative;padding:6px 6px 8px 30px;border-radius:14px;border:4px solid var(--rc);background:linear-gradient(180deg,var(--rc) 0%,rgba(21,18,63,.95) 80%);display:flex;flex-direction:column;align-items:center}
+.ocard canvas{width:200px;height:200px;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.4),rgba(0,0,0,.12) 70%);border-radius:10px}
+.was{color:var(--muted)}
 .r0{--rc:#8f9aa6}.r1{--rc:#4fb35a}.r2{--rc:#3f8ee0}.r3{--rc:#a55bf0}.r4{--rc:#f0a020}.r5{--rc:#ff5a4f}.r6{--rc:#ff4fd2}
 .card.wide{grid-column:1/-1}
 .card.detail,.card.shop{border-color:var(--rc)}
@@ -221,7 +248,7 @@ button:focus-visible,a:focus-visible{outline:none;border-color:var(--sun);box-sh
       <div><b>Your dinos</b>Open the Park manager (Tab, P, or the View button). The Dinos tab shows a card for every kind of dino, from the weakest at the top to the best at the bottom. Tap one to see it in a paddock (drag, the right stick or the arrow keys turn the view; scroll or LT / RT zoom) with its health, damage, level and fact. Dinos you don't have yet show up as a dark shadow. Feed it food to level it up (up to level 50): every level gives it more health and damage, and each level needs more food. Grow food with a Food Farm (Facilities tab).</div>
       <div><b>Hybrids</b>Hybrids can't be caught or bought. Build the Hybrid Lab and collect lots of DNA (by catching dinos, winning battles, and a little every minute from each dino in your park). Dread Rex is T. rex + Yangchuanosaurus. Destruction Rex is a T. rex with a Mutation (made with amber in the lab). A hybrid made from another hybrid is a super hybrid. It's really hard!</div>
       <div><b>Battles</b>In the Battle tab, pick up to 3 of your dinos and fight on a giant helipad out over the ocean. Fight the computer, or play two players on one computer. On your turn choose Attack, Block (take much less damage until your next turn) or Save up (your next attack hits much harder). When a dino runs out of health it gets tired and takes a nap, and the next one comes in. Win battles for coins, trophies, sometimes amber, and once in a while a surprise dino egg!</div>
-      <div><b>Coins and amber</b>You get coins from catching dinos, winning battles, visitors buying tickets (every minute, even while the game is closed, up to 2 hours; the Gift Shop, Dino Diner, Viewing Tower and Hotel make them spend more), treasure chests in the valley (look for gold sparkles and walk up to them), a daily bonus the first time you play each day (bigger if you come back day after day), and selling food from your farm. Amber is rare: you get it from catching rare dinos and sometimes from battles. In the Shop, amber buys an egg of any dino, even the rarest. Coins buy eggs up to Super Rare, and pay for paddocks, viewing galleries (walk up to look over the wall), the Food Farm, the Hybrid Lab and more land to make your park bigger (Facilities tab).</div>
+      <div><b>Coins and amber</b>You get coins from catching dinos, winning battles, visitors buying tickets (every minute, even while the game is closed, up to 2 hours; the Gift Shop, Dino Diner, Viewing Tower and Hotel make them spend more), treasure chests in the valley (look for gold sparkles and walk up to them), a daily bonus the first time you play each day (bigger if you come back day after day), and selling food from your farm. Amber is rare: you get it from catching rare dinos and sometimes from battles. The Shop has three parts. 📦 Packs: each pack has 4 cards (food, coins, amber, and a dino egg); press Look inside to see which dinos you could get and the chance of each. ⭐ Offers: three big deals on rare dinos (like Destruction Rex) that change every day. 🥚 Eggs: amber buys an egg of any dino, even the rarest. Coins buy eggs up to Super Rare, and pay for paddocks, viewing galleries (walk up to look over the wall), the Food Farm, the Hybrid Lab and more land to make your park bigger (Facilities tab).</div>
       <div><b>Catching wild dinos</b>Go out the park gate into the valley. Shoot sleepy darts at a wild dino until its sleep bar fills up and it lies down for a nap. Then walk up to it and press E (or A) to catch it. A truck takes it to an empty paddock. Each dino needs its own paddock (build them in the Paddocks tab). Meat-eaters may chase you, so keep your distance! Wild dinos are hard to find, so explore far. Every dino has a rarity: Common, Uncommon, Rare, Super Rare, Legendary, Super Legendary and Exotic. The last three almost never turn up! Buy new weapons (a Dart Rifle, a Net Launcher, Sleep Bombs and more) in the Weapons tab, and switch between them with Q (or Y). Better darts and a faster jeep are in the Gear tab.</div>
       <div><b>Xbox controller</b>Left stick: walk · Right stick: look · RT: shoot · A: catch, get in or out of the jeep · X: run · Y: switch weapon · LB: jump · View: park manager · Start: menu</div>
       <div><b>Keyboard and mouse</b>WASD: walk · Mouse: look (click the game first) · Click: shoot · Q: switch weapon · E: catch or get in the jeep · Shift: run · Space: jump · Tab or P: park manager · Esc: menu</div>
@@ -639,7 +666,7 @@ const DART_LV = [{ pow: 1 }, { pow: 1.6, cost: 2500 }, { pow: 2.5, cost: 8000 },
 const JEEP_LV = [{ top: 24 }, { top: 32, cost: 6000 }, { top: 42, cost: 18000 }];
 function freshPark() {
   return { money: 2500, plots: Array.from({ length: NPLOT }, (_, i) => ({ lv: 0 })), build: {}, dart: 0, jeep: 0, weapons: { pistol: true }, weapon: 'pistol',
-    dinos: [], eggs: [], caught: [], seen: [], lastT: Date.now(), total: 0, amber: 0, levels: {}, trophies: 0, wins: 0, losses: 0, team: [], food: 0, farm: 0, dna: {}, gallery: [], expand: {}, mutations: 0, daily: { d: '', streak: 0 } };
+    dinos: [], eggs: [], caught: [], seen: [], lastT: Date.now(), total: 0, amber: 0, levels: {}, trophies: 0, wins: 0, losses: 0, team: [], food: 0, farm: 0, dna: {}, gallery: [], expand: {}, mutations: 0, daily: { d: '', streak: 0 }, offerDay: { d: '', got: [] } };
 }
 let park = freshPark();
 let dinoUid = 1;
@@ -666,6 +693,7 @@ function loadSave() {
     if (isNum(p.food, 0, 1e12)) P.food = p.food;
     if (isNum(p.mutations, 0, 1e6)) P.mutations = Math.floor(p.mutations);
     if (p.daily && typeof p.daily.d === 'string' && p.daily.d.length <= 10 && isNum(p.daily.streak, 0, 1e5)) P.daily = { d: p.daily.d, streak: Math.floor(p.daily.streak) };
+    if (p.offerDay && typeof p.offerDay.d === 'string' && p.offerDay.d.length <= 10 && Array.isArray(p.offerDay.got)) P.offerDay = { d: p.offerDay.d, got: p.offerDay.got.filter(x => typeof x === 'string' && SPECIES_BY_ID[x]).slice(0, 10) };
     if (p.expand && typeof p.expand === 'object') for (const E of EXPAND) if (p.expand[E.id] === true) P.expand[E.id] = true;
     for (let i = 0; i < NPLOT; i++) if (PLOTS[i].zone && !P.expand[PLOTS[i].zone]) P.plots[i].lv = 0;     // land you haven't bought has no paddocks
     if (Array.isArray(p.gallery)) p.gallery.slice(0, NPLOT).forEach((g, i) => { if (g === true && P.plots[i].lv > 0) P.gallery[i] = true; });
@@ -714,7 +742,7 @@ function writeSave() {
   park.lastT = Date.now();
   const data = { settings, park: { money: park.money, total: park.total, plots: park.plots, build: park.build, dart: park.dart, jeep: park.jeep, weapons: park.weapons, weapon: park.weapon,
     dinos: park.dinos.map(d => ({ sp: d.sp, plot: d.plot, scale: Math.round(d.scale * 100) / 100 })),
-    eggs: park.eggs, caught: park.caught, seen: park.seen, amber: park.amber, levels: park.levels, trophies: park.trophies, wins: park.wins, losses: park.losses, team: park.team, food: park.food, farm: park.farm, dna: park.dna, mutations: park.mutations, daily: park.daily, gallery: park.gallery, expand: park.expand, lastT: park.lastT } };
+    eggs: park.eggs, caught: park.caught, seen: park.seen, amber: park.amber, levels: park.levels, trophies: park.trophies, wins: park.wins, losses: park.losses, team: park.team, food: park.food, farm: park.farm, dna: park.dna, mutations: park.mutations, daily: park.daily, offerDay: park.offerDay, gallery: park.gallery, expand: park.expand, lastT: park.lastT } };
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (e) {}
 }
 
@@ -4122,15 +4150,7 @@ function renderPark() {
     h += `<div class="card"><h3>🧬 Hybrid Lab<small>${park.build.lab ? 'open' : 'not built yet'}</small></h3><p>Mixes DNA from two dinos to make a hybrid. Dread Rex, Destruction Rex and Spinotyrannus are only made here.</p>` +
       (park.build.lab ? `<div class="row">${btnHtml('Go to the lab', 'tab', 'hybrids', true)}</div>` : `<div class="row">${btnHtml('Build the Hybrid Lab ' + fmtMoney(LAB_COST), 'lab', 0, park.money >= LAB_COST, 'buy')}</div>`) + '</div>';
   } else if (parkTab === 'shop') {
-    if (park.eggs.length) h += '<div class="card wide"><h3>🥚 Eggs hatching</h3>' + park.eggs.map(e => `<p>${SPECIES_BY_ID[e.sp].name}: ${e.left > 0 ? Math.ceil(e.left) + ' seconds' : 'ready, needs room in a paddock!'}</p>`).join('') + '</div>';
-    h += `<div class="card wide"><h3>🔶 Amber shop</h3><p>Amber is hard to get: win battles and catch rare dinos in the valley. Use it to buy an egg of any dino, even the rarest.</p></div>`;
-    for (const sp of RANKED()) {
-      const ap = AMBER_PRICE[sp.rarity];
-      if (isHybrid(sp)) { h += `<div class="card shop r${sp.rarity}"><div class="dtop"><img alt="" src="${faceOf(sp)}"><div><h3>${sp.name}</h3><p>${rarityTag(sp)} · ${hybridWord(sp)}</p><p class="muted">Only made in the Hybrid Lab (Hybrids tab).</p></div></div></div>`; continue; }
-      h += `<div class="card shop r${sp.rarity}"><div class="dtop"><img alt="" src="${faceOf(sp)}"><div><h3>${sp.name}</h3><p>${rarityTag(sp)}</p><p class="muted">Max: ${statLine(sp, MAXLV)}</p></div></div>` +
-        '<div class="row">' + btnHtml('Egg ' + fmtAmber(ap), 'amberegg', sp.id, park.amber >= ap, 'buy') +
-        (sp.rarity <= EGG_MAX_TIER ? btnHtml('Egg ' + fmtMoney(sp.egg), 'egg', sp.id, park.money >= sp.egg, 'buy') : '') + '</div></div>';
-    }
+    h += shopHtml();
   } else if (parkTab === 'paddocks') {
     for (let i = 0; i < NPLOT; i++) {
       if (!plotOpen(i)) continue;
@@ -4169,6 +4189,7 @@ function renderPark() {
 function parkAction(a, arg) {
   initAudio();
   const buy = cost => { if (park.money < cost) { sfx.nope(); toast('You need ' + fmtMoney(cost - park.money) + ' more.'); return false; } park.money -= cost; sfx.buy(); return true; };
+  if (shopAction(a, arg)) { writeSave(); renderPark(); if (['shopsub', 'packlook', 'packback', 'packbuy'].includes(a)) focusBody(); return; }
   if (a === 'fence') { const i = +arg, next = FENCE_LV[park.plots[i].lv + 1]; if (next && buy(next.cost)) { park.plots[i].lv++; parkDirty = true; toast('🔨 ' + PLOT_NAMES[i] + ' now has a ' + next.name + '!'); } }
   else if (a === 'egg') { const sp = SPECIES_BY_ID[arg]; if (sp && (sp.rarity > EGG_MAX_TIER || isHybrid(sp))) { sfx.nope(); } else if (sp && park.eggs.length >= 6) { sfx.nope(); toast('The hatchery is full (6 eggs). Wait for one to hatch.'); } else if (sp && buy(sp.egg)) { park.eggs.push({ sp: sp.id, left: hatchTime(sp) }); toast('🥚 ' + aName(sp.name).replace(/^a/, 'A') + ' egg is in the hatchery!'); } }
   else if (a === 'detail') { detailSp = arg; parkTab = 'detail'; sfx.click(); showcase(arg); }
@@ -4314,6 +4335,7 @@ function padMenu() {
   if (pressed(0)) { const l = focusables(); if (l[focusIdx]) { const el = l[focusIdx]; if (el.dataset.act === 'home') location.href = '../'; else el.click(); } }
   if (mode === 'park') {
     if (pressed(1) && parkTab === 'detail') { setParkTab('dinos'); sfx.click(); }
+    else if (pressed(1) && parkTab === 'shop' && (packOpen || shopSub === 'inside')) { shopAction('packback'); renderPark(); focusBody(); }
     else if (pressed(1) || pressed(8)) closePark();
     if (pressed(4) || pressed(5)) {
       const tabs = PARK_TABS, cur = parkTab === 'detail' ? 0 : Math.max(0, tabs.indexOf(parkTab));
@@ -4450,6 +4472,7 @@ function frame(now) {
   updateParts(dt);
   updateCamera(dt);
   render();
+  updateOfferCards(dt); updatePackOpen(dt);
   updateLabels(dt);
   updateHud(dt);
   scheduleMusic();
@@ -4892,6 +4915,260 @@ $('btActs').addEventListener('click', e => { const b = e.target.closest('button[
 $('btQuit').addEventListener('click', () => { if (!BT || BT.over) return; if (BT.kind === 'pvp' || confirm('Give up this battle? You lose 15 trophies.')) leaveBattle(true); });
 $('btAgain').addEventListener('click', () => leaveBattle(true));
 $('btHome').addEventListener('click', () => leaveBattle(false));
+
+/* =====================================================================
+   Packs and Offers (in the Shop)
+   A pack has 4 cards: food, coins, amber, then a dino picked from the pack's odds.
+   Offers are 3 big deals that change every day; each card shows the dino moving in 3D.
+   ===================================================================== */
+const PACKS = [
+  { id: 'starter', name: 'Starter Pack', icon: '🌿', col: '#3f8e4a', coins: 3000, tier: 0, odds: [['stego', 60], ['irri', 20], ['cerato', 15], ['allosaurus', 5]] },
+  { id: 'teeth', name: 'Too Many Teeth', icon: '🦷', col: '#c0392b', coins: 60000, tier: 2, odds: [['yangchuan', 80], ['trex', 15], ['spino', 5]] },
+  { id: 'sail', name: 'Sail Pack', icon: '⛵', col: '#d35400', coins: 90000, tier: 2, odds: [['irri', 60], ['sucho', 25], ['spinosaurus', 12], ['spino', 3]] },
+  { id: 'claws', name: 'Claws and Spikes', icon: '🦖', col: '#2c50a8', coins: 150000, tier: 3, odds: [['cerato', 35], ['allosaurus', 30], ['theri', 25], ['baryonyx', 8], ['giga', 2]] },
+  { id: 'giants', name: 'Giants Pack', icon: '⛰️', col: '#7d3c98', amber: 500, tier: 4, odds: [['carchar', 50], ['giga', 35], ['spino', 12], ['superrex', 2.5], ['asset87', 0.5]] },
+  { id: 'exotic', name: 'Exotic Pack', icon: '💎', col: '#c2187a', amber: 2500, tier: 5, odds: [['baryonyx', 55], ['giga', 30], ['spino', 12], ['superrex', 2], ['asset87', 1]] },
+];
+const PACK_BY_ID = {}; for (const p of PACKS) PACK_BY_ID[p.id] = p;
+const PACK_FOOD = [400, 2000, 5000, 12000, 30000, 80000], PACK_COINS = [1000, 4000, 12000, 25000, 60000, 150000], PACK_AMBER = [1, 3, 6, 12, 40, 150];
+// every offer is a deal: the amber ones are 40% off the amber shop (hybrids can't be bought anywhere else)
+const OFFERS = [
+  { sp: 'destrex', amber: 20000 }, { sp: 'dreadrex', amber: 9000 },
+  { sp: 'superrex', amber: 7500 }, { sp: 'asset87', amber: 7500 }, { sp: 'spino', amber: 1800 }, { sp: 'giga', amber: 1800 },
+  { sp: 'baryonyx', amber: 1800 }, { sp: 'trex', coins: 300000 }, { sp: 'theri', coins: 280000 }, { sp: 'spinosaurus', coins: 320000 },
+];
+let shopSub = 'packs', packLook = null, packOpen = null;
+
+function packPrice(P) { return P.amber ? fmtAmber(P.amber) : fmtMoney(P.coins); }
+function canPay(P) { return P.amber ? park.amber >= P.amber : park.money >= P.coins; }
+function pay(P) { if (P.amber) park.amber -= P.amber; else park.money -= P.coins; }
+function pickFromOdds(odds) {
+  const tot = odds.reduce((s, o) => s + o[1], 0); let r = Math.random() * tot;
+  for (const o of odds) { r -= o[1]; if (r < 0) return o[0]; }
+  return odds[0][0];
+}
+function rollAmount(base) { const n = base * (0.6 + Math.random() * 0.8); return n < 20 ? Math.max(1, Math.round(n)) : Math.round(n / 10) * 10; }
+// today's 3 offers: always one hybrid, picked by the date so everyone's are the same all day
+function todaysOffers() {
+  const key = dayKey(Date.now()); let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const rnd = () => { h = (h * 1103515245 + 12345) >>> 0; return h / 4294967296; };
+  const hy = OFFERS.filter(o => isHybrid(SPECIES_BY_ID[o.sp])), rest = OFFERS.filter(o => !isHybrid(SPECIES_BY_ID[o.sp]));
+  const out = [hy[Math.floor(rnd() * hy.length)]];
+  while (out.length < 3) { const o = rest[Math.floor(rnd() * rest.length)]; if (!out.includes(o)) out.push(o); }
+  return out;
+}
+function offerBought(spId) { const o = park.offerDay; return !!o && o.d === dayKey(Date.now()) && o.got.includes(spId); }
+
+/* ---------- pictures: a dino in a cool pose for the cards, and live 3D for the offers ---------- */
+let snapFbo = null, snapTex = null, snapDepth = null, snapW = 0, snapH = 0;
+function snapTarget(w, h) {
+  if (!snapFbo) { snapFbo = gl.createFramebuffer(); snapTex = gl.createTexture(); snapDepth = gl.createRenderbuffer(); }
+  if (snapW !== w || snapH !== h) {
+    gl.bindTexture(gl.TEXTURE_2D, snapTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, snapDepth);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, snapFbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, snapTex, 0);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, snapDepth);
+    snapW = w; snapH = h;
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, snapFbo);
+  gl.viewport(0, 0, w, h);
+  gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+}
+const SNAP_P = new Float32Array(16), SNAP_V = new Float32Array(16), SNAP_M = new Float32Array(16), SNAP_MODEL = new Float32Array(16);
+// draws one dino (already posed into `bones`) into part of the snapshot target, seen from the front and a bit to the side
+function snapDino(sp, bones, yaw, vx, vw, vh, lift, zoom) {
+  const G = dinoGeom(sp);
+  gl.viewport(vx, 0, vw, vh);
+  const c = [Math.sin(yaw) * G.mid, G.hip * 0.8 + (lift || 0), Math.cos(yaw) * G.mid];
+  const R = (G.L * 0.34 + G.hip * 0.22) * (zoom || 1), asp = vw / vh, fov = 0.55;
+  const fit = R / Math.sin(fov / 2) / Math.min(1, asp * 1.05);
+  const dir = norm3(0.95, 0.22, 1);
+  const eye = [c[0] + dir[0] * fit, c[1] + dir[1] * fit, c[2] + dir[2] * fit];
+  perspective(SNAP_P, fov, asp, 0.1, 800);
+  lookAt(SNAP_V, eye, c, [0, 1, 0]);
+  m4mul(SNAP_M, SNAP_P, SNAP_V);
+  useMain(SNAP_M, eye, progDino);
+  gl.uniform1f(progDino.u.uShadowOn, 0);
+  gl.uniform1f(progDino.u.uFogD, 5000); gl.uniform1f(progDino.u.uFogEnd, 9000);
+  modelMat(SNAP_MODEL, 0, 0, 0, yaw, 0, 1);
+  drawMesh(progDino, dinoModel(sp, 0), SNAP_MODEL, bones);
+}
+function readSnap(w, h, canvas) {
+  const px = new Uint8Array(w * h * 4);
+  gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.bindVertexArray(null);
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  const cx = canvas.getContext('2d'), img = cx.createImageData(w, h);
+  for (let y = 0; y < h; y++) img.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
+  cx.putImageData(img, 0, 0);
+}
+// a roaring pose: head up, mouth wide open, one foot forward, tail swung to the side
+function coolPose(sp) {
+  const q = new Float32Array(NB * 6), P = (b, k) => b * 6 + k, G = dinoGeom(sp);
+  legPose(q, BN.thL, BN.shL, BN.ftL, 1.9, 0.7); legPose(q, BN.thR, BN.shR, BN.ftR, 1.9 + Math.PI, 0.7);
+  if (G.quad) { legPose(q, BN.fuL, BN.flL, -1, 1.9 + Math.PI, 0.6, 0.9); legPose(q, BN.fuR, BN.flR, -1, 1.9, 0.6, 0.9); }
+  else { q[P(BN.fuL, 0)] = -0.45; q[P(BN.fuR, 0)] = -0.3; q[P(BN.flL, 0)] = -0.5; q[P(BN.flR, 0)] = -0.4; }
+  q[P(BN.root, 0)] = -0.05; q[P(BN.neck, 0)] = -0.3; q[P(BN.neck, 1)] = 0.18; q[P(BN.head, 0)] = -0.22; q[P(BN.head, 2)] = 0.08;
+  q[P(BN.jaw, 0)] = 0.85 + (sp.jawRest || 0);
+  for (let k = 0; k < 5; k++) { q[P(BN.t1 + k, 1)] = -0.1 - k * 0.03; q[P(BN.t1 + k, 0)] = -0.04; }
+  const bones = new Float32Array(NB * 16); solveBones(G.piv, q, bones);
+  return bones;
+}
+const POSE_W = 168, POSE_H = 200;
+function poseOf(sp) {
+  if (sp._pose !== undefined) return sp._pose;
+  try {
+    const G0 = dinoGeom(sp); snapTarget(POSE_W, POSE_H);
+    snapDino(sp, coolPose(sp), 0.15, 0, POSE_W, POSE_H, G0.hip * 0.3, 0.7);
+    const c = document.createElement('canvas'); readSnap(POSE_W, POSE_H, c);
+    sp._pose = c.toDataURL('image/png');
+  } catch (e) { sp._pose = ''; }
+  return sp._pose;
+}
+// the offers' dinos move: they roar, stomp and look around while you look at them
+const OFFER_PX = 230, offerDinos = {};
+let offerFrame = 0;
+const offerSrc = document.createElement('canvas');
+function updateOfferCards(dt) {
+  if (mode !== 'park' || parkTab !== 'shop' || shopSub !== 'offers') return;
+  const list = todaysOffers(), n = list.length;
+  for (const o of list) {
+    let d = offerDinos[o.sp];
+    if (!d) { d = offerDinos[o.sp] = makeDino(SPECIES_BY_ID[o.sp], 1, 0, 0, 0, 'offer'); d.showT = Math.random() * 3; }
+    d.showT += dt;
+    const A = d.anim;
+    if (d.showT > 4.5) { d.showT = 0; if (A.roar < 0) A.roar = 0; }
+    else if (d.showT > 2.2 && d.showT - dt <= 2.2 && !A.idle) A.idle = { type: Math.random() < 0.5 ? 'stomp' : 'look', t: 0, dur: 2, side: 1 };
+    d.speed = 0; animDino(d, dt);
+  }
+  if ((offerFrame++ % 3) !== 0) return;   // 20 pictures a second is plenty
+  try {
+    snapTarget(OFFER_PX * n, OFFER_PX);
+    list.forEach((o, i) => { const d = offerDinos[o.sp]; snapDino(d.sp, d.bones, 0.1 + 0.4 * Math.sin(d.anim.t * 0.35), i * OFFER_PX, OFFER_PX, OFFER_PX); });
+    readSnap(OFFER_PX * n, OFFER_PX, offerSrc);
+    list.forEach((o, i) => {
+      const cv = document.getElementById('offerCv' + i); if (!cv) return;
+      if (cv.width !== OFFER_PX) { cv.width = cv.height = OFFER_PX; }
+      const cx = cv.getContext('2d'); cx.clearRect(0, 0, OFFER_PX, OFFER_PX); cx.drawImage(offerSrc, i * OFFER_PX, 0, OFFER_PX, OFFER_PX, 0, 0, OFFER_PX, OFFER_PX);
+    });
+  } catch (e) {}
+}
+
+/* ---------- the Shop's pages ---------- */
+function dinoCardHtml(sp, pct, extra) {
+  return `<div class="pcard r${sp.rarity}${extra || ''}"><span class="pside${sp.name.length > 15 ? ' sm' : ''}">${sp.name}</span><img alt="" src="${poseOf(sp)}"><b class="prar">${RARITY[sp.rarity]}</b>` + (pct != null ? `<i>${pct}%</i>` : '') + '</div>';
+}
+function shopHtml() {
+  let h = `<div class="subtabs">${[['packs', '📦 Packs'], ['offers', '⭐ Offers'], ['eggs', '🥚 Eggs']].map(([k, l]) => btnHtml(l, 'shopsub', k, true, shopSub === k || (k === 'packs' && shopSub === 'inside') ? 'on' : '')).join('')}</div>`;
+  if (park.eggs.length) h += '<div class="card wide"><h3>🥚 Eggs hatching</h3>' + park.eggs.map(e => `<p>${SPECIES_BY_ID[e.sp].name}: ${e.left > 0 ? Math.ceil(e.left) + ' seconds' : 'ready, needs room in a paddock!'}</p>`).join('') + '</div>';
+  if (packOpen) {
+    const O = packOpen, P = O.pack;
+    h += `<div class="card wide packopen" style="--pc:${P.col}"><h3>${P.icon} ${P.name}</h3><div class="flips">`;
+    O.cards.forEach((c, i) => {
+      if (i >= O.shown) { h += `<div class="fcard back">${P.icon}<small>${i + 1}</small></div>`; return; }
+      const fresh = i === O.shown - 1 ? ' fresh' : '';
+      if (c.kind === 'dino') h += dinoCardHtml(SPECIES_BY_ID[c.sp], null, ' big' + fresh);
+      else h += `<div class="fcard ${c.kind}${fresh}"><span>${c.kind === 'food' ? '🍖' : c.kind === 'coins' ? '🪙' : '🔶'}</span><b>${c.n.toLocaleString('en-US')}</b><small>${c.kind}</small></div>`;
+    });
+    h += '</div>';
+    if (O.shown >= 4) {
+      const sp = SPECIES_BY_ID[O.cards[3].sp];
+      h += `<p class="packmsg">You got ${aName(sp.name)}! Its egg is in the hatchery.</p><div class="row">` + btnHtml('Open another ' + packPrice(P), 'packbuy', P.id, canPay(P), 'buy') + btnHtml('Back to packs', 'packback', 0, true) + '</div>';
+    } else h += '<div class="row">' + btnHtml('Flip the next card', 'packflip', 0, true) + '</div>';
+    return h + '</div>';
+  }
+  if (shopSub === 'inside' && PACK_BY_ID[packLook]) {
+    const P = PACK_BY_ID[packLook];
+    h += `<div class="card wide" style="border-color:${P.col}"><h3>${P.icon} Inside the ${P.name}<small>${packPrice(P)}</small></h3>` +
+      `<p>4 cards: 🍖 about ${PACK_FOOD[P.tier].toLocaleString('en-US')} food, 🪙 about ${PACK_COINS[P.tier].toLocaleString('en-US')} coins, 🔶 about ${PACK_AMBER[P.tier].toLocaleString('en-US')} amber, and one of these dinos:</p>` +
+      `<div class="pgrid">${P.odds.map(([id, pc]) => dinoCardHtml(SPECIES_BY_ID[id], pc)).join('')}</div>` +
+      '<div class="row">' + btnHtml('Buy ' + packPrice(P), 'packbuy', P.id, canPay(P), 'buy') + btnHtml('Back to packs', 'packback', 0, true) + '</div></div>';
+    return h;
+  }
+  if (shopSub === 'offers') {
+    h += '<div class="card wide"><h3>⭐ Today\'s offers<small>new ones every day</small></h3><p>Big deals on rare dinos. Each one can be bought once a day.</p></div>';
+    todaysOffers().forEach((o, i) => {
+      const sp = SPECIES_BY_ID[o.sp], got = offerBought(o.sp), was = !isHybrid(sp) && o.amber ? AMBER_PRICE[sp.rarity] : 0;
+      h += `<div class="card offer r${sp.rarity}"><div class="ocard"><span class="pside${sp.name.length > 15 ? ' sm' : ''}">${sp.name}</span><canvas id="offerCv${i}" width="${OFFER_PX}" height="${OFFER_PX}"></canvas><b class="prar">${RARITY[sp.rarity]}${isHybrid(sp) ? ' ' + hybridWord(sp) : ''}</b></div>` +
+        `<p class="muted">Max: ${statLine(sp, MAXLV)}</p>` + (was ? `<p class="was">Amber shop: <s>${fmtAmber(was)}</s></p>` : '') +
+        '<div class="row">' + (got ? '<b style="color:#8fe36b">✓ Bought today</b>' : btnHtml('Get it ' + packPrice(o), 'offerbuy', o.sp, canPay(o), 'buy')) + '</div></div>';
+    });
+    return h;
+  }
+  if (shopSub === 'eggs') {
+    h += `<div class="card wide"><h3>🔶 Amber shop</h3><p>Amber is hard to get: win battles and catch rare dinos in the valley. Use it to buy an egg of any dino, even the rarest.</p></div>`;
+    for (const sp of RANKED()) {
+      const ap = AMBER_PRICE[sp.rarity];
+      if (isHybrid(sp)) { h += `<div class="card shop r${sp.rarity}"><div class="dtop"><img alt="" src="${faceOf(sp)}"><div><h3>${sp.name}</h3><p>${rarityTag(sp)} · ${hybridWord(sp)}</p><p class="muted">Only made in the Hybrid Lab (Hybrids tab).</p></div></div></div>`; continue; }
+      h += `<div class="card shop r${sp.rarity}"><div class="dtop"><img alt="" src="${faceOf(sp)}"><div><h3>${sp.name}</h3><p>${rarityTag(sp)}</p><p class="muted">Max: ${statLine(sp, MAXLV)}</p></div></div>` +
+        '<div class="row">' + btnHtml('Egg ' + fmtAmber(ap), 'amberegg', sp.id, park.amber >= ap, 'buy') +
+        (sp.rarity <= EGG_MAX_TIER ? btnHtml('Egg ' + fmtMoney(sp.egg), 'egg', sp.id, park.money >= sp.egg, 'buy') : '') + '</div></div>';
+    }
+    return h;
+  }
+  h += '<div class="card wide"><h3>📦 Packs</h3><p>Each pack has 4 cards: food, coins, amber, and a dino egg. Look inside to see which dinos you could get.</p></div>';
+  for (const P of PACKS) {
+    const best = P.odds.reduce((a, o) => SPECIES_BY_ID[o[0]].rarity > SPECIES_BY_ID[a[0]].rarity ? o : a);
+    h += `<div class="card pack" style="--pc:${P.col}"><div class="packart"><span>${P.icon}</span><b>${P.name}</b><small>${P.odds.length} dinos inside</small></div>` +
+      `<p class="muted">Best: ${SPECIES_BY_ID[best[0]].name} (${best[1]}%)</p>` +
+      '<div class="row">' + btnHtml('Buy ' + packPrice(P), 'packbuy', P.id, canPay(P), 'buy') + btnHtml('Look inside', 'packlook', P.id, true) + '</div></div>';
+  }
+  return h;
+}
+function shopAction(a, arg) {
+  if (a === 'shopsub') { shopSub = arg; packOpen = null; sfx.click(); return true; }
+  if (a === 'packlook') { packLook = arg; shopSub = 'inside'; packOpen = null; sfx.click(); return true; }
+  if (a === 'packback') { packOpen = null; shopSub = 'packs'; sfx.click(); return true; }
+  if (a === 'packflip') { flipPackCard(); return true; }
+  if (a === 'packbuy') {
+    const P = PACK_BY_ID[arg]; if (!P) return true;
+    if (park.eggs.length >= 6) { sfx.nope(); toast('The hatchery is full (6 eggs). Wait for one to hatch.'); return true; }
+    if (!canPay(P)) { sfx.nope(); toast('You need ' + (P.amber ? fmtAmber(P.amber - park.amber) + ' more amber.' : fmtMoney(P.coins - park.money) + ' more.')); return true; }
+    pay(P); sfx.buy();
+    const cards = [{ kind: 'food', n: rollAmount(PACK_FOOD[P.tier]) }, { kind: 'coins', n: rollAmount(PACK_COINS[P.tier]) }, { kind: 'amber', n: rollAmount(PACK_AMBER[P.tier]) }, { kind: 'dino', sp: pickFromOdds(P.odds) }];
+    // you get everything straight away, the flipping is just for fun
+    park.food += cards[0].n; park.money += cards[1].n; park.amber += cards[2].n;
+    const sp = SPECIES_BY_ID[cards[3].sp];
+    park.eggs.push({ sp: sp.id, left: hatchTime(sp) });
+    if (!park.seen.includes(sp.id)) park.seen.push(sp.id);
+    packOpen = { pack: P, cards, shown: 0, t: 0.5 };
+    return true;
+  }
+  if (a === 'offerbuy') {
+    const o = todaysOffers().find(q => q.sp === arg), sp = o && SPECIES_BY_ID[o.sp];
+    if (!o || offerBought(o.sp)) { sfx.nope(); return true; }
+    if (park.eggs.length >= 6) { sfx.nope(); toast('The hatchery is full (6 eggs). Wait for one to hatch.'); return true; }
+    if (!canPay(o)) { sfx.nope(); toast('You need ' + (o.amber ? fmtAmber(o.amber - park.amber) + ' more amber.' : fmtMoney(o.coins - park.money) + ' more.')); return true; }
+    pay(o); sfx.fanfare();
+    const k = dayKey(Date.now());
+    if (!park.offerDay || park.offerDay.d !== k) park.offerDay = { d: k, got: [] };
+    park.offerDay.got.push(o.sp);
+    park.eggs.push({ sp: sp.id, left: hatchTime(sp) });
+    if (!park.seen.includes(sp.id)) park.seen.push(sp.id);
+    toast('⭐ ' + aName(sp.name).replace(/^a/, 'A') + ' egg is in the hatchery!');
+    return true;
+  }
+  return false;
+}
+function flipPackCard() {
+  const O = packOpen; if (!O || O.shown >= 4) return;
+  O.shown++; O.t = 0.9;
+  const c = O.cards[O.shown - 1];
+  if (c.kind === 'dino') { const sp = SPECIES_BY_ID[c.sp]; sfx.fanfare(); if (sp.rarity >= 4) roarSound(1.2, 0.6); }
+  else if (c.kind === 'amber') sfx.buy(); else sfx.coin();
+  renderPark(); focusBody();
+}
+// the cards flip over by themselves, one after another
+function updatePackOpen(dt) {
+  if (!packOpen || packOpen.shown >= 4 || mode !== 'park' || parkTab !== 'shop') return;
+  packOpen.t -= dt;
+  if (packOpen.t <= 0) flipPackCard();
+}
 </script>
 </body>
 </html>
