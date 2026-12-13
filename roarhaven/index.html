@@ -247,9 +247,9 @@ button:focus-visible,a:focus-visible{outline:none;border-color:var(--sun);box-sh
     <div class="howto">
       <div><b>Your dinos</b>Open the Park manager (Tab, P, or the View button). The Dinos tab shows a card for every kind of dino, from the weakest at the top to the best at the bottom. Tap one to see it in a paddock (drag, the right stick or the arrow keys turn the view; scroll or LT / RT zoom) with its health, damage, level and fact. Dinos you don't have yet show up as a dark shadow. Feed it food to level it up (up to level 50): every level gives it more health and damage, and each level needs more food. Grow food with a Food Farm (Facilities tab).</div>
       <div><b>Hybrids</b>Hybrids can't be caught (a daily Offer in the Shop sometimes sells one). Build the Hybrid Lab and collect lots of DNA (by catching dinos, winning battles, and a little every minute from each dino in your park). Dread Rex is T. rex + Velociraptor. Theronix is Therizinosaurus + Baryonyx. Dreadraptor is a super hybrid: Dread Rex + Velociraptor. Spinotyrannus, the best dino of all, is Super Rex + Asset 87. Destruction Rex is a T. rex with a Mutation (made with amber in the lab). A hybrid made from another hybrid is a super hybrid. It's really hard!</div>
-      <div><b>Battles</b>In the Battle tab, choose a Land battle or a Water battle, then pick up to 3 of your dinos. Land battles are on a giant helipad out over the ocean (flying reptiles like Rhamphorhynchus fight here too, hovering over the pad). Water battles are in the sea next to it, for sea creatures only (Liopleurodon, Kronosaurus, Prognathodon, Mosasaurus, Megalodon). Fight the computer, or play two players on one computer. On your turn choose Attack, Block (take much less damage until your next turn) or Save up (your next attack hits much harder). When a dino runs out of health it gets tired and takes a nap, and the next one comes in. Win battles for coins, trophies, sometimes amber, and once in a while a surprise dino egg!</div>
+      <div><b>Battles</b>In the Battle tab, choose a Land battle or a Water battle, then pick up to 3 of your dinos. Land battles are on a giant helipad out over the ocean (flying reptiles like Rhamphorhynchus, Pteranodon and Quetzalcoatlus fight here too, hovering over the pad). Water battles are in the sea next to it, for sea creatures only (Liopleurodon, Kronosaurus, Prognathodon, Mosasaurus, Megalodon). Fight the computer, or play two players on one computer. On your turn choose Attack, Block (take much less damage until your next turn) or Save up (your next attack hits much harder). When a dino runs out of health it gets tired and takes a nap, and the next one comes in. Win battles for coins, trophies, sometimes amber, and once in a while a surprise dino egg!</div>
       <div><b>Coins and amber</b>You get coins from catching dinos, winning battles, visitors buying tickets (every minute, even while the game is closed, up to 2 hours; the Gift Shop, Dino Diner, Viewing Tower and Hotel make them spend more), treasure chests in the valley (look for gold sparkles and walk up to them), a daily bonus the first time you play each day (bigger if you come back day after day), and selling food from your farm. Amber is rare: you get it from catching rare dinos and sometimes from battles. The Shop has three parts. 📦 Packs: each pack has 4 cards (food, coins, amber, and a dino egg); press Look inside to see which dinos you could get and the chance of each. ⭐ Offers: three big deals on rare dinos (like Destruction Rex) that change every day. 🥚 Eggs: amber buys an egg of any dino, even the rarest. Coins buy eggs up to Super Rare, and pay for paddocks, viewing galleries (walk up to look over the wall), the Food Farm, the Hybrid Lab and more land to make your park bigger (Facilities tab).</div>
-      <div><b>Catching wild dinos</b>Go out the park gate into the valley. Sea creatures (Liopleurodon, Kronosaurus, Prognathodon, Mosasaurus, Megalodon) live in lakes: dart them from the shore, and once one is asleep you can catch it from the water's edge. It gets a lagoon paddock full of water. Rhamphorhynchus flies, so aim up! Shoot sleepy darts at a wild dino until its sleep bar fills up and it lies down for a nap. Then walk up to it and press E (or A) to catch it. A truck takes it to an empty paddock. Each dino needs its own paddock (build them in the Paddocks tab). Meat-eaters may chase you, so keep your distance! Wild dinos are hard to find, so explore far. Every dino has a rarity: Common, Uncommon, Rare, Super Rare, Legendary, Super Legendary and Exotic. The last three almost never turn up! Buy new weapons (a Dart Rifle, a Net Launcher, Sleep Bombs and more) in the Weapons tab, and switch between them with Q (or Y). Better darts and a faster jeep are in the Gear tab.</div>
+      <div><b>Catching wild dinos</b>Go out the park gate into the valley. Sea creatures (Liopleurodon, Kronosaurus, Prognathodon, Mosasaurus, Megalodon) live in lakes: dart them from the shore, and once one is asleep you can catch it from the water's edge. It gets a lagoon paddock full of water. Rhamphorhynchus, Pteranodon and Quetzalcoatlus fly, so aim up! Shoot sleepy darts at a wild dino until its sleep bar fills up and it lies down for a nap. Then walk up to it and press E (or A) to catch it. A truck takes it to an empty paddock. Each dino needs its own paddock (build them in the Paddocks tab). Meat-eaters may chase you, so keep your distance! Wild dinos are hard to find, so explore far. Every dino has a rarity: Common, Uncommon, Rare, Super Rare, Legendary, Super Legendary and Exotic. The last three almost never turn up! Buy new weapons (a Dart Rifle, a Net Launcher, Sleep Bombs and more) in the Weapons tab, and switch between them with Q (or Y). Better darts and a faster jeep are in the Gear tab.</div>
       <div><b>Xbox controller</b>Left stick: walk · Right stick: look · RT: shoot · A: catch, get in or out of the jeep · X: run · Y: switch weapon · LB: jump · View: park manager · Start: menu</div>
       <div><b>Keyboard and mouse</b>WASD: walk · Mouse: look (click the game first) · Click: shoot · Q: switch weapon · E: catch or get in the jeep · Shift: run · Space: jump · Tab or P: park manager · Esc: menu</div>
       <div><b>Getting knocked down</b>If a wild dino knocks you down, you wake up at the park gate with full health and keep everything. Set "Wild dinos: calm" if you don't want them to chase you. In battles nobody gets hurt: tired dinos just take a nap.</div>
@@ -432,11 +432,11 @@ function terrainH(x, z) {
    value: dollars a second it earns in the park.  egg: price of an egg in the Hatchery.
    ===================================================================== */
 const SPECIES = [
-  { id: 'stego', hp: 437, dmg: 60, name: 'Stegosaurus', plan: 'quad', diet: 'plant', attack: 'tail',
+  { id: 'stego', hp: 683, dmg: 95, name: 'Stegosaurus', plan: 'quad', diet: 'plant', attack: 'tail',
     L: 9, hip: 2.4, front: 1.45, bulk: 1.3, wide: 0.85, belly: 1.05,
     headF: 0.07, headH: 0.62, headW: 0.62, headTilt: 0.4, snout: 0.62,
     neckF: 0.075, neckA: -0.3, tailF: 0.42, tailUp: 0.1,
-    teeth: 0, beak: true, value: 6, egg: 1500, rarity: 0,
+    teeth: 0, beak: true, value: 10, egg: 2500, rarity: 1,
     col: { top: [0.19, 0.22, 0.26], side: [0.25, 0.29, 0.32], belly: [0.36, 0.38, 0.38], pat: { type: 'blotch', col: [0.13, 0.15, 0.18], amt: 0.55, scale: 0.55 },
       beak: [0.17, 0.17, 0.15], eye: [0.3, 0.18, 0.06], claw: [0.22, 0.2, 0.18] },
     plates: { n: 19, h: 0.16, col: [0.2, 0.23, 0.27], edge: [0.3, 0.32, 0.34], tail: 0.85 },
@@ -576,11 +576,11 @@ const SPECIES = [
       mouth: [0.7, 0.3, 0.3], eye: [0.95, 0.75, 0.15], claw: [0.15, 0.1, 0.08] },
     snoutDip: 0.05, brow: 0.06, taper: 0.9, legT: 0.9,
     fact: 'Velociraptor was only about as big as a turkey, but fast and clever, with a big curved claw on each foot.' },
-  { id: 'ankylo', hp: 518, dmg: 70, name: 'Ankylosaurus', plan: 'quad', diet: 'plant', attack: 'tail',
+  { id: 'ankylo', hp: 931, dmg: 150, name: 'Ankylosaurus', plan: 'quad', diet: 'plant', attack: 'tail',
     L: 7, hip: 0.95, front: 0.85, bulk: 1.3, wide: 1.75, belly: 0.85,
     headF: 0.1, headH: 0.42, headW: 1.0, headTilt: 0.22, snout: 0.8, taper: 2.2,
     neckF: 0.04, neckA: -0.15, neckW: 1.3, tailF: 0.38, tailUp: 0.0, legT: 1.3, scutes: false,
-    teeth: 0, beak: true, value: 5, egg: 1200, rarity: 0,
+    teeth: 0, beak: true, value: 16, egg: 4800, rarity: 2,
     col: { top: [0.08, 0.52, 0.48], side: [0.84, 0.84, 0.32], belly: [0.9, 0.9, 0.5], spike: [0.06, 0.42, 0.4],
       beak: [0.6, 0.6, 0.25], eye: [0.2, 0.12, 0.05], claw: [0.5, 0.48, 0.25] },
     armor: { n: 11, col: [0.07, 0.46, 0.42], spike: 1, spikeCol: [0.05, 0.36, 0.33] }, tailClub: { size: 1.1, col: [0.08, 0.46, 0.42] }, browHorns: { size: 0.5, col: [0.06, 0.42, 0.4] },
@@ -638,16 +638,28 @@ const SPECIES = [
     col: { top: [0.1, 0.12, 0.18], side: [0.1, 0.12, 0.18], belly: [0.46, 0.28, 0.16], pat: { type: 'blotch', col: [0.55, 0.42, 0.24], amt: 0.7, scale: 2.4 },
       mouth: [0.6, 0.3, 0.3], eye: [0.25, 0.15, 0.08], claw: [0.12, 0.12, 0.14] },
     fact: 'Dreadnoughtus was one of the heaviest land animals ever, as heavy as about 9 elephants. Its name means "fears nothing".' },
-  { id: 'trike', hp: 589, dmg: 80, name: 'Triceratops', plan: 'quad', diet: 'plant',
+  { id: 'trike', hp: 1347, dmg: 205, name: 'Triceratops', plan: 'quad', diet: 'plant',
     L: 9, hip: 2.1, front: 1.75, bulk: 1.75, wide: 1.0, belly: 1.1,
     headF: 0.16, headH: 0.6, headW: 0.62, headTilt: 0.35, snout: 0.5,
     neckF: 0.04, neckA: -0.1, neckW: 1.2, tailF: 0.32, tailUp: 0.05,
-    teeth: 0, beak: true, value: 6, egg: 1600, rarity: 0, scutes: false,
+    teeth: 0, beak: true, value: 22, egg: 7200, rarity: 3, scutes: false,
     col: { top: [0.3, 0.4, 0.15], side: [0.42, 0.52, 0.22], belly: [0.62, 0.66, 0.4], pat: { type: 'blotch', col: [0.26, 0.34, 0.12], amt: 0.5, scale: 0.8 },
       beak: [0.36, 0.38, 0.24], eye: [0.25, 0.15, 0.05], claw: [0.3, 0.3, 0.22] },
     frill: { size: 1.9, col: [0.36, 0.46, 0.18], spikes: 0.25, spikeCol: [0.3, 0.38, 0.14] },
     browHorns: { size: 5, fwd: true, col: [0.82, 0.78, 0.62] }, noseHorn: 0.8,
     fact: 'Triceratops means "three-horned face". Its two big horns were as long as a broom, and its frill was taller than a grown-up.' },
+  { id: 'ptera', hp: 1236, dmg: 195, name: 'Pteranodon', plan: 'fly', diet: 'meat',
+    L: 3, hip: 0.55, bulk: 0.75, headF: 0.34, headH: 0.2, headW: 0.18, snout: 0.12, neckF: 0.12, neckA: 0.35, tailF: 0.06, tailUp: 0, armF: 0.16, armT: 0.9, fingers: 3,
+    teeth: 0, beak: true, value: 22, egg: 7000, rarity: 3, jawRest: 0.04, scutes: false, legT: 0.8, taper: 0.8,
+    col: { top: [0.55, 0.5, 0.42], side: [0.7, 0.66, 0.58], belly: [0.88, 0.86, 0.8], beak: [0.82, 0.72, 0.4], eye: [0.15, 0.1, 0.05] },
+    wing: { span: 1.15, col: [0.45, 0.32, 0.26] }, backCrest: { len: 0.3, col: [0.8, 0.35, 0.18] },
+    fact: 'Pteranodon was a flying reptile with wings as wide as a car is long, and a long crest sticking out of the back of its head. It had no teeth and swallowed fish whole.' },
+  { id: 'quetzal', hp: 3274, dmg: 430, name: 'Quetzalcoatlus', plan: 'fly', diet: 'meat',
+    L: 6, hip: 1.2, bulk: 0.7, headF: 0.36, headH: 0.18, headW: 0.18, snout: 0.12, neckF: 0.3, neckA: 0.55, neckW: 0.6, tailF: 0.04, tailUp: 0, armF: 0.14, armT: 0.9, fingers: 3,
+    teeth: 0, beak: true, value: 120, egg: 42000, rarity: 4, jawRest: 0.03, scutes: false, legT: 0.8, taper: 0.8,
+    col: { top: [0.35, 0.36, 0.38], side: [0.55, 0.56, 0.58], belly: [0.85, 0.85, 0.84], head: [0.7, 0.25, 0.2], beak: [0.85, 0.8, 0.62], eye: [0.15, 0.1, 0.05] },
+    wing: { span: 0.85, col: [0.28, 0.3, 0.34] }, crest: { h: 0.06, col: [0.75, 0.2, 0.15] },
+    fact: 'Quetzalcoatlus was one of the biggest animals that ever flew, with wings as wide as a school bus is long. Standing up, it was as tall as a giraffe!' },
   { id: 'dreadrex', hybrid: { a: 'trex', b: 'veloci', need: 1500, cost: 25000 }, hp: 41736, dmg: 4500, name: 'Dread Rex', plan: 'biped', diet: 'meat',
     L: 15, hip: 3.6, bulk: 1.0, headF: 0.14, headH: 0.55, headW: 0.36, snout: 0.5, neckF: 0.08, neckA: 0.7, tailF: 0.5, tailUp: 0.04, tailCurl: 0.38, jawRest: 0.06,
     armF: 0.13, armT: 1.1, fingers: 3, teeth: 14, value: 300, egg: 120000, rarity: 5,
@@ -1678,7 +1690,8 @@ function buildDino(sp, lod) {
       const S0 = lg.apts[1], span = sp.L * ((sp.wing && sp.wing.span) || 0.7), chord = span * 0.36, wc = (sp.wing && sp.wing.col) || C.top, hb = [fbn[0], fbn[0], 0];
       const r0 = Math.max(lg.arad[1], sp.L * 0.012);
       tubePath(mb, [S0, [S0[0] + side * span * 0.45, S0[1] + span * 0.05, S0[2] + chord * 0.12], [S0[0] + side * span, S0[1] - span * 0.03, S0[2] - chord * 0.3]], [r0, r0 * 0.8, r0 * 0.25], R(10, 6), R(12, 6), legCol, () => hb, MODE.skin);
-      ellip(mb, [S0[0] + side * span * 0.5, S0[1] + span * 0.01, S0[2] - chord * 0.32], AX, AY, AZ, span * 0.52, chord * 0.025, chord * 0.48, 1, 1, R(14, 8), R(18, 8), wc, hb, MODE.skin);
+      for (let k = 0; k < 10; k++) { const t0 = 0.06 + k * 0.098, cw = 1 - 0.82 * Math.pow(t0, 1.3);      // wide near the body, narrow and pointed at the tip
+        ellip(mb, [S0[0] + side * span * t0, S0[1] + span * 0.01, S0[2] + chord * 0.08 - chord * 0.5 * cw], AX, AY, AZ, span * 0.085, chord * 0.025, chord * 0.5 * cw, 1, 1, R(8, 6), R(12, 8), wc, hb, MODE.skin); }
     } else {
       const ab = u => chainW(u, [1, 2], [fbn[0], fbn[1]], 0.3);
       tubePath(mb, lg.apts, lg.arad, R(26, 8), R(16, 8), legCol, ab, MODE.skin);
@@ -1731,6 +1744,10 @@ function buildDino(sp, lod) {
       const p = G.headPt(0, G.hTop(f) + ch * 0.25, f);
       ellip(mb, p, AX, G.headPt(0, 1, 0).map((q, i) => i === 0 ? 0 : (i === 1 ? G.uv[1] : G.uv[0])), [0, G.fv[1], G.fv[0]], G.HW * 0.12, ch * 0.55, G.HL * 0.09, 1.5, 1, R(12, 6), R(14, 6), sp.crest.col, H, MODE.skin);
     }
+  }
+  if (sp.backCrest) {
+    const bc = sp.backCrest, len = sp.L * bc.len, base = G.headPt(0, G.hTop(0.12) * 0.85, 0.12), tip = G.headPt(0, G.hTop(0) + len * 0.32, -len / G.HL);
+    spike(mb, base, tip, G.HH * 0.32, bc.col, H, R(10, 6), [0, len * 0.05, 0], MODE.skin);
   }
   if (sp.browHorns) {
     const bh = sp.browHorns, col = Array.isArray(bh.col) ? bh.col : C.top;
@@ -2113,7 +2130,7 @@ function animDino(d, dt) {
   if (G.fly) {       // flap the wings and tuck the legs up; on the ground (asleep) the wings lie flat
     const air = d.air === undefined ? 1 : d.air;
     A.fl = (A.fl || 0) + dt * (6.5 + g * 2);
-    const w = 0.12 + 0.62 * Math.sin(A.fl);
+    const w = 0.08 + 0.42 * Math.sin(A.fl);
     q[P(BN.fuL, 2)] = w * air; q[P(BN.fuR, 2)] = -w * air; q[P(BN.flL, 0)] = 0; q[P(BN.flR, 0)] = 0; q[P(BN.fuL, 0)] = 0; q[P(BN.fuR, 0)] = 0;
     for (const b of [BN.thL, BN.thR]) q[P(b, 0)] = q[P(b, 0)] * (1 - air) - 0.9 * air;
     for (const b of [BN.shL, BN.shR]) q[P(b, 0)] *= 1 - air;
@@ -5170,6 +5187,7 @@ const PACKS = [
   { id: 'legends', name: 'Legends Pack', icon: '🏆', col: '#c79100', coins: 250000, tier: 3, odds: [['trex', 30], ['theri', 30], ['sucho', 20], ['spinosaurus', 20]] },
   { id: 'spinos', name: 'Spino Party', icon: '🎉', col: '#e67e22', amber: 800, tier: 4, odds: [['spinosaurus', 70], ['spino', 29], ['asset87', 1]] },
   { id: 'red', name: 'Red Alert', icon: '🚨', col: '#e02020', amber: 1000, tier: 4, odds: [['cerato', 45], ['carnotaurus', 20], ['irri', 20], ['trex', 13.5], ['superrex', 1.5]] },
+  { id: 'wings', name: 'Wings Pack', icon: '🦅', col: '#3b7dd8', coins: 45000, tier: 2, odds: [['rhampho', 55], ['ptera', 35], ['quetzal', 10]] },
   { id: 'sea', name: 'Sea Monsters', icon: '🦈', col: '#0e6b8c', coins: 100000, tier: 3, odds: [['lio', 60], ['krono', 20], ['progna', 15], ['mosa', 4], ['mega', 1]] },
   { id: 'sky', name: 'Sky and Horns', icon: '🪽', col: '#5d8fd6', coins: 30000, tier: 1, odds: [['rhampho', 40], ['carnotaurus', 25], ['trike', 20], ['pachy', 15]] },
   { id: 'mega', name: 'Mega Pack', icon: '🌋', col: '#5b0f8c', amber: 6000, tier: 6, odds: [['spino', 50], ['giga', 30], ['superrex', 12], ['asset87', 8]] },
