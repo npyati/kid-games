@@ -246,10 +246,10 @@ button:focus-visible,a:focus-visible{outline:none;border-color:var(--sun);box-sh
     </nav>
     <div class="howto">
       <div><b>Your dinos</b>Open the Park manager (Tab, P, or the View button). The Dinos tab shows a card for every kind of dino, from the weakest at the top to the best at the bottom. Tap one to see it in a paddock (drag, the right stick or the arrow keys turn the view; scroll or LT / RT zoom) with its health, damage, level and fact. Dinos you don't have yet show up as a dark shadow. Feed it food to level it up (up to level 50): every level gives it more health and damage, and each level needs more food. Grow food with a Food Farm (Facilities tab).</div>
-      <div><b>Hybrids</b>Hybrids can't be caught (a daily Offer in the Shop sometimes sells one). Build the Hybrid Lab and collect lots of DNA (by catching dinos, winning battles, and a little every minute from each dino in your park). Dread Rex is T. rex + Velociraptor. Spinotyrannus, the best dino of all, is Super Rex + Asset 87. Destruction Rex is a T. rex with a Mutation (made with amber in the lab). A hybrid made from another hybrid is a super hybrid. It's really hard!</div>
-      <div><b>Battles</b>In the Battle tab, pick up to 3 of your dinos and fight on a giant helipad out over the ocean. Fight the computer, or play two players on one computer. On your turn choose Attack, Block (take much less damage until your next turn) or Save up (your next attack hits much harder). When a dino runs out of health it gets tired and takes a nap, and the next one comes in. Win battles for coins, trophies, sometimes amber, and once in a while a surprise dino egg!</div>
+      <div><b>Hybrids</b>Hybrids can't be caught (a daily Offer in the Shop sometimes sells one). Build the Hybrid Lab and collect lots of DNA (by catching dinos, winning battles, and a little every minute from each dino in your park). Dread Rex is T. rex + Velociraptor. Theronix is Therizinosaurus + Baryonyx. Spinotyrannus, the best dino of all, is Super Rex + Asset 87. Destruction Rex is a T. rex with a Mutation (made with amber in the lab). A hybrid made from another hybrid is a super hybrid. It's really hard!</div>
+      <div><b>Battles</b>In the Battle tab, choose a Land battle or a Water battle, then pick up to 3 of your dinos. Land battles are on a giant helipad out over the ocean (flying reptiles like Rhamphorhynchus fight here too, hovering over the pad). Water battles are in the sea next to it, for sea creatures only (Liopleurodon, Prognathodon, Mosasaurus). Fight the computer, or play two players on one computer. On your turn choose Attack, Block (take much less damage until your next turn) or Save up (your next attack hits much harder). When a dino runs out of health it gets tired and takes a nap, and the next one comes in. Win battles for coins, trophies, sometimes amber, and once in a while a surprise dino egg!</div>
       <div><b>Coins and amber</b>You get coins from catching dinos, winning battles, visitors buying tickets (every minute, even while the game is closed, up to 2 hours; the Gift Shop, Dino Diner, Viewing Tower and Hotel make them spend more), treasure chests in the valley (look for gold sparkles and walk up to them), a daily bonus the first time you play each day (bigger if you come back day after day), and selling food from your farm. Amber is rare: you get it from catching rare dinos and sometimes from battles. The Shop has three parts. 📦 Packs: each pack has 4 cards (food, coins, amber, and a dino egg); press Look inside to see which dinos you could get and the chance of each. ⭐ Offers: three big deals on rare dinos (like Destruction Rex) that change every day. 🥚 Eggs: amber buys an egg of any dino, even the rarest. Coins buy eggs up to Super Rare, and pay for paddocks, viewing galleries (walk up to look over the wall), the Food Farm, the Hybrid Lab and more land to make your park bigger (Facilities tab).</div>
-      <div><b>Catching wild dinos</b>Go out the park gate into the valley. Shoot sleepy darts at a wild dino until its sleep bar fills up and it lies down for a nap. Then walk up to it and press E (or A) to catch it. A truck takes it to an empty paddock. Each dino needs its own paddock (build them in the Paddocks tab). Meat-eaters may chase you, so keep your distance! Wild dinos are hard to find, so explore far. Every dino has a rarity: Common, Uncommon, Rare, Super Rare, Legendary, Super Legendary and Exotic. The last three almost never turn up! Buy new weapons (a Dart Rifle, a Net Launcher, Sleep Bombs and more) in the Weapons tab, and switch between them with Q (or Y). Better darts and a faster jeep are in the Gear tab.</div>
+      <div><b>Catching wild dinos</b>Go out the park gate into the valley. Sea creatures (Liopleurodon, Prognathodon, Mosasaurus) live in lakes: dart them from the shore, and once one is asleep you can catch it from the water's edge. It gets a lagoon paddock full of water. Rhamphorhynchus flies, so aim up! Shoot sleepy darts at a wild dino until its sleep bar fills up and it lies down for a nap. Then walk up to it and press E (or A) to catch it. A truck takes it to an empty paddock. Each dino needs its own paddock (build them in the Paddocks tab). Meat-eaters may chase you, so keep your distance! Wild dinos are hard to find, so explore far. Every dino has a rarity: Common, Uncommon, Rare, Super Rare, Legendary, Super Legendary and Exotic. The last three almost never turn up! Buy new weapons (a Dart Rifle, a Net Launcher, Sleep Bombs and more) in the Weapons tab, and switch between them with Q (or Y). Better darts and a faster jeep are in the Gear tab.</div>
       <div><b>Xbox controller</b>Left stick: walk · Right stick: look · RT: shoot · A: catch, get in or out of the jeep · X: run · Y: switch weapon · LB: jump · View: park manager · Start: menu</div>
       <div><b>Keyboard and mouse</b>WASD: walk · Mouse: look (click the game first) · Click: shoot · Q: switch weapon · E: catch or get in the jeep · Shift: run · Space: jump · Tab or P: park manager · Esc: menu</div>
       <div><b>Getting knocked down</b>If a wild dino knocks you down, you wake up at the park gate with full health and keep everything. Set "Wild dinos: calm" if you don't want them to chase you. In battles nobody gets hurt: tired dinos just take a nap.</div>
@@ -577,13 +577,13 @@ const SPECIES = [
     snoutDip: 0.05, brow: 0.06, taper: 0.9, legT: 0.9,
     fact: 'Velociraptor was only about as big as a turkey, but fast and clever, with a big curved claw on each foot.' },
   { id: 'ankylo', hp: 518, dmg: 70, name: 'Ankylosaurus', plan: 'quad', diet: 'plant', attack: 'tail',
-    L: 7, hip: 1.2, front: 1.05, bulk: 1.5, wide: 1.3, belly: 1.0,
-    headF: 0.08, headH: 0.5, headW: 0.75, headTilt: 0.3, snout: 0.4,
-    neckF: 0.05, neckA: -0.2, tailF: 0.4, tailUp: 0.02,
+    L: 7, hip: 0.95, front: 0.85, bulk: 1.3, wide: 1.75, belly: 0.85,
+    headF: 0.1, headH: 0.42, headW: 1.0, headTilt: 0.22, snout: 0.8, taper: 2.2,
+    neckF: 0.04, neckA: -0.15, neckW: 1.3, tailF: 0.38, tailUp: 0.0, legT: 1.3, scutes: false,
     teeth: 0, beak: true, value: 5, egg: 1200, rarity: 0,
     col: { top: [0.08, 0.52, 0.48], side: [0.84, 0.84, 0.32], belly: [0.9, 0.9, 0.5], spike: [0.06, 0.42, 0.4],
       beak: [0.6, 0.6, 0.25], eye: [0.2, 0.12, 0.05], claw: [0.5, 0.48, 0.25] },
-    backSpikes: { n: 40, h: 0.03 }, tailClub: { size: 1, col: [0.08, 0.46, 0.42] }, browHorns: { size: 0.45, col: [0.06, 0.42, 0.4] },
+    armor: { n: 11, col: [0.07, 0.46, 0.42], spike: 1, spikeCol: [0.05, 0.36, 0.33] }, tailClub: { size: 1.1, col: [0.08, 0.46, 0.42] }, browHorns: { size: 0.5, col: [0.06, 0.42, 0.4] },
     fact: 'Ankylosaurus was covered in bony armor like a tank, and it swung a heavy club on the end of its tail.' },
   { id: 'pachy', hp: 476, dmg: 65, name: 'Pachyrhinosaurus', plan: 'quad', diet: 'plant',
     L: 6, hip: 1.7, front: 1.5, bulk: 1.25, wide: 0.85, belly: 1.0,
@@ -593,6 +593,43 @@ const SPECIES = [
     col: { top: [0.42, 0.28, 0.28], side: [0.54, 0.37, 0.35], belly: [0.68, 0.55, 0.5], beak: [0.25, 0.18, 0.15], eye: [0.2, 0.1, 0.05], claw: [0.3, 0.22, 0.2] },
     frill: { size: 1.7, col: [0.5, 0.34, 0.32], spikeCol: [0.3, 0.2, 0.18] }, noseBoss: { size: 1, col: [0.5, 0.4, 0.34] },
     fact: 'Instead of a nose horn, Pachyrhinosaurus had a big thick bump on its nose, and a frill with spikes on top.' },
+  { id: 'carnotaurus', hp: 1318, dmg: 205, name: 'Carnotaurus', plan: 'biped', diet: 'meat',
+    L: 8, hip: 2.3, bulk: 0.95, headF: 0.11, headH: 0.72, headW: 0.5, snout: 0.6, neckF: 0.09, neckA: 0.75, tailF: 0.48, tailUp: 0.03, armF: 0.035, armT: 0.9, fingers: 3,
+    teeth: 12, value: 22, egg: 7000, rarity: 3, jawRest: 0.3,
+    col: { top: [0.62, 0.18, 0.08], side: [0.82, 0.3, 0.13], belly: [0.92, 0.62, 0.42], head: [0.75, 0.25, 0.1], pat: { type: 'blotch', col: [0.5, 0.13, 0.06], amt: 0.6, scale: 0.6 },
+      mouth: [0.8, 0.3, 0.3], eye: [0.95, 0.8, 0.2], claw: [0.2, 0.1, 0.06] },
+    browHorns: { size: 1.4, col: [0.55, 0.16, 0.08] }, backBumps: { n: 16 }, brow: 0.1, taper: 1.2,
+    fact: 'Carnotaurus means "meat-eating bull" because of the two horns over its eyes. Its arms were tiny, even smaller than a T. rex\'s.' },
+  { id: 'rhampho', hp: 871, dmg: 150, name: 'Rhamphorhynchus', plan: 'fly', diet: 'meat',
+    L: 1.3, hip: 0.32, bulk: 0.95, headF: 0.19, headH: 0.32, headW: 0.26, snout: 0.45, neckF: 0.1, neckA: 0.45, tailF: 0.55, tailUp: 0.0, armF: 0.2, armT: 0.9, fingers: 3,
+    teeth: 10, toothL: 2.2, value: 14, egg: 4200, rarity: 2, jawRest: 0.12, scutes: false, legT: 0.8,
+    col: { top: [0.16, 0.16, 0.19], side: [0.36, 0.36, 0.4], belly: [0.72, 0.72, 0.72], mouth: [0.7, 0.3, 0.3], eye: [0.95, 0.75, 0.15] },
+    wing: { span: 0.7, col: [0.13, 0.13, 0.16] }, tailVane: { col: [0.12, 0.12, 0.14] },
+    fact: 'Rhamphorhynchus was a flying reptile, not a dinosaur. It had a long tail with a diamond-shaped flap on the end and caught fish with its pointy teeth.' },
+  { id: 'lio', hp: 1486, dmg: 215, name: 'Liopleurodon', plan: 'swim', diet: 'meat',
+    L: 6.4, hip: 0.6, bulk: 1.1, wide: 0.95, belly: 1.0, headF: 0.2, headH: 0.42, headW: 0.4, snout: 0.6, neckF: 0.05, neckA: 0.05, tailF: 0.24, tailUp: 0,
+    teeth: 14, toothL: 1.3, value: 22, egg: 7500, rarity: 3, jawRest: 0.15, flippers: { size: 1.5 },
+    col: { top: [0.36, 0.36, 0.39], side: [0.47, 0.47, 0.5], belly: [0.78, 0.77, 0.74], jaw: [0.75, 0.74, 0.7], mouth: [0.75, 0.35, 0.35], eye: [0.9, 0.75, 0.3] },
+    fact: 'Liopleurodon was a sea reptile with four big flippers and a huge head full of teeth. It flew through the water like a giant turtle.' },
+  { id: 'progna', hp: 2976, dmg: 420, name: 'Prognathodon', plan: 'swim', diet: 'meat',
+    L: 12, hip: 0.85, bulk: 0.95, wide: 0.85, headF: 0.13, headH: 0.5, headW: 0.38, snout: 0.6, neckF: 0.07, neckA: 0.3, tailF: 0.42, tailUp: 0,
+    teeth: 14, toothL: 1.4, value: 110, egg: 40000, rarity: 4, jawRest: 0.18, flippers: { size: 1 }, tailFin: { size: 1 },
+    col: { top: [0.2, 0.24, 0.2], side: [0.3, 0.34, 0.28], belly: [0.9, 0.9, 0.86], jaw: [0.88, 0.88, 0.84], mouth: [0.75, 0.3, 0.3], eye: [0.95, 0.8, 0.2] },
+    brow: 0.08,
+    fact: 'Prognathodon was a sea lizard with huge, strong jaws. It could crunch through turtle shells!' },
+  { id: 'mosa', hp: 9463, dmg: 1150, name: 'Mosasaurus', plan: 'swim', diet: 'meat',
+    L: 15, hip: 1.0, bulk: 0.9, wide: 0.82, headF: 0.12, headH: 0.42, headW: 0.34, snout: 0.55, neckF: 0.08, neckA: 0.55, tailF: 0.42, tailUp: 0,
+    teeth: 16, value: 220, egg: 95000, rarity: 5, jawRest: 0.25, flippers: { size: 1 }, tailFin: { size: 1.2 },
+    col: { top: [0.2, 0.28, 0.38], side: [0.34, 0.44, 0.54], belly: [0.86, 0.88, 0.9], jaw: [0.84, 0.86, 0.88], mouth: [0.75, 0.3, 0.32], eye: [0.95, 0.8, 0.25], spike: [0.16, 0.22, 0.3] },
+    backSpikes: { n: 34, h: 0.012 },
+    fact: 'Mosasaurus was a giant sea lizard as long as a bus, with a tail fin like a shark. It was one of the top hunters of the ocean.' },
+  { id: 'theronix', hybrid: { a: 'theri', b: 'baryonyx', need: 2000, cost: 60000 }, hp: 18629, dmg: 2100, name: 'Theronix', plan: 'biped', diet: 'meat',
+    L: 10, hip: 2.7, bulk: 0.62, belly: 0.85, headF: 0.15, headH: 0.34, headW: 0.24, snout: 0.7, neckF: 0.13, neckA: 0.85, neckW: 0.8, tailF: 0.46, tailUp: 0.03,
+    armF: 0.2, armT: 1.15, fingers: 3, clawLen: 0.13, teeth: 15, value: 300, egg: 120000, rarity: 5, jawRest: 0.3,
+    col: { top: [0.18, 0.2, 0.13], side: [0.3, 0.31, 0.2], belly: [0.5, 0.48, 0.33], pat: { type: 'stripes', col: [0.12, 0.13, 0.09], amt: 0.55, freq: 2 },
+      mouth: [0.75, 0.35, 0.35], eye: [0.95, 0.7, 0.15], claw: [0.12, 0.11, 0.1] },
+    snoutDip: 0.1, rosette: 0.2, brow: 0.05, taper: 0.95,
+    fact: 'A hybrid of Therizinosaurus and Baryonyx: a long crocodile snout and giant scythe claws on its hands.' },
   { id: 'dreadrex', hybrid: { a: 'trex', b: 'veloci', need: 1500, cost: 25000 }, hp: 41736, dmg: 4500, name: 'Dread Rex', plan: 'biped', diet: 'meat',
     L: 15, hip: 3.6, bulk: 1.0, headF: 0.14, headH: 0.55, headW: 0.36, snout: 0.5, neckF: 0.08, neckA: 0.7, tailF: 0.5, tailUp: 0.04, tailCurl: 0.38, jawRest: 0.06,
     armF: 0.13, armT: 1.1, fingers: 3, teeth: 14, value: 300, egg: 120000, rarity: 5,
@@ -1267,7 +1304,7 @@ const BONE_PARENT = [-1, 0, 1, 2, 3, 4, 0, 6, 7, 8, 9, 0, 11, 12, 0, 14, 15, 1, 
    ===================================================================== */
 function dinoGeom(sp) {
   if (sp._g) return sp._g;
-  const quad = sp.plan === 'quad', L = sp.L, hip = sp.hip, bulk = sp.bulk || 1;
+  const swim = sp.plan === 'swim', fly = sp.plan === 'fly', quad = sp.plan === 'quad' || swim, L = sp.L, hip = sp.hip, bulk = sp.bulk || 1;
   const bd = 0.085 * L * bulk, bw = bd * (sp.wide || 0.78);
   const HL = L * (sp.headF || 0.14), HH = HL * (sp.headH || 0.45), HW = HL * (sp.headW || 0.32) * 0.5;
   const NL = L * (sp.neckF || 0.08), TL = L * (sp.tailF || 0.47), TOR = L - HL - NL - TL;
@@ -1395,7 +1432,7 @@ function dinoGeom(sp) {
     legs[side].apts = apts; legs[side].arad = arad; legs[side].fb = fb;
   }
   const head = bodyAt(sHead);
-  const G = { quad, L, hip, bd, bw, HL, HH, HW, NL, TL, TOR, front, yH, yS, sp, st, n, sampleU, uOfS, sOfU, sTot, bodyAt,
+  const G = { quad, swim, fly, L, hip, bd, bw, HL, HH, HW, NL, TL, TOR, front, yH, yS, sp, st, n, sampleU, uOfS, sOfU, sTot, bodyAt,
     sRoot, sChest, sNeck, sNeck2, sHead, spineBones, piv, legs, headPt, hTop, hBot, hW, fv, uv, O,
     reach: head.z + HL, headY: head.y,
     radius: bw * 1.15, mid: TOR * 0.35, front0: -TL * 0.45, front1: TOR + NL * 0.6 };
@@ -1535,6 +1572,15 @@ function buildDino(sp, lod) {
   // legs, feet, toes
   for (const side of [-1, 1]) {
     const lg = G.legs[side];
+    if (G.swim) {        // sea reptiles: four flat flippers instead of legs
+      const fs = (sp.flippers && sp.flippers.size) || 1, fc = mixc(C.side || C.top, C.top, 0.35);
+      for (const [P0, b, len, back] of [[lg.pts[1], lg.b[0], sp.L * 0.1 * fs, 0.75], [lg.apts[1], lg.fb[0], sp.L * 0.12 * fs, 0.5]]) {
+        const dir = norm3(side * 0.85, -0.22, -back), az0 = [dir[2], 0, -dir[0]], al = Math.hypot(az0[0], az0[2]) || 1, az = [az0[0] / al, 0, az0[2] / al];
+        const ay = [az[1] * dir[2] - az[2] * dir[1], az[2] * dir[0] - az[0] * dir[2], az[0] * dir[1] - az[1] * dir[0]];
+        ellip(mb, [P0[0] + dir[0] * len * 0.5, P0[1] + dir[1] * len * 0.5, P0[2] + dir[2] * len * 0.5], dir, ay, az, len * 0.55, len * 0.06, len * 0.2, 1, 1, R(14, 6), R(14, 6), fc, [b, b, 0], MODE.skin);
+      }
+      continue;
+    }
     const legCol = (u, up) => up > 0.2 ? mixc(C.side || C.top, C.top, 0.4) : mixc(C.side || C.top, C.belly, u < 1.5 ? 0.5 : 0.15);
     const lb = u => chainW(u, [1, 2, 3], lg.b, 0.32);
     tubePath(mb, lg.pts, lg.rad, LR, LS, legCol, lb, MODE.skin);
@@ -1580,6 +1626,11 @@ function buildDino(sp, lod) {
         const a = (k - 1.5) * 0.36, dx = Math.sin(a), dz = Math.cos(a);
         ellip(mb, [F2[0] + dx * fr2 * 0.8, fr2 * 0.3, F2[2] + dz * fr2 * 0.8], [dz, 0, -dx], AY, [dx, 0, dz], fr2 * 0.28, fr2 * 0.26, fr2 * 0.32, 1, 1, SM - 4, SM, claw, [fbn[1], fbn[1], 0], MODE.gloss);
       }
+    } else if (G.fly) {     // a flying reptile's wing: a long arm bone along the front, thin skin behind it
+      const S0 = lg.apts[1], span = sp.L * ((sp.wing && sp.wing.span) || 0.7), chord = span * 0.36, wc = (sp.wing && sp.wing.col) || C.top, hb = [fbn[0], fbn[0], 0];
+      const r0 = Math.max(lg.arad[1], sp.L * 0.012);
+      tubePath(mb, [S0, [S0[0] + side * span * 0.45, S0[1] + span * 0.05, S0[2] + chord * 0.12], [S0[0] + side * span, S0[1] - span * 0.03, S0[2] - chord * 0.3]], [r0, r0 * 0.8, r0 * 0.25], R(10, 6), R(12, 6), legCol, () => hb, MODE.skin);
+      ellip(mb, [S0[0] + side * span * 0.5, S0[1] + span * 0.01, S0[2] - chord * 0.32], AX, AY, AZ, span * 0.52, chord * 0.025, chord * 0.48, 1, 1, R(14, 8), R(18, 8), wc, hb, MODE.skin);
     } else {
       const ab = u => chainW(u, [1, 2], [fbn[0], fbn[1]], 0.3);
       tubePath(mb, lg.apts, lg.arad, R(26, 8), R(16, 8), legCol, ab, MODE.skin);
@@ -1643,6 +1694,29 @@ function buildDino(sp, lod) {
   if (sp.noseHorn) {        // one horn on top of the nose
     const f = 0.72, base = G.headPt(0, G.hTop(f) * 0.95, f), len = G.HH * 0.3 * sp.noseHorn;
     spike(mb, base, [base[0], base[1] + len, base[2] - len * 0.15], len * 0.45, C.head || C.top, H, R(10, 5), null, MODE.skin);
+  }
+  if (sp.armor) {           // Ankylosaurus: rows of bony bumps over the back, and spikes sticking out of its sides
+    const ar = sp.armor;
+    for (let k = 0; k < ar.n; k++) {
+      const t = k / (ar.n - 1), s = lerp(G.sNeck2, G.sRoot - G.TL * 0.6, t), sz = 0.75 + 0.25 * Math.sin(Math.PI * t);
+      for (const th of [-1.15, -0.7, -0.24, 0.24, 0.7, 1.15]) {
+        const [x, y, z, o] = onBody(s, th, 0.98), r = sp.L * 0.02 * sz * (1 - Math.abs(th) * 0.2);
+        ellip(mb, [x, y, z], AX, [0, o.uy, o.uz], [0, o.ty, o.tz], r, r * 0.6, r * 1.1, 1, 1, R(8, 5), R(10, 6), ar.col, bonesAt(s), MODE.skin);
+      }
+      if (k % 2 === 0 || k === ar.n - 1) for (const side of [-1, 1]) {
+        const [x, y, z] = onBody(s, side * 1.5, 0.98), len = sp.L * 0.055 * ar.spike * sz;
+        spike(mb, [x, y, z], [x + side * len, y + len * 0.12, z - len * 0.25], len * 0.24, ar.spikeCol, bonesAt(s), R(8, 5), null, MODE.skin);
+      }
+    }
+  }
+  if (sp.tailFin) {         // a sea lizard's tail fin: a big lobe pointing down and a small one up
+    const s = G.sRoot - G.TL * 0.9, [x, y, z] = onBody(s, 0, 0), Lf = sp.L * 0.085 * sp.tailFin.size, fc = mixc(C.side || C.top, C.top, 0.4);
+    ellip(mb, [x, y - Lf * 0.42, z - Lf * 0.3], AX, norm3(0, -0.85, -0.5), norm3(0, 0.5, -0.85), Lf * 0.05, Lf * 0.55, Lf * 0.2, 1, 1, R(10, 6), R(14, 6), fc, bonesAt(s), MODE.skin);
+    ellip(mb, [x, y + Lf * 0.25, z - Lf * 0.25], AX, norm3(0, 0.6, -0.8), norm3(0, 0.8, 0.6), Lf * 0.05, Lf * 0.32, Lf * 0.14, 1, 1, R(10, 6), R(12, 6), fc, bonesAt(s), MODE.skin);
+  }
+  if (sp.tailVane) {        // the diamond-shaped flap on the end of Rhamphorhynchus's tail
+    const s = G.sRoot - G.TL * 0.96, [x, y, z] = onBody(s, 0, 0);
+    ellip(mb, [x, y, z], AX, AY, AZ, sp.L * 0.006, sp.L * 0.05, sp.L * 0.06, 1.6, 1, R(8, 4), R(10, 6), sp.tailVane.col, bonesAt(s), MODE.skin);
   }
   if (sp.tailClub) {        // Ankylosaurus: a big bony club at the end of the tail
     const tc = sp.tailClub, s = G.sRoot - G.TL * 0.93, [x, y, z] = onBody(s, 0, 0), r = sp.L * 0.034 * tc.size;
@@ -1920,8 +1994,8 @@ function animDino(d, dt) {
   // little things dinos do when they're standing around
   const busy = A.bite >= 0 || A.roar >= 0 || A.eat >= 0 || A.swipe >= 0 || A.sleep > 0.01 || A.hurt > 0;
   if (!A.idle && !busy && d !== rider && d.speed < 0.3 && Math.random() < dt * 0.15 * (d.idleBoost || 1)) {
-    const list = ['look', 'sniff', 'shake', 'yawn', 'tilt', 'tailwag', 'rest', G.quad ? 'graze' : 'scratch'];
-    if (sp.diet === 'meat') list.push('stomp', 'stretch');
+    const list = G.swim ? ['look', 'tilt', 'tailwag', 'yawn'] : G.fly ? ['look', 'tilt', 'sniff', 'shake'] : ['look', 'sniff', 'shake', 'yawn', 'tilt', 'tailwag', 'rest', G.quad ? 'graze' : 'scratch'];
+    if (sp.diet === 'meat' && !G.swim && !G.fly) list.push('stomp', 'stretch');
     const type = list[Math.floor(Math.random() * list.length)];
     A.idle = { type, t: 0, dur: { look: 3.6, sniff: 2.6, shake: 1.3, yawn: 2.6, tilt: 2.2, tailwag: 2.4, rest: 9, graze: 3, scratch: 2.4, stomp: 1.8, stretch: 3 }[type], side: Math.random() < 0.5 ? -1 : 1 };
   }
@@ -1971,6 +2045,26 @@ function animDino(d, dt) {
     q[P(BN.thL, 0)] = -k * 0.5; q[P(BN.thR, 0)] = -k * 0.3; q[P(BN.shL, 0)] = k * 0.9; q[P(BN.shR, 0)] = k * 0.7;
     q[P(BN.neck, 0)] = k * 0.15; q[P(BN.neck, 2)] = -k * 0.4; q[P(BN.jaw, 0)] = 0.02 + 0.04 * Math.sin(t * 1.2) * k;
     for (let j = 0; j < 5; j++) q[P(BN.t1 + j, 2)] = -k * 0.12;
+  }
+  if (G.swim) {      // paddle with the flippers and swish the tail; asleep, just float
+    A.sw = (A.sw || 0) + dt * (1.3 + g * 2.6);
+    const aw = 1 - k;
+    for (const b of [BN.thL, BN.shL, BN.ftL, BN.thR, BN.shR, BN.ftR, BN.fuL, BN.flL, BN.fuR, BN.flR]) { q[P(b, 0)] = 0; q[P(b, 2)] = 0; }
+    const fp = Math.sin(A.sw), bp = Math.sin(A.sw + 1.6);
+    q[P(BN.fuL, 2)] = 0.35 * fp * aw; q[P(BN.fuR, 2)] = -0.35 * fp * aw; q[P(BN.fuL, 0)] = 0.15 * Math.cos(A.sw) * aw; q[P(BN.fuR, 0)] = 0.15 * Math.cos(A.sw) * aw;
+    q[P(BN.thL, 2)] = 0.25 * bp * aw; q[P(BN.thR, 2)] = -0.25 * bp * aw;
+    for (let j = 0; j < 5; j++) q[P(BN.t1 + j, 1)] += (0.05 + 0.1 * g) * Math.sin(A.sw * 1.3 - j * 0.7) * aw;
+    q[P(BN.root, 4)] = 0.06 * Math.sin(t * 1.1) * G.bd; q[P(BN.root, 0)] = 0.02 * Math.sin(t * 0.8);
+    if (k > 0) { q[P(BN.root, 2)] = k * 0.4; q[P(BN.root, 4)] = 0; }
+  }
+  if (G.fly) {       // flap the wings and tuck the legs up; on the ground (asleep) the wings lie flat
+    const air = d.air === undefined ? 1 : d.air;
+    A.fl = (A.fl || 0) + dt * (6.5 + g * 2);
+    const w = 0.12 + 0.62 * Math.sin(A.fl);
+    q[P(BN.fuL, 2)] = w * air; q[P(BN.fuR, 2)] = -w * air; q[P(BN.flL, 0)] = 0; q[P(BN.flR, 0)] = 0; q[P(BN.fuL, 0)] = 0; q[P(BN.fuR, 0)] = 0;
+    for (const b of [BN.thL, BN.thR]) q[P(b, 0)] = q[P(b, 0)] * (1 - air) - 0.9 * air;
+    for (const b of [BN.shL, BN.shR]) q[P(b, 0)] *= 1 - air;
+    q[P(BN.root, 4)] += 0.08 * Math.sin(A.fl) * air;
   }
   solveBones(G.piv, q, d.bones);
 }
@@ -2489,8 +2583,21 @@ function postRail(mb, xa, za, xb, zb, y, style) {
   if (style.kind === 'steel') for (const ry of [0.8, 2.0, 3.2, 4.3]) tubePath(mb, [[xa, y + ry, za], [xb, y + ry, zb]], [0.07, 0.07], 2, 6, [0.4, 0.42, 0.46], null, MODE.gloss);
 }
 const FENCE_STYLE = [null, { kind: 'wood', h: 2.4, gap: 3.5 }, { kind: 'stone', h: 3.0, gap: 4 }, { kind: 'steel', h: 4.5, gap: 4 }];
+const POOL_H = 1.0;     // how high the water in a lagoon paddock comes
 function buildPark() {
   const mb = new MB(), y = PARK.y;
+  for (const r of park.dinos) {
+    const sp = SPECIES_BY_ID[r.sp], P = PLOTS[r.plot];
+    if (!sp || sp.plan !== 'swim' || !P) continue;
+    const b = mb.nv, m = 1.2;
+    for (const [x, z] of [[P.x0 + m, P.z0 + m], [P.x1 - m, P.z0 + m], [P.x1 - m, P.z1 - m], [P.x0 + m, P.z1 - m]]) mb.add(x, y + POOL_H, z, 0, 1, 0, MODE.gloss, 0.13, 0.45, 0.66, 0, 0, 0, 0);
+    mb.ix.push(b, b + 1, b + 2, b, b + 2, b + 3);
+    const RIM = [0.72, 0.72, 0.7], t = 0.6, h = POOL_H + 0.25;
+    box(mb, P.x0 + m - t, y, P.z0 + m - t, P.x1 - m + t, y + h, P.z0 + m, RIM, MODE.plain, 0.1);
+    box(mb, P.x0 + m - t, y, P.z1 - m, P.x1 - m + t, y + h, P.z1 - m + t, RIM, MODE.plain, 0.1);
+    box(mb, P.x0 + m - t, y, P.z0 + m, P.x0 + m, y + h, P.z1 - m, RIM, MODE.plain, 0.1);
+    box(mb, P.x1 - m, y, P.z0 + m, P.x1 - m + t, y + h, P.z1 - m, RIM, MODE.plain, 0.1);
+  }
   // paths
   const pathQuad = (x0, z0, x1, z1) => {
     const b = mb.nv;
@@ -2922,7 +3029,7 @@ const sizeOf = d => d.sp.L * d.scale;
 function capsule(d) {          // the body as a line with a radius, in the world
   const G = dinoGeom(d.sp), s = d.scale, fx = Math.sin(d.yaw), fz = Math.cos(d.yaw);
   const y = d.y + (G.quad ? (G.hip + G.front) / 2 : G.hip) * s * (1 - d.anim.sleep * 0.6) + G.bd * 0.2 * s;
-  return { ax: d.x + fx * G.front0 * s, az: d.z + fz * G.front0 * s, bx: d.x + fx * G.front1 * s, bz: d.z + fz * G.front1 * s, y, r: G.radius * s * 1.25 + 0.4, h: G.bd * 2.2 * s };
+  return { ax: d.x + fx * G.front0 * s, az: d.z + fz * G.front0 * s, bx: d.x + fx * G.front1 * s, bz: d.z + fz * G.front1 * s, y, r: G.radius * s * 1.25 + 0.4 + (G.fly ? G.L * s * 0.5 : 0), h: Math.max(G.bd * 2.2 * s, G.fly ? 1.4 : 0) };
 }
 function distToCapsule(c, x, z) {
   const dx = c.bx - c.ax, dz = c.bz - c.az, l2 = dx * dx + dz * dz || 1;
@@ -3045,21 +3152,25 @@ function pickWildSpecies() {
   return list[0];
 }
 function avatar() { return ctrl === 'dino' ? rider : ctrl === 'jeep' ? jeep : ranger; }
-function spawnWild() {
-  const a = avatar(), fx = cam.fx, fz = cam.fz, base = Math.atan2(fx, fz);
-  for (let tries = 0; tries < 12; tries++) {
+function spawnWild(noSwim) {
+  const a = avatar();
+  let sp = pickWildSpecies();
+  while (noSwim && sp.plan === 'swim') sp = pickWildSpecies();
+  const swim = sp.plan === 'swim';
+  for (let tries = 0; tries < (swim ? 40 : 12); tries++) {
     const ang = Math.random() * TAU, dist = 170 + Math.random() * 130;
     const x = a.x + Math.sin(ang) * dist, z = a.z + Math.cos(ang) * dist;
     if (Math.max(Math.abs(x), Math.abs(z)) > EDGE - 40 || parkDist(x, z) < 50) continue;
     const h = terrainH(x, z);
-    if (h < 0.5 || Math.hypot(x - VOLC.x, z - VOLC.z) < VOLC.r * 0.55) continue;
-    const sp = pickWildSpecies(), herd = sp.diet === 'plant' ? 1 + Math.floor(Math.random() * 3) : 1;
+    if (swim ? h > WATER_Y - 1.2 : (h < 0.5 || Math.hypot(x - VOLC.x, z - VOLC.z) < VOLC.r * 0.55)) continue;      // sea creatures only live in deep water
+    const herd = sp.diet === 'plant' ? 1 + Math.floor(Math.random() * 3) : 1;
     for (let k = 0; k < herd; k++) {
       const d = makeDino(sp, 0.8 + Math.random() * 0.35, x + (Math.random() - 0.5) * 20 * k, z + (Math.random() - 0.5) * 20 * k, Math.random() * TAU, 'wild');
       wild.push(d);
     }
     return true;
   }
+  if (swim) return spawnWild(true);     // no deep water near you: something from the land instead
   return false;
 }
 /* ---------- treasure chests hidden in the valley (with a column of gold sparkles so you can spot them) ---------- */
@@ -3173,6 +3284,7 @@ function wildAI(d, dt) {
         let tx = d.x + (Math.random() - 0.5) * 90, tz = d.z + (Math.random() - 0.5) * 90;
         if (Math.random() < 0.35 && dist < 300) { tx = lerp(d.x, a.x, 0.5) + (Math.random() - 0.5) * 60; tz = lerp(d.z, a.z, 0.5) + (Math.random() - 0.5) * 60; }
         ai.tx = tx; ai.tz = tz;
+        if (d.sp.plan === 'swim') for (let k = 0; k < 16 && terrainH(ai.tx, ai.tz) > WATER_Y - 1; k++) { ai.tx = d.x + (Math.random() - 0.5) * 80; ai.tz = d.z + (Math.random() - 0.5) * 80; }     // sea creatures only swim to places in the water
       }
     }
     if (ai.state === 'wander') { goal = [ai.tx, ai.tz]; spd = d.stat.walk * 0.55; }
@@ -3211,16 +3323,27 @@ function steer(d, goal, spd, dt) {
   const water = d.y < WATER_Y - 0.5 ? 0.6 : 1;
   d.speed += (spd * water - d.speed) * Math.min(1, dt * 2.5);
   A.turn += (turn - A.turn) * Math.min(1, dt * 3);
+  const ox = d.x, oz = d.z;
   d.x += Math.sin(d.yaw) * d.speed * dt; d.z += Math.cos(d.yaw) * d.speed * dt;
+  if (d.kind === 'wild' && d.sp.plan === 'swim' && terrainH(d.x, d.z) > WATER_Y - 0.8) {      // can't swim onto land: turn round
+    d.x = ox; d.z = oz; d.speed *= 0.5; d.yaw += 1.5 * dt;
+    if (d.ai) { d.ai.tx = d.x - Math.sin(d.yaw) * 60; d.ai.tz = d.z - Math.cos(d.yaw) * 60; d.ai.timer = Math.max(d.ai.timer, 4); d.ai.state = 'wander'; }
+  }
   clampWorld(d);
 }
 function settleDino(d, dt) {
   const G = dinoGeom(d.sp), s = d.scale, fx = Math.sin(d.yaw), fz = Math.cos(d.yaw), L = G.L * s * 0.3;
   const hc = terrainH(d.x, d.z), hf = terrainH(d.x + fx * L, d.z + fz * L), hb = terrainH(d.x - fx * L, d.z - fz * L);
   const onPad = arena.includes(d) && Math.hypot(d.x - ARENA.x, d.z - ARENA.z) < ARENA.r + 20;     // battling on the helipad
-  const ty = onPad ? ARENA.y : inPark(d.x, d.z) ? PARK.y : Math.min(hc, (hf + hb) / 2 + 0.3);
+  let ty = onPad ? ARENA.y : inPark(d.x, d.z) ? PARK.y : Math.min(hc, (hf + hb) / 2 + 0.3);
+  if (G.swim) ty = (inPark(d.x, d.z) ? PARK.y + POOL_H : WATER_Y) - G.yH * s * 0.55;
+  if (G.fly) {
+    const want = (d.ai && d.ai.napT > 0) || d.anim.sleep > 0.05 || d.netT > 0 ? 0 : 1;
+    d.air = (d.air === undefined ? 1 : d.air); d.air += (want - d.air) * Math.min(1, dt * 1.5);
+    ty = Math.max(ty, WATER_Y) + d.air * ((onPad ? 3.5 : inPark(d.x, d.z) ? 3 : 6) + Math.sin(d.anim.t * 1.7) * 0.25);
+  }
   d.y += (ty - d.y) * Math.min(1, dt * 10);
-  const tp = onPad ? 0 : clamp(-Math.atan2(hf - hb, 2 * L), -0.35, 0.35) * (1 - d.anim.sleep);
+  const tp = onPad || G.swim || G.fly ? 0 : clamp(-Math.atan2(hf - hb, 2 * L), -0.35, 0.35) * (1 - d.anim.sleep);
   d.pitch += (tp - d.pitch) * Math.min(1, dt * 5);
   const A = d.anim;
   for (const k of ['bite', 'roar', 'eat', 'swipe']) if (A[k] >= 0) { A[k] += dt; const dur = k === 'bite' ? A.biteDur : k === 'roar' ? 1.5 : k === 'eat' ? 1.3 : 0.9; if (A[k] > dur) A[k] = -1; }
@@ -3334,7 +3457,7 @@ function nearestSleeper(x, z, r) {
   let best = null, bd = r;
   for (const d of wild) {
     if (d.ai.napT <= 0) continue;
-    const c = capsule(d), dd = distToCapsule(c, x, z) - c.r;
+    const c = capsule(d), dd = distToCapsule(c, x, z) - c.r - (d.sp.plan === 'swim' ? 20 : 0);     // sea creatures can be caught from the shore
     if (dd < bd) { bd = dd; best = d; }
   }
   return best;
@@ -3907,7 +4030,7 @@ function drawGrass(eye) {
   curProg = null;
 }
 function avatarPos() {
-  if (mode === 'battle') return [ARENA.x, ARENA.y, ARENA.z];
+  if (mode === 'battle') { const c = battleC(); return [c.x, c.y, c.z]; }
   if (mode === 'park' && showDino) return [showDino.x, showDino.y, showDino.z];
   if (!started) return [0, PARK.y, 0];
   const a = avatar();
@@ -4151,11 +4274,13 @@ function renderPark() {
     h += `<p class="fact">${sp.fact}</p><p class="muted">Drag the picture (or use the right stick or arrow keys) to look all around it. Scroll, LT / RT or + / - to zoom.</p>`;
     h += `<div class="row">${btnHtml('◀ All dinos', 'tab', 'dinos', true)}</div></div>`;
   } else if (parkTab === 'battle') {
-    const owned = ownedSpecies();
+    const owned = ownedSpecies().filter(inArena);
     h += `<div class="card wide"><h3>⚔️ Battle<small>🏆 ${park.trophies} trophies · ${park.wins} wins · ${park.losses} losses</small></h3>` +
       `<p>Pick up to 3 of your dinos. On your turn, <b>Attack</b>, <b>Block</b> (take much less damage until your next turn) or <b>Save up</b> (your next attack hits much harder). Tire out all of the other team's dinos to win!</p>` +
-      `<div class="row">${btnHtml('🤖 Against the computer', 'pickmode', 'ai', true, pickMode === 'ai' ? 'buy' : '')}${btnHtml('👫 Two players, one computer', 'pickmode', 'pvp', true, pickMode === 'pvp' ? 'buy' : '')}</div></div>`;
-    if (!owned.length) h += '<div class="card wide"><p>You need at least one dino in your park first! Catch one in the valley or hatch one in the Shop.</p></div>';
+      `<div class="row">${btnHtml('🤖 Against the computer', 'pickmode', 'ai', true, pickMode === 'ai' ? 'buy' : '')}${btnHtml('👫 Two players, one computer', 'pickmode', 'pvp', true, pickMode === 'pvp' ? 'buy' : '')}</div>` +
+      `<div class="row">${btnHtml('🏝️ Land battle', 'pickarena', 'land', true, pickArena === 'land' ? 'buy' : '')}${btnHtml('🌊 Water battle', 'pickarena', 'water', true, pickArena === 'water' ? 'buy' : '')}</div>` +
+      `<p class="muted">${pickArena === 'water' ? 'Water battles are out in the ocean, for sea creatures only.' : 'Land battles are on the helipad. Flying reptiles fight here too.'}</p></div>`;
+    if (!owned.length) h += pickArena === 'water' ? '<div class="card wide"><p>You need a sea creature for water battles! Look for Liopleurodon, Prognathodon and Mosasaurus in lakes and the sea, or get one from a pack.</p></div>' : '<div class="card wide"><p>You need at least one dino in your park first! Catch one in the valley or hatch one in the Shop.</p></div>';
     else {
       const T = pickTeams[pickSide];
       h += `<div class="card wide"><h3>${pickMode === 'pvp' ? (pickSide ? '🟥 Player 2' : '🟦 Player 1') + ', pick your team' : 'Pick your team'}<small>${T.length} / 3</small></h3>` +
@@ -4274,13 +4399,14 @@ function parkAction(a, arg) {
     else if (sp && park.eggs.length >= 6) { sfx.nope(); toast('The hatchery is full (6 eggs). Wait for one to hatch.'); }
     else if (sp && park.amber < ap) { sfx.nope(); toast('You need ' + fmtAmber(ap - park.amber) + ' more amber.'); }
     else if (sp) { park.amber -= ap; sfx.buy(); park.eggs.push({ sp: sp.id, left: hatchTime(sp) }); toast('🥚 ' + aName(sp.name).replace(/^a/, 'A') + ' egg is in the hatchery!'); } }
+  else if (a === 'pickarena') { pickArena = arg === 'water' ? 'water' : 'land'; pickSide = 0; pickTeams = [savedTeam(), []]; sfx.click(); }
   else if (a === 'pickmode') { pickMode = arg; pickSide = 0; pickTeams = [savedTeam(), []]; sfx.click(); }
   else if (a === 'pick') { const T = pickTeams[pickSide], i = T.indexOf(arg); if (i >= 0) T.splice(i, 1); else if (T.length < 3) T.push(arg); else { sfx.nope(); toast('A team has 3 dinos. Tap one to take it out first.'); } sfx.click(); }
   else if (a === 'pickback') { pickSide = 0; sfx.click(); }
   else if (a === 'gobattle') {
     if (!pickTeams[pickSide].length) return;
     if (pickMode === 'pvp' && pickSide === 0) { pickSide = 1; sfx.click(); }
-    else { if (pickMode === 'ai') park.team = pickTeams[0].slice(); writeSave(); startBattle(pickMode, pickTeams[0].slice(), pickMode === 'pvp' ? pickTeams[1].slice() : null); return; }
+    else { if (pickMode === 'ai' && pickArena === 'land') park.team = pickTeams[0].slice(); writeSave(); startBattle(pickMode, pickTeams[0].slice(), pickMode === 'pvp' ? pickTeams[1].slice() : null, pickArena === 'water'); return; }
   }
   else if (a === 'wbuy') { const W = WEAPON_BY_ID[arg]; if (W && !park.weapons[W.id] && buy(W.cost)) { park.weapons[W.id] = true; park.weapon = W.id; toast(W.icon + ' You got the ' + W.name + '! Press Q (or Y) to switch weapons.'); } }
   else if (a === 'wequip') { const W = WEAPON_BY_ID[arg]; if (W && park.weapons[W.id]) { park.weapon = W.id; sfx.click(); } }
@@ -4303,11 +4429,13 @@ function parkAction(a, arg) {
 }
 $('parkBody').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (b) parkAction(b.dataset.a, b.dataset.arg); });
 $('pkTabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) { setParkTab(b.dataset.tab); sfx.click(); } });
+let pickArena = 'land';
+const inArena = sp => (sp.plan === 'swim') === (pickArena === 'water');     // sea creatures fight in the water, everyone else (flyers too) on land
 function savedTeam() {
-  const t = park.team.filter(id => park.dinos.some(r => r.sp === id));
+  const t = park.team.filter(id => park.dinos.some(r => r.sp === id) && SPECIES_BY_ID[id] && inArena(SPECIES_BY_ID[id]));
   if (t.length) return t;
   // no team yet: start with your three strongest dinos
-  return ownedSpecies().map(sp => ({ id: sp.id, p: statAt(sp, dinoLv(sp.id)).hp * statAt(sp, dinoLv(sp.id)).dmg })).sort((a, b) => b.p - a.p).slice(0, 3).map(x => x.id);
+  return ownedSpecies().filter(inArena).map(sp => ({ id: sp.id, p: statAt(sp, dinoLv(sp.id)).hp * statAt(sp, dinoLv(sp.id)).dmg })).sort((a, b) => b.p - a.p).slice(0, 3).map(x => x.id);
 }
 function setParkTab(t) { parkTab = t; if (t === 'battle') { pickSide = 0; pickTeams = [savedTeam(), []]; } renderPark(); focusBody(); }
 document.querySelector('#park [data-close]').addEventListener('click', () => closePark());
@@ -4711,18 +4839,20 @@ const CHARGE_MULT = [1, 2.2, 3.5];
 const BLOCK_TAKE = 0.35;
 const RIVALS = ['Ranger Juniper', 'Captain Pebble', 'Professor Fern', 'Ranger Ozzie', 'Keeper Marisol', 'Dr. Thistle', 'Ranger Bo', 'Keeper Wren', 'Commander Tansy', 'Ranger Quill'];
 let BT = null;
+const WARENA = { x: ARENA.x, z: ARENA.z + ARENA.r + 55, y: WATER_Y, r: 70 };     // water battles: in the sea next to the helipad
+const battleC = () => BT && BT.water ? WARENA : ARENA;
 function fighter(spId, lv) {
   const sp = SPECIES_BY_ID[spId], st = statAt(sp, lv);
   return { sp, lv, max: st.hp, hp: st.hp, dmg: st.dmg, charge: 0, block: false, out: false };
 }
 const power = f => f.max * f.dmg;
-function aiTeam(mine) {
+function aiTeam(mine, water) {
   // the computer picks dinos about as strong as yours (a bit weaker or stronger)
   return mine.map(f => {
     const target = power(f) * (0.65 + Math.random() * 0.55);
     const opts = [];
     for (const sp of SPECIES) {
-      if (sp.rarity > Math.max(3, f.sp.rarity)) continue;          // no surprise Exotics against your Stegosaurus
+      if (sp.rarity > Math.max(3, f.sp.rarity) || (sp.plan === 'swim') !== !!water) continue;          // no surprise Exotics against your Stegosaurus
       let best = 1, bd = 1e18;
       for (let lv = 1; lv <= MAXLV; lv++) { const s = statAt(sp, lv), e = Math.abs(Math.log(s.hp * s.dmg / target)); if (e < bd) { bd = e; best = lv; } }
       opts.push({ sp, lv: best, err: bd });
@@ -4732,13 +4862,13 @@ function aiTeam(mine) {
     return fighter(pick.sp.id, pick.lv);
   });
 }
-function startBattle(kind, teamA, teamB) {
+function startBattle(kind, teamA, teamB, water) {
   showcase(null);
   const a = teamA.map(id => fighter(id, dinoLv(id)));
-  const b = kind === 'pvp' ? teamB.map(id => fighter(id, dinoLv(id))) : aiTeam(a);
+  const b = kind === 'pvp' ? teamB.map(id => fighter(id, dinoLv(id))) : aiTeam(a, water);
   const rival = RIVALS[Math.floor(Math.random() * RIVALS.length)];
   BT = { kind, side: [{ name: kind === 'pvp' ? 'Player 1' : 'You', team: a, cur: 0, d: null }, { name: kind === 'pvp' ? 'Player 2' : rival, team: b, cur: 0, d: null }],
-    turn: 0, busy: 0.8, queue: [], over: false, aiT: 0, camT: 0, log: '' };
+    turn: 0, busy: 0.8, queue: [], over: false, aiT: 0, camT: 0, log: '', water: !!water };
   for (let s = 0; s < 2; s++) bringIn(s, true);
   setMode('battle');
   $('btEnd').classList.remove('show');
@@ -4749,18 +4879,18 @@ function startBattle(kind, teamA, teamB) {
 function arenaSpot(s) {
   const A = BT.side[0].team[BT.side[0].cur], B = BT.side[1].team[BT.side[1].cur];
   const gap = (dinoGeom(A.sp).reach + dinoGeom(B.sp).reach) * 0.9 + 6;
-  return s === 0 ? ARENA.x - gap / 2 : ARENA.x + gap / 2;
+  const C = battleC(); return s === 0 ? C.x - gap / 2 : C.x + gap / 2;
 }
 function bringIn(s, first) {
   const S = BT.side[s], f = S.team[S.cur];
   if (S.d) { const i = arena.indexOf(S.d); if (i >= 0) arena.splice(i, 1); }
   const G = dinoGeom(f.sp), yaw = s === 0 ? Math.PI / 2 : -Math.PI / 2;
-  const d = makeDino(f.sp, 1, 0, ARENA.z, yaw, 'arena');
-  d.y = ARENA.y; d.ai.state = 'graze'; d.ai.timer = 1e4;
+  const C = battleC(), d = makeDino(f.sp, 1, 0, C.z, yaw, 'arena');
+  d.y = C.y; d.ai.state = 'graze'; d.ai.timer = 1e4;
   S.d = d; arena.push(d);
   // stand back from the middle so the snouts don't touch
   for (let k = 0; k < 2; k++) if (BT.side[k].d) { const D = BT.side[k].d, g = dinoGeom(D.sp); D.homeX = arenaSpot(k) - Math.sin(D.yaw) * g.reach * 0.45; D.x = D.homeX; }
-  if (!first) { d.x = clamp(d.homeX + (s === 0 ? -25 : 25), ARENA.x - ARENA.r + 4, ARENA.x + ARENA.r - 4); d.walkIn = true; }
+  if (!first) { d.x = clamp(d.homeX + (s === 0 ? -25 : 25), C.x - C.r + 4, C.x + C.r - 4); d.walkIn = true; }
   d.anim.roar = first ? -1 : 0.2;
 }
 function battleSay(t) { BT.log = t; const el = $('btSay'); el.textContent = t; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
@@ -4956,9 +5086,9 @@ function battleCamera() {
   // seen from the north, looking toward the gate: your dino on the left, the other one on the right
   const asp = Math.max(0.6, innerWidth / Math.max(1, innerHeight));
   const dist = (span / 2) / (Math.tan(camFov / 2) * asp) * 1.12 + 2, sway = Math.sin(BT.camT * 0.15) * 0.1;
-  const cx = ARENA.x + Math.sin(sway) * dist, cz = ARENA.z + Math.cos(sway) * dist;
-  const cy = ARENA.y + h * 0.9 + 1.5 + Math.max(0, dist - 20) * 0.25;
-  const f = norm3(ARENA.x - cx, ARENA.y + h * 0.85 - cy, ARENA.z - cz);
+  const C = battleC(), cx = C.x + Math.sin(sway) * dist, cz = C.z + Math.cos(sway) * dist;
+  const cy = C.y + h * 0.9 + 1.5 + Math.max(0, dist - 20) * 0.25;
+  const f = norm3(C.x - cx, C.y + h * 0.85 - cy, C.z - cz);
   cam.x = cx; cam.y = cy; cam.z = cz; cam.fx = f[0]; cam.fy = f[1]; cam.fz = f[2];
 }
 
@@ -4979,14 +5109,16 @@ const PACKS = [
   { id: 'claws', name: 'Claws and Spikes', icon: '🦖', col: '#2c50a8', coins: 150000, tier: 3, odds: [['cerato', 35], ['allosaurus', 30], ['theri', 25], ['baryonyx', 8], ['giga', 2]] },
   { id: 'giants', name: 'Giants Pack', icon: '⛰️', col: '#7d3c98', amber: 500, tier: 4, odds: [['carchar', 50], ['giga', 35], ['spino', 12], ['superrex', 2.5], ['asset87', 0.5]] },
   { id: 'exotic', name: 'Exotic Pack', icon: '💎', col: '#c2187a', amber: 2500, tier: 5, odds: [['baryonyx', 55], ['giga', 30], ['spino', 12], ['superrex', 2], ['asset87', 1]] },
-  { id: 'tiny', name: 'Tiny Terrors', icon: '🐾', col: '#8a6d3b', coins: 8000, tier: 1, odds: [['veloci', 30], ['inos', 30], ['irri', 25], ['cerato', 15]] },
+  { id: 'tiny', name: 'Tiny Terrors', icon: '🐾', col: '#8a6d3b', coins: 8000, tier: 1, odds: [['veloci', 25], ['inos', 25], ['irri', 20], ['rhampho', 15], ['cerato', 15]] },
   { id: 'weird', name: 'Weird Ones', icon: '🌀', col: '#16a085', coins: 40000, tier: 1, odds: [['inos', 30], ['pachy', 25], ['ankylo', 20], ['theri', 15], ['stego', 10]] },
   { id: 'river', name: 'River Monsters', icon: '🌊', col: '#1f7fbf', coins: 70000, tier: 2, odds: [['irri', 50], ['sucho', 35], ['spinosaurus', 12], ['baryonyx', 3]] },
   { id: 'rex', name: 'Rex Pack', icon: '👑', col: '#b03a2e', coins: 80000, tier: 2, odds: [['alberto', 60], ['carchar', 25], ['trex', 15]] },
   { id: 'hunters', name: 'Big Hunters', icon: '🎯', col: '#4a5a2a', coins: 120000, tier: 3, odds: [['carchar', 40], ['allosaurus', 30], ['trex', 20], ['giga', 8], ['spino', 2]] },
   { id: 'legends', name: 'Legends Pack', icon: '🏆', col: '#c79100', coins: 250000, tier: 3, odds: [['trex', 30], ['theri', 30], ['sucho', 20], ['spinosaurus', 20]] },
   { id: 'spinos', name: 'Spino Party', icon: '🎉', col: '#e67e22', amber: 800, tier: 4, odds: [['spinosaurus', 70], ['spino', 29], ['asset87', 1]] },
-  { id: 'red', name: 'Red Alert', icon: '🚨', col: '#e02020', amber: 1000, tier: 4, odds: [['cerato', 55], ['irri', 30], ['trex', 13.5], ['superrex', 1.5]] },
+  { id: 'red', name: 'Red Alert', icon: '🚨', col: '#e02020', amber: 1000, tier: 4, odds: [['cerato', 45], ['carnotaurus', 20], ['irri', 20], ['trex', 13.5], ['superrex', 1.5]] },
+  { id: 'sea', name: 'Sea Monsters', icon: '🦈', col: '#0e6b8c', coins: 100000, tier: 3, odds: [['lio', 70], ['progna', 25], ['mosa', 5]] },
+  { id: 'sky', name: 'Sky and Horns', icon: '🪽', col: '#5d8fd6', coins: 30000, tier: 1, odds: [['rhampho', 45], ['carnotaurus', 30], ['pachy', 25]] },
   { id: 'mega', name: 'Mega Pack', icon: '🌋', col: '#5b0f8c', amber: 6000, tier: 6, odds: [['spino', 50], ['giga', 30], ['superrex', 12], ['asset87', 8]] },
 ];
 const PACK_BY_ID = {}; for (const p of PACKS) PACK_BY_ID[p.id] = p;
@@ -5002,7 +5134,7 @@ function todaysPacks() {
 function untilMidnight() { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1); const s = Math.max(0, (m - n) / 1000); const hr = Math.floor(s / 3600), mi = Math.floor(s / 60) % 60; return hr ? hr + ' h ' + mi + ' min' : mi + ' min'; }
 // every offer is a deal: the amber ones are 40% off the amber shop (hybrids can't be bought anywhere else)
 const OFFERS = [
-  { sp: 'destrex', amber: 20000 }, { sp: 'dreadrex', amber: 9000 },
+  { sp: 'destrex', amber: 20000 }, { sp: 'dreadrex', amber: 9000 }, { sp: 'theronix', amber: 12000 }, { sp: 'mosa', amber: 1800 },
   { sp: 'superrex', amber: 7500 }, { sp: 'asset87', amber: 7500 }, { sp: 'spino', amber: 1800 }, { sp: 'giga', amber: 1800 },
   { sp: 'baryonyx', amber: 1800 }, { sp: 'trex', coins: 300000 }, { sp: 'theri', coins: 280000 }, { sp: 'spinosaurus', coins: 320000 },
 ];
@@ -5079,8 +5211,10 @@ function readSnap(w, h, canvas) {
 // a roaring pose: head up, mouth wide open, one foot forward, tail swung to the side
 function coolPose(sp) {
   const q = new Float32Array(NB * 6), P = (b, k) => b * 6 + k, G = dinoGeom(sp);
-  legPose(q, BN.thL, BN.shL, BN.ftL, 1.9, 0.7); legPose(q, BN.thR, BN.shR, BN.ftR, 1.9 + Math.PI, 0.7);
-  if (G.quad) { legPose(q, BN.fuL, BN.flL, -1, 1.9 + Math.PI, 0.6, 0.9); legPose(q, BN.fuR, BN.flR, -1, 1.9, 0.6, 0.9); }
+  if (!G.swim) { legPose(q, BN.thL, BN.shL, BN.ftL, 1.9, 0.7); legPose(q, BN.thR, BN.shR, BN.ftR, 1.9 + Math.PI, 0.7); }
+  if (G.swim) { q[P(BN.fuL, 2)] = 0.3; q[P(BN.fuR, 2)] = -0.3; }
+  else if (G.fly) { q[P(BN.fuL, 2)] = 0.5; q[P(BN.fuR, 2)] = -0.5; }
+  else if (G.quad) { legPose(q, BN.fuL, BN.flL, -1, 1.9 + Math.PI, 0.6, 0.9); legPose(q, BN.fuR, BN.flR, -1, 1.9, 0.6, 0.9); }
   else { q[P(BN.fuL, 0)] = -0.45; q[P(BN.fuR, 0)] = -0.3; q[P(BN.flL, 0)] = -0.5; q[P(BN.flR, 0)] = -0.4; }
   q[P(BN.root, 0)] = -0.05; q[P(BN.neck, 0)] = -0.3; q[P(BN.neck, 1)] = 0.18; q[P(BN.head, 0)] = -0.22; q[P(BN.head, 2)] = 0.08;
   q[P(BN.jaw, 0)] = 0.85 + (sp.jawRest || 0);
