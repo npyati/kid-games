@@ -482,7 +482,7 @@ const SPECIES = [
     teeth: 0, beak: true, value: 125, egg: 42000, rarity: 4,
     col: { top: [0.08, 0.09, 0.15], side: [0.12, 0.13, 0.2], belly: [0.2, 0.21, 0.27], stripe: [0.6, 0.12, 0.12], stripeW: 0.08, stripeTo: 0.85,
       beak: [0.25, 0.24, 0.22], eye: [0.9, 0.65, 0.15], claw: [0.85, 0.8, 0.68] },
-    taper: 1.6, bulk: 0.88, belly: 1.05, neckW: 0.55, tailF: 0.4, clawLen: 0.085, armT: 1.05, armF: 0.2, legT: 1.3, hip: 2.9,
+    taper: 1.6, bulk: 0.88, belly: 1.05, neckW: 0.55, tailF: 0.4, clawLen: 0.28, armT: 1.05, armF: 0.22, legT: 1.3, hip: 2.9,
     tailFeathers: { n: 18, len: 0.12, col: [0.1, 0.11, 0.18], col2: [0.14, 0.15, 0.24], tip: [0.5, 0.12, 0.12] },
     fact: 'It had the longest claws of any animal we know, about as long as a baseball bat! It used them to pull down branches and eat leaves.' },
   { id: 'dreadrex', hybrid: { a: 'trex', b: 'yangchuan', need: 1500, cost: 25000 }, hp: 41736, dmg: 4500, name: 'Dread Rex', plan: 'biped', diet: 'meat',
@@ -1465,16 +1465,17 @@ function buildDino(sp, lod) {
     } else {
       const ab = u => chainW(u, [1, 2], [fbn[0], fbn[1]], 0.3);
       tubePath(mb, lg.apts, lg.arad, R(26, 8), R(16, 8), legCol, ab, MODE.skin);
-      const Hd = lg.apts[3], r = lg.arad[3], nf = sp.fingers || 2, hb = [fbn[1], fbn[1], 0];
+      const Hd = lg.apts[3], r0 = lg.arad[3], r = r0 * 3, nf = sp.fingers || 2, hb = [fbn[1], fbn[1], 0];    // big hands: fingers and claws 4x the old size
+      ball(mb, [Hd[0], Hd[1] - r0 * 0.3, Hd[2] + r0 * 0.6], r0 * 2.2, legCol(2, 0), hb, MODE.skin, R(10, 6), R(12, 8));     // a palm the fingers grow from
       for (let k = 0; k < nf; k++) {
         const a = (k - (nf - 1) / 2) * 0.4, inner = k === (side < 0 ? nf - 1 : 0);
-        const cl = (sp.clawL || 1) * (inner ? sp.thumbClaw || 1 : 1), fl = r * (inner ? 0.9 : 1.25);
-        const base = [Hd[0] + Math.sin(a) * r * 0.45, Hd[1], Hd[2] + r * 0.45];
+        const cl = (sp.clawL || 1) * (inner ? sp.thumbClaw || 1 : 1), fl = r0 * 4 * (inner ? 0.9 : 1.25);
+        const base = [Hd[0] + Math.sin(a) * r0 * 1.4, Hd[1] - r0 * 0.3, Hd[2] + r0 * 1.2];
         const kn = [base[0] + Math.sin(a) * fl * 0.5, base[1] - fl * 0.35, base[2] + fl * 0.85];
-        tubePath(mb, [base, kn], [r * 0.42, r * 0.34], R(10, 5), R(10, 5), legCol(2, 0), () => hb, MODE.skin);
+        tubePath(mb, [base, kn], [r * 0.42, r * 0.34], R(12, 5), R(12, 6), legCol(2, 0), () => hb, MODE.skin);
         if (sp.clawLen) {     // giant scythe claws that hang down and curve forward
-          const cL = sp.L * sp.clawLen * (inner ? 1 : 0.85 + 0.1 * k);
-          spike(mb, kn, [kn[0] + Math.sin(a) * cL * 0.1, kn[1] - cL * 0.85, kn[2] + cL * 0.15], sp.L * 0.007, claw, hb, R(10, 5), [0, cL * 0.05, cL * 0.32], MODE.gloss, mixc(claw, [0.9, 0.88, 0.8], 0.45));
+          const cL = sp.L * sp.clawLen * (inner ? 1 : 0.85 + 0.1 * k);     // long scythes: down, then sweeping back toward the body
+          spike(mb, kn, [kn[0] + Math.sin(a) * cL * 0.12, kn[1] - cL * 0.78, kn[2] + cL * 0.12], sp.L * 0.016, claw, hb, R(12, 5), [0, cL * 0.12, -cL * 0.5], MODE.gloss, mixc(claw, [0.9, 0.88, 0.8], 0.45));
         } else spike(mb, kn, [kn[0] + Math.sin(a) * r * 0.5, kn[1] - r * 1.5 * cl, kn[2] + r * 1.3 * Math.sqrt(cl)], r * 0.36 * Math.min(1.5, Math.sqrt(cl)), claw, hb, R(8, 4), [0, r * 0.5 * Math.sqrt(cl), r * 0.3], MODE.gloss);
       }
     }
