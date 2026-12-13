@@ -630,6 +630,14 @@ const SPECIES = [
       mouth: [0.75, 0.35, 0.35], eye: [0.95, 0.7, 0.15], claw: [0.12, 0.11, 0.1] },
     snoutDip: 0.1, rosette: 0.2, brow: 0.05, taper: 0.95,
     fact: 'A hybrid of Therizinosaurus and Baryonyx: a long crocodile snout and giant scythe claws on its hands.' },
+  { id: 'dreadn', hp: 17452, dmg: 1950, name: 'Dreadnoughtus', plan: 'quad', diet: 'plant', attack: 'tail',
+    L: 26, hip: 5.0, front: 5.4, bulk: 1.25, wide: 0.82, belly: 1.05,
+    headF: 0.03, headH: 0.5, headW: 0.55, headTilt: 0.15, snout: 0.8,
+    neckF: 0.34, neckA: 1.05, neckW: 0.9, tailF: 0.37, tailUp: 0.06,
+    teeth: 8, toothL: 0.5, value: 260, egg: 110000, rarity: 5, jawRest: 0.04, scutes: false,
+    col: { top: [0.1, 0.12, 0.18], side: [0.1, 0.12, 0.18], belly: [0.46, 0.28, 0.16], pat: { type: 'blotch', col: [0.55, 0.42, 0.24], amt: 0.7, scale: 2.4 },
+      mouth: [0.6, 0.3, 0.3], eye: [0.25, 0.15, 0.08], claw: [0.12, 0.12, 0.14] },
+    fact: 'Dreadnoughtus was one of the heaviest land animals ever, as heavy as about 9 elephants. Its name means "fears nothing".' },
   { id: 'dreadrex', hybrid: { a: 'trex', b: 'veloci', need: 1500, cost: 25000 }, hp: 41736, dmg: 4500, name: 'Dread Rex', plan: 'biped', diet: 'meat',
     L: 15, hip: 3.6, bulk: 1.0, headF: 0.14, headH: 0.55, headW: 0.36, snout: 0.5, neckF: 0.08, neckA: 0.7, tailF: 0.5, tailUp: 0.04, tailCurl: 0.38, jawRest: 0.06,
     armF: 0.13, armT: 1.1, fingers: 3, teeth: 14, value: 300, egg: 120000, rarity: 5,
@@ -5107,7 +5115,7 @@ const PACKS = [
   { id: 'teeth', name: 'Too Many Teeth', icon: '🦷', col: '#c0392b', coins: 60000, tier: 2, odds: [['yangchuan', 80], ['trex', 15], ['spino', 5]] },
   { id: 'sail', name: 'Sail Pack', icon: '⛵', col: '#d35400', coins: 90000, tier: 2, odds: [['irri', 60], ['sucho', 25], ['spinosaurus', 12], ['spino', 3]] },
   { id: 'claws', name: 'Claws and Spikes', icon: '🦖', col: '#2c50a8', coins: 150000, tier: 3, odds: [['cerato', 35], ['allosaurus', 30], ['theri', 25], ['baryonyx', 8], ['giga', 2]] },
-  { id: 'giants', name: 'Giants Pack', icon: '⛰️', col: '#7d3c98', amber: 500, tier: 4, odds: [['carchar', 50], ['giga', 35], ['spino', 12], ['superrex', 2.5], ['asset87', 0.5]] },
+  { id: 'giants', name: 'Giants Pack', icon: '⛰️', col: '#7d3c98', amber: 500, tier: 4, odds: [['carchar', 42], ['giga', 30], ['dreadn', 15], ['spino', 10], ['superrex', 2.5], ['asset87', 0.5]] },
   { id: 'exotic', name: 'Exotic Pack', icon: '💎', col: '#c2187a', amber: 2500, tier: 5, odds: [['baryonyx', 55], ['giga', 30], ['spino', 12], ['superrex', 2], ['asset87', 1]] },
   { id: 'tiny', name: 'Tiny Terrors', icon: '🐾', col: '#8a6d3b', coins: 8000, tier: 1, odds: [['veloci', 25], ['inos', 25], ['irri', 20], ['rhampho', 15], ['cerato', 15]] },
   { id: 'weird', name: 'Weird Ones', icon: '🌀', col: '#16a085', coins: 40000, tier: 1, odds: [['inos', 30], ['pachy', 25], ['ankylo', 20], ['theri', 15], ['stego', 10]] },
@@ -5134,7 +5142,7 @@ function todaysPacks() {
 function untilMidnight() { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1); const s = Math.max(0, (m - n) / 1000); const hr = Math.floor(s / 3600), mi = Math.floor(s / 60) % 60; return hr ? hr + ' h ' + mi + ' min' : mi + ' min'; }
 // every offer is a deal: the amber ones are 40% off the amber shop (hybrids can't be bought anywhere else)
 const OFFERS = [
-  { sp: 'destrex', amber: 20000 }, { sp: 'dreadrex', amber: 9000 }, { sp: 'theronix', amber: 12000 }, { sp: 'mosa', amber: 1800 },
+  { sp: 'destrex', amber: 20000 }, { sp: 'dreadrex', amber: 9000 }, { sp: 'theronix', amber: 12000 }, { sp: 'mosa', amber: 1800 }, { sp: 'dreadn', amber: 1800 },
   { sp: 'superrex', amber: 7500 }, { sp: 'asset87', amber: 7500 }, { sp: 'spino', amber: 1800 }, { sp: 'giga', amber: 1800 },
   { sp: 'baryonyx', amber: 1800 }, { sp: 'trex', coins: 300000 }, { sp: 'theri', coins: 280000 }, { sp: 'spinosaurus', coins: 320000 },
 ];
