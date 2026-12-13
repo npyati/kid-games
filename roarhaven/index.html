@@ -527,6 +527,21 @@ const SPECIES = [
     sail: { n: 26, h: 0.19, col: [0.82, 0.22, 0.16], stripe: [0.92, 0.42, 0.32] },
     snoutDip: 0.13, rosette: 0.3, brow: 0.07, taper: 0.9, thumbClaw: 2.0,
     fact: 'A giant Spinosaurus with a bright red sail. It is the strongest dinosaur you can find in the wild.' },
+  { id: 'superrex', hp: 64853, dmg: 6900, name: 'Super Rex', plan: 'biped', diet: 'meat',
+    L: 13.5, hip: 3.45, bulk: 1.25, headF: 0.15, headH: 0.62, headW: 0.46, snout: 0.5, neckF: 0.07, neckA: 0.8, tailF: 0.45, tailUp: 0.03, armF: 0.11, armT: 1.6,
+    teeth: 13, value: 700, egg: 350000, rarity: 6, jawRest: 0.14,
+    col: { top: [0.62, 0.1, 0.08], side: [0.82, 0.2, 0.14], belly: [0.88, 0.74, 0.36], jaw: [0.9, 0.8, 0.5], pat: { type: 'stripes', col: [0.45, 0.05, 0.05], amt: 0.7, freq: 1.5 },
+      mouth: [0.55, 0.1, 0.1], eye: [0.98, 0.85, 0.15], claw: [0.2, 0.08, 0.06] },
+    cheek: 1.4, brow: 0.12, taper: 1.05,
+    fact: 'A giant bright red T. rex with a golden belly. Super Rex is not a hybrid, it is just really, really hard to find.' },
+  { id: 'spinotyr', hybrid: { a: 'superrex', b: 'asset87', need: 6000, cost: 500000 }, hp: 214968, dmg: 21500, name: 'Spinotyrannus', plan: 'biped', diet: 'meat',
+    L: 17, hip: 3.9, bulk: 1.05, belly: 0.95, headF: 0.15, headH: 0.5, headW: 0.36, snout: 0.6, neckF: 0.09, neckA: 0.6, tailF: 0.5, tailUp: 0.01, armF: 0.17, armT: 1.6, fingers: 3, clawL: 1.6,
+    teeth: 16, value: 2000, egg: 1000000, rarity: 6, jawRest: 0.22,
+    col: { top: [0.17, 0.21, 0.17], side: [0.27, 0.32, 0.25], belly: [0.5, 0.5, 0.32], jaw: [0.55, 0.55, 0.4], pat: { type: 'stripes', col: [0.12, 0.15, 0.12], amt: 0.6, freq: 2.4 },
+      spike: [0.14, 0.17, 0.14], mouth: [0.7, 0.25, 0.25], eye: [0.95, 0.85, 0.2], claw: [0.12, 0.12, 0.1] },
+    backSpikes: { n: 44, h: 0.03 }, sail: { n: 22, h: 0.06, col: [0.2, 0.24, 0.19], stripe: [0.3, 0.35, 0.27] },
+    cheek: 1.2, brow: 0.12, snoutDip: 0.06, taper: 1.0, ridge: 0.03, thumbClaw: 2.0,
+    fact: 'The mightiest dinosaur of all: Super Rex mixed with Asset 87. It has a T. rex bite, Spinosaurus claws and a spiky ridge all the way down its back.' },
   { id: 'dreadrex', hybrid: { a: 'trex', b: 'yangchuan', need: 1500, cost: 25000 }, hp: 41736, dmg: 4500, name: 'Dread Rex', plan: 'biped', diet: 'meat',
     L: 15, hip: 3.6, bulk: 1.0, headF: 0.14, headH: 0.55, headW: 0.36, snout: 0.5, neckF: 0.08, neckA: 0.7, tailF: 0.5, tailUp: 0.04, tailCurl: 0.38, jawRest: 0.06,
     armF: 0.13, armT: 1.1, fingers: 3, teeth: 14, value: 300, egg: 120000, rarity: 5,
@@ -4104,7 +4119,7 @@ function renderPark() {
         (park.expand[E.id] ? '<p style="color:#8fe36b">✓ Part of your park</p>' : `<div class="row">${btnHtml('Buy the land ' + fmtMoney(E.cost), 'expand', E.id, park.money >= E.cost, 'buy')}</div>`) + '</div>';
     }
     h += `<div class="card"><h3>🔭 Viewing galleries</h3><p>A raised deck with a roof and glass rails on top of a paddock wall. Visitors (and you) can walk up the stairs and look in. Buy them for each paddock in the Paddocks tab (${fmtMoney(GALLERY_COST)} each).</p><div class="row">${btnHtml('Go to Paddocks', 'tab', 'paddocks', true)}</div></div>`;
-    h += `<div class="card"><h3>🧬 Hybrid Lab<small>${park.build.lab ? 'open' : 'not built yet'}</small></h3><p>Mixes DNA from two dinos to make a hybrid. Dread Rex and Destruction Rex are only made here.</p>` +
+    h += `<div class="card"><h3>🧬 Hybrid Lab<small>${park.build.lab ? 'open' : 'not built yet'}</small></h3><p>Mixes DNA from two dinos to make a hybrid. Dread Rex, Destruction Rex and Spinotyrannus are only made here.</p>` +
       (park.build.lab ? `<div class="row">${btnHtml('Go to the lab', 'tab', 'hybrids', true)}</div>` : `<div class="row">${btnHtml('Build the Hybrid Lab ' + fmtMoney(LAB_COST), 'lab', 0, park.money >= LAB_COST, 'buy')}</div>`) + '</div>';
   } else if (parkTab === 'shop') {
     if (park.eggs.length) h += '<div class="card wide"><h3>🥚 Eggs hatching</h3>' + park.eggs.map(e => `<p>${SPECIES_BY_ID[e.sp].name}: ${e.left > 0 ? Math.ceil(e.left) + ' seconds' : 'ready, needs room in a paddock!'}</p>`).join('') + '</div>';
