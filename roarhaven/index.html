@@ -246,7 +246,7 @@ button:focus-visible,a:focus-visible{outline:none;border-color:var(--sun);box-sh
     </nav>
     <div class="howto">
       <div><b>Your dinos</b>Open the Park manager (Tab, P, or the View button). The Dinos tab shows a card for every kind of dino, from the weakest at the top to the best at the bottom. Tap one to see it in a paddock (drag, the right stick or the arrow keys turn the view; scroll or LT / RT zoom) with its health, damage, level and fact. Dinos you don't have yet show up as a dark shadow. Feed it food to level it up (up to level 50): every level gives it more health and damage, and each level needs more food. Grow food with a Food Farm (Facilities tab).</div>
-      <div><b>Hybrids</b>Hybrids can't be caught or bought. Build the Hybrid Lab and collect lots of DNA (by catching dinos, winning battles, and a little every minute from each dino in your park). Dread Rex is T. rex + Yangchuanosaurus. Destruction Rex is a T. rex with a Mutation (made with amber in the lab). A hybrid made from another hybrid is a super hybrid. It's really hard!</div>
+      <div><b>Hybrids</b>Hybrids can't be caught (a daily Offer in the Shop sometimes sells one). Build the Hybrid Lab and collect lots of DNA (by catching dinos, winning battles, and a little every minute from each dino in your park). Dread Rex is T. rex + Velociraptor. Spinotyrannus, the best dino of all, is Super Rex + Asset 87. Destruction Rex is a T. rex with a Mutation (made with amber in the lab). A hybrid made from another hybrid is a super hybrid. It's really hard!</div>
       <div><b>Battles</b>In the Battle tab, pick up to 3 of your dinos and fight on a giant helipad out over the ocean. Fight the computer, or play two players on one computer. On your turn choose Attack, Block (take much less damage until your next turn) or Save up (your next attack hits much harder). When a dino runs out of health it gets tired and takes a nap, and the next one comes in. Win battles for coins, trophies, sometimes amber, and once in a while a surprise dino egg!</div>
       <div><b>Coins and amber</b>You get coins from catching dinos, winning battles, visitors buying tickets (every minute, even while the game is closed, up to 2 hours; the Gift Shop, Dino Diner, Viewing Tower and Hotel make them spend more), treasure chests in the valley (look for gold sparkles and walk up to them), a daily bonus the first time you play each day (bigger if you come back day after day), and selling food from your farm. Amber is rare: you get it from catching rare dinos and sometimes from battles. The Shop has three parts. 📦 Packs: each pack has 4 cards (food, coins, amber, and a dino egg); press Look inside to see which dinos you could get and the chance of each. ⭐ Offers: three big deals on rare dinos (like Destruction Rex) that change every day. 🥚 Eggs: amber buys an egg of any dino, even the rarest. Coins buy eggs up to Super Rare, and pay for paddocks, viewing galleries (walk up to look over the wall), the Food Farm, the Hybrid Lab and more land to make your park bigger (Facilities tab).</div>
       <div><b>Catching wild dinos</b>Go out the park gate into the valley. Shoot sleepy darts at a wild dino until its sleep bar fills up and it lies down for a nap. Then walk up to it and press E (or A) to catch it. A truck takes it to an empty paddock. Each dino needs its own paddock (build them in the Paddocks tab). Meat-eaters may chase you, so keep your distance! Wild dinos are hard to find, so explore far. Every dino has a rarity: Common, Uncommon, Rare, Super Rare, Legendary, Super Legendary and Exotic. The last three almost never turn up! Buy new weapons (a Dart Rifle, a Net Launcher, Sleep Bombs and more) in the Weapons tab, and switch between them with Q (or Y). Better darts and a faster jeep are in the Gear tab.</div>
@@ -569,7 +569,31 @@ const SPECIES = [
     backSpikes: { n: 44, h: 0.03 }, sail: { n: 22, h: 0.06, col: [0.2, 0.24, 0.19], stripe: [0.3, 0.35, 0.27] },
     cheek: 1.2, brow: 0.12, snoutDip: 0.06, taper: 1.0, ridge: 0.03, thumbClaw: 2.0,
     fact: 'The mightiest dinosaur of all: Super Rex mixed with Asset 87. It has a T. rex bite, Spinosaurus claws and a spiky ridge all the way down its back.' },
-  { id: 'dreadrex', hybrid: { a: 'trex', b: 'yangchuan', need: 1500, cost: 25000 }, hp: 41736, dmg: 4500, name: 'Dread Rex', plan: 'biped', diet: 'meat',
+  { id: 'veloci', hp: 784, dmg: 140, name: 'Velociraptor', plan: 'biped', diet: 'meat',
+    L: 2, hip: 0.62, bulk: 0.62, headF: 0.12, headH: 0.36, headW: 0.27, snout: 0.66, neckF: 0.12, neckA: 0.9, tailF: 0.53, tailUp: 0.06, armF: 0.17, armT: 0.9, fingers: 3, clawL: 1.3,
+    teeth: 12, value: 14, egg: 4000, rarity: 2, jawRest: 0.1,
+    col: { top: [0.34, 0.12, 0.08], side: [0.52, 0.2, 0.12], belly: [0.72, 0.48, 0.36], head: [0.3, 0.12, 0.09], pat: { type: 'stripes', col: [0.26, 0.08, 0.06], amt: 0.5, freq: 3 },
+      mouth: [0.7, 0.3, 0.3], eye: [0.95, 0.75, 0.15], claw: [0.15, 0.1, 0.08] },
+    snoutDip: 0.05, brow: 0.06, taper: 0.9, legT: 0.9,
+    fact: 'Velociraptor was only about as big as a turkey, but fast and clever, with a big curved claw on each foot.' },
+  { id: 'ankylo', hp: 518, dmg: 70, name: 'Ankylosaurus', plan: 'quad', diet: 'plant', attack: 'tail',
+    L: 7, hip: 1.2, front: 1.05, bulk: 1.5, wide: 1.3, belly: 1.0,
+    headF: 0.08, headH: 0.5, headW: 0.75, headTilt: 0.3, snout: 0.4,
+    neckF: 0.05, neckA: -0.2, tailF: 0.4, tailUp: 0.02,
+    teeth: 0, beak: true, value: 5, egg: 1200, rarity: 0,
+    col: { top: [0.08, 0.52, 0.48], side: [0.84, 0.84, 0.32], belly: [0.9, 0.9, 0.5], spike: [0.06, 0.42, 0.4],
+      beak: [0.6, 0.6, 0.25], eye: [0.2, 0.12, 0.05], claw: [0.5, 0.48, 0.25] },
+    backSpikes: { n: 40, h: 0.03 }, tailClub: { size: 1, col: [0.08, 0.46, 0.42] }, browHorns: { size: 0.45, col: [0.06, 0.42, 0.4] },
+    fact: 'Ankylosaurus was covered in bony armor like a tank, and it swung a heavy club on the end of its tail.' },
+  { id: 'pachy', hp: 476, dmg: 65, name: 'Pachyrhinosaurus', plan: 'quad', diet: 'plant',
+    L: 6, hip: 1.7, front: 1.5, bulk: 1.25, wide: 0.85, belly: 1.0,
+    headF: 0.11, headH: 0.65, headW: 0.55, headTilt: 0.55, snout: 0.5,
+    neckF: 0.06, neckA: -0.3, tailF: 0.38, tailUp: 0.04,
+    teeth: 0, beak: true, value: 5, egg: 1300, rarity: 0,
+    col: { top: [0.42, 0.28, 0.28], side: [0.54, 0.37, 0.35], belly: [0.68, 0.55, 0.5], beak: [0.25, 0.18, 0.15], eye: [0.2, 0.1, 0.05], claw: [0.3, 0.22, 0.2] },
+    frill: { size: 1.7, col: [0.5, 0.34, 0.32], spikeCol: [0.3, 0.2, 0.18] }, noseBoss: { size: 1, col: [0.5, 0.4, 0.34] },
+    fact: 'Instead of a nose horn, Pachyrhinosaurus had a big thick bump on its nose, and a frill with spikes on top.' },
+  { id: 'dreadrex', hybrid: { a: 'trex', b: 'veloci', need: 1500, cost: 25000 }, hp: 41736, dmg: 4500, name: 'Dread Rex', plan: 'biped', diet: 'meat',
     L: 15, hip: 3.6, bulk: 1.0, headF: 0.14, headH: 0.55, headW: 0.36, snout: 0.5, neckF: 0.08, neckA: 0.7, tailF: 0.5, tailUp: 0.04, tailCurl: 0.38, jawRest: 0.06,
     armF: 0.13, armT: 1.1, fingers: 3, teeth: 14, value: 300, egg: 120000, rarity: 5,
     col: { top: [0.7, 0.7, 0.68], side: [0.78, 0.78, 0.75], belly: [0.88, 0.87, 0.84], pat: { type: 'blotch', col: [0.55, 0.55, 0.53], amt: 0.55, scale: 0.7 },
@@ -1619,6 +1643,33 @@ function buildDino(sp, lod) {
   if (sp.noseHorn) {        // one horn on top of the nose
     const f = 0.72, base = G.headPt(0, G.hTop(f) * 0.95, f), len = G.HH * 0.3 * sp.noseHorn;
     spike(mb, base, [base[0], base[1] + len, base[2] - len * 0.15], len * 0.45, C.head || C.top, H, R(10, 5), null, MODE.skin);
+  }
+  if (sp.tailClub) {        // Ankylosaurus: a big bony club at the end of the tail
+    const tc = sp.tailClub, s = G.sRoot - G.TL * 0.93, [x, y, z] = onBody(s, 0, 0), r = sp.L * 0.034 * tc.size;
+    for (const side of [-1, 1]) ball(mb, [x + side * r * 0.6, y, z], r, tc.col, bonesAt(s), MODE.skin, R(10, 6), R(12, 6));
+    ball(mb, [x, y + r * 0.25, z], r * 0.8, tc.col, bonesAt(s), MODE.skin, R(10, 6), R(12, 6));
+  }
+  if (sp.frill || sp.noseBoss) {
+    const dv = (a, b) => norm3(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    if (sp.frill) {         // a bony frill at the back of the head, with spikes round the edge
+      const fr = sp.frill, f = 0.06, o = G.headPt(0, G.hTop(f) * 0.55, f);
+      const up = dv(G.headPt(0, 1, f), G.headPt(0, 0, f)), fw = dv(G.headPt(0, 0, f + 0.1), G.headPt(0, 0, f)), sd = dv(G.headPt(1, 0, f), G.headPt(0, 0, f));
+      const pu = norm3(up[0] * 0.75 - fw[0] * 0.65, up[1] * 0.75 - fw[1] * 0.65, up[2] * 0.75 - fw[2] * 0.65);
+      const pn = norm3(fw[0] * 0.75 + up[0] * 0.65, fw[1] * 0.75 + up[1] * 0.65, fw[2] * 0.75 + up[2] * 0.65);
+      const Rf = G.HH * 0.95 * fr.size, c = [o[0] + pu[0] * Rf * 0.45, o[1] + pu[1] * Rf * 0.45, o[2] + pu[2] * Rf * 0.45];
+      ellip(mb, c, sd, pu, pn, Rf * 1.05, Rf * 0.75, Rf * 0.09, 1, 1, R(14, 8), R(18, 8), fr.col, H, MODE.skin);
+      for (let k = -3; k <= 3; k++) {
+        const a = k * 0.42, ca = Math.cos(a), sa = Math.sin(a);
+        const dir = [sd[0] * sa + pu[0] * ca, sd[1] * sa + pu[1] * ca, sd[2] * sa + pu[2] * ca];
+        const base = [c[0] + (sd[0] * sa * 1.05 + pu[0] * ca * 0.75) * Rf * 0.9, c[1] + (sd[1] * sa * 1.05 + pu[1] * ca * 0.75) * Rf * 0.9, c[2] + (sd[2] * sa * 1.05 + pu[2] * ca * 0.75) * Rf * 0.9];
+        const len = Rf * (Math.abs(k) === 1 ? 0.6 : 0.32) * (fr.spikes || 1);
+        spike(mb, base, [base[0] + dir[0] * len, base[1] + dir[1] * len, base[2] + dir[2] * len], Rf * 0.08, fr.spikeCol || fr.col, H, R(8, 5), null, MODE.skin);
+      }
+    }
+    if (sp.noseBoss) {      // a big thick bump on top of the nose instead of a horn
+      const f = 0.66, p = G.headPt(0, G.hTop(f) * 0.9, f);
+      ellip(mb, p, AX, AY, AZ, G.HW * 0.32 * sp.noseBoss.size, G.HH * 0.2 * sp.noseBoss.size, G.HL * 0.16 * sp.noseBoss.size, 1, 1, R(10, 6), R(12, 6), sp.noseBoss.col, H, MODE.skin);
+    }
   }
   if (sp.headBumps) {
     for (const side of [-1, 1]) for (let k = 0; k < sp.headBumps.n; k++) {
@@ -4922,15 +4973,33 @@ $('btHome').addEventListener('click', () => leaveBattle(false));
    Offers are 3 big deals that change every day; each card shows the dino moving in 3D.
    ===================================================================== */
 const PACKS = [
-  { id: 'starter', name: 'Starter Pack', icon: '🌿', col: '#3f8e4a', coins: 3000, tier: 0, odds: [['stego', 60], ['irri', 20], ['cerato', 15], ['allosaurus', 5]] },
+  { id: 'starter', name: 'Starter Pack', icon: '🌿', col: '#3f8e4a', coins: 3000, tier: 0, odds: [['stego', 30], ['ankylo', 20], ['pachy', 15], ['irri', 15], ['veloci', 10], ['cerato', 7], ['allosaurus', 3]] },
   { id: 'teeth', name: 'Too Many Teeth', icon: '🦷', col: '#c0392b', coins: 60000, tier: 2, odds: [['yangchuan', 80], ['trex', 15], ['spino', 5]] },
   { id: 'sail', name: 'Sail Pack', icon: '⛵', col: '#d35400', coins: 90000, tier: 2, odds: [['irri', 60], ['sucho', 25], ['spinosaurus', 12], ['spino', 3]] },
   { id: 'claws', name: 'Claws and Spikes', icon: '🦖', col: '#2c50a8', coins: 150000, tier: 3, odds: [['cerato', 35], ['allosaurus', 30], ['theri', 25], ['baryonyx', 8], ['giga', 2]] },
   { id: 'giants', name: 'Giants Pack', icon: '⛰️', col: '#7d3c98', amber: 500, tier: 4, odds: [['carchar', 50], ['giga', 35], ['spino', 12], ['superrex', 2.5], ['asset87', 0.5]] },
   { id: 'exotic', name: 'Exotic Pack', icon: '💎', col: '#c2187a', amber: 2500, tier: 5, odds: [['baryonyx', 55], ['giga', 30], ['spino', 12], ['superrex', 2], ['asset87', 1]] },
+  { id: 'tiny', name: 'Tiny Terrors', icon: '🐾', col: '#8a6d3b', coins: 8000, tier: 1, odds: [['veloci', 30], ['inos', 30], ['irri', 25], ['cerato', 15]] },
+  { id: 'weird', name: 'Weird Ones', icon: '🌀', col: '#16a085', coins: 40000, tier: 1, odds: [['inos', 30], ['pachy', 25], ['ankylo', 20], ['theri', 15], ['stego', 10]] },
+  { id: 'river', name: 'River Monsters', icon: '🌊', col: '#1f7fbf', coins: 70000, tier: 2, odds: [['irri', 50], ['sucho', 35], ['spinosaurus', 12], ['baryonyx', 3]] },
+  { id: 'rex', name: 'Rex Pack', icon: '👑', col: '#b03a2e', coins: 80000, tier: 2, odds: [['alberto', 60], ['carchar', 25], ['trex', 15]] },
+  { id: 'hunters', name: 'Big Hunters', icon: '🎯', col: '#4a5a2a', coins: 120000, tier: 3, odds: [['carchar', 40], ['allosaurus', 30], ['trex', 20], ['giga', 8], ['spino', 2]] },
+  { id: 'legends', name: 'Legends Pack', icon: '🏆', col: '#c79100', coins: 250000, tier: 3, odds: [['trex', 30], ['theri', 30], ['sucho', 20], ['spinosaurus', 20]] },
+  { id: 'spinos', name: 'Spino Party', icon: '🎉', col: '#e67e22', amber: 800, tier: 4, odds: [['spinosaurus', 70], ['spino', 29], ['asset87', 1]] },
+  { id: 'red', name: 'Red Alert', icon: '🚨', col: '#e02020', amber: 1000, tier: 4, odds: [['cerato', 55], ['irri', 30], ['trex', 13.5], ['superrex', 1.5]] },
+  { id: 'mega', name: 'Mega Pack', icon: '🌋', col: '#5b0f8c', amber: 6000, tier: 6, odds: [['spino', 50], ['giga', 30], ['superrex', 12], ['asset87', 8]] },
 ];
 const PACK_BY_ID = {}; for (const p of PACKS) PACK_BY_ID[p.id] = p;
-const PACK_FOOD = [400, 2000, 5000, 12000, 30000, 80000], PACK_COINS = [1000, 4000, 12000, 25000, 60000, 150000], PACK_AMBER = [1, 3, 6, 12, 40, 150];
+const PACK_FOOD = [400, 2000, 5000, 12000, 30000, 80000, 200000], PACK_COINS = [1000, 4000, 12000, 25000, 60000, 150000, 400000], PACK_AMBER = [1, 3, 6, 12, 40, 150, 400];
+// the Shop has 5 packs a day: the Starter Pack is always there, the other 4 change at midnight
+function todaysPacks() {
+  const key = 'packs' + dayKey(Date.now()); let h = 7; for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const rnd = () => { h = (h * 1103515245 + 12345) >>> 0; return h / 4294967296; };
+  const rest = PACKS.filter(p => p.id !== 'starter'), out = [PACK_BY_ID.starter];
+  while (out.length < 5) { const p = rest[Math.floor(rnd() * rest.length)]; if (!out.includes(p)) out.push(p); }
+  return out;
+}
+function untilMidnight() { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1); const s = Math.max(0, (m - n) / 1000); const hr = Math.floor(s / 3600), mi = Math.floor(s / 60) % 60; return hr ? hr + ' h ' + mi + ' min' : mi + ' min'; }
 // every offer is a deal: the amber ones are 40% off the amber shop (hybrids can't be bought anywhere else)
 const OFFERS = [
   { sp: 'destrex', amber: 20000 }, { sp: 'dreadrex', amber: 9000 },
@@ -5111,8 +5180,8 @@ function shopHtml() {
     }
     return h;
   }
-  h += '<div class="card wide"><h3>📦 Packs</h3><p>Each pack has 4 cards: food, coins, amber, and a dino egg. Look inside to see which dinos you could get.</p></div>';
-  for (const P of PACKS) {
+  h += '<div class="card wide"><h3>📦 Today\'s packs<small>new packs in ' + untilMidnight() + '</small></h3><p>Each pack has 4 cards: food, coins, amber, and a dino egg. Look inside to see which dinos you could get. There are ' + PACKS.length + ' packs, and different ones show up every day.</p></div>';
+  for (const P of todaysPacks()) {
     const best = P.odds.reduce((a, o) => SPECIES_BY_ID[o[0]].rarity > SPECIES_BY_ID[a[0]].rarity ? o : a);
     h += `<div class="card pack" style="--pc:${P.col}"><div class="packart"><span>${P.icon}</span><b>${P.name}</b><small>${P.odds.length} dinos inside</small></div>` +
       `<p class="muted">Best: ${SPECIES_BY_ID[best[0]].name} (${best[1]}%)</p>` +
@@ -5127,6 +5196,7 @@ function shopAction(a, arg) {
   if (a === 'packflip') { flipPackCard(); return true; }
   if (a === 'packbuy') {
     const P = PACK_BY_ID[arg]; if (!P) return true;
+    if (!todaysPacks().includes(P)) { sfx.nope(); toast('That pack is gone for today. New packs come every day!'); packOpen = null; shopSub = 'packs'; return true; }
     if (park.eggs.length >= 6) { sfx.nope(); toast('The hatchery is full (6 eggs). Wait for one to hatch.'); return true; }
     if (!canPay(P)) { sfx.nope(); toast('You need ' + (P.amber ? fmtAmber(P.amber - park.amber) + ' more amber.' : fmtMoney(P.coins - park.money) + ' more.')); return true; }
     pay(P); sfx.buy();
