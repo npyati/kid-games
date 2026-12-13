@@ -195,6 +195,9 @@ button:focus-visible,a:focus-visible{outline:none;border-color:var(--sun);box-sh
 #topRight{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:16px;display:none;flex-direction:column;gap:6px;align-items:flex-end;pointer-events:none}
 #topRight.show{display:flex}
 #topRight .pill{align-self:flex-end}
+#hPark{pointer-events:auto;cursor:pointer;border:2px solid #ffd35a;color:#fff;font:inherit;font-size:16px}
+#hPark:hover{background:rgba(60,50,140,.95)}
+#hPark kbd{background:#ffd35a;color:#15123f;border-radius:6px;padding:0 6px;margin-left:4px;font:inherit;font-size:13px;font-weight:800}
 #cross{position:fixed;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;pointer-events:none;display:none}
 #cross.show{display:block}
 #cross:before,#cross:after{content:"";position:absolute;background:rgba(255,255,255,.9);box-shadow:0 0 0 1.5px rgba(21,18,63,.6)}
@@ -245,7 +248,7 @@ button:focus-visible,a:focus-visible{outline:none;border-color:var(--sun);box-sh
       <a data-act="home" href="../">All games</a>
     </nav>
     <div class="howto">
-      <div><b>Your dinos</b>Open the Park manager (Tab, P, or the View button). The Dinos tab shows a card for every kind of dino, from the weakest at the top to the best at the bottom. Tap one to see it in a paddock (drag, the right stick or the arrow keys turn the view; scroll or LT / RT zoom) with its health, damage, level and fact. Dinos you don't have yet show up as a dark shadow. Feed it food to level it up (up to level 50): every level gives it more health and damage, and each level needs more food. Grow food with a Food Farm (Facilities tab).</div>
+      <div><b>Your dinos</b>Open the Park manager (the 🏞️ Park Manager button at the top right, Tab, P, or the View button). The Dinos tab shows a card for every kind of dino, from the weakest at the top to the best at the bottom. Tap one to see it in a paddock (drag, the right stick or the arrow keys turn the view; scroll or LT / RT zoom) with its health, damage, level and fact. Dinos you don't have yet show up as a dark shadow. Feed it food to level it up (up to level 50): every level gives it more health and damage, and each level needs more food. Grow food with a Food Farm (Facilities tab).</div>
       <div><b>Hybrids</b>Hybrids can't be caught (a daily Offer in the Shop sometimes sells one). Build the Hybrid Lab and collect lots of DNA (by catching dinos, winning battles, and a little every minute from each dino in your park). Dread Rex is T. rex + Velociraptor. Theronix is Therizinosaurus + Baryonyx. Dreadraptor is a super hybrid: Dread Rex + Velociraptor. Spinotyrannus, the best dino of all, is Super Rex + Asset 87. Destruction Rex is a T. rex with a Mutation (made with amber in the lab). A hybrid made from another hybrid is a super hybrid. It's really hard!</div>
       <div><b>Battles</b>In the Battle tab, choose a Land battle or a Water battle, then pick up to 3 of your dinos. Land battles are on a giant helipad out over the ocean (flying reptiles like Rhamphorhynchus, Pteranodon and Quetzalcoatlus fight here too, hovering over the pad). Water battles are in the sea next to it, for sea creatures only (Liopleurodon, Kronosaurus, Prognathodon, Mosasaurus, Megalodon). Fight the computer, or play two players on one computer. On your turn choose Attack, Block (take much less damage until your next turn) or Save up (your next attack hits much harder). When a dino runs out of health it gets tired and takes a nap, and the next one comes in. Win battles for coins, trophies, sometimes amber, and once in a while a surprise dino egg!</div>
       <div><b>Coins and amber</b>You get coins from catching dinos, winning battles, visitors buying tickets (every minute, even while the game is closed, up to 2 hours; the Gift Shop, Dino Diner, Viewing Tower and Hotel make them spend more), treasure chests in the valley (look for gold sparkles and walk up to them), a daily bonus the first time you play each day (bigger if you come back day after day), and selling food from your farm. Amber is rare: you get it from catching rare dinos and sometimes from battles. The Shop has three parts. 📦 Packs: each pack has 4 cards (food, coins, amber, and a dino egg); press Look inside to see which dinos you could get and the chance of each. ⭐ Offers: three big deals on rare dinos (like Destruction Rex) that change every day. 🥚 Eggs: amber buys an egg of any dino, even the rarest. Coins buy eggs up to Super Rare, and pay for paddocks, viewing galleries (walk up to look over the wall), the Food Farm, the Hybrid Lab and more land to make your park bigger (Facilities tab).</div>
@@ -305,6 +308,7 @@ button:focus-visible,a:focus-visible{outline:none;border-color:var(--sun);box-sh
   <div class="pill" id="hVisitors">🧍 0 visitors</div>
   <div class="pill" id="hBook">📖 0 / 0</div>
   <div class="pill" id="hWhere">🏞️ In the park</div>
+  <button class="pill" id="hPark">🏞️ Park Manager <kbd>P</kbd></button>
 </div>
 <div id="cross"></div>
 <div id="prompt"></div>
@@ -1106,6 +1110,23 @@ void main(){
   col += vec3(1.0, 0.95, 0.8) * pow(max(dot(r, uSun), 0.0), 220.0) * 2.5;
   o = vec4(applyFog(col, vWorld), mix(mix(0.62, 0.95, fres), 1.0, deep));
 }`;
+// see-through glass (paddock windows): tinted, more mirror-like when you look at it from the side
+const GLASS_FS = `#version 300 es
+precision highp float;
+in vec3 vWorld;
+out vec4 o;
+${SKY_GLSL}
+${FOG_GLSL}
+void main(){
+  vec3 n = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
+  vec3 v = normalize(uCam - vWorld);
+  if (dot(n, v) < 0.0) n = -n;
+  float fres = pow(1.0 - max(dot(n, v), 0.0), 3.0);
+  vec3 r = reflect(-v, n); r.y = abs(r.y);
+  float streak = smoothstep(0.9, 0.97, fract((vWorld.x + vWorld.z) * 0.18 + vWorld.y * 0.12)) * 0.35;
+  vec3 col = mix(vec3(0.55, 0.78, 0.86), skyCol(r), 0.35 + 0.5 * fres) + streak;
+  o = vec4(applyFog(col, vWorld), clamp(0.16 + 0.55 * fres + streak * 0.5, 0.0, 0.85));
+}`;
 function compile(vs, fs) {
   const mk = (type, src) => {
     const s = gl.createShader(type);
@@ -1182,6 +1203,7 @@ const progGrass = compile(GRASS_VS, GRASS_FS);
 const progShadow = compile(SHADOW_VS, SHADOW_FS);
 const progSky = compile(SKY_VS, SKY_FS);
 const progWater = compile(WATER_VS, WATER_FS);
+const progGlass = compile(WATER_VS, GLASS_FS);
 const emptyVao = gl.createVertexArray();
 
 /* =====================================================================
@@ -2535,7 +2557,13 @@ function updateGrass(budgetMs) {
 /* ---------- the park's fences, paths and buildings (rebuilt when you buy something) ---------- */
 let parkMesh = null;
 /* A paddock: thick steel walls with big posts, warning stripes, a gate, and lights on top */
-const WALL_H = 3.8, WALL_T = 0.7;
+const WALL_H = 3.8, WALL_T = 0.7, WIN_Y0 = 1.2, WIN_Y1 = 3.2;     // a band of glass windows in every wall
+let glassQ = [], glassMesh = null;
+function glassPane(alongX, ax, az, a0, a1, y0, y1) {
+  const P = (a, yy) => alongX ? [ax + a, yy, az] : [ax, yy, az + a];
+  const A = P(a0, y0), B = P(a1, y0), C = P(a1, y1), D = P(a0, y1);
+  glassQ.push(...A, ...B, ...C, ...A, ...C, ...D);
+}
 function steelPaddock(mb, P, y, i) {
   const steel = [0.47, 0.5, 0.55], dark = [0.28, 0.3, 0.34], stripeY = [0.95, 0.78, 0.15], stripeK = [0.12, 0.12, 0.14];
   const gateSide = Math.abs(P.z0) < Math.abs(P.z1) ? 'z0' : 'z1';
@@ -2548,7 +2576,12 @@ function steelPaddock(mb, P, y, i) {
       if (alongX) box(mb, ax + a, yy, az - d, ax + b, y + h, az + d, col, mode, 0.08);
       else box(mb, ax - d, yy, az + a, ax + d, y + h, az + b, col, mode, 0.08);
     };
-    seg(0, len, WALL_H, steel, MODE.gloss);
+    seg(0, len, WIN_Y0, steel, MODE.gloss);                                       // steel below the windows
+    seg(0, len, WALL_H, steel, MODE.gloss, 0, WIN_Y1);                            // and above them
+    seg(0, len, WIN_Y0 + 0.08, dark, MODE.gloss, 0.05, WIN_Y0 - 0.08);           // window frame
+    seg(0, len, WIN_Y1 + 0.08, dark, MODE.gloss, 0.05, WIN_Y1 - 0.08);
+    if (nm === gateSide) { glassPane(alongX, ax, az, 0, len / 2 - 4, y + WIN_Y0, y + WIN_Y1); glassPane(alongX, ax, az, len / 2 + 4, len, y + WIN_Y0, y + WIN_Y1); }
+    else glassPane(alongX, ax, az, 0, len, y + WIN_Y0, y + WIN_Y1);
     seg(0, len, 0.25, dark, MODE.plain, 0.12);                                   // footing
     seg(0, len, WALL_H + 0.25, dark, MODE.gloss, 0.1, WALL_H - 0.05);             // top rail
     // panel seams and stripes
@@ -2717,7 +2750,7 @@ function buildPark() {
   box(mb, -11, y + 8.2, PARK.z0 - 0.8, 11, y + 10.8, PARK.z0 + 0.8, [0.2, 0.5, 0.25], MODE.plain, 0.2);
   for (let k = 0; k < 9; k++) ball(mb, [-8 + k * 2, y + 9.5, PARK.z0 - 0.9], 0.45, k % 2 ? [0.98, 0.8, 0.2] : [0.95, 0.4, 0.15], null, MODE.glow, 6, 8);
   // paddocks
-  galleryRects = []; galleryRails = [];
+  galleryRects = []; galleryRails = []; glassQ = [];
   for (let i = 0; i < NPLOT; i++) {
     const P = PLOTS[i], lv = park.plots[i].lv;
     if (!plotOpen(i)) continue;
@@ -2832,6 +2865,13 @@ function buildPark() {
   }
   freeMesh(parkMesh);
   parkMesh = upload(mb);
+  if (glassMesh) { gl.deleteVertexArray(glassMesh.vao); gl.deleteBuffer(glassMesh.vbo); }
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(glassQ), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
+  gl.bindVertexArray(null);
+  glassMesh = { vao, vbo, count: glassQ.length / 3 };
 }
 let waterMesh = null;
 function buildWater() {
@@ -4172,6 +4212,15 @@ function render() {
   const far = settings.gfx === 'best' ? 1 : 0.8;
   gl.uniform1f(wu.uFogD, 430 * far); gl.uniform1f(wu.uFogEnd, 640 * far); gl.uniform1f(wu.uTime, performance.now() / 1000);
   gl.bindVertexArray(waterMesh.vao); gl.drawArrays(gl.TRIANGLES, 0, 6);
+  if (glassMesh && glassMesh.count) {     // paddock windows, drawn last so you can see the dinos through them
+    gl.depthMask(false);
+    gl.useProgram(progGlass.p);
+    const gu = progGlass.u;
+    gl.uniformMatrix4fv(gu.uVP, false, VP); gl.uniform3fv(gu.uSun, SUN); gl.uniform3f(gu.uCam, eye[0], eye[1], eye[2]);
+    gl.uniform1f(gu.uFogD, 430 * far); gl.uniform1f(gu.uFogEnd, 640 * far);
+    gl.bindVertexArray(glassMesh.vao); gl.drawArrays(gl.TRIANGLES, 0, glassMesh.count);
+    gl.depthMask(true);
+  }
   gl.disable(gl.BLEND);
   gl.bindVertexArray(null);
 }
@@ -4287,6 +4336,7 @@ function setMode(m) {
   if (m !== 'park' && showDino) showcase(null);
   $('hud').classList.toggle('show', started && m === 'play');
   $('topRight').classList.toggle('show', started && m === 'play');
+  $('hPark').innerHTML = '🏞️ Park Manager <kbd>' + (pad.connected ? 'View' : 'P') + '</kbd>';
   if (m !== 'play' && document.pointerLockElement) document.exitPointerLock();
   if (m === 'menu') refreshMenu();
   if (m === 'park') renderPark();
@@ -4521,6 +4571,7 @@ function savedTeam() {
 function setParkTab(t) { parkTab = t; if (t === 'battle') { pickSide = 0; pickTeams = [savedTeam(), []]; } renderPark(); focusBody(); }
 document.querySelector('#park [data-close]').addEventListener('click', () => closePark());
 function openPark() { initAudio(); setMode('park'); }
+$('hPark').addEventListener('click', e => { e.stopPropagation(); if (mode === 'play') openPark(); });
 function closePark() { setMode(started ? 'play' : 'menu'); if (started && !pad.connected) lockPointer(); }
 function menuAction(act) {
   initAudio();
@@ -5202,15 +5253,33 @@ const PACKS = [
   { id: 'sea', name: 'Sea Monsters', icon: '🦈', col: '#0e6b8c', coins: 100000, tier: 3, odds: [['lio', 60], ['krono', 20], ['progna', 15], ['mosa', 4], ['mega', 1]] },
   { id: 'sky', name: 'Sky and Horns', icon: '🪽', col: '#5d8fd6', coins: 30000, tier: 1, odds: [['rhampho', 40], ['carnotaurus', 25], ['trike', 20], ['pachy', 15]] },
   { id: 'mega', name: 'Mega Pack', icon: '🌋', col: '#5b0f8c', amber: 6000, tier: 6, odds: [['spino', 50], ['giga', 30], ['superrex', 12], ['asset87', 8]] },
+  { id: 'lucky', name: 'Lucky Dip', icon: '🍀', col: '#2e9e5b', coins: 5000, tier: 0, odds: [['pachy', 50], ['stego', 20], ['veloci', 15], ['rhampho', 10], ['ankylo', 4], ['trike', 0.9], ['superrex', 0.1]] },
+  { id: 'raptors', name: 'Raptor Rush', icon: '💨', col: '#a0522d', coins: 12000, tier: 1, odds: [['veloci', 50], ['monolopho', 25], ['inos', 20], ['alberto', 5]] },
+  { id: 'ancient', name: 'Odd Ancients', icon: '🦴', col: '#7a5c3e', coins: 15000, tier: 1, odds: [['dimetro', 50], ['inos', 50]] },
+  { id: 'plants', name: 'Plant Eaters', icon: '🥬', col: '#4caf50', coins: 20000, tier: 1, odds: [['pachy', 45], ['stego', 30], ['ankylo', 18], ['trike', 7]] },
+  { id: 'crests', name: 'Crests and Sails', icon: '🎏', col: '#d2691e', coins: 25000, tier: 1, odds: [['monolopho', 35], ['dimetro', 30], ['irri', 25], ['spinosaurus', 10]] },
+  { id: 'horns', name: 'Horns and Frills', icon: '🦏', col: '#8d6e63', coins: 35000, tier: 1, odds: [['pachy', 40], ['cerato', 25], ['carnotaurus', 20], ['trike', 15]] },
+  { id: 'tanks', name: 'Tank Pack', icon: '🛡️', col: '#607d3b', coins: 50000, tier: 2, odds: [['ankylo', 50], ['stego', 30], ['trike', 15], ['pachy', 4.5], ['dreadn', 0.5]] },
+  { id: 'shore', name: 'Shoreline', icon: '🐚', col: '#2a9d8f', coins: 60000, tier: 2, odds: [['lio', 50], ['irri', 25], ['sucho', 15], ['krono', 8], ['baryonyx', 2]] },
+  { id: 'night', name: 'Night Hunters', icon: '🌙', col: '#2c3e70', coins: 110000, tier: 3, odds: [['allosaurus', 35], ['veloci', 25], ['alberto', 20], ['trex', 15], ['giga', 5]] },
+  { id: 'jaws', name: 'Big Jaws', icon: '🐊', col: '#556b2f', coins: 160000, tier: 3, odds: [['sucho', 30], ['progna', 25], ['trex', 25], ['baryonyx', 10], ['carchar', 5], ['mosa', 5]] },
+  { id: 'scythe', name: 'Scythe Claws', icon: '✂️', col: '#34495e', coins: 200000, tier: 3, odds: [['theri', 45], ['sucho', 25], ['baryonyx', 20], ['spinosaurus', 10]] },
+  { id: 'skykings', name: 'Sky Kings', icon: '🌤️', col: '#4fa3e0', amber: 300, tier: 3, odds: [['rhampho', 20], ['ptera', 45], ['quetzal', 35]] },
+  { id: 'deep', name: 'Deep Sea', icon: '🐙', col: '#123d6b', amber: 1200, tier: 4, odds: [['krono', 40], ['progna', 35], ['mosa', 18], ['mega', 7]] },
+  { id: 'island', name: 'Island Hunters', icon: '🏝️', col: '#c96a28', amber: 1500, tier: 4, odds: [['carnotaurus', 45], ['cerato', 25], ['giga', 15], ['majunga', 12], ['spino', 3]] },
+  { id: 'gold', name: 'Golden Pack', icon: '🥇', col: '#d4a017', amber: 2000, tier: 5, odds: [['trike', 30], ['quetzal', 25], ['theri', 20], ['majunga', 10], ['dreadn', 8], ['mosa', 7]] },
+  { id: 'volcano', name: 'Volcano Pack', icon: '🔥', col: '#b71c1c', amber: 3000, tier: 5, odds: [['trex', 45], ['giga', 25], ['majunga', 15], ['spino', 13], ['superrex', 2]] },
+  { id: 'titans', name: 'Titans', icon: '🗿', col: '#5d4037', amber: 4000, tier: 5, odds: [['dreadn', 30], ['giga', 30], ['mega', 15], ['mosa', 15], ['spino', 8], ['asset87', 2]] },
+  { id: 'apex', name: 'Apex Predators', icon: '⚡', col: '#6a1b9a', amber: 8000, tier: 6, odds: [['giga', 35], ['majunga', 25], ['spino', 20], ['superrex', 12], ['asset87', 8]] },
 ];
 const PACK_BY_ID = {}; for (const p of PACKS) PACK_BY_ID[p.id] = p;
 const PACK_FOOD = [400, 2000, 5000, 12000, 30000, 80000, 200000], PACK_COINS = [1000, 4000, 12000, 25000, 60000, 150000, 400000], PACK_AMBER = [1, 3, 6, 12, 40, 150, 400];
-// the Shop has 5 packs a day: the Starter Pack is always there, the other 4 change at midnight
+// the Shop has 10 packs a day: the Starter Pack is always there, the other 9 change at midnight
 function todaysPacks() {
   const key = 'packs' + dayKey(Date.now()); let h = 7; for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const rnd = () => { h = (h * 1103515245 + 12345) >>> 0; return h / 4294967296; };
   const rest = PACKS.filter(p => p.id !== 'starter'), out = [PACK_BY_ID.starter];
-  while (out.length < 5) { const p = rest[Math.floor(rnd() * rest.length)]; if (!out.includes(p)) out.push(p); }
+  while (out.length < 10) { const p = rest[Math.floor(rnd() * rest.length)]; if (!out.includes(p)) out.push(p); }
   return out;
 }
 function untilMidnight() { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1); const s = Math.max(0, (m - n) / 1000); const hr = Math.floor(s / 3600), mi = Math.floor(s / 60) % 60; return hr ? hr + ' h ' + mi + ' min' : mi + ' min'; }
