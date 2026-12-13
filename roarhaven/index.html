@@ -221,7 +221,7 @@ button:focus-visible,a:focus-visible{outline:none;border-color:var(--sun);box-sh
       <div><b>Your dinos</b>Open the Park manager (Tab, P, or the View button). The Dinos tab shows a card for every kind of dino, from the weakest at the top to the best at the bottom. Tap one to see it in a paddock (drag, the right stick or the arrow keys turn the view; scroll or LT / RT zoom) with its health, damage, level and fact. Dinos you don't have yet show up as a dark shadow. Feed it food to level it up (up to level 50): every level gives it more health and damage, and each level needs more food. Grow food with a Food Farm (Facilities tab).</div>
       <div><b>Hybrids</b>Hybrids can't be caught or bought. Build the Hybrid Lab and collect lots of DNA (by catching dinos, winning battles, and a little every minute from each dino in your park). Dread Rex is T. rex + Yangchuanosaurus. Destruction Rex is a T. rex with a Mutation (made with amber in the lab). A hybrid made from another hybrid is a super hybrid. It's really hard!</div>
       <div><b>Battles</b>In the Battle tab, pick up to 3 of your dinos and fight on a giant helipad out over the ocean. Fight the computer, or play two players on one computer. On your turn choose Attack, Block (take much less damage until your next turn) or Save up (your next attack hits much harder). When a dino runs out of health it gets tired and takes a nap, and the next one comes in. Win battles for coins, trophies, sometimes amber, and once in a while a surprise dino egg!</div>
-      <div><b>Coins and amber</b>You get coins from catching dinos and winning battles. Amber is rare: you get it from catching rare dinos and sometimes from battles. In the Shop, amber buys an egg of any dino, even the rarest. Coins buy eggs up to Super Rare, and pay for paddocks, viewing galleries (walk up to look over the wall), the Food Farm, the Hybrid Lab and more land to make your park bigger (Facilities tab).</div>
+      <div><b>Coins and amber</b>You get coins from catching dinos, winning battles, visitors buying tickets (every minute, even while the game is closed, up to 2 hours; the Gift Shop, Dino Diner, Viewing Tower and Hotel make them spend more), treasure chests in the valley (look for gold sparkles and walk up to them), a daily bonus the first time you play each day (bigger if you come back day after day), and selling food from your farm. Amber is rare: you get it from catching rare dinos and sometimes from battles. In the Shop, amber buys an egg of any dino, even the rarest. Coins buy eggs up to Super Rare, and pay for paddocks, viewing galleries (walk up to look over the wall), the Food Farm, the Hybrid Lab and more land to make your park bigger (Facilities tab).</div>
       <div><b>Catching wild dinos</b>Go out the park gate into the valley. Shoot sleepy darts at a wild dino until its sleep bar fills up and it lies down for a nap. Then walk up to it and press E (or A) to catch it. A truck takes it to an empty paddock. Each dino needs its own paddock (build them in the Paddocks tab). Meat-eaters may chase you, so keep your distance! Wild dinos are hard to find, so explore far. Every dino has a rarity: Common, Uncommon, Rare, Super Rare, Legendary, Super Legendary and Exotic. The last three almost never turn up! Buy new weapons (a Dart Rifle, a Net Launcher, Sleep Bombs and more) in the Weapons tab, and switch between them with Q (or Y). Better darts and a faster jeep are in the Gear tab.</div>
       <div><b>Xbox controller</b>Left stick: walk · Right stick: look · RT: shoot · A: catch, get in or out of the jeep · X: run · Y: switch weapon · LB: jump · View: park manager · Start: menu</div>
       <div><b>Keyboard and mouse</b>WASD: walk · Mouse: look (click the game first) · Click: shoot · Q: switch weapon · E: catch or get in the jeep · Shift: run · Space: jump · Tab or P: park manager · Esc: menu</div>
@@ -557,6 +557,13 @@ const BUILDINGS = [
   { id: 'hotel', name: 'Roarhaven Hotel', cost: 50000, bonus: 0.75, icon: '🏨', text: 'Visitors stay overnight and spend more.' },
   { id: 'lab', name: 'Hybrid Lab', cost: LAB_COST, icon: '🧬', text: 'Mixes DNA from two dinos to make a hybrid.' },
 ];
+// coins from visitors: each one pays for a ticket every minute; shops and the hotel make them spend more
+const TICKET = 0.5;                       // coins a minute per visitor
+const FOOD_PRICE = 0.5;                   // coins for each food you sell
+const visitorsOf = P => P.dinos.length * 12 + new Set(P.dinos.map(r => r.sp)).size * 20 + P.gallery.filter(Boolean).length * 25;
+const spendMult = P => 1 + BUILDINGS.reduce((a, b) => a + (b.bonus && P.build[b.id] ? b.bonus : 0), 0);
+const incomeOf = P => visitorsOf(P) * TICKET * spendMult(P);      // coins a minute
+let awayMin = 0;
 const FENCE_LV = [
   { cap: 0, cost: 0 },
   { cap: 1, cost: 1500, name: 'Steel paddock' },     // one dino per paddock
@@ -575,7 +582,7 @@ const DART_LV = [{ pow: 1 }, { pow: 1.6, cost: 2500 }, { pow: 2.5, cost: 8000 },
 const JEEP_LV = [{ top: 24 }, { top: 32, cost: 6000 }, { top: 42, cost: 18000 }];
 function freshPark() {
   return { money: 2500, plots: Array.from({ length: NPLOT }, (_, i) => ({ lv: 0 })), build: {}, dart: 0, jeep: 0, weapons: { pistol: true }, weapon: 'pistol',
-    dinos: [], eggs: [], caught: [], seen: [], lastT: Date.now(), total: 0, amber: 0, levels: {}, trophies: 0, wins: 0, losses: 0, team: [], food: 0, farm: 0, dna: {}, gallery: [], expand: {}, mutations: 0 };
+    dinos: [], eggs: [], caught: [], seen: [], lastT: Date.now(), total: 0, amber: 0, levels: {}, trophies: 0, wins: 0, losses: 0, team: [], food: 0, farm: 0, dna: {}, gallery: [], expand: {}, mutations: 0, daily: { d: '', streak: 0 } };
 }
 let park = freshPark();
 let dinoUid = 1;
@@ -601,6 +608,7 @@ function loadSave() {
     if (Array.isArray(p.plots)) p.plots.slice(0, NPLOT).forEach((q, i) => { if (q && isNum(q.lv, 0, 3)) P.plots[i].lv = Math.min(FENCE_LV.length - 1, Math.floor(q.lv)); });   // old wood / stone / steel fences all become steel paddocks
     if (isNum(p.food, 0, 1e12)) P.food = p.food;
     if (isNum(p.mutations, 0, 1e6)) P.mutations = Math.floor(p.mutations);
+    if (p.daily && typeof p.daily.d === 'string' && p.daily.d.length <= 10 && isNum(p.daily.streak, 0, 1e5)) P.daily = { d: p.daily.d, streak: Math.floor(p.daily.streak) };
     if (p.expand && typeof p.expand === 'object') for (const E of EXPAND) if (p.expand[E.id] === true) P.expand[E.id] = true;
     for (let i = 0; i < NPLOT; i++) if (PLOTS[i].zone && !P.expand[PLOTS[i].zone]) P.plots[i].lv = 0;     // land you haven't bought has no paddocks
     if (Array.isArray(p.gallery)) p.gallery.slice(0, NPLOT).forEach((g, i) => { if (g === true && P.plots[i].lv > 0) P.gallery[i] = true; });
@@ -630,6 +638,7 @@ function loadSave() {
     if (isNum(p.lastT, 0, 1e14)) P.lastT = p.lastT;
     // while you were away: the farm kept growing food and the lab kept collecting DNA (up to 2 hours)
     const away = clamp((Date.now() - P.lastT) / 60000, 0, OFFLINE_MAX_MIN);
+    awayMin = away;
     if (away > 1) {
       const f = FARM_LV[P.farm].rate * away;
       P.food += f;
@@ -648,7 +657,7 @@ function writeSave() {
   park.lastT = Date.now();
   const data = { settings, park: { money: park.money, total: park.total, plots: park.plots, build: park.build, dart: park.dart, jeep: park.jeep, weapons: park.weapons, weapon: park.weapon,
     dinos: park.dinos.map(d => ({ sp: d.sp, plot: d.plot, scale: Math.round(d.scale * 100) / 100 })),
-    eggs: park.eggs, caught: park.caught, seen: park.seen, amber: park.amber, levels: park.levels, trophies: park.trophies, wins: park.wins, losses: park.losses, team: park.team, food: park.food, farm: park.farm, dna: park.dna, mutations: park.mutations, gallery: park.gallery, expand: park.expand, lastT: park.lastT } };
+    eggs: park.eggs, caught: park.caught, seen: park.seen, amber: park.amber, levels: park.levels, trophies: park.trophies, wins: park.wins, losses: park.losses, team: park.team, food: park.food, farm: park.farm, dna: park.dna, mutations: park.mutations, daily: park.daily, gallery: park.gallery, expand: park.expand, lastT: park.lastT } };
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (e) {}
 }
 
@@ -2844,12 +2853,31 @@ function addParkDino(spId, scale) {
   if (!park.seen.includes(spId)) park.seen.push(spId);
   return plot;
 }
-// dinos don't earn money: coins come from catching wild dinos and winning battles. Visitors just come to look.
-const visitorCount = () => park.dinos.length * 12 + new Set(park.dinos.map(r => r.sp)).size * 20 + park.gallery.filter(Boolean).length * 25;
+// coins: catching wild dinos, battles, visitors' tickets (more with shops and the hotel), treasure chests, the daily bonus and selling food
+const visitorCount = () => visitorsOf(park);
+const incomePerMin = () => incomeOf(park);
+let ticketAcc = 0, ticketT = 0;
+function dayKey(t) { const d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function checkDaily() {         // a bonus the first time you play each day, bigger when you come back day after day
+  const today = dayKey(Date.now());
+  if (park.daily.d === today) return;
+  const streak = park.daily.d === dayKey(Date.now() - 864e5) ? park.daily.streak + 1 : 1;
+  const coins = 250 + 250 * Math.min(streak, 7), amber = streak >= 7 ? 2 : 0;
+  park.money += coins; park.amber += amber; park.daily = { d: today, streak };
+  loadNote = '🎁 Daily bonus' + (streak > 1 ? ' (' + streak + ' days in a row!)' : '') + ': +' + coins.toLocaleString('en-US') + ' coins' + (amber ? ' and ' + amber + ' amber' : '') + '! Come back tomorrow for more.' + (loadNote ? ' ' + loadNote : '');
+}
+function awayIncome() {
+  const c = Math.floor(incomePerMin() * awayMin);
+  if (c >= 1) { park.money += c; loadNote = (loadNote ? loadNote + ' ' : '') + '🎟️ Visitors paid ' + c.toLocaleString('en-US') + ' coins for tickets while you were away.'; }
+  awayMin = 0;
+}
 const dinoLv = id => park.levels[id] || 1;
 const ownedSpecies = () => RANKED().filter(sp => park.dinos.some(r => r.sp === sp.id));
 function hatchTime(sp) { return 20 + sp.rarity * 15; }
 function updateFarmLab(dt) {
+  const inc = incomePerMin() / 60 * dt;
+  park.money += inc; ticketAcc += inc; ticketT += dt;
+  if (ticketT > 120) { if (ticketAcc >= 1) feed('🎟️ Visitors paid ' + Math.floor(ticketAcc).toLocaleString('en-US') + ' coins for tickets.'); ticketT = 0; ticketAcc = 0; }
   park.food += FARM_LV[park.farm].rate / 60 * dt;
   if (park.build.lab) for (const r of park.dinos) park.dna[r.sp] = (park.dna[r.sp] || 0) + DNA_PER_MIN / 60 * dt;
 }
@@ -2897,6 +2925,65 @@ function spawnWild() {
     return true;
   }
   return false;
+}
+/* ---------- treasure chests hidden in the valley (with a column of gold sparkles so you can spot them) ---------- */
+const chests = [];
+let chestT = 3, chestMesh = null;
+const CHEST_MAX = 3;
+function makeChestMesh() {
+  const mb = new MB(), WOOD = [0.5, 0.3, 0.14], LID = [0.6, 0.37, 0.17], GOLD = [0.98, 0.78, 0.2];
+  box(mb, -0.7, 0, -0.45, 0.7, 0.62, 0.45, WOOD, MODE.plain, 0.06);
+  box(mb, -0.73, 0.6, -0.48, 0.73, 0.98, 0.48, LID, MODE.plain, 0.4);
+  for (const x of [-0.45, 0.45]) box(mb, x - 0.07, -0.01, -0.5, x + 0.07, 1.0, 0.5, GOLD, MODE.gloss, 0.2);
+  box(mb, -0.13, 0.42, 0.44, 0.13, 0.72, 0.53, GOLD, MODE.gloss, 0.2);
+  return upload(mb);
+}
+function spawnChest() {
+  const a = avatar();
+  for (let tries = 0; tries < 16; tries++) {
+    const ang = Math.random() * TAU, dist = 110 + Math.random() * 170;
+    const x = a.x + Math.sin(ang) * dist, z = a.z + Math.cos(ang) * dist;
+    if (Math.max(Math.abs(x), Math.abs(z)) > EDGE - 40 || parkDist(x, z) < 30) continue;
+    const h = terrainH(x, z);
+    if (h < 0.8 || Math.hypot(x - VOLC.x, z - VOLC.z) < VOLC.r * 0.6) continue;
+    chests.push({ x, z, y: h, yaw: Math.random() * TAU });
+    return true;
+  }
+  return false;
+}
+function openChest(c) {
+  const far = Math.hypot(c.x, c.z);
+  const coins = Math.round((150 + Math.random() * 250 + far * 0.4) / 10) * 10, amber = Math.random() < 0.15 ? 1 + Math.floor(Math.random() * 2) : 0;
+  park.money += coins; park.amber += amber;
+  sfx.coin(); sfx.fanfare();
+  for (let k = 0; k < 30; k++) parts.push({ x: c.x, y: c.y + 1, z: c.z, vx: (Math.random() - 0.5) * 4, vy: 4 + Math.random() * 4, vz: (Math.random() - 0.5) * 4, grav: 6, life: 1.4, max: 1.4, s: 0.22, glow: true, col: [1, 0.85, 0.25] });
+  floatNum(c.x, c.y + 2, c.z, '+' + coins.toLocaleString('en-US'), '#ffd84a');
+  toast('💰 Treasure! +' + coins.toLocaleString('en-US') + ' coins' + (amber ? ' and ' + amber + ' amber' : '') + '!');
+}
+function manageChests(dt) {
+  const a = avatar();
+  for (let i = chests.length - 1; i >= 0; i--) {
+    const c = chests[i], d = Math.hypot(c.x - a.x, c.z - a.z);
+    if (d > 450) { chests.splice(i, 1); continue; }
+    if (d < (ctrl === 'jeep' ? 5 : 3.4)) { chests.splice(i, 1); openChest(c); }
+  }
+  chestT -= dt;
+  if (chestT <= 0 && chests.length < CHEST_MAX && parkDist(a.x, a.z) > -1) { spawnChest(); chestT = 20 + Math.random() * 25; }
+}
+function drawChests(prog, shadowPass) {
+  if (!chests.length) return;
+  if (!chestMesh) chestMesh = makeChestMesh();
+  const t = performance.now() / 1000;
+  for (const c of chests) {
+    if (Math.hypot(c.x - cam.x, c.z - cam.z) > 600) continue;
+    modelMat(MODEL, c.x, c.y, c.z, c.yaw, 0, 1.6); drawMesh(prog, chestMesh, MODEL, null);
+    if (shadowPass) continue;
+    for (let k = 0; k < 7; k++) {      // the sparkle column
+      const h = 2.2 + k * 2.2 + ((t * 1.3 + k * 0.37) % 1) * 1.5, s = (0.6 - k * 0.06) * (0.75 + 0.25 * Math.sin(t * 6 + k * 2));
+      modelMat(MODEL, c.x + Math.sin(t * 1.7 + k) * 0.3, c.y + h, c.z + Math.cos(t * 1.7 + k) * 0.3, 0, 0, s);
+      drawMesh(prog, glowMesh, MODEL, null, 0, [1, 0.85, 0.3, 1]);
+    }
+  }
 }
 let spawnT = 0;
 const WILD_MAX = 2;          // wild dinos are hard to find: only a couple anywhere near you
@@ -3638,6 +3725,7 @@ function drawScene(prog, shadowPass) {
     modelMat(MODEL, D.x, D.y, D.z, yaw, pitch, 1.4);
     drawMesh(prog, dartMesh, MODEL, null);
   }
+  drawChests(prog, shadowPass);
   for (const p of parts) {
     const k = p.life / p.max, s = p.s * (p.grow ? 1 + (1 - k) * p.grow : k);
     modelMat(MODEL, p.x, p.y, p.z, 0, 0, s);
@@ -3958,8 +4046,16 @@ function renderPark() {
     h += `<div class="card wide"><h3>Your DNA</h3><p>${have.length ? have.map(sp => sp.name + ' ' + fmtDna(park.dna[sp.id])).join(' &nbsp; · &nbsp; ') : 'No DNA yet. Catch a dino in the valley or win a battle!'}</p></div>`;
   } else if (parkTab === 'facilities') {
     const F = FARM_LV[park.farm], N = FARM_LV[park.farm + 1];
+    h += `<div class="card wide"><h3>🎟️ Tickets<small>${visitorCount()} visitors · ${fmtMoney(Math.floor(incomePerMin()))} a minute</small></h3><p>Every visitor pays for a ticket. More dinos, more kinds of dinos and viewing galleries bring more visitors. Shops and the hotel make each visitor spend more (now ×${spendMult(park).toFixed(2)}). Tickets keep coming in while the game is closed (up to 2 hours).</p>` +
+      `<p class="muted">More ways to get coins: catch wild dinos, win battles, open treasure chests out in the valley (look for the gold sparkles), play every day for a daily bonus, and sell food from your farm.</p></div>`;
+    for (const b of BUILDINGS) {
+      if (!b.bonus) continue;
+      h += `<div class="card"><h3>${b.icon} ${b.name}<small>${park.build[b.id] ? 'open' : '+' + Math.round(b.bonus * 100) + '% ticket money'}</small></h3><p>${b.text} Visitors spend ${Math.round(b.bonus * 100)}% more.</p>` +
+        (park.build[b.id] ? '<p style="color:#8fe36b">✓ Open</p>' : `<div class="row">${btnHtml('Build it ' + fmtMoney(b.cost), 'bld', b.id, park.money >= b.cost, 'buy')}</div>`) + '</div>';
+    }
     h += `<div class="card"><h3>🌽 ${park.farm ? F.name : 'Food Farm'}<small>${park.farm ? F.rate + ' food a minute' : 'not built yet'}</small></h3>` +
       `<p>Dinos level up by eating food. The farm grows food all the time, even while the game is closed (up to 2 hours). Bigger farms grow more.</p><p>You have ${fmtFood(park.food)} food.</p>` +
+      (park.food >= 100 ? `<div class="row">${btnHtml('Sell 1,000 food (' + fmtMoney(1000 * FOOD_PRICE) + ')', 'sellfood', 1000, park.food >= 1000)}${btnHtml('Sell all (' + fmtMoney(Math.floor(park.food * FOOD_PRICE)) + ')', 'sellfood', 'all', true)}</div>` : '') +
       (N ? `<div class="row">${btnHtml((park.farm ? 'Upgrade to ' + N.name : 'Build a Food Farm') + ' (' + N.rate + ' a minute) ' + fmtMoney(N.cost), 'farm', 0, park.money >= N.cost, 'buy')}</div>` : '<p style="color:#8fe36b">✓ The biggest farm</p>') + '</div>';
     for (const E of EXPAND) {
       h += `<div class="card"><h3>🏞️ ${E.name}<small>${park.expand[E.id] ? 'yours' : E.paddocks + ' paddock lots'}</small></h3><p>${E.id === 'north' ? 'Big fields north of the park.' : 'More land on the ' + E.id + ' side of the park.'} Makes your park bigger, with room for ${E.paddocks} more paddocks (one dino each).</p>` +
@@ -4031,6 +4127,8 @@ function parkAction(a, arg) {
   else if (a === 'expand') { const E = EXPAND.find(e => e.id === arg); if (E && !park.expand[E.id] && buy(E.cost)) { park.expand[E.id] = true; applyExpansions(); parkDirty = true; toast('🏞️ The ' + E.name + ' is yours! ' + E.paddocks + ' new paddock lots to build on.'); } }
   else if (a === 'farm') { const next = FARM_LV[park.farm + 1]; if (next && buy(next.cost)) { park.farm++; parkDirty = true; toast('🌽 Your ' + next.name + ' is growing ' + next.rate + ' food a minute!'); } }
   else if (a === 'mut') { if (park.build.lab && park.amber >= MUT_AMBER) { park.amber -= MUT_AMBER; park.mutations = (park.mutations || 0) + 1; sfx.fanfare(); toast('🧪 You made a Mutation!'); } else sfx.nope(); }
+  else if (a === 'bld') { const b = BUILDINGS.find(q => q.id === arg && q.bonus); if (b && !park.build[b.id] && buy(b.cost)) { park.build[b.id] = true; parkDirty = true; toast(b.icon + ' Your ' + b.name + ' is open! Visitors spend ' + Math.round(b.bonus * 100) + '% more.'); } }
+  else if (a === 'sellfood') { const n = arg === 'all' ? Math.floor(park.food) : Math.min(+arg, Math.floor(park.food)); if (n >= 1) { park.food -= n; const c = Math.floor(n * FOOD_PRICE); park.money += c; sfx.coin(); toast('🌽 Sold ' + n.toLocaleString('en-US') + ' food for ' + c.toLocaleString('en-US') + ' coins.'); } }
   else if (a === 'lab') { if (!park.build.lab && buy(LAB_COST)) { park.build.lab = true; parkDirty = true; toast('🧬 The Hybrid Lab is open! It collects DNA from every dino in your park.'); } }
   else if (a === 'fuse') {
     const sp = SPECIES_BY_ID[arg], H = sp && sp.hybrid;
@@ -4273,7 +4371,7 @@ function frame(now) {
     if (ctrl === 'ranger') updateRanger(dt);
     else if (ctrl === 'jeep') { updateJeep(dt); animPerson(ranger, 0); }
     else if (ctrl === 'dino') updateRider(dt);
-    manageWild(dt);
+    manageWild(dt); manageChests(dt);
     for (const d of wild) { wildAI(d, dt); }
     updateDarts(dt);
     birdT -= dt; if (birdT <= 0) { birdT = 4 + Math.random() * 8; if (!inPark(avatar().x, avatar().z)) sfx.bird(); }
@@ -4303,6 +4401,8 @@ function frame(now) {
 
 /* ---------- start ---------- */
 loadSave();
+checkDaily();
+awayIncome();
 ranger.mesh = buildPerson({ hi: true, skin: SKINS[0], hair: HAIRS[1], shirt: [0.76, 0.66, 0.42], pants: [0.42, 0.38, 0.28], hat: 'ranger', hatCol: [0.7, 0.58, 0.36], dartGun: true });
 jeep.mesh = buildJeep();
 makeVisitorMeshes();
