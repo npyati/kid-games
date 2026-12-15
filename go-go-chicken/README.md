@@ -1,8 +1,10 @@
-# Chicken Runner
+# Go Go Chicken
+
+(It used to be called Chicken Runner; the old address `chicken-runner/` sends you here, and saved games keep the old `chickenrunner` storage key.)
 
 A side-scrolling race through 506 worlds, plus a final world, Lava Castle, where the King Chicken boss blocks the way. Your chicken runs by itself; you jump and flap over things and try to beat three rival chickens to the finish flag.
 
-**Play it:** https://npyati.github.io/kid-games/chicken-runner/
+**Play it:** https://npyati.github.io/kid-games/go-go-chicken/
 
 ## Controls
 
@@ -48,7 +50,7 @@ Lava Castle is the last entry in `MAPS` (`FINAL_MAP`, id `lava`). It opens when 
   - **Mad:** at half health he roars, the music changes to a faster song, he turns really red and steams, he gets faster, and his stomps send shockwaves along the ground (1 damage, jump them). He also gets a bit redder as he gets hurt before that. He has an angry eyebrow and a red eye the whole time.
   - Shield Eggs drop in every 13–18 s; one blocks a hit.
   - **Win:** his crown flies off and he falls over dizzy, then you go back to the race just past the gate, which is now open. **Knocked out:** a gentle "Knocked out!" screen, and you start the level over.
-- **Winning the world:** after the fight you must finish the race **1st**. Anything else shows "start over" and saves nothing (coins you grabbed are kept). Winning 1st shows "You beat Chicken Runner!" and gives a first-win bonus of 120 coins.
+- **Winning the world:** after the fight you must finish the race **1st**. Anything else shows "start over" and saves nothing (coins you grabbed are kept). Winning 1st shows "You beat Go Go Chicken!" and gives a first-win bonus of 120 coins.
 - **Bot testing:** a careful fighting bot (backs away from pecks, runs from stomps, jumps shockwaves) beat the King in 7 of 8 fights in about 40 s, often with 1 health left. Sloppy and standing-still bots got knocked out. In the race, a bot that never bumps came 1st in about 70% of runs. A bot that misses 1 in 8 jumps came 2nd–4th on Lava Castle but still mostly won Moon Base.
 
 The world picker shows 12 worlds per page and opens on the page with your newest unlocked world. "Newest world" jumps there; LB/RB flip pages on a controller.

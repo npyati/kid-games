@@ -6330,7 +6330,7 @@ function updatePadStatus() {
   if (pad.connected) { el.textContent = `🎮 Controller ready! ${bn('A')} to choose, ${bn('B')} to go back.` + (audioOn() ? '' : ' Click the mouse once to turn on sound.'); el.classList.add('on'); }
   else { el.textContent = 'Got an Xbox or PlayStation controller? Connect it to the computer (cable or Bluetooth), then press a button on it. Works best in Chrome or Edge. Not showing up? Close Steam, which can hide controllers, and try unplugging it and plugging it back in.'; el.classList.remove('on'); }
 }
-// menus with the d-pad / stick: move to the nearest button in that direction (as in Chicken Runner)
+// menus with the d-pad / stick: move to the nearest button in that direction (as in Go Go Chicken)
 let padSel = null;
 function activeOverlay() { return OVERLAYS.map(id => $(id)).find(o => o.classList.contains('show')) || null; }
 function navItems() { const ov = activeOverlay(); return ov ? [...ov.querySelectorAll('button, a.btn')].filter(b => !b.disabled && b.offsetParent !== null) : []; }
