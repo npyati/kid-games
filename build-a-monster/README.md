@@ -16,7 +16,7 @@ Keyboard: arrow keys nudge the selected part (Shift for bigger steps), `+`/`-` r
 ## How it works
 
 - One `index.html`, with no libraries. The stage is an SVG with a 1000×760 viewBox. Each part is drawn in a box from -50 to 50 and placed with a transform (position, size, turn, flip). Outlines use `non-scaling-stroke`, so they stay the same thickness at any size.
-- Parts are listed in `PARTS` (about 90), made with `P(category, id, name, defaultColor, svgFunction, options)`. The options set how a part moves (blink, look, wag, flap, wave, sway, spin or mouth, all CSS animations) and its size.
+- Parts are listed in `PARTS` (104), made with `P(category, id, name, defaultColor, svgFunction, options)`. The options set how a part moves (blink, look, wag, flap, wave, sway, spin or mouth, all CSS animations) and its size.
 - Layering: wings and tails go behind everything, and legs go behind the body. A new body replaces the old one. Arms, legs, wings, tails and horns placed left of the body's center are flipped automatically to face outwards.
 - Undo keeps the last 60 changes.
 
