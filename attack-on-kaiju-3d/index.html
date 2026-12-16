@@ -1137,7 +1137,7 @@ const SPECIES = [
   { id: 'titanox', name: 'Titanox', desc: 'King of the kaiju. Bigger than all the others.', H: 92, bulk: 1.22, skin: [.08, .08, .1], belly: [.34, .08, .08], deco: [.5, .06, .06], glow: [1, .12, .2], back: 'plates', head: 'trihorn', tailK: 1.1, armK: 1.25, wings: 0, crack: .8, skinF: 40, hp: 150000, speed: 5.8, sky: 'blood', breath: 'Doom Ray' },
   { id: 'magmasaur', name: 'Magmasaur', desc: 'Lava-coated skin, a long tail, and magma spikes all down its back.', H: 88, bulk: 1.12, skin: [.2, .07, .03], belly: [.5, .17, .04], deco: [.3, .08, .03], glow: [1, .5, .1], back: 'magma', head: 'horns', tailK: 1.55, armK: 1.05, wings: 0, crack: 2.4, skinF: 30, hp: 180000, speed: 5.6, sky: 'sunset', breath: 'Magma Stream' },
   { id: 'glaciogore', name: 'Glaciogore', desc: 'Four pairs of legs, a very long tail, horns all over, and ice beams that almost never stop.', H: 104, bulk: 1, skin: [.46, .62, .78], belly: [.85, .92, 1], deco: [.6, .85, 1], glow: [.5, .9, 1], back: 'crystals', head: 'horns', horny: true, legPairs: 4, beamy: true, tailK: 1.75, armK: 1, wings: 0, crack: .2, skinF: 55, hp: 215000, speed: 5.4, sky: 'frost', breath: 'Glacier Beam' },
-  { id: 'trimog', shop: true, name: 'Trimog', desc: 'Three horned heads, four legs, and a very, very long tail with spikes on the end. It breathes blue fire. Shop only.', H: 128, neckK: 2.7, bulk: 1.12, skin: [.04, .07, .26], belly: [.12, .2, .46], deco: [.1, .22, .7], glow: [.2, .5, 1], back: 'spikes', head: 'horns', heads: 3, legPairs: 2, tailSpikes: true, tailK: 2.2, armK: 1, wings: 0, crack: .35, skinF: 42, hp: 160000, speed: 5.8, sky: 'night', breath: 'Blue Fire' },
+  { id: 'trifang', shop: true, name: 'Trifang', desc: 'Three horned heads, four legs, and a very, very long tail with spikes on the end. It breathes blue fire. Shop only.', H: 128, neckK: 2.7, bulk: 1.12, skin: [.04, .07, .26], belly: [.12, .2, .46], deco: [.1, .22, .7], glow: [.2, .5, 1], back: 'spikes', head: 'horns', heads: 3, legPairs: 2, tailSpikes: true, tailK: 2.2, armK: 1, wings: 0, crack: .35, skinF: 42, hp: 160000, speed: 5.8, sky: 'night', breath: 'Blue Fire' },
   { id: 'nightmaw', shop: true, name: 'Nightmaw', desc: 'A winged shadow beast. You can only get it in the Shop.', H: 84, bulk: 1.1, skin: [.07, .05, .12], belly: [.2, .1, .3], deco: [.35, .1, .6], glow: [.75, .3, 1], back: 'crystals', head: 'horns', tailK: 1.2, armK: 1.15, wings: 1, crack: .7, skinF: 44, hp: 110000, speed: 6.2, sky: 'night', breath: 'Shadow Beam' },
 ];
 const CMD_SPECIES = SPECIES.filter(s => !s.shop);
@@ -1619,7 +1619,7 @@ const SHOP_ITEMS = [
   { id: 'freeze', kind: 'weapon', name: 'Freeze Bomb', desc: 'Freezes the kaiju solid for 6 seconds', cost: 12 },
   { id: 'mega', kind: 'weapon', name: 'Titan Tank', desc: 'A giant tank you can build in battle', cost: 18 },
   { id: 'laser', kind: 'weapon', name: 'Sky Laser', desc: 'A huge beam from space that locks on to the kaiju', cost: 25 },
-  { id: 'tidejaw', kind: 'kaiju', cost: 10 }, { id: 'magmaul', kind: 'kaiju', cost: 14 }, { id: 'frostfang', kind: 'kaiju', cost: 18 }, { id: 'voltwing', kind: 'kaiju', cost: 22 }, { id: 'titanox', kind: 'kaiju', cost: 28 }, { id: 'magmasaur', kind: 'kaiju', cost: 32 }, { id: 'glaciogore', kind: 'kaiju', cost: 38 }, { id: 'nightmaw', kind: 'kaiju', cost: 35 }, { id: 'trimog', kind: 'kaiju', cost: 45 },
+  { id: 'tidejaw', kind: 'kaiju', cost: 10 }, { id: 'magmaul', kind: 'kaiju', cost: 14 }, { id: 'frostfang', kind: 'kaiju', cost: 18 }, { id: 'voltwing', kind: 'kaiju', cost: 22 }, { id: 'titanox', kind: 'kaiju', cost: 28 }, { id: 'magmasaur', kind: 'kaiju', cost: 32 }, { id: 'glaciogore', kind: 'kaiju', cost: 38 }, { id: 'nightmaw', kind: 'kaiju', cost: 35 }, { id: 'trifang', kind: 'kaiju', cost: 45 },
   { id: 'shield', kind: 'gear', name: 'Force Field', desc: 'City Hall can take 5 hits, not 3', cost: 15 },
   { id: 'drone', kind: 'gear', name: 'Repair Drones', desc: 'Your machines slowly fix themselves', cost: 14 },
   { id: 'mines', kind: 'gear', name: 'Sea Mines', desc: 'The kaiju is hurt as it comes ashore', cost: 16 },
@@ -2584,7 +2584,7 @@ const PORTRAIT = {
   titanox: { az: .4, el: -.35, jaw: .3, pitch: .15, turn: -.3, sky: 'sunset' },       // glaring down
   magmasaur: { az: -.9, el: -.1, jaw: .7, pitch: -.1, turn: .2, sky: 'sunset' },      // bellowing to the left
   glaciogore: { az: .75, el: -.05, jaw: .45, pitch: .1, turn: -.2, sky: 'frost' },     // hissing to the right
-  trimog: { az: -.5, el: -.1, jaw: .65, pitch: 0, turn: .15, sky: 'night' },           // all three heads, breathing out to the left
+  trifang: { az: -.5, el: -.1, jaw: .65, pitch: 0, turn: .15, sky: 'night' },           // all three heads, breathing out to the left
   nightmaw: { az: 1.35, el: 0, jaw: .6, pitch: .18, turn: .25, sky: 'sunset' },       // snapping to the right
 };
 function makePortraits() {

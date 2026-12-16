@@ -33,7 +33,7 @@ Each win gives 1 to 3 stars (more if more of the city is standing) and 1 DNA for
 Spend stars here.
 
 - **Exclusive weapons:** Freeze Bomb (12 stars: freezes the kaiju for 6 seconds, ready every 40 seconds, d-pad left or G), Titan Tank (18 stars: a giant tank you can then build for 150 credits) and Sky Laser (25 stars: a beam from space that locks on to the kaiju, ready every 45 seconds, d-pad right or V).
-- **Kaiju:** buy a kaiju to play as it right away, without collecting its DNA (10, 14, 18, 22, 28, 32 and 38 stars). Each one has a picture of its head, drawn by the game itself, facing its own way in its own pose. Two kaiju can only be got here: Nightmaw, a winged shadow beast (35 stars), and Trimog (45 stars), a dark blue giant with three horned heads on long smooth hydra necks, four legs, and a very, very long tail with a spiked club on the end. All three of Trimog's heads breathe blue fire at the same spot. At 128 m it is the biggest kaiju in the game.
+- **Kaiju:** buy a kaiju to play as it right away, without collecting its DNA (10, 14, 18, 22, 28, 32 and 38 stars). Each one has a picture of its head, drawn by the game itself, facing its own way in its own pose. Two kaiju can only be got here: Nightmaw, a winged shadow beast (35 stars), and Trifang (45 stars), a dark blue giant with three horned heads on long smooth hydra necks, four legs, and a very, very long tail with a spiked club on the end. All three of Trifang's heads breathe blue fire at the same spot. At 128 m it is the biggest kaiju in the game.
 - **Army gear** (always on once bought): Force Field (15 stars: City Hall takes 5 hits instead of 3), Repair Drones (14: machines slowly fix themselves), Sea Mines (16: the kaiju loses 8% of its health as it lands) and Double Credits (20).
 - **Kaiju powers** (for when you are the kaiju): Mega Roar (12), Thick Hide (15: the army hurts you a quarter less) and Deep Breath (14: your beam lasts twice as long).
 - **Upgrades:** Firepower, Armor, Budget, Air strike and Repair crew (5 levels each, 3 stars for the first level and one more each time).
@@ -70,7 +70,7 @@ Beat a kaiju 3 times as the Commander (or buy it in the Shop) and you can play a
 | Titanox | black and red, three horns, armor plates, the biggest | red night |
 | Magmasaur | skin coated in glowing lava, long tail, glowing magma spikes down its back | sunset |
 | Glaciogore | icy blue, four pairs of bent cat-like legs, a very long tail, horns all over, fires ice beams again and again | cold and misty |
-| Trimog (Shop only) | dark blue, three horned heads on long necks, four legs, very long tail with a spiked end, 128 m tall | starry night |
+| Trifang (Shop only) | dark blue, three horned heads on long necks, four legs, very long tail with a spiked end, 128 m tall | starry night |
 | Nightmaw (Shop only) | black and purple, wings, horns, crystals | starry night |
 
 ## Controls
@@ -141,6 +141,6 @@ All made with Web Audio, no sound files. Everything goes through a long echo so 
 
 - Tested in headless Chrome on a laptop with built-in Intel graphics. GPU time at 1920 x 1080: about 6 ms on Low, 10 ms on Medium, 16 ms on High, 20 ms on Ultra.
 - Whole battles were played by pretend players (the game's own update functions run in a loop). A player who buys a random machine every 4 seconds wins every Commander battle on Normal in 2 to 3 minutes; a player who buys nothing loses at about 2 minutes 40 seconds. As a kaiju, walking and smashing wins in about 2 minutes on Normal; walking without smashing loses.
-- The Buggy, Mortar and Ice Sprayer were checked to drive, fire and (for the sprayer) slow the kaiju, and Trimog was checked in screenshots as a playable kaiju. No whole battles have been re-run with the new machines, so they may make Commander mode easier than the numbers above say.
+- The Buggy, Mortar and Ice Sprayer were checked to drive, fire and (for the sprayer) slow the kaiju, and Trifang was checked in screenshots as a playable kaiju. No whole battles have been re-run with the new machines, so they may make Commander mode easier than the numbers above say.
 - The new moves (charge pose, head following the beam, slam, bite, the fall and vanish, and the KAIJU DEAD result screen) were checked in screenshots. How often the tail sweep happens in a real battle, and whether it changes how hard the game is, has not been measured.
 - The controller was tested with a pretend one (a fake `navigator.getGamepads`).
