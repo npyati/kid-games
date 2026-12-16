@@ -1,0 +1,97 @@
+# Attack on Kaiju 3D
+
+A 3D city by the sea, and giant monsters that walk out of the water to knock down City Hall. You can play both sides: command the army that stops the kaiju, or (once you have its DNA) be the kaiju. Made for an Xbox controller; keyboard and mouse work too.
+
+(The folder `attack-on-kaiju/` next door is a different, 2D game with a similar name.)
+
+## Commander
+
+A kaiju walks from the sea toward City Hall (the gold dome with a beam of light above it). You win when its health reaches zero and it goes home. If it knocks City Hall down (3 hits), the battle is over, but you keep all your stars and upgrades.
+
+- **Buy machines** from the bar at the bottom. They are all remote-control robots. New machines drive out of the army depot and go and fight by themselves.
+  - Tank (50): cheap and tough, short range.
+  - Rockets (80): long range, slow to reload.
+  - Chopper (120, after 1 win): flies over buildings, fast guns.
+  - Jet (170, after 2 wins): flies past and fires two big missiles. Stomps can't reach it.
+  - Storm Cannon (240, after 4 wins): a lightning beam that also slows the kaiju down.
+- **Go here:** point at a spot and press A (or click). Point at the kaiju itself and the machines chase it and stay in range.
+- **Pick which machines** you are commanding with X (or Tab): all of them, or one kind.
+- **Back hits:** shots from behind the kaiju do 1.5 times the damage.
+- **Red marks:** a red ring means a stomp is coming, a red stripe means its breath beam. Move the army out of the red.
+- **Air strike** (every 24 seconds) hits hard where you are pointing. **Repair all** (every 30 seconds) fixes every machine.
+- Credits come in slowly all the time, and faster when your army is hurting the kaiju. You can have 22 machines.
+
+Each win gives 1 to 3 stars (more if more of the city is standing) and 1 DNA for that kaiju. Beating a kaiju once makes the next one appear. Every kaiju gets 22% more health each time you beat it.
+
+**Workshop:** spend stars on Firepower, Armor, Budget, Air strike and Repair crew (5 levels each).
+
+## Kaiju
+
+Beat a kaiju 3 times as the Commander and you can play as it. Smash 30 buildings to break City Hall's shield, then smash City Hall. The army's machines come out of the depot (smash the depot and only half as many can come). Smashing a building gives a little health back. If your health runs out, the kaiju gets sleepy and swims home; nothing is lost.
+
+- **Smash** (A or click): swipe at what is in front of you. You can keep walking while you smash. Small buildings crumble when you walk into them.
+- **Stomp** (X or Space): hits everything around you.
+- **Breath beam** (hold RT or right click): uses the blue bar, which fills up again by itself. Turn the camera to aim.
+- **Roar** (Y or R): stuns the whole army for a few seconds.
+- **Charge** (LT or Shift): walk faster.
+
+## The kaiju
+
+| Kaiju | Looks | Sky |
+|---|---|---|
+| Tidejaw | teal sea lizard with glowing coral fins | sunny day |
+| Magmaul | dark rock with glowing lava cracks, horns and spikes | sunset |
+| Frostfang | pale blue, tusks, ice crystals on its back | cold and misty |
+| Voltwing | purple storm dragon with wings and a frill | night storm with rain and lightning |
+| Titanox | black and red, three horns, armor plates, the biggest | red night |
+
+## Controls
+
+| | Controller | Keyboard and mouse |
+|---|---|---|
+| **Commander** | | |
+| Move the view | left stick | W A S D or arrows |
+| Turn / zoom | right stick | Q E (or drag with the right button) / wheel |
+| Go here | A | click |
+| Pick which machines | X | Tab |
+| Choose and buy | LB / RB, then Y | 1 to 5 |
+| Air strike / Repair | RT / LT | F / R |
+| Everyone back to City Hall | B | B |
+| Look at kaiju / City Hall | d-pad up / down | K / H |
+| **Kaiju** | | |
+| Walk | left stick | W A S D |
+| Look | right stick | mouse, or Q E |
+| Smash / Stomp | A / X | click or J / Space |
+| Breath / Roar / Charge | hold RT / Y / LT | hold right click or L / R / Shift |
+| Menu | Start | Esc |
+
+The whole menu works with the d-pad or stick, A to choose and B to go back. On a touch screen you can play Commander (tap to send machines, drag to move the view, tap the buttons), but not Kaiju.
+
+## Settings
+
+- **Music** and **Sound effects** are separate switches.
+- **Graphics:** Auto, Low, Medium, High, Ultra. Auto starts at Medium, tries High if the game is running fast, and drops a step if it is slow.
+- **Kaiju and army:** Calm, Normal, Tough. On Calm the kaiju never attacks your machines, and when you are the kaiju the army doesn't come at all.
+
+## How it works
+
+One file, plain WebGL 2, no libraries.
+
+- **The city** is a 24 x 24 grid of 40 m blocks. Every block's building (height, footprint, the narrower top part of tall towers) is kept in two small float textures. Buildings sink into the ground when they fall: the vertex shader reads the block's current height from that texture, so no mesh is rebuilt.
+- **Ray tracing:** the pixel shader walks rays through that same grid (a 2D DDA with a box test in each block) and tests them against 16 balls that follow the kaiju's skeleton. Every pixel sends a shadow ray toward the sun. On Medium and up, glass, wet streets and the sea send a reflection ray, and whatever it hits (building, kaiju, ground, sky) is shaded. Ultra sends 3 jittered shadow rays for soft edges and adds shadows inside reflections. Because the shadows come from the same texture, they change as buildings fall.
+- **Windows, streets, crosswalks, water and the sky** are drawn by maths in the shader, not textures.
+- **Speed:** a depth-only pass runs first so the lighting is worked out once per pixel. The picture is drawn to a half-float buffer, then gets bloom, tone mapping and edge smoothing.
+- **Kaiju** are built from smooth balls and tubes (about 20,000 triangles each; the city is about 330,000) on a jointed skeleton: pelvis, chest, neck, head, jaw, arms, legs and a 9-part tail. Walking, swipes, stomps, roars and breath are all poses worked out from a few numbers. The whole body is moved up or down each frame so the lower foot touches the ground.
+- **Machines** drive along the streets from crossing to crossing. Each one holds a spot (a crossing or the middle of a block's street) so they don't stack up.
+
+Game state is in top-level variables (`kaiju`, `units`, `cells`, `credits`, `save`), so it can be read and changed from the browser console. `startCmd(SPECIES[0])` and `startKaijuGame(SPECIES[0])` start a game directly.
+
+## Saved data
+
+`localStorage` key `attackonkaiju3d.v1`: stars, Workshop levels, how many times each kaiju has been beaten, best Kaiju score for each, number of wins, and the settings. Every value is checked when it loads; anything odd goes back to its starting value.
+
+## Testing notes
+
+- Tested in headless Chrome on a laptop with built-in Intel graphics. GPU time at 1920 x 1080: about 6 ms on Low, 10 ms on Medium, 16 ms on High, 20 ms on Ultra.
+- Whole battles were played by pretend players (the game's own update functions run in a loop). A player who buys a random machine every 4 seconds wins every Commander battle on Normal in 2 to 3 minutes; a player who buys nothing loses at about 2 minutes 40 seconds. As a kaiju, walking and smashing wins in about 2 minutes on Normal; walking without smashing loses.
+- The controller was tested with a pretend one (a fake `navigator.getGamepads`).
