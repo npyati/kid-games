@@ -95,7 +95,29 @@ a.btn{text-decoration:none;color:var(--cream)}
 .gcard .x.sure{width:auto;padding:0 8px;border-radius:12px}
 .toast{position:fixed;left:50%;top:70px;transform:translate(-50%,-20px);background:var(--sun);color:var(--ink);font-family:var(--display);font-size:22px;padding:8px 18px;border-radius:14px;opacity:0;transition:all .25s;pointer-events:none;z-index:30}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.item.locked{opacity:.75}
+.item.locked svg{filter:grayscale(1) brightness(.55)}
+/* the Wilds */
+#wild{position:fixed;inset:0;z-index:15;display:none;background:#234}
+#wild.show{display:block}
+#wcv{width:100%;height:100%;display:block;touch-action:none}
+.whud{position:absolute;left:10px;top:10px;background:rgba(21,18,51,.84);border:3px solid var(--edge);border-radius:14px;padding:8px 10px;width:250px;pointer-events:none}
+.whud b{font-family:var(--display);font-weight:400;font-size:21px;color:var(--sun);display:block}
+.whud small{display:block;font-size:13px;color:var(--cream);margin:2px 0 3px}
+.wbar{display:grid;grid-template-columns:24px 1fr;align-items:center;gap:6px;font-size:15px;margin-top:4px}
+.wbar div{height:13px;background:var(--ink);border-radius:8px;overflow:hidden}
+.wbar i{display:block;height:100%;border-radius:8px}
+.wtop{position:absolute;right:10px;top:10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.wbtns{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;pointer-events:none}
+.wbtns .btn{pointer-events:auto;font-size:17px;padding:9px 13px}
+.wbtns .btn.cool{opacity:.45}
+.whint{position:absolute;left:0;right:0;bottom:64px;text-align:center;font-size:17px;color:#fff;text-shadow:0 2px 0 #151233,0 0 6px #151233,0 0 6px #151233;pointer-events:none;padding:0 10px}
+.stat{display:grid;grid-template-columns:130px 1fr;gap:8px;align-items:center;font-size:16px;margin:5px 0}
+.stat div{height:14px;background:var(--ink);border-radius:8px;overflow:hidden}
+.stat i{display:block;height:100%;background:var(--lime);border-radius:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 @media (max-width:780px){
+  .whud{width:190px} .wbtns .btn{font-size:14px;padding:7px 9px}
   .main{grid-template-columns:1fr;grid-template-rows:1fr 37vh}
   .drawer{grid-row:2;border-right:0;border-top:4px solid var(--edge)}
   .items{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
@@ -110,6 +132,7 @@ a.btn{text-decoration:none;color:var(--cream)}
   <div class="top">
     <h1>Build a Monster</h1>
     <button class="btn big" id="bRoar">Roar! 🦖</button>
+    <button class="btn big" id="bWild">🌍 Go Wild!</button>
     <button class="btn" id="bRandom">🎲 Random monster</button>
     <button class="btn" id="bUndo">↩️ Undo</button>
     <button class="btn" id="bNew">🧽 Start over</button>
@@ -149,6 +172,7 @@ a.btn{text-decoration:none;color:var(--cream)}
     <li><b>Click a part on the monster</b> to pick it. Drag it to move it, and use the buttons under the monster to make it bigger or smaller, turn it, flip it, color it, bring it to the front or send it to the back, or throw it away.</li>
     <li><b>🪞 Mirror copy</b> makes a matching part on the other side, great for arms, ears, horns and wings.</li>
     <li>Give it a name, press <b>Roar!</b>, and <b>💾 Save</b> it to My Monsters.</li>
+    <li>Press <b>🌍 Go Wild!</b> to take your monster outside to eat, grow and meet wild monsters. Parts with a 🔒 are unlocked by growing out there.</li>
   </ol>
   <p>Keys: Delete removes the picked part, arrow keys nudge it, + and − change its size, [ and ] turn it, F flips it, M makes a mirror copy, Ctrl+Z undoes, Esc lets go.</p>
   <button class="btn big" id="bHelpOk">Let's build!</button>
@@ -159,6 +183,27 @@ a.btn{text-decoration:none;color:var(--cream)}
   <div class="gallery" id="gallery"></div>
   <button class="btn big" id="bGalClose">Close</button>
 </div></div>
+<div class="overlay" id="ovWild"><div class="panel">
+  <h2>Into the Wilds!</h2>
+  <p>Take <b id="wwName"></b> outside! Eat berries, mushrooms, melons and fish, drink at the water, and collect ✨ sparks to grow from Tiny all the way to Legendary. Smaller wild monsters run away from you. Bigger ones chase you, so run, jump in the water, roar, or bonk them! Growing unlocks new parts for the drawer.</p>
+  <p><b>Your monster's powers</b> come from the parts you picked:</p>
+  <div id="wwStats"></div>
+  <p id="wwTips"></p>
+  <p>Move with the arrow keys or WASD, or hold the mouse (or your finger) where you want to go. Space bonks, R roars, F sniffs out food and water, Shift dashes, N naps to heal, Esc goes back to building.</p>
+  <div class="row"><button class="btn big" id="wwGo">Let's go!</button><button class="btn" id="wwFriendly"></button><button class="btn" id="wwReset">🥚 Start as a Tiny monster again</button><button class="btn" id="wwBack">Back</button></div>
+</div></div>
+<div id="wild">
+  <canvas id="wcv"></canvas>
+  <div class="whud"><b id="wStage"></b><small id="wSparkTxt"></small>
+    <div class="wbar"><span>✨</span><div><i id="wbSpark" style="background:#ffd23f"></i></div></div>
+    <div class="wbar"><span>❤️</span><div><i id="wbHp" style="background:#ef5350"></i></div></div>
+    <div class="wbar"><span>🍓</span><div><i id="wbFood" style="background:#7ee36b"></i></div></div>
+    <div class="wbar"><span>💧</span><div><i id="wbWater" style="background:#4fc3f7"></i></div></div>
+  </div>
+  <div class="wtop"><button class="btn" id="wFriendly"></button><button class="btn" id="wHome">🏠 Back to building</button></div>
+  <div class="whint" id="wHint"></div>
+  <div class="wbtns"><button class="btn" id="wBonk">👊 Bonk</button><button class="btn" id="wRoar">🦖 Roar</button><button class="btn" id="wSniffB">👃 Sniff</button><button class="btn" id="wDash">💨 Dash</button><button class="btn" id="wNap">😴 Nap</button></div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -336,6 +381,12 @@ const PARTS = [
   P('extras', 'monocle', 'Monocle', '#ffd23f', c => `<circle r="26" fill="#bde8ff" fill-opacity=".4" stroke="${c}" stroke-width="6"/><path d="M18 20 Q30 40 22 50" fill="none" stroke="${c}" stroke-width="3"/>`, { size: 90 }),
   P('extras', 'beard', 'Beard', '#8d6e63', c => `<path d="M-40 -20 C-40 20 -20 46 0 46 C20 46 40 20 40 -20 C26 -4 14 -10 0 -10 C-14 -10 -26 -4 -40 -20Z" fill="${c}" ${O}/>`),
   P('extras', 'tooth', 'Buck teeth', '#ffffff', c => `<rect x="-20" y="-20" width="19" height="34" rx="4" fill="${c}" ${O}/><rect x="1" y="-20" width="19" height="34" rx="4" fill="${c}" ${O}/>`, { size: 60 }),
+  // ---------- parts you unlock in the Wilds (lock: the size you must grow to, or 'boss') ----------
+  P('extras', 'leafcrown', 'Leaf crown', '#2e9b52', c => [-32, -16, 0, 16, 32].map(x => `<ellipse cx="${x}" cy="${-14 + Math.abs(x) * 0.35}" rx="9" ry="22" transform="rotate(${x * 0.9} ${x} 10)" fill="${c}" ${O}/>`).join('') + `<path d="M-42 12 Q0 28 42 12 L40 26 Q0 42 -40 26Z" fill="${dk(c, 0.2)}" ${O}/>`, { lock: 1 }),
+  P('tails', 'flame', 'Flame tail', '#ef5350', c => `<path d="M-46 -8 C-20 -10 0 -8 12 -4 L12 6 C0 8 -20 10 -46 8Z" fill="${c}" ${O}/><path d="M6 2 C6 -22 26 -24 22 -46 C40 -32 50 -8 42 10 C34 26 10 24 6 2Z" fill="#ff8a3d" ${O}/><path d="M16 4 C18 -10 30 -14 30 -26 C38 -12 38 0 34 8 C28 18 16 14 16 4Z" fill="#ffd23f"/>`, { anim: 'wag', lock: 2 }),
+  P('horns', 'crystal', 'Crystal horn', '#4fc3f7', c => `<path d="M-18 46 L-22 0 L-4 -46 L18 -8 L16 46Z" fill="${c}" ${O}/><path d="M-4 -46 L-2 46 M-22 0 L-2 6 L18 -8" fill="none" stroke="${lt(c, 0.65)}" stroke-width="3" stroke-linejoin="round"/>`, { lock: 3 }),
+  P('wings', 'starwing', 'Star wing', '#5c6bc0', c => `<path d="M-46 4 C-30 -40 20 -50 46 -34 C40 -22 44 -10 34 -2 C38 10 24 18 14 14 C12 26 -20 26 -46 4Z" fill="${c}" ${O}/>` + [[10, -22, 10], [-12, -6, 7], [22, -2, 6], [-2, 10, 5]].map(([x, y, r]) => `<path transform="translate(${x} ${y})" d="${starPath(5, r, r * 0.45)}" fill="#ffd23f"/>`).join(''), { anim: 'flap', lock: 4 }),
+  P('extras', 'champ', 'Champion crown', '#ffd23f', c => `<path d="M-42 30 L-46 -20 L-26 -2 L-14 -38 L0 -6 L14 -38 L26 -2 L46 -20 L42 30Z" fill="${c}" ${O}/><path transform="translate(0 12)" d="${starPath(5, 13, 6)}" fill="#ef5350" ${O}/><circle cx="-26" cy="16" r="5" fill="#4fc3f7" ${O}/><circle cx="26" cy="16" r="5" fill="#4fc3f7" ${O}/>`, { lock: 'boss' }),
 ];
 const PART = Object.fromEntries(PARTS.map(p => [p.id, p]));
 const partSize = id => PART[id].size || CAT[PART[id].cat].size;
@@ -459,7 +510,7 @@ function renderHint() {
 let tab = 'body';
 function renderDrawer() {
   $('tabs').innerHTML = CATS.map(c => `<button class="tab${c.id === tab ? ' on' : ''}" data-tab="${c.id}">${c.icon} ${c.name}</button>`).join('');
-  $('items').innerHTML = PARTS.filter(p => p.cat === tab).map(p => `<button class="item${held === p.id ? ' on' : ''}" data-p="${p.id}"><svg viewBox="-56 -56 112 112">${shade(p.svg(p.c))}</svg><span>${p.name}</span></button>`).join('');
+  $('items').innerHTML = PARTS.filter(p => p.cat === tab).map(p => `<button class="item${held === p.id ? ' on' : ''}${isLocked(p) ? ' locked' : ''}" data-p="${p.id}"><svg viewBox="-56 -56 112 112">${shade(p.svg(p.c))}</svg><span>${isLocked(p) ? '🔒 ' + lockText(p) : p.name}</span></button>`).join('');
   syncDefs();
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; tab = b.dataset.tab; sfx('click'); renderDrawer(); });
@@ -482,6 +533,7 @@ $('items').addEventListener('pointerdown', e => {
   const b = e.target.closest('[data-p]'); if (!b) return;
   unlockAudio();
   const id = b.dataset.p;
+  if (isLocked(PART[id])) { toast(lockText(PART[id]) + ' to unlock this!'); return; }
   if (held === id && e.pointerType !== 'mouse') { putBack(); return; }
   pickUp(id);
   drawerDrag = { x: e.clientX, y: e.clientY, moved: false };
@@ -525,6 +577,7 @@ stage.addEventListener('wheel', e => { if (sel < 0) return; e.preventDefault(); 
 window.addEventListener('keydown', e => {
   unlockAudio();
   if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') e.target.blur(); return; }
+  if (wildOn) { wildKey(e, true); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
   if (e.key === 'Escape') { if (held) putBack(); else if (document.querySelector('.overlay.show')) closeOverlays(); else if (sel >= 0) { sel = -1; render(); } return; }
   if (sel < 0) return;
@@ -550,9 +603,8 @@ $('name').addEventListener('input', () => { mName = $('name').value; save(); });
 $('bName').addEventListener('click', () => { mName = randName(); $('name').value = mName; sfx('pick'); save(); });
 
 /* ---------- a random monster ---------- */
-function randomMonster() {
-  remember();
-  const R = a => a[Math.floor(Math.random() * a.length)], of = cat => PARTS.filter(p => p.cat === cat).map(p => p.id);
+function randomParts() {
+  const R = a => a[Math.floor(Math.random() * a.length)], of = cat => PARTS.filter(p => p.cat === cat && !p.lock).map(p => p.id);
   const col = R(COLORS.slice(0, 10)), out = [], bx = BODY_X, by = BODY_Y, k = () => Math.random() * 4;
   const add = (id, x, y, o) => out.push(Object.assign({ p: id, x, y, s: 1, r: 0, f: 1, c: PART[id].c, k: k() }, o || {}));
   const pair = (id, dx, y, o) => { add(id, bx - dx, y, Object.assign({ f: -1 }, o || {})); add(id, bx + dx, y, o); };
@@ -575,7 +627,11 @@ function randomMonster() {
   add(R(of('mouth')), bx, fy + 60 * fs, { s: fs });
   if (Math.random() < 0.35) add(R(['tophat', 'crown', 'party', 'bow', 'hair', 'mohawk', 'flower']), bx, headed ? fy - 135 : fy - 195, { s: headed ? 0.85 : 1 });
   else if (Math.random() < 0.3) { const x = R(['glasses', 'shades', 'stache', 'cheeks', 'bowtie']); add(x, bx, { glasses: fy - 55 * fs, shades: fy - 55 * fs, stache: fy + 25 * fs, cheeks: fy, bowtie: headed ? bY - 60 : by + 120 }[x], { s: x === 'bowtie' ? 1 : fs }); }
-  parts = out; sel = -1;
+  return out;
+}
+function randomMonster() {
+  remember();
+  parts = randomParts(); sel = -1;
   mName = randName(); $('name').value = mName;
   sfx('place'); render();
 }
@@ -621,6 +677,9 @@ function load() {
   parts = cur ? cleanParts(cur.parts) : [];
   mName = cur ? cleanName(cur.name) : '';
   scene = cleanScene(cur ? cur.scene : d.scene);
+  const w = d.wild && typeof d.wild === 'object' ? d.wild : {};
+  wild = { sparks: Math.round(num(w.sparks, 0, 99999, 0)), best: Math.round(num(w.best, 0, 4, 0)), boss: w.boss === true, friendly: w.friendly === true };
+  wild.best = Math.max(wild.best, stageOf(wild.sparks));
   d.seenHelp = !!d.seenHelp;
   return d;
 }
@@ -628,7 +687,7 @@ let saveT = 0;
 function save() {
   clearTimeout(saveT);
   saveT = setTimeout(() => {
-    try { localStorage.setItem(STORE, JSON.stringify({ music: musicOn, sfx: sfxOn, seenHelp: true, gallery, current: { name: mName, scene, parts } })); } catch (e) { /* storage full or blocked: keep playing */ }
+    try { localStorage.setItem(STORE, JSON.stringify({ music: musicOn, sfx: sfxOn, seenHelp: true, gallery, wild, current: { name: mName, scene, parts } })); } catch (e) { /* storage full or blocked: keep playing */ }
   }, 250);
 }
 $('bSave').addEventListener('click', () => {
@@ -724,6 +783,11 @@ function sfx(kind) {
   else if (kind === 'remove') { tone('sawtooth', 500, 90, t, 0.25, 0.12); noise(t, 0.2, 0.15, 2000); }
   else if (kind === 'color') { tone('sine', 700, 1100, t, 0.08, 0.2); tone('sine', 1100, 1400, t + 0.07, 0.08, 0.15); }
   else if (kind === 'save') [523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, 0, t + i * 0.08, 0.18, 0.25));
+  else if (kind === 'eat') { tone('square', 320, 180, t, 0.07, 0.18); tone('square', 280, 150, t + 0.09, 0.07, 0.18); }
+  else if (kind === 'drink') tone('sine', 480, 820, t, 0.1, 0.2);
+  else if (kind === 'bonk') { tone('triangle', 240, 80, t, 0.14, 0.5); noise(t, 0.08, 0.2, 1500); }
+  else if (kind === 'ouch') tone('sawtooth', 330, 120, t, 0.2, 0.2);
+  else if (kind === 'poof') { noise(t, 0.3, 0.25, 2500); tone('sine', 400, 1200, t, 0.25, 0.25); }
   else if (kind === 'roar') {
     // a growly roar: low buzzy tones that wobble, plus a breathy rumble. Bigger monsters roar lower.
     const b = parts[bodyIndex()], low = b ? Math.max(0.6, Math.min(1.5, 1 / b.s)) : 1;
@@ -758,6 +822,420 @@ function startMusic() {
     }
   }, 90);
 }
+
+/* =========================================================
+   The Wilds
+   Take the monster you built outside. Eat, drink and collect sparks to grow from Tiny to Legendary.
+   Smaller wild monsters run away, bigger ones chase you. The parts you picked set your monster's powers.
+   Wild monsters are random monsters made from the same parts, drawn once into little pictures (sprites).
+   ========================================================= */
+const STAGES = [{ name: 'Tiny', at: 0, k: 0.55 }, { name: 'Little', at: 40, k: 0.7 }, { name: 'Big', at: 140, k: 0.85 }, { name: 'Huge', at: 350, k: 1 }, { name: 'Legendary', at: 800, k: 1.2 }];
+let wild = { sparks: 0, best: 0, boss: false, friendly: false };
+const stageOf = s => { let i = 0; STAGES.forEach((g, j) => { if (s >= g.at) i = j; }); return i; };
+const isLocked = p => !!p.lock && !(p.lock === 'boss' ? wild.boss : wild.best >= p.lock);
+const lockText = p => p.lock === 'boss' ? 'Beat the Big Grumble' : `Grow ${STAGES[p.lock].name} in the Wilds`;
+
+// TERRAIN-BEGIN
+const TILE = 80;
+let worldSeed = 1337;
+const GRASS = 0, FOREST = 1, SAND = 2, WATER = 3, FLOWERS = 4;
+function hash2(x, y, s) { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(s + 1, 1442695041); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+function vnoise(x, y, s) {
+  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+  const a = hash2(xi, yi, s), b = hash2(xi + 1, yi, s), c = hash2(xi, yi + 1, s), d = hash2(xi + 1, yi + 1, s);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function tileAt(tx, ty) {
+  const d = Math.hypot(tx, ty);
+  let e = vnoise(tx / 9, ty / 9, worldSeed) * 0.7 + vnoise(tx / 3.5, ty / 3.5, worldSeed + 7) * 0.3;
+  if (d < 6) e += (1 - d / 6) * 0.5;       // the nest is always on dry land
+  if (e < 0.33) return WATER;
+  if (e < 0.37) return SAND;
+  if (d < 4) return GRASS;
+  const m = vnoise(tx / 7 + 50, ty / 7 - 30, worldSeed + 3);
+  return m > 0.6 ? FOREST : m < 0.33 ? FLOWERS : GRASS;
+}
+// TERRAIN-END
+const tileAtXY = (x, y) => tileAt(Math.floor(x / TILE), Math.floor(y / TILE));
+
+/* ---------- powers from parts ---------- */
+function wildStats(list) {
+  const n = cat => list.filter(q => PART[q.p].cat === cat), has = ids => list.some(q => ids.includes(q.p));
+  const body = n('body')[0], bs = body ? body.s : 0.7, heads = Math.min(3, n('head').length);
+  const legs = Math.min(4, n('legs').length), arms = Math.min(4, n('arms').length), horns = Math.min(4, n('horns').length), eyes = Math.min(6, n('eyes').length);
+  const wings = n('wings').length > 0, toothy = has(['fangs', 'chomp', 'sharky', 'vampire', 'tusks', 'grin']), swimmer = has(['fish', 'tentacle', 'tentleg', 'fin']);
+  return {
+    speed: (125 + legs * 16 + (has(['wheel', 'spring']) ? 22 : 0) + (wings ? 10 : 0)) * Math.max(0.75, Math.min(1.2, 1.3 - 0.3 * bs)),   // big bodies are heavy and slow
+    tough: 50 + 45 * bs + 12 * heads,
+    bonk: 8 + arms * 3 + horns * 2.5 + (toothy ? 5 : 0) + (has(['claw', 'crab', 'muscle', 'club']) ? 4 : 0),
+    swim: wings ? 0.9 : swimmer ? 1 : 0.5,
+    sense: 420 + eyes * 110,
+    wings, toothy, swimmer,
+  };
+}
+const STAT_ROWS = [['🏃 Speed', 'speed', 95, 230, 'legs make you faster, a big body is slower'], ['💪 Strength', 'bonk', 8, 40, 'arms, horns and sharp teeth'], ['❤️ Toughness', 'tough', 60, 220, 'a big body and extra heads'],
+  ['🏊 Swimming', 'swim', 0.4, 1, 'fish tails, fins and tentacles; wings fly over water'], ['👃 Senses', 'sense', 420, 1080, 'more eyes sniff out food farther away']];
+
+/* ---------- sprites: a monster drawn once into a little picture ---------- */
+function makeSprite(list, vb, pxH) {
+  const cv = document.createElement('canvas'); cv.height = pxH; cv.width = Math.max(8, Math.round(pxH * vb[2] / vb[3])); cv.ready = false;
+  const body = list.map((q, i) => partMarkup(q, i, -1)).join('');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.map(v => v.toFixed(1)).join(' ')}" width="${cv.width}" height="${cv.height}"><defs>${shadeDefs()}</defs>${body}</svg>`;
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })), img = new Image();
+  img.onload = () => { cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url); cv.ready = true; };
+  img.onerror = () => URL.revokeObjectURL(url);
+  img.src = url;
+  return cv;
+}
+
+/* ---------- the game ---------- */
+let wildOn = false, wStats = null, wSprite = null, wDesigns = [], wBossSprite = null;
+let wp = null, wFoods = [], wMobs = [], wFx = [], wKeys = {}, wPointer = null, wView = null, wT = 0, wLast = 0, wSpawnT = 0, wSniff = null, wBossHome = null, wGlug = 0;
+const MOB_K = [0.5, 0.65, 0.8, 0.95, 1.15, 1.7];
+const MOB_NAME = ['Tiny', 'Little', 'Big', 'Huge', 'Legendary', 'Big Grumble'];
+const FOODS = { berry: { food: 16, sp: 2 }, shroom: { food: 12, sp: 3 }, melon: { food: 40, sp: 10 }, fish: { food: 24, sp: 5 }, star: { food: 10, sp: 3 } };
+const wMaxHp = () => wStats.tough * (1 + 0.3 * stageOf(wild.sparks));
+const wText = (x, y, text, color) => wFx.push({ x, y, vx: 0, vy: -45, t: 0, life: 1.1, text, color: color || '#fff' });
+function wBurst(x, y, n, color) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 60 + Math.random() * 160; wFx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, t: 0, life: 0.5 + Math.random() * 0.5, color }); } }
+
+function openWild() {
+  if (!parts.length) { toast('Build a monster first!'); return; }
+  unlockAudio();
+  if (held) putBack();
+  sel = -1; render();
+  const s = wildStats(parts), st = stageOf(wild.sparks);
+  $('wwName').textContent = mName.trim() || 'your monster';
+  $('wwStats').innerHTML = STAT_ROWS.map(([label, key, lo, hi, tip]) => `<div class="stat" title="${tip}"><span>${label}</span><div><i style="width:${Math.round(Math.max(0.08, Math.min(1, (s[key] - lo) / (hi - lo))) * 100)}%"></i></div></div>`).join('');
+  $('wwTips').textContent = (s.toothy ? 'Sharp teeth: star snacks from wild monsters give extra sparks. ' : 'No sharp teeth: berries, mushrooms and melons give extra sparks. ')
+    + (s.wings ? 'Wings: you fly over water and dash for longer. ' : s.swimmer ? 'You are a great swimmer. ' : 'You are slow in water (a fish tail, a fin or wings would help). ')
+    + `Right now you are a ${STAGES[st].name} monster.`;
+  $('wwFriendly').textContent = 'Wild monsters: ' + (wild.friendly ? 'Friendly 😊' : 'Feisty 😈');
+  $('wwReset').style.display = wild.sparks > 0 ? '' : 'none';
+  $('ovWild').classList.add('show'); sfx('click');
+}
+function wBossSpot() {
+  const a = hash2(1, 2, worldSeed) * 6.283;
+  for (let d = 6000; d < 9000; d += TILE) { const x = Math.cos(a) * d, y = Math.sin(a) * d; if (tileAtXY(x, y) !== WATER) return { x, y }; }
+  return { x: Math.cos(a) * 6000, y: Math.sin(a) * 6000 };
+}
+function startWild() {
+  closeOverlays(); unlockAudio();
+  wStats = wildStats(parts);
+  let bb = null;       // the box around the monster as it stands on the building stage
+  document.querySelectorAll('#monster .pt').forEach(g => {
+    let b; try { b = g.getBBox(); } catch (e) { return; }
+    if (!b.width && !b.height) return;
+    bb = bb ? { x0: Math.min(bb.x0, b.x), y0: Math.min(bb.y0, b.y), x1: Math.max(bb.x1, b.x + b.width), y1: Math.max(bb.y1, b.y + b.height) } : { x0: b.x, y0: b.y, x1: b.x + b.width, y1: b.y + b.height };
+  });
+  if (!bb) bb = { x0: 200, y0: 60, x1: 800, y1: 740 };
+  const vb = [bb.x0 - 8, bb.y0 - 8, bb.x1 - bb.x0 + 16, bb.y1 - bb.y0 + 16];
+  wSprite = makeSprite(parts, vb, Math.max(60, Math.min(640, Math.round(vb[3] * 0.8))));
+  if (!wDesigns.length) for (let i = 0; i < 8; i++) wDesigns.push(makeSprite(randomParts(), [140, 20, 720, 735], 440));
+  if (!wBossSprite) { const b = randomParts(); b.push({ p: 'champ', x: 500, y: 95, s: 1.1, r: 0, f: 1, c: PART.champ.c, k: 0 }); wBossSprite = makeSprite(b, [140, 0, 720, 755], 520); }
+  syncDefs();
+  wBossHome = wBossSpot();
+  wp = { x: 0, y: 40, hp: wMaxHp(), face: 1, walk: 0, dirx: 0, diry: 1, food: 100, water: 100, dashT: 0, sniffT: 0, hurtT: 0, lunge: 0, ko: 0, roarT: 0, nap: false, cd: { bonk: 0, roar: 0, sniff: 0, dash: 0 } };
+  wFoods = []; wMobs = []; wFx = []; wKeys = {}; wPointer = null; wSniff = null; wT = 0; wLast = 0; wSpawnT = 0;
+  for (let i = 0; i < 12; i++) wSpawnFood(150, 1100);
+  wildOn = true; $('wild').classList.add('show'); $('wFriendly').textContent = wild.friendly ? '😊 Friendly' : '😈 Feisty';
+  requestAnimationFrame(wildFrame);
+}
+function leaveWild() { wildOn = false; $('wild').classList.remove('show'); wKeys = {}; wPointer = null; save(); renderDrawer(); }
+
+function wSpot(minD, maxD, water) {
+  for (let i = 0; i < 14; i++) {
+    let a = Math.random() * 6.283;
+    if (i < 7 && Math.random() < 0.6) a = Math.atan2(wp.diry, wp.dirx) + (Math.random() - 0.5) * 2;       // mostly ahead, where the player is going
+    const d = minD + Math.random() * (maxD - minD), x = wp.x + Math.cos(a) * d, y = wp.y + Math.sin(a) * d, t = tileAtXY(x, y);
+    if ((t === WATER) === !!water && Math.hypot(x, y) > 220) return { x, y, t };
+  }
+  return null;
+}
+function wSpawnFood(minD, maxD) {
+  const s = wSpot(minD, maxD, Math.random() < 0.22); if (!s) return;
+  const kind = s.t === WATER ? 'fish' : Math.random() < 0.07 ? 'melon' : s.t === SAND ? 'berry' : s.t === FOREST ? (Math.random() < 0.65 ? 'shroom' : 'berry') : (Math.random() < 0.2 ? 'shroom' : 'berry');
+  wFoods.push({ x: s.x, y: s.y, kind, sp: FOODS[kind].sp, ph: Math.random() * 6 });
+}
+function wSpawnMob() {
+  const s = wSpot(950, 1300, false); if (!s) return;
+  const st = stageOf(wild.sparks), r = Math.random(), L = r < 0.4 ? Math.max(0, st - 1) : r < 0.7 ? st : Math.min(4, st + 1);
+  wMobs.push(wNewMob(s.x, s.y, L, false));
+}
+function wNewMob(x, y, L, boss) {
+  const hp = boss ? 420 : 22 + 20 * L;
+  return { x, y, L, boss, sprite: boss ? wBossSprite : wDesigns[Math.floor(Math.random() * wDesigns.length)], hp, maxHp: hp, state: 'wander', t: 0, tx: x, ty: y, face: 1, hit: 0, atk: 0, calm: 0, walk: Math.random() * 6 };
+}
+function addSparks(n) {
+  if (n <= 0) return;
+  const before = stageOf(wild.sparks);
+  wild.sparks = Math.min(99999, wild.sparks + n);
+  const after = stageOf(wild.sparks);
+  if (after > before) {
+    wild.best = Math.max(wild.best, after);
+    const got = PARTS.filter(p => typeof p.lock === 'number' && p.lock > before && p.lock <= after).map(p => p.name);
+    wp.hp = wMaxHp(); wBurst(wp.x, wp.y - 60, 40, '#ffd23f'); sfx('save');
+    toast(`You grew into a ${STAGES[after].name} monster!` + (got.length ? ` New part: ${got.join(', ')}!` : ''));
+  }
+  save();
+}
+function wEat(f) {
+  const plant = f.kind !== 'star' && f.kind !== 'fish';
+  let sp = f.sp;
+  if (f.kind === 'star' && wStats.toothy) sp = Math.round(sp * 1.5);
+  if (plant && !wStats.toothy) sp = Math.round(sp * 1.25);
+  wp.food = Math.min(100, wp.food + FOODS[f.kind].food);
+  wText(f.x, f.y - 30, `+${sp} ✨`, '#ffd23f'); sfx('eat'); addSparks(sp);
+}
+function wKnockOut() { wp.ko = 2.4; wp.hp = 0; wp.nap = false; sfx('remove'); wMobs.forEach(m => { if (m.state === 'chase') { m.state = 'wander'; m.calm = 6; } }); }
+function wWakeUp() {
+  wp.x = 0; wp.y = 40; wp.hp = wMaxHp(); wp.food = Math.max(wp.food, 60); wp.water = Math.max(wp.water, 60); wp.ko = 0;
+  wMobs = wMobs.filter(m => Math.hypot(m.x, m.y) > 900);
+  toast('Bonk! You woke up safe in your nest.');
+}
+function wPoof(m) {
+  wMobs.splice(wMobs.indexOf(m), 1);
+  wBurst(m.x, m.y - 50, m.boss ? 60 : 18, '#fff'); sfx('poof');
+  const n = m.boss ? 8 : 2, sp = m.boss ? 15 : 2 + 2 * m.L;
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, d = 30 + Math.random() * (m.boss ? 140 : 60); wFoods.push({ x: m.x + Math.cos(a) * d, y: m.y + Math.sin(a) * d, kind: 'star', sp, ph: Math.random() * 6 }); }
+  if (m.boss) { const first = !wild.boss; wild.boss = true; save(); toast(first ? 'You beat the Big Grumble! New part: Champion crown!' : 'You beat the Big Grumble again!'); }
+}
+function wBonk() {
+  if (!wildOn || wp.ko > 0 || wp.cd.bonk > 0) return;
+  wp.nap = false; wp.cd.bonk = 0.45; wp.lunge = 0.18;
+  const st = stageOf(wild.sparks), k = STAGES[st].k, dmg = wStats.bonk * (1 + 0.3 * st); let hit = false;
+  for (const m of wMobs.slice()) {
+    const dx = m.x - wp.x, dy = m.y - wp.y, d = Math.hypot(dx, dy) || 1;
+    if (d > 70 + 70 * k + 40 * MOB_K[m.boss ? 5 : m.L]) continue;
+    hit = true; m.hp -= dmg; m.hit = 0.2;
+    if (tileAtXY(m.x + dx / d * 30, m.y + dy / d * 30) !== WATER && !m.boss) { m.x += dx / d * 30; m.y += dy / d * 30; }
+    if (m.hp <= 0) wPoof(m);
+    else if (m.L < st && !m.boss) { m.state = 'flee'; m.t = 3; }
+    else if (!wild.friendly) { m.state = 'chase'; m.t = 8; }
+  }
+  sfx(hit ? 'bonk' : 'click');
+}
+function wRoar() {
+  if (!wildOn || wp.ko > 0 || wp.cd.roar > 0) return;
+  wp.nap = false; wp.cd.roar = 5; wp.roarT = 0.8; sfx('roar');
+  const st = stageOf(wild.sparks);
+  wMobs.forEach(m => { if (Math.hypot(m.x - wp.x, m.y - wp.y) > 380) return; if (m.L <= st && !m.boss) { m.state = 'flee'; m.t = 4; } else { m.state = 'stun'; m.t = 1.5; } });
+}
+function wDash() { if (!wildOn || wp.ko > 0 || wp.cd.dash > 0) return; wp.nap = false; wp.cd.dash = 4; wp.dashT = wStats.wings ? 1.8 : 1.1; sfx('pick'); }
+function wNap() { if (!wildOn || wp.ko > 0) return; wp.nap = !wp.nap; sfx('click'); }
+function wDoSniff() {
+  if (!wildOn || wp.ko > 0 || wp.cd.sniff > 0) return;
+  wp.cd.sniff = 9; wp.sniffT = 7; sfx('color');
+  let best = null, bd = 1e9; const r = Math.ceil(wStats.sense / TILE) + 4, px = Math.floor(wp.x / TILE), py = Math.floor(wp.y / TILE);
+  for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = x * x + y * y; if (d < bd && tileAt(px + x, py + y) === WATER) { bd = d; best = { x: (px + x + 0.5) * TILE, y: (py + y + 0.5) * TILE }; } }
+  wSniff = { water: best };
+}
+
+function wildUpdate(dt) {
+  const st = stageOf(wild.sparks), k = STAGES[st].k;
+  wT += dt;
+  for (const c in wp.cd) wp.cd[c] = Math.max(0, wp.cd[c] - dt);
+  wp.dashT = Math.max(0, wp.dashT - dt); wp.sniffT = Math.max(0, wp.sniffT - dt); wp.hurtT = Math.max(0, wp.hurtT - dt); wp.lunge = Math.max(0, wp.lunge - dt); wp.roarT = Math.max(0, wp.roarT - dt);
+  if (wp.ko > 0) { wp.ko -= dt; if (wp.ko <= 0) wWakeUp(); }
+  // moving
+  let mx = (wKeys.right ? 1 : 0) - (wKeys.left ? 1 : 0), my = (wKeys.down ? 1 : 0) - (wKeys.up ? 1 : 0);
+  if (!mx && !my && wPointer && wView) {
+    const r = $('wcv').getBoundingClientRect(), tx = wView.x0 + (wPointer.x - r.left) / r.width * (wView.x1 - wView.x0), ty = wView.y0 + (wPointer.y - r.top) / r.height * (wView.y1 - wView.y0);
+    const dx = tx - wp.x, dy = ty - (wp.y - 40), d = Math.hypot(dx, dy); if (d > 40) { mx = dx / d; my = dy / d; }
+  }
+  const len = Math.hypot(mx, my);
+  if (len > 0) { mx /= len; my /= len; wp.nap = false; }
+  const inWater = tileAtXY(wp.x, wp.y) === WATER; wp.inWater = inWater;
+  const sp = wp.nap || wp.ko > 0 ? 0 : wStats.speed * (inWater ? wStats.swim : 1) * (wp.dashT > 0 ? 1.9 : 1) * (wp.food <= 0 || wp.water <= 0 ? 0.7 : 1);
+  if (len > 0 && sp > 0) { wp.x += mx * sp * dt; wp.y += my * sp * dt; wp.walk += dt * sp / 26; wp.dirx = mx; wp.diry = my; if (Math.abs(mx) > 0.2) wp.face = mx > 0 ? 1 : -1; }
+  wp.moving = len > 0 && sp > 0;
+  // tummy, water, health
+  wp.food = Math.max(0, wp.food - dt * 0.65); wp.water = Math.max(0, wp.water - dt * 0.8);
+  if (inWater && wp.ko <= 0 && wp.water < 99) { wp.water = Math.min(100, wp.water + 35 * dt); wGlug -= dt; if (wGlug <= 0) { wGlug = 0.45; sfx('drink'); wText(wp.x, wp.y - 100 * k, '💧', '#bfe9ff'); } }
+  if (wp.ko <= 0 && wp.food > 15 && wp.water > 15) wp.hp = Math.min(wMaxHp(), wp.hp + (wp.nap ? 14 : 1.5) * dt);
+  // food
+  for (let i = wFoods.length - 1; i >= 0; i--) {
+    const f = wFoods[i], d = Math.hypot(f.x - wp.x, f.y - wp.y);
+    if (d < 45 + 40 * k && wp.ko <= 0) { wFoods.splice(i, 1); wEat(f); } else if (d > 1800) wFoods.splice(i, 1);
+  }
+  // wild monsters
+  for (const m of wMobs.slice()) {
+    const dx = wp.x - m.x, dy = wp.y - m.y, d = Math.hypot(dx, dy) || 1, kL = MOB_K[m.boss ? 5 : m.L];
+    m.t -= dt; m.hit = Math.max(0, m.hit - dt); m.atk = Math.max(0, m.atk - dt); m.calm = Math.max(0, m.calm - dt);
+    if (d > (m.boss ? 2600 : 1900)) { wMobs.splice(wMobs.indexOf(m), 1); continue; }
+    if (m.state === 'stun') { if (m.t <= 0) m.state = 'wander'; continue; }
+    const bigger = m.boss || m.L > st, smaller = !m.boss && m.L < st;
+    if (m.state === 'wander' && wp.ko <= 0) {
+      if (smaller && d < 240) { m.state = 'flee'; m.t = 2.5; }
+      else if (bigger && !wild.friendly && d < (m.boss ? 520 : 400) && m.calm <= 0) { m.state = 'chase'; m.t = 9; }
+    }
+    let vx = 0, vy = 0, spd = 0;
+    if (m.state === 'flee') { vx = -dx / d; vy = -dy / d; spd = 150 + 8 * m.L; if (m.t <= 0 && d > 300) m.state = 'wander'; }
+    else if (m.state === 'chase') {
+      const far = m.boss && Math.hypot(m.x - wBossHome.x, m.y - wBossHome.y) > 900;
+      if (d > 700 || m.t <= 0 || wp.ko > 0 || far || wild.friendly) { m.state = 'wander'; m.calm = 5; m.tx = m.boss ? wBossHome.x : m.x; m.ty = m.boss ? wBossHome.y : m.y; m.t = 4; }
+      else if (d < 45 + 45 * kL + 30 * k) {
+        if (m.atk <= 0) {
+          m.atk = 1.1; const dmg = m.boss ? 22 : 5 + 4 * m.L;
+          wp.hp -= dmg; wp.hurtT = 0.3; wp.nap = false; sfx('ouch'); wText(wp.x, wp.y - 130 * k, `-${dmg}`, '#ff6b6b');
+          if (wp.hp <= 0) wKnockOut();
+        }
+      } else { vx = dx / d; vy = dy / d; spd = m.boss ? 125 : 105 + 10 * m.L; }
+    } else {
+      const wx = m.tx - m.x, wy = m.ty - m.y, wd = Math.hypot(wx, wy);
+      if (wd < 12 || m.t <= 0) { const a = Math.random() * 6.283, r = 80 + Math.random() * 220, hx = m.boss ? wBossHome.x : m.x, hy = m.boss ? wBossHome.y : m.y; m.tx = hx + Math.cos(a) * r; m.ty = hy + Math.sin(a) * r; m.t = 3 + Math.random() * 4; }
+      else if (m.t > 1.5) { vx = wx / wd; vy = wy / wd; spd = 45; }
+    }
+    if (spd) {
+      const nx = m.x + vx * spd * dt, ny = m.y + vy * spd * dt;
+      if (tileAtXY(nx, ny) !== WATER) { m.x = nx; m.y = ny; m.walk += dt * spd / 26; if (Math.abs(vx) > 0.2) m.face = vx > 0 ? 1 : -1; m.moving = true; }       // wild monsters stay out of the water
+      else { m.moving = false; if (m.state === 'wander') m.t = 0; }
+    } else m.moving = false;
+  }
+  // new food and monsters appear out of sight, mostly ahead
+  wSpawnT -= dt;
+  if (wSpawnT <= 0) {
+    wSpawnT = 0.4;
+    if (wFoods.filter(f => f.kind !== 'star').length < 12) wSpawnFood(950, 1250);
+    if (wMobs.filter(m => !m.boss).length < 7) wSpawnMob();
+    if (!wMobs.some(m => m.boss) && Math.hypot(wp.x - wBossHome.x, wp.y - wBossHome.y) < 1500) wMobs.push(wNewMob(wBossHome.x, wBossHome.y, 4, true));
+  }
+  for (let i = wFx.length - 1; i >= 0; i--) { const p = wFx[i]; p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (!p.text) p.vy += 300 * dt; if (p.t >= p.life) wFx.splice(i, 1); }
+}
+
+/* ---------- drawing the Wilds ---------- */
+const circ = (c, x, y, r, fill) => { c.fillStyle = fill; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill(); };
+const oval = (c, x, y, rx, ry, fill) => { c.fillStyle = fill; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 6.283); c.fill(); };
+function starShape(c, x, y, R, fill) { c.fillStyle = fill; c.beginPath(); for (let i = 0; i < 10; i++) { const a = Math.PI * i / 5 - Math.PI / 2, q = i % 2 ? R * 0.45 : R; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); c.strokeStyle = K; c.lineWidth = 2.5; c.stroke(); }
+function wDrawSprite(c, sp, x, y, h, face, phase, o) {
+  const w = h * sp.width / sp.height, sq = Math.sin(phase) * 0.035, sunk = o.water && !o.fly;
+  if (!sunk) oval(c, x, y, w * 0.3, w * 0.085, 'rgba(0,0,0,.22)');
+  c.save(); c.translate(x, y);
+  let lift = o.fly ? 26 + Math.sin(wT * 6) * 6 : 0;
+  if (sunk) { c.beginPath(); c.rect(-w, -h * 1.4, w * 2, h * 1.4 - 2); c.clip(); lift = -h * 0.24; }
+  c.translate(0, -lift); c.scale(face * (1 + sq), 1 - sq);
+  if (o.alpha != null) c.globalAlpha = o.alpha;
+  if (sp.ready) c.drawImage(sp, -w / 2, -h, w, h); else circ(c, 0, -h * 0.4, h * 0.3, '#9aa');
+  c.restore();
+  if (sunk) { c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 3; c.beginPath(); c.ellipse(x, y - 2, w * 0.32 + Math.sin(wT * 4) * 4, w * 0.08, 0, 0, 6.283); c.stroke(); }
+}
+function wDrawFood(c, f) {
+  const b = Math.sin(wT * 3 + f.ph) * 3, x = f.x, y = f.y;
+  if (f.kind === 'berry') { oval(c, x, y, 26, 8, 'rgba(0,0,0,.2)'); circ(c, x - 12, y - 14, 16, '#2f8a3e'); circ(c, x + 12, y - 14, 16, '#2f8a3e'); circ(c, x, y - 24, 18, '#3da04c'); [[-12, -12], [8, -8], [0, -26], [14, -22], [-6, -22]].forEach(([dx, dy]) => circ(c, x + dx, y + dy, 5, '#e53970')); }
+  else if (f.kind === 'shroom') { oval(c, x, y, 16, 5, 'rgba(0,0,0,.2)'); c.fillStyle = '#f5efe0'; c.fillRect(x - 6, y - 20, 12, 20); c.fillStyle = '#ef5350'; c.beginPath(); c.arc(x, y - 20, 19, Math.PI, 0); c.closePath(); c.fill(); circ(c, x - 8, y - 28, 3.5, '#fff'); circ(c, x + 7, y - 26, 3, '#fff'); circ(c, x, y - 34, 2.5, '#fff'); }
+  else if (f.kind === 'melon') { oval(c, x, y, 24, 7, 'rgba(0,0,0,.2)'); circ(c, x, y - 20 + b * 0.3, 30, 'rgba(255,240,150,.3)'); oval(c, x, y - 20, 24, 20, '#a6e36b'); c.strokeStyle = '#3d8f3a'; c.lineWidth = 3; [-12, 0, 12].forEach(dx => { c.beginPath(); c.ellipse(x + dx * 0.4, y - 20, Math.abs(dx) + 3, 20, 0, -1.2, 1.2); c.stroke(); }); circ(c, x - 9, y - 28, 4, 'rgba(255,255,255,.7)'); }
+  else if (f.kind === 'fish') { const s = Math.sin(wT * 5 + f.ph), fx = x + Math.cos(wT + f.ph) * 14; oval(c, fx, y, 16, 9, '#ff8a3d'); c.fillStyle = '#ff8a3d'; c.beginPath(); c.moveTo(fx - 13, y); c.lineTo(fx - 27, y - 9 + s * 3); c.lineTo(fx - 27, y + 9 + s * 3); c.closePath(); c.fill(); circ(c, fx + 8, y - 2, 2.2, '#120c1c'); }
+  else { circ(c, x, y - 18 + b, 20, 'rgba(255,220,80,.3)'); starShape(c, x, y - 18 + b, 15, '#ffd23f'); }
+}
+function wildDraw() {
+  const cv = $('wcv'), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
+  if (!W || !H) return;
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const c = cv.getContext('2d'), z = H / 900, st = stageOf(wild.sparks), k = STAGES[st].k, vw = W / z, camX = wp.x, camY = wp.y - 50;
+  const v = wView = { x0: camX - vw / 2, y0: camY - 450, x1: camX + vw / 2, y1: camY + 450 };
+  c.setTransform(z, 0, 0, z, W / 2 - camX * z, H / 2 - camY * z);
+  const things = [];
+  const tx0 = Math.floor(v.x0 / TILE) - 1, tx1 = Math.floor(v.x1 / TILE) + 1, ty0 = Math.floor(v.y0 / TILE) - 1, ty1 = Math.floor(v.y1 / TILE) + 3;
+  for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
+    const t = tileAt(tx, ty), h = hash2(tx, ty, 5), X = tx * TILE, Y = ty * TILE;
+    c.fillStyle = t === WATER ? (h < 0.5 ? '#3fa7df' : '#47aee4') : t === SAND ? (h < 0.5 ? '#ecd9a0' : '#e6d294') : t === FOREST ? (h < 0.5 ? '#58a546' : '#5fac4b') : (h < 0.5 ? '#7cc65a' : '#82cb5f');
+    c.fillRect(X, Y, TILE + 1, TILE + 1);
+    if (t === WATER) { if (h > 0.45) { const wx = X + 14 + h * 30 + Math.sin(wT * 1.4 + h * 20) * 8, wy = Y + 20 + h * 40; c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(wx, wy); c.quadraticCurveTo(wx + 12, wy - 7, wx + 24, wy); c.stroke(); } }
+    else if (t === FLOWERS) { for (let i = 0; i < 3; i++) { const a = hash2(tx, ty, 20 + i), b = hash2(tx, ty, 30 + i); circ(c, X + a * TILE, Y + b * TILE, 6, ['#ff80ab', '#ffd23f', '#fff'][i]); circ(c, X + a * TILE, Y + b * TILE, 2.5, '#ff8a3d'); } }
+    else if (t === GRASS && h > 0.78) { const gx = X + hash2(tx, ty, 8) * 60 + 10, gy = Y + hash2(tx, ty, 9) * 60 + 14; c.strokeStyle = '#5aa648'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(gx - 7, gy - 10); c.lineTo(gx - 3, gy); c.moveTo(gx, gy - 13); c.lineTo(gx, gy); c.moveTo(gx + 7, gy - 10); c.lineTo(gx + 3, gy); c.stroke(); }
+    else if (t === FOREST && h < 0.42) {
+      const px = X + 20 + hash2(tx, ty, 11) * 40, py = Y + 30 + hash2(tx, ty, 12) * 40;
+      things.push({ y: py, draw: () => { oval(c, px, py, 40, 11, 'rgba(0,0,0,.22)'); c.fillStyle = '#7a5536'; c.fillRect(px - 9, py - 56, 18, 58); circ(c, px - 27, py - 74, 34, '#2a7d39'); circ(c, px + 27, py - 76, 34, '#2a7d39'); circ(c, px, py - 100, 48, '#2f8a3e'); circ(c, px - 15, py - 114, 22, '#48a652'); } });
+    }
+  }
+  // the nest
+  oval(c, 0, 0, 120, 50, '#8d6e63'); oval(c, 0, -4, 96, 36, '#c9ab80');
+  c.strokeStyle = '#6d4c41'; c.lineWidth = 5; c.lineCap = 'round'; for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; c.beginPath(); c.moveTo(Math.cos(a) * 100, Math.sin(a) * 40); c.lineTo(Math.cos(a + 0.5) * 122, Math.sin(a + 0.5) * 50); c.stroke(); }
+  wFoods.forEach(f => things.push({ y: f.y, draw: () => wDrawFood(c, f) }));
+  wMobs.forEach(m => things.push({ y: m.y, draw: () => {
+    const kL = MOB_K[m.boss ? 5 : m.L], h = 190 * kL;
+    wDrawSprite(c, m.sprite, m.x, m.y, h, m.face, m.moving ? m.walk : wT * 2 + m.walk, { alpha: m.hit > 0 ? 0.5 : null });
+    const bigger = m.boss || m.L > st, smaller = !m.boss && m.L < st;
+    c.font = `800 ${m.boss ? 22 : 16}px Nunito, sans-serif`; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = '#151233'; c.fillStyle = bigger ? '#ff8f8f' : smaller ? '#b9f5a8' : '#fff';
+    const label = MOB_NAME[m.boss ? 5 : m.L] + (m.state === 'chase' ? ' ❗' : m.state === 'flee' ? ' 💦' : m.state === 'stun' ? ' 💫' : '');
+    c.strokeText(label, m.x, m.y - h - 6); c.fillText(label, m.x, m.y - h - 6);
+    if (m.hp < m.maxHp) { c.fillStyle = '#151233'; c.fillRect(m.x - 32, m.y - h - 2, 64, 8); c.fillStyle = '#ef5350'; c.fillRect(m.x - 30, m.y - h, 60 * Math.max(0, m.hp / m.maxHp), 4); }
+  } }));
+  things.push({ y: wp.y, draw: () => {
+    const asp = wSprite.width / wSprite.height, h = 150 * k * (asp > 1.4 ? Math.max(0.5, 1.4 / asp) : 1), lx = wp.lunge > 0 ? wp.dirx * 20 * Math.sin(wp.lunge / 0.18 * Math.PI) : 0, ly = wp.lunge > 0 ? wp.diry * 20 * Math.sin(wp.lunge / 0.18 * Math.PI) : 0;
+    if (wp.roarT > 0) { c.strokeStyle = `rgba(255,210,63,${wp.roarT})`; c.lineWidth = 6; c.beginPath(); c.arc(wp.x, wp.y - h * 0.4, 380 * (1 - wp.roarT / 0.8), 0, 6.283); c.stroke(); }
+    wDrawSprite(c, wSprite, wp.x + lx, wp.y + ly, h, wp.face, wp.moving ? wp.walk : wT * 2, { water: wp.inWater, fly: wStats.wings && (wp.inWater || wp.dashT > 0), alpha: wp.ko > 0 ? 0.45 : wp.hurtT > 0 ? 0.6 : null });
+    c.font = '800 30px Nunito, sans-serif'; c.textAlign = 'center';
+    if (wp.nap) c.fillText('💤', wp.x + 40 * k, wp.y - h - 4 + Math.sin(wT * 3) * 5); else if (wp.ko > 0) c.fillText('💫', wp.x, wp.y - h - 4);
+  } });
+  things.sort((a, b) => a.y - b.y).forEach(t => t.draw());
+  wFx.forEach(p => {
+    c.globalAlpha = Math.max(0, 1 - p.t / p.life);
+    if (p.text) { c.font = '800 24px Nunito, sans-serif'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = '#151233'; c.strokeText(p.text, p.x, p.y); c.fillStyle = p.color; c.fillText(p.text, p.x, p.y); }
+    else circ(c, p.x, p.y, 5, p.color);
+  });
+  c.globalAlpha = 1;
+  // sniffing shows arrows to food, water, the nest and (once you are Big) the Big Grumble
+  if (wp.sniffT > 0 && wSniff) {
+    let food = null, fd = wStats.sense; wFoods.forEach(f => { const d = Math.hypot(f.x - wp.x, f.y - wp.y); if (d < fd) { fd = d; food = f; } });
+    const arrows = [[food, 'Food', '#7ee36b'], [wSniff.water, 'Water', '#6fd0ff'], [{ x: 0, y: 0 }, 'Nest', '#e8c9a0']];
+    if (st >= 2) arrows.push([wBossHome, 'Big Grumble', '#ff8f8f']);
+    arrows.forEach(([t, label, col]) => {
+      if (!t) return; const dx = t.x - wp.x, dy = t.y - (wp.y - 50), d = Math.hypot(dx, dy); if (d < 170) return;
+      const a = Math.atan2(dy, dx), ax = wp.x + Math.cos(a) * 150, ay = wp.y - 50 + Math.sin(a) * 150;
+      c.save(); c.translate(ax, ay); c.rotate(a); c.fillStyle = col; c.strokeStyle = '#151233'; c.lineWidth = 4; c.beginPath(); c.moveTo(26, 0); c.lineTo(-8, -15); c.lineTo(-2, 0); c.lineTo(-8, 15); c.closePath(); c.stroke(); c.fill(); c.restore();
+      c.font = '800 17px Nunito, sans-serif'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = '#151233'; c.strokeText(label, ax + Math.cos(a) * 44, ay + Math.sin(a) * 44 + 6); c.fillStyle = col; c.fillText(label, ax + Math.cos(a) * 44, ay + Math.sin(a) * 44 + 6);
+    });
+  }
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  if (wp.hurtT > 0) { c.fillStyle = `rgba(255,60,60,${wp.hurtT * 0.5})`; c.fillRect(0, 0, W, H); }
+  if (wp.ko > 0) { c.fillStyle = 'rgba(21,18,51,.45)'; c.fillRect(0, 0, W, H); }
+}
+function wHud() {
+  const st = stageOf(wild.sparks), next = STAGES[st + 1];
+  $('wStage').textContent = `${STAGES[st].name} monster`;
+  $('wSparkTxt').textContent = next ? `✨ ${wild.sparks} / ${next.at} sparks to grow` : `✨ ${wild.sparks} sparks. Fully grown!`;
+  $('wbSpark').style.width = (next ? (wild.sparks - STAGES[st].at) / (next.at - STAGES[st].at) * 100 : 100) + '%';
+  $('wbHp').style.width = Math.max(0, wp.hp / wMaxHp() * 100) + '%';
+  $('wbFood').style.width = wp.food + '%'; $('wbWater').style.width = wp.water + '%';
+  [['wBonk', 'bonk'], ['wRoar', 'roar'], ['wSniffB', 'sniff'], ['wDash', 'dash']].forEach(([id, cd]) => $(id).classList.toggle('cool', wp.cd[cd] > 0));
+  const chased = wMobs.some(m => m.state === 'chase');
+  const hint = wp.ko > 0 ? 'Bonk! Back to the nest for a rest...' : chased ? 'A bigger monster is after you! Run, jump in the water, roar or bonk it.'
+    : wp.water < 30 ? 'Thirsty! Walk into the blue water to drink. (Sniff shows the way.)' : wp.food < 30 ? 'Hungry! Eat berries, mushrooms, melons or fish.'
+    : wp.hp < wMaxHp() * 0.5 ? 'Hurt? Take a nap to heal.' : 'Walk over food to eat it. Bonk wild monsters for star snacks. Green names run away, red names chase you!';
+  if ($('wHint').textContent !== hint) $('wHint').textContent = hint;
+}
+function wildFrame(now) {
+  if (!wildOn) return;
+  const dt = Math.min(0.05, (now - (wLast || now)) / 1000); wLast = now;
+  wildUpdate(dt); wildDraw(); wHud();
+  requestAnimationFrame(wildFrame);
+}
+const WKEY = { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right', ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down' };
+function wildKey(e, down) {
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (WKEY[k]) { wKeys[WKEY[k]] = down; e.preventDefault(); return; }
+  if (!down || e.repeat) return;
+  if (k === ' ') { e.preventDefault(); wBonk(); } else if (k === 'r') wRoar(); else if (k === 'f') wDoSniff(); else if (k === 'Shift') wDash(); else if (k === 'n') wNap(); else if (k === 'Escape') leaveWild();
+}
+window.addEventListener('keyup', e => { if (wildOn) wildKey(e, false); });
+window.addEventListener('blur', () => { wKeys = {}; wPointer = null; });
+$('wcv').addEventListener('pointerdown', e => { unlockAudio(); wPointer = { x: e.clientX, y: e.clientY }; try { $('wcv').setPointerCapture(e.pointerId); } catch (err) { /* fine */ } });
+$('wcv').addEventListener('pointermove', e => { if (wPointer) wPointer = { x: e.clientX, y: e.clientY }; });
+['pointerup', 'pointercancel'].forEach(ev => $('wcv').addEventListener(ev, () => { wPointer = null; }));
+$('wcv').addEventListener('contextmenu', e => e.preventDefault());
+$('bWild').addEventListener('click', openWild);
+$('wwGo').addEventListener('click', startWild);
+$('wwBack').addEventListener('click', closeOverlays);
+function toggleFriendly() { wild.friendly = !wild.friendly; $('wwFriendly').textContent = 'Wild monsters: ' + (wild.friendly ? 'Friendly 😊' : 'Feisty 😈'); $('wFriendly').textContent = wild.friendly ? '😊 Friendly' : '😈 Feisty'; sfx('click'); save(); }
+$('wwFriendly').addEventListener('click', toggleFriendly);
+$('wFriendly').addEventListener('click', () => { toggleFriendly(); toast(wild.friendly ? 'Wild monsters will leave you alone' : 'Bigger wild monsters will chase you'); });
+let sureWild = 0;
+$('wwReset').addEventListener('click', () => {
+  if (Date.now() - sureWild > 3000) { sureWild = Date.now(); $('wwReset').textContent = 'Sure? Click again'; setTimeout(() => { $('wwReset').textContent = '🥚 Start as a Tiny monster again'; }, 3000); return; }
+  sureWild = 0; wild.sparks = 0; save(); closeOverlays(); openWild(); toast('Tiny again! You keep the parts you unlocked.');
+});
+$('wHome').addEventListener('click', leaveWild);
+$('wBonk').addEventListener('click', wBonk); $('wRoar').addEventListener('click', wRoar); $('wSniffB').addEventListener('click', wDoSniff); $('wDash').addEventListener('click', wDash); $('wNap').addEventListener('click', wNap);
 
 /* ---------- start ---------- */
 const saved = load();
