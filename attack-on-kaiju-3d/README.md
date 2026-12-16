@@ -26,14 +26,14 @@ A kaiju walks from the sea toward City Hall (the gold dome with a beam of light 
 - **Air strike** (every 24 seconds) hits hard where you are pointing. **Repair all** (every 30 seconds) fixes every machine.
 - Credits come in slowly all the time, and faster when your army is hurting the kaiju. You can have 22 machines.
 
-Each win gives 1 to 3 stars (more if more of the city is standing) and 1 DNA for that kaiju. Beating a kaiju once makes the next one appear. Every kaiju gets 22% more health each time you beat it.
+Each win gives 1 to 3 stars (more if more of the city is standing) and 1 DNA for that kaiju. The three sea serpents are their own short chain: Brinecoil can be fought from the very start, beating it once opens Stormeel, and beating Stormeel opens Krakoil. Beating a kaiju once makes the next one appear. Every kaiju gets 22% more health each time you beat it.
 
 ## Shop
 
 Spend stars here.
 
 - **Exclusive weapons:** Freeze Bomb (12 stars: freezes the kaiju for 6 seconds, ready every 40 seconds, d-pad left or G), Titan Tank (18 stars: a giant tank you can then build for 150 credits) and Sky Laser (25 stars: a beam from space that locks on to the kaiju, ready every 45 seconds, d-pad right or V).
-- **Kaiju:** buy a kaiju to play as it right away, without collecting its DNA (10, 14, 18, 22, 28, 32 and 38 stars). Each one has a picture of its head, drawn by the game itself, facing its own way in its own pose. Two kaiju can only be got here: Nightmaw, a winged shadow beast (35 stars), and Trifang (45 stars), a dark blue giant with three horned heads on long smooth hydra necks, four legs, and a very, very long tail with a spiked club on the end. All three of Trifang's heads breathe blue fire at the same spot. At 128 m it is the biggest kaiju in the game.
+- **Kaiju:** buy a kaiju to play as it right away, without collecting its DNA (10, 14, 18, 22, 28, 32 and 38 stars for the main seven; 20, 26 and 34 for the sea serpents Brinecoil, Stormeel and Krakoil). Each one has a picture of its head, drawn by the game itself, facing its own way in its own pose. Two kaiju can only be got here: Nightmaw, a winged shadow beast (35 stars), and Trifang (45 stars), a dark blue giant with three horned heads on long smooth hydra necks, four legs, and a very, very long tail with a spiked club on the end. All three of Trifang's heads breathe blue fire at the same spot. At 128 m it is the biggest kaiju in the game.
 - **Army gear** (always on once bought): Force Field (15 stars: City Hall takes 5 hits instead of 3), Repair Drones (14: machines slowly fix themselves), Sea Mines (16: the kaiju loses 8% of its health as it lands) and Double Credits (20).
 - **Kaiju powers** (for when you are the kaiju): Mega Roar (12), Thick Hide (15: the army hurts you a quarter less) and Deep Breath (14: your beam lasts twice as long).
 - **Upgrades:** Firepower, Armor, Budget, Air strike and Repair crew (5 levels each, 3 stars for the first level and one more each time).
@@ -45,6 +45,7 @@ On the screen where you pick a kaiju there are two buttons: **Map** and **Night 
 - Harbor City: the first map, tall in the middle.
 - Tower Central: skyscrapers everywhere.
 - Sandstone Bay: a low desert town.
+- Sea Base: a steel-grey base standing in the open sea, with water on every side instead of countryside. It sits on fat legs with red warning lights at the corners and halfway along three sides, has a striped steel deck round the edge, low buildings with a few orange ones, and rocks sticking out of the water in the distance. It plays the same as the other maps (the kaiju still comes from the same side and City Hall is still at the back); only the look is different. It goes well with the sea serpents, but any kaiju can attack any map.
 - Frost Harbor: a snowy city.
 
 Night mode turns any battle into a night battle with lit windows, street lamps and stars. It is also in Settings.
@@ -70,6 +71,9 @@ Beat a kaiju 3 times as the Commander (or buy it in the Shop) and you can play a
 | Titanox | black and red, three horns, armor plates, the biggest | red night |
 | Magmasaur | skin coated in glowing lava, long tail, glowing magma spikes down its back | sunset |
 | Glaciogore | icy blue, four pairs of bent cat-like legs, a very long tail, horns all over, fires ice beams again and again | cold and misty |
+| Brinecoil (sea serpent) | teal, no legs or arms: the front rears up like a cobra on a tail three times the usual length that snakes from side to side, glowing fins down its back. Health 36,000 | sunny day |
+| Stormeel (sea serpent) | a dark blue-black electric eel with a yellow belly, yellow glowing cracks and a frill round its head; the longest tail of the three. Health 70,000 | night storm with rain and lightning |
+| Krakoil (sea serpent, kraken-like) | dark red serpent with a big dome at the back of its head, large glowing eyes, feelers hanging from its face, and six tentacles with suckers that wave round its base. The front tentacles whip forward when it smashes and they all rise when it roars. Health 120,000 | sunset |
 | Trifang (Shop only) | dark blue, three horned heads on long necks, four legs, very long tail with a spiked end, 128 m tall | starry night |
 | Nightmaw (Shop only) | black and purple, wings, horns, crystals | starry night |
 
@@ -141,6 +145,7 @@ All made with Web Audio, no sound files. Everything goes through a long echo so 
 
 - Tested in headless Chrome on a laptop with built-in Intel graphics. GPU time at 1920 x 1080: about 6 ms on Low, 10 ms on Medium, 16 ms on High, 20 ms on Ultra.
 - Whole battles were played by pretend players (the game's own update functions run in a loop), with City Hall at the back of the map and all nine machines in the game. On Normal, a player who buys a random unlocked machine every 4 seconds beat Tidejaw in about 2 and a half minutes, Frostfang in about 4 minutes 40 seconds, Titanox in about 5 minutes and Glaciogore in about 8 minutes 50 seconds (one run each, so these are rough). A player who buys nothing loses to Tidejaw at about 3 minutes 45 seconds. On Calm, Tidejaw falls in about 2 minutes with no machines lost. Emberhorn, Voltwing, Magmasaur, Tough difficulty and the other three maps were not re-run after City Hall moved. The "you are the kaiju" battles were not re-run either: as a kaiju you now have further to walk to City Hall.
+- The sea serpents were checked in screenshots on the Sea Base map and in pretend battles on Harbor City (Normal, random buyer, one run each): Brinecoil beaten in about 2 minutes 50 seconds, Stormeel in about 4 minutes, Krakoil in about 6 minutes; buying nothing loses to Brinecoil at about 3 minutes 35 seconds. Serpents have no legs, so they bite instead of swiping, and their stomp is the body rearing back and slamming down. Their tails are so long that the end can pass through buildings. No battles were run on the Sea Base map itself, but its rules are the same as the other maps.
 - The Buggy, Mortar and Ice Sprayer were checked to drive, fire and (for the sprayer) slow the kaiju, and Trifang was checked in screenshots as a playable kaiju.
 - The new moves (charge pose, head following the beam, slam, bite, the fall and vanish, and the KAIJU DEAD result screen) were checked in screenshots. How often the tail sweep happens in a real battle, and whether it changes how hard the game is, has not been measured.
 - The controller was tested with a pretend one (a fake `navigator.getGamepads`).

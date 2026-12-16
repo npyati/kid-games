@@ -291,6 +291,7 @@ const GLSL_COMMON = `#version 300 es
 precision highp float;
 precision highp sampler2D;
 const float GN=24., CELL=40., HALF=480., COAST=540., MAXH=170.;
+uniform float uSeaMap;
 uniform sampler2D uGrid, uGrid2;
 uniform vec4 uSph[16];
 uniform int uSphN, uQ;
@@ -466,7 +467,7 @@ vec3 traceScene(vec3 ro, vec3 rd){
   }
   if(rd.y<0.){ // the ground or the sea
     float tg=-ro.y/rd.y; vec3 hp=ro+rd*tg;
-    col=(hp.z>COAST?vec3(.03,.1,.14):vec3(.16,.17,.18))*(uAmbSky+uSunCol*max(uSun.y,0.)*.8);
+    col=((hp.z>COAST||(uSeaMap>.5&&max(abs(hp.x),abs(hp.z))>HALF+14.))?vec3(.03,.1,.14):vec3(.16,.17,.18))*(uAmbSky+uSunCol*max(uSun.y,0.)*.8);
     return fogged(col,hp);
   }
   return sky(rd,1);
@@ -519,7 +520,9 @@ void main(){
   if(m==3){ // ---- the ground ----
     vec2 p=vP.xz;
     float coast=COAST+7.*sin(p.x*.011)+4.*sin(p.x*.031+1.7);
-    if(p.y>coast){ // sea
+    bool isSea=p.y>coast; float sd=p.y-coast;
+    if(uSeaMap>.5){ sd=max(abs(p.x),abs(p.y))-HALF-14.; isSea=sd>0.; sd+=20.; }   // Sea Base: open water all round the platform
+    if(isSea){ // sea
       float t=uTime;
       vec2 w=vec2(0.);
       w+=vec2(.9,.44)*cos(dot(p,vec2(.9,.44))*.11+t*1.3)*.055;
@@ -529,9 +532,9 @@ void main(){
       w+=vec2(nn,n2)*.11;
       float far=smoothstep(200.,1500.,length(vP-uCam));
       N=normalize(vec3(-w.x,1.,-w.y)*vec3(1.-far*.7,1.,1.-far*.7));
-      float dp=clamp((p.y-coast)/160.,0.,1.);
+      float dp=clamp(sd/160.,0.,1.);
       alb=mix(vec3(.07,.3,.32),vec3(.012,.07,.13),dp);
-      float foam=smoothstep(7.,0.,p.y-coast-2.*sin(t*.8+p.x*.05))*(.5+.5*vnoise(p*.4+t*.3));
+      float foam=smoothstep(7.,0.,sd-(uSeaMap>.5?20.:0.)-2.*sin(t*.8+p.x*.05))*(.5+.5*vnoise(p*.4+t*.3));
       for(int i=0;i<uSphN;i++){ vec4 s=uSph[i]; if(abs(s.y)<s.w){ float rr=sqrt(s.w*s.w-s.y*s.y); float d=length(p-s.xz)-rr; foam=max(foam,smoothstep(7.,0.,abs(d-1.5))*(.4+.6*vnoise(p*.5+t))); } }
       alb=mix(alb,vec3(.85,.93,.95),clamp(foam,0.,1.)*.85);
       refl=1.; spec=.9; shin=260.;
@@ -564,9 +567,10 @@ void main(){
       // street lamps: a pool of warm light at one corner of every block
       vec2 lp=l-vec2(16.3,16.3); float ld=dot(lp,lp);
       emit+=alb*vec3(1.,.72,.36)*uLit*3.2*exp(-ld/55.);
-    } else if(p.y>HALF){ // beach and boardwalk
+    } else if(p.y>HALF||uSeaMap>.5){ // beach and boardwalk (or the steel deck round a sea base)
       float nz=vnoise(p*.5);
-      if(p.y<HALF+12.){ alb=vec3(.42,.3,.2)*(.8+.3*nz); alb*=1.-.3*step(.9,fract(p.x*.4)); }
+      if(uSeaMap>.5){ alb=vec3(.3,.32,.36)*(.8+.3*nz); alb*=1.-.3*step(.9,fract((p.x+p.y)*.2)); alb=mix(alb,vec3(.85,.65,.1),step(.5,fract((p.x-p.y)*.12))*step(max(abs(p.x),abs(p.y)),HALF+3.)); }
+      else if(p.y<HALF+12.){ alb=vec3(.42,.3,.2)*(.8+.3*nz); alb*=1.-.3*step(.9,fract(p.x*.4)); }
       else alb=mix(vec3(.78,.7,.5),vec3(.6,.52,.36),smoothstep(coast-22.,coast,p.y))*(.86+.2*nz);
     } else { // countryside
       float f1=fbm(p*.004), nz=vnoise(p*.3);
@@ -865,6 +869,7 @@ const MAPS = [
   { id: 'harbor', name: 'Harbor City', seed: 20261215, tall: 118, base: [15, 26], glass: 1, park: .07, pal: null, landA: [.15, .31, .1], landB: [.33, .4, .14], fields: .6, hill: [[.16, .3, .12], [.3, .36, .26]] },
   { id: 'towers', name: 'Tower Central', seed: 777, tall: 150, base: [40, 50], glass: 1.35, park: .03, pal: null, landA: [.15, .31, .1], landB: [.33, .4, .14], fields: .6, hill: [[.16, .3, .12], [.3, .36, .26]] },
   { id: 'sand', name: 'Sandstone Bay', seed: 4141, tall: 55, base: [10, 20], glass: .3, park: .05, pal: [[.78, .62, .42], [.7, .5, .32], [.85, .74, .56], [.62, .44, .3], [.8, .68, .5]], landA: [.7, .56, .34], landB: [.82, .7, .46], fields: 0, hill: [[.6, .42, .26], [.76, .6, .4]] },
+  { id: 'seabase', name: 'Sea Base', sea: true, seed: 5150, tall: 70, base: [12, 20], glass: .7, park: .015, pal: [[.5, .54, .6], [.36, .4, .46], [.62, .66, .7], [.8, .45, .15], [.3, .36, .44], [.7, .72, .74]], landA: [.1, .2, .3], landB: [.1, .2, .3], fields: 0, hill: [[.3, .3, .3], [.4, .4, .4]] },
   { id: 'frost', name: 'Frost Harbor', seed: 9090, tall: 95, base: [14, 24], glass: .9, park: .1, pal: [[.7, .74, .8], [.5, .56, .66], [.82, .84, .88], [.42, .48, .58]], landA: [.78, .83, .9], landB: [.93, .95, .98], fields: 0, hill: [[.7, .76, .84], [.95, .96, 1]] },
 ];
 let curMap = MAPS[0], loadedMap = -1;
@@ -1013,12 +1018,17 @@ function buildCityMeshes() {
     box(pr, -1.6, 2.2, -4, 1.6, 4.4, 1, [.85, .3, .2], MAT.metal); box(pr, -.15, 4.4, -1.6, .15, 9, -1.3, [.5, .5, .5], MAT.plain);
     pr.m = null;
   }
+  if (curMap.sea) { // a base out at sea: fat legs with warning lights at the corners and along the sides, and a few rocks
+    for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [-1, 0], [1, 0]]) { const px = x * (HALF + 8), pz = z * (HALF + 8);
+      cyl(pr, px, -30, pz, 13, 22, 16, [.34, .37, .42], MAT.metal); cyl(pr, px, 22, pz, 9, 34, 14, [.8, .45, .15], MAT.metal); cyl(pr, px, 34, pz, 2.2, 38, 10, [1, .3, .2], MAT.glow, 1); }
+    const sr = mulberry(31); for (let k = 0; k < 14; k++) { const a = sr() * 6.283, r = HALF + 260 + sr() * 900, s = 20 + sr() * 50; ball(pr, [Math.sin(a) * r, -s * .3, Math.cos(a) * r], [s, s * (.6 + sr()), s * .8], [.25, .27, .3], { seg: 10, mat: MAT.rock, cutY: -1 }); }
+  }
   // far hills behind the city
   const hr = mulberry(77);
   for (let k = 0; k < 46; k++) {
     const a = Math.PI + (k / 45 - .5) * Math.PI * 1.25 + Math.PI / 2 * 0, r = 1350 + hr() * 1500;
     const hx = Math.sin(a) * r * 1.15, hz = Math.cos(a) * r * .95 - 150;
-    if (hz > 380) continue;
+    if (hz > 380 || curMap.sea) continue;
     const s = 240 + hr() * 420, hh = 90 + hr() * 230;
     ball(pr, [hx, -hh * .15, hz], [s, hh, s * (.7 + hr() * .5)], mixc(curMap.hill[0], curMap.hill[1], hr()), { seg: 18, mat: MAT.rock, cutY: -1, bump: d => .9 + .2 * Math.sin(d[0] * 4 + k) * Math.sin(d[2] * 5 + k * 2) });
   }
@@ -1137,6 +1147,9 @@ const SPECIES = [
   { id: 'titanox', name: 'Titanox', desc: 'King of the kaiju. Bigger than all the others.', H: 92, bulk: 1.22, skin: [.08, .08, .1], belly: [.34, .08, .08], deco: [.5, .06, .06], glow: [1, .12, .2], back: 'plates', head: 'trihorn', tailK: 1.1, armK: 1.25, wings: 0, crack: .8, skinF: 40, hp: 150000, speed: 5.8, sky: 'blood', breath: 'Doom Ray' },
   { id: 'magmasaur', name: 'Magmasaur', desc: 'Lava-coated skin, a long tail, and magma spikes all down its back.', H: 88, bulk: 1.12, skin: [.2, .07, .03], belly: [.5, .17, .04], deco: [.3, .08, .03], glow: [1, .5, .1], back: 'magma', head: 'horns', tailK: 1.55, armK: 1.05, wings: 0, crack: 2.4, skinF: 30, hp: 180000, speed: 5.6, sky: 'sunset', breath: 'Magma Stream' },
   { id: 'glaciogore', name: 'Glaciogore', desc: 'Four pairs of legs, a very long tail, horns all over, and ice beams that almost never stop.', H: 104, bulk: 1, skin: [.46, .62, .78], belly: [.85, .92, 1], deco: [.6, .85, 1], glow: [.5, .9, 1], back: 'crystals', head: 'horns', horny: true, legPairs: 4, beamy: true, tailK: 1.75, armK: 1, wings: 0, crack: .2, skinF: 55, hp: 215000, speed: 5.4, sky: 'frost', breath: 'Glacier Beam' },
+  { id: 'brinecoil', free: true, serpent: true, name: 'Brinecoil', desc: 'A sea serpent. No legs at all: it rears up like a cobra and slithers on a very long tail.', H: 84, bulk: .8, skin: [.05, .32, .3], belly: [.75, .8, .55], deco: [.1, .55, .6], glow: [.3, 1, .8], back: 'fins', head: 'crest', tailK: 3, armK: 1, wings: 0, crack: 0, skinF: 50, hp: 36000, speed: 6.6, sky: 'day', breath: 'Brine Jet' },
+  { id: 'stormeel', serpent: true, name: 'Stormeel', desc: 'A giant electric eel with a frill. It crackles with yellow lightning.', H: 90, bulk: .78, skin: [.09, .09, .2], belly: [.85, .8, .3], deco: [.95, .85, .2], glow: [1, .95, .4], back: 'fins', head: 'frill', tailK: 3.3, armK: 1, wings: 0, crack: .55, skinF: 56, hp: 70000, speed: 7, sky: 'storm', breath: 'Thunder Spit' },
+  { id: 'krakoil', serpent: true, tentacles: 6, name: 'Krakoil', desc: 'Half serpent, half kraken: a dome head, face feelers and six waving tentacles.', H: 96, bulk: .95, skin: [.34, .07, .15], belly: [.85, .55, .55], deco: [.55, .1, .3], glow: [1, .4, .65], back: 'spikes', head: 'kraken', tailK: 2.6, armK: 1, wings: 0, crack: .3, skinF: 38, hp: 120000, speed: 5.8, sky: 'sunset', breath: 'Ink Blast' },
   { id: 'trifang', shop: true, name: 'Trifang', desc: 'Three horned heads, four legs, and a very, very long tail with spikes on the end. It breathes blue fire. Shop only.', H: 128, neckK: 2.7, bulk: 1.12, skin: [.04, .07, .26], belly: [.12, .2, .46], deco: [.1, .22, .7], glow: [.2, .5, 1], back: 'spikes', head: 'horns', heads: 3, legPairs: 2, tailSpikes: true, tailK: 2.2, armK: 1, wings: 0, crack: .35, skinF: 42, hp: 160000, speed: 5.8, sky: 'night', breath: 'Blue Fire' },
   { id: 'nightmaw', shop: true, name: 'Nightmaw', desc: 'A winged shadow beast. You can only get it in the Shop.', H: 84, bulk: 1.1, skin: [.07, .05, .12], belly: [.2, .1, .3], deco: [.35, .1, .6], glow: [.75, .3, 1], back: 'crystals', head: 'horns', tailK: 1.2, armK: 1.15, wings: 1, crack: .7, skinF: 44, hp: 110000, speed: 6.2, sky: 'night', breath: 'Shadow Beam' },
 ];
@@ -1204,6 +1217,9 @@ function buildKaiju(sp) {
   if (sp.head === 'trihorn') { tubeS(g, [[0, .04, .17], [0, .08, .19], [0, .13, .185]], [.016, .012, .002], 10, [.75, .7, .6], { mat: MAT.plain }); for (let k = 0; k < 7; k++) { const a = (k - 3) * .38; spike(g, [Math.sin(a) * .06, .04 + Math.cos(a) * .045, -.04], [Math.sin(a) * .12, .04 + Math.cos(a) * .11, -.075], .022, 8, D, { flat: .3, tipCol: G, e: .4 }); } }
   if (sp.head === 'frill') for (let k = 0; k < 9; k++) { const a = (k - 4) * .36; spike(g, [Math.sin(a) * .058, .03 + Math.cos(a) * .05, -.03], [Math.sin(a) * .135, .03 + Math.cos(a) * .125, -.07], .024, 8, D, { flat: .25, tipCol: G, e: .5 }); }
   if (sp.head === 'tusks') for (const s of [-1, 1]) { tubeS(g, [[s * .04, 0, .1], [s * .065, -.02, .14], [s * .06, .0, .2], [s * .05, .04, .235]], [.013, .012, .008, .001], 8, [.95, .95, 1], { mat: MAT.plain }); for (let k = 0; k < 3; k++) spike(g, [s * .05, .06, .02 - k * .03], [s * .1, .1 + k * .01, -.02 - k * .04], .016, 6, D, { facet: true, tipCol: [1, 1, 1], e: .6 }); }
+  if (sp.head === 'kraken') { ball(g, [0, .078, -.075], [.088, .088, .16], S, { seg: 32, colFn: hc, bump: lump(6) });   // the big dome at the back of a kraken's head
+    for (const s of [-1, 1]) ball(g, [s * .068, .05, .045], [.026, .03, .026], G, { seg: 16, e: 1 });
+    for (let k = -2; k <= 2; k++) tubeS(g, [[k * .02, -.008, .165], [k * .03, -.06, .2], [k * .036, -.115, .175], [k * .03, -.15, .2]], [.013, .011, .007, .001], 8, mixc(S, BL, .4)); }
   horns(g, [0, .03, .02], [.07, .062, .08], 9);
   parts.head = fin(g);
   // jaw
@@ -1215,7 +1231,7 @@ function buildKaiju(sp) {
   parts.jaw = fin(g);
   // arms
   const A = sp.armK;
-  if (!sp.legPairs) for (const s of [-1, 1]) {
+  if (!sp.legPairs && !sp.serpent) for (const s of [-1, 1]) {
     g = new Geo();
     tubeS(g, [[0, 0, 0], [s * .018 * A, -.06 * A, .008], [s * .03 * A, -.115 * A, .02]], [.05 * A * B, .046 * A, .037 * A], 22, S);
     spike(g, [s * .035 * A, -.02 * A, -.02], [s * .09 * A, -.0, -.07], .02 * A, 8, shade(S, 1.3), sp.back === 'crystals' ? { facet: true, e: .5, tipCol: [1, 1, 1] } : { tipCol: [.8, .75, .65] });
@@ -1229,7 +1245,7 @@ function buildKaiju(sp) {
     parts['hand' + (s < 0 ? 'L' : 'R')] = fin(g);
   }
   // legs
-  for (const s of [-1, 1]) {
+  for (const s of sp.serpent ? [] : [-1, 1]) {
     g = new Geo();
     tubeS(g, [[0, .02, 0], [s * .01, -.09, .03], [0, -.19, .035]], [.092 * B, .088 * B, .06 * B], 28, S, { colFn: (t, a, d) => shade(S, .9 + .1 * Math.sin(t * 14)) });
     spike(g, [0, -.17, .08 * B], [0, -.2, .13 * B], .022, 8, shade(S, 1.3), { tipCol: [.8, .75, .65] });
@@ -1244,7 +1260,11 @@ function buildKaiju(sp) {
     spike(g, [0, -.01, -.03], [0, -.03, -.075], .018, 8, [.1, .09, .08], { mat: MAT.plain });
     parts['foot' + (s < 0 ? 'L' : 'R')] = fin(g);
   }
-  if (sp.legPairs) { // the other pairs of legs use the same shapes, and the long body gets two more parts
+  if (sp.tentacles) { g = new Geo();
+    tubeS(g, [[0, 0, 0], [0, .03, .14], [0, -.01, .3], [0, .02, .44], [0, .1, .56]], [.05 * B, .042, .032, .02, .004], 14, S, { colFn: (t, a, d) => mixc(shade(S, .95), BL, clamp(-d[1] * 2 - .6, 0, 1)) });
+    for (let q = 0; q < 6; q++) ball(g, [0, -.03 + q * .003, .08 + q * .07], [.012, .008, .012], BL, { seg: 8 });   // suckers
+    const tm = fin(g); for (let i = 0; i < sp.tentacles; i++) parts['tent' + i] = tm; }
+  if (sp.legPairs || sp.serpent) { // the other pairs of legs use the same shapes, and the long body gets two more parts
     for (let p = 1; p < sp.legPairs; p++) for (const lr of ['L', 'R']) for (const n of ['thigh', 'shin', 'foot']) parts[n + lr + p] = parts[n + lr];
     for (const n of ['seg1', 'seg2']) { g = new Geo(8192); const r = [.16 * B, .15 * B, .17 * B];
       ball(g, [0, .02, 0], r, S, { seg: 40, colFn: d => mixc(shade(S, .9 + .1 * Math.sin(d[2] * 9)), BL, clamp(-d[1] * 2 - .7, 0, 1)), bump: lump(n === 'seg1' ? 7 : 8) });
@@ -1312,7 +1332,7 @@ function poseKaiju(k, time) {
       const ax = -2.5 * up + 2.2 * down * (at > .65 ? 1 - ease((at - .65) / .35) * .0 : 1); const back = at > .7 ? ease((at - .7) / .3) : 0;
       const v = lerp(ax, .25, back);
       const slam = a.v === 'slam';
-      if (a.v === 'bite' && !sp.legPairs) { headPitch += -.4 * up * (1 - down) + .55 * down * (1 - back); jaw = Math.max(jaw, .9 * up * (1 - down)); lean += (-.1 * up + .45 * down) * (1 - back); armLx = armRx = .25 + .7 * down * (1 - back); }
+      if (a.v === 'bite' && !sp.legPairs && !sp.serpent) { headPitch += -.4 * up * (1 - down) + .55 * down * (1 - back); jaw = Math.max(jaw, .9 * up * (1 - down)); lean += (-.1 * up + .45 * down) * (1 - back); armLx = armRx = .25 + .7 * down * (1 - back); }
       else {
         if (s < 0 || slam) { armLx = v; foreL = -.2; armLz = -.5 * up * (1 - down) * (slam ? .3 : 1); } if (s > 0 || slam) { armRx = v; foreR = -.2; armRz = .5 * up * (1 - down) * (slam ? .3 : 1); }
         hand = -.5 * up * (1 - back);
@@ -1325,14 +1345,26 @@ function poseKaiju(k, time) {
     else if (a.type === 'hurt') { const s = a.side || 1; lean -= .2 * hit; headPitch -= .3 * hit; jaw = .5 * hit; chestTw += .3 * hit * s; if (s < 0) armLx = .25 - .8 * hit; else armRx = .25 - .8 * hit; tailSw -= .4 * hit * s; }
     else if (a.type === 'tail') { tailSw += Math.sin(at * Math.PI) * 1.1 * a.side; chestTw += -Math.sin(at * Math.PI) * .5 * a.side; }
   }
-  if (sp.legPairs && a && a.type === 'swipe') { headPitch += .55 * hit; jaw = Math.max(jaw, .6 * hit); lean += .3 * hit; }   // no arms: it lunges and bites
+  if ((sp.legPairs || sp.serpent) && a && a.type === 'swipe') { headPitch += .55 * hit; jaw = Math.max(jaw, .6 * hit); lean += .3 * hit; }   // no arms: it lunges and bites
   if (k.enraged && !fall) { lean += .07; tailSw += Math.sin(time * 3.1) * .22; }           // angry: hunched, tail lashing
   if (fall) { roll += fall * 1.5 * (k.fallSide || 1); jaw = Math.max(jaw, .45 * fall); headPitch += .35 * fall; armLx += .6 * fall; armRx += .6 * fall; hand = .5; }
   const look = a || fall ? 0 : Math.sin(time * .43 + H) * .22 * (1 - w * .6), hy = k.headYaw + (k.aimYaw || 0) + look;   // looks around when it has nothing to do
   const br = Math.sin(time * 1.3) * .012;
-  const root = mTRS(k.x, 0, k.z, lean * .5, k.yaw + Math.sin(ph) * .06 * w, roll, H * Math.max(.001, fade), get('root'));
+  const root = mTRS(k.x, 0, k.z, sp.serpent ? 0 : lean * .5, k.yaw + Math.sin(ph) * .06 * w, roll, H * Math.max(.001, fade), get('root'));
   const MP = sp.legPairs || 0, feet = ['footL', 'footR'], NKp = sp.neckK > 1 ? sp.neckK : 0;
-  if (MP) { // a long body carried on several pairs of legs
+  if (sp.serpent) { // no legs: the long tail lies on the ground and the front of the body rears up like a cobra
+    const sway = Math.sin(ph) * .05 * w + Math.sin(time * .8) * .015, rear = stompK * .3, ln = lean * .5, gy = .13 * B;
+    mMul(root, mTRS(sway * .5, gy, -.12, -.45, 0, 0, 1, _t), get('pelvis'));
+    mMul(root, mTRS(-sway, gy + .15, -.03 - rear * .1, -1 - rear + ln, 0, 0, 1, _t), get('seg1'));
+    mMul(root, mTRS(sway, gy + .32, .02 - rear * .2 + ln * .1, -1.3 - rear + ln * 1.5, 0, 0, 1, _t), get('seg2'));
+    mMul(root, mTRS(-sway * .5, gy + .44 - crouch * 3, .08 - rear * .3 + ln * .3, .1 + br + ln * 2 - rear, chestTw, -roll, 1, _t), get('chest'));
+    for (const n of ['armL', 'armR', 'foreL', 'foreR']) get(n).set(M.seg2);
+    for (const n of ['thighL', 'thighR', 'shinL', 'shinR']) get(n).set(M.seg1);
+    get('footL').set(M.pelvis); get('footR').set(M.pelvis);
+    if (sp.tentacles) for (let i = 0; i < sp.tentacles; i++) { // tentacles fan out round the base and wave; the front ones whip forward for a smash, all of them rise for a roar
+      const ta = -2.2 + i * 4.4 / (sp.tentacles - 1), front = Math.abs(ta) < 1.2 ? 1 : 0;
+      mMul(root, mTRS(Math.sin(ta) * .1, gy * .6, Math.cos(ta) * .1 - .1, -.1 + Math.sin(time * 1.4 + i * 1.1) * .22 - hit * front * (a && a.type === 'swipe' ? .9 : 0) - roar * .7, ta * (1 - .5 * hit * front * (a && a.type === 'swipe' ? 1 : 0)) + Math.sin(time * .9 + i * 2) * .2, 0, 1, _t), get('tent' + i)); }
+  } else if (MP) { // a long body carried on several pairs of legs
     const zs = MP === 2 ? [-.2, -.07, .07, .2] : [-.3, -.1, .1, .3], by = .3 - crouch;
     mMul(root, mTRS(0, by, zs[0], 0, 0, 0, 1, _t), get('pelvis'));
     mMul(root, mTRS(0, by + .005 + Math.sin(ph) * .008 * w, zs[1], 0, 0, 0, 1, _t), get('seg1')); mMul(root, mTRS(0, by + .01 - Math.sin(ph) * .008 * w, zs[2], 0, 0, 0, 1, _t), get('seg2'));
@@ -1375,8 +1407,8 @@ function poseKaiju(k, time) {
   }
   let prev = M.pelvis;
   for (let i = 0; i < TAILN; i++) {
-    const sw = Math.sin(time * 1.1 - i * .55 + ph) * (.07 + .05 * w) + tailSw * (i < 2 ? .5 : .35);
-    const m = mMul(prev, i === 0 ? mTRS(0, -.02, -.15 * B, (MP ? -.14 : -.5) + lean * .4, sw, 0, 1, _t) : mTRS(0, 0, -k.mesh.tailL, .115 + Math.sin(time * .9 - i * .7) * .03, sw, 0, 1, _t), get('tail' + i));
+    const sw = sp.serpent ? Math.sin(time * 1.5 - i * .85 + ph) * (.2 + .12 * w) + tailSw * .4 : Math.sin(time * 1.1 - i * .55 + ph) * (.07 + .05 * w) + tailSw * (i < 2 ? .5 : .35);   // a serpent's tail snakes from side to side
+    const m = mMul(prev, i === 0 ? mTRS(0, -.02, -.15 * B, (sp.serpent ? .45 : MP ? -.14 : -.5) + lean * .4, sw, 0, 1, _t) : mTRS(0, 0, -k.mesh.tailL, sp.serpent ? [0, -.17, -.17, .17, .17][i] || 0 : .115 + Math.sin(time * .9 - i * .7) * .03, sw, 0, 1, _t), get('tail' + i));
     prev = m;
   }
   if (sp.wings) { const fl = .25 + Math.sin(time * 2.2) * .12 + roar * .6 + w * Math.sin(ph * 2) * .1;
@@ -1384,7 +1416,7 @@ function poseKaiju(k, time) {
   // stand on the ground: lift or lower everything so the lowest foot touches it
   let lo = 1e9;
   for (const f of feet) { const m = M[f]; for (const z of [-.03, .13]) lo = Math.min(lo, m[5] * -.045 + m[9] * z + m[13]); }
-  const dy = k.y - lo + fall * .07 * B * H * fade;
+  const dy = (sp.serpent ? k.y : k.y - lo) + fall * .07 * B * H * fade;
   for (const n in M) M[n][13] += dy;
   // foot plants (for the thump)
   k.footY = [M.footL[13], M.footR[13]];
@@ -1535,7 +1567,7 @@ function drawOpaque(pr) {
   const u = curU = pr.u;
   gl.uniformMatrix4fv(u.uVP, false, cam.vp); gl.uniform1i(u.uGrid, 0); gl.uniform1f(u.uTime, worldT);
   gl.uniform1f(u.uIsK, 0); gl.uniform1f(u.uHurt, 0); gl.uniform1f(u.uCharge, 0); gl.uniform1f(u.uCrack, 0); gl.uniform1f(u.uSkin, 40); gl.uniform3f(u.uGlow, 0, 0, 0); gl.uniform1f(u.uSelf, 1);
-  gl.uniform3fv(u.uLandA, curMap.landA); gl.uniform3fv(u.uLandB, curMap.landB); gl.uniform1f(u.uFields, curMap.fields);
+  gl.uniform3fv(u.uLandA, curMap.landA); gl.uniform3fv(u.uLandB, curMap.landB); gl.uniform1f(u.uFields, curMap.fields); gl.uniform1f(u.uSeaMap, curMap.sea ? 1 : 0);
   gl.uniform1f(u.uCity, 0); drawMesh(groundMesh); drawMesh(propMesh);
   gl.uniform1f(u.uCity, 1); drawMesh(cityMesh);
   gl.uniform1f(u.uCity, 2); drawMesh(rubbleMesh);
@@ -1619,7 +1651,7 @@ const SHOP_ITEMS = [
   { id: 'freeze', kind: 'weapon', name: 'Freeze Bomb', desc: 'Freezes the kaiju solid for 6 seconds', cost: 12 },
   { id: 'mega', kind: 'weapon', name: 'Titan Tank', desc: 'A giant tank you can build in battle', cost: 18 },
   { id: 'laser', kind: 'weapon', name: 'Sky Laser', desc: 'A huge beam from space that locks on to the kaiju', cost: 25 },
-  { id: 'tidejaw', kind: 'kaiju', cost: 10 }, { id: 'magmaul', kind: 'kaiju', cost: 14 }, { id: 'frostfang', kind: 'kaiju', cost: 18 }, { id: 'voltwing', kind: 'kaiju', cost: 22 }, { id: 'titanox', kind: 'kaiju', cost: 28 }, { id: 'magmasaur', kind: 'kaiju', cost: 32 }, { id: 'glaciogore', kind: 'kaiju', cost: 38 }, { id: 'nightmaw', kind: 'kaiju', cost: 35 }, { id: 'trifang', kind: 'kaiju', cost: 45 },
+  { id: 'tidejaw', kind: 'kaiju', cost: 10 }, { id: 'magmaul', kind: 'kaiju', cost: 14 }, { id: 'frostfang', kind: 'kaiju', cost: 18 }, { id: 'voltwing', kind: 'kaiju', cost: 22 }, { id: 'titanox', kind: 'kaiju', cost: 28 }, { id: 'magmasaur', kind: 'kaiju', cost: 32 }, { id: 'glaciogore', kind: 'kaiju', cost: 38 }, { id: 'brinecoil', kind: 'kaiju', cost: 20 }, { id: 'stormeel', kind: 'kaiju', cost: 26 }, { id: 'krakoil', kind: 'kaiju', cost: 34 }, { id: 'nightmaw', kind: 'kaiju', cost: 35 }, { id: 'trifang', kind: 'kaiju', cost: 45 },
   { id: 'shield', kind: 'gear', name: 'Force Field', desc: 'City Hall can take 5 hits, not 3', cost: 15 },
   { id: 'drone', kind: 'gear', name: 'Repair Drones', desc: 'Your machines slowly fix themselves', cost: 14 },
   { id: 'mines', kind: 'gear', name: 'Sea Mines', desc: 'The kaiju is hurt as it comes ashore', cost: 16 },
@@ -2405,7 +2437,7 @@ function loseKaiju() {
 }
 function camKaiju() {
   const k = kaiju, d = k.H * 2.5, p = kcam.pitch;
-  const tx = k.x, ty = k.y + k.H * (k.sp.legPairs ? .52 : .72), tz = k.z;
+  const tx = k.x, ty = k.y + k.H * (k.sp.legPairs ? .52 : k.sp.serpent ? .62 : .72), tz = k.z;
   cam.tgt = [tx, ty, tz];
   cam.eye = [tx - Math.sin(kcam.yaw) * Math.cos(p) * d, Math.max(4, ty + Math.sin(p) * d), tz - Math.cos(kcam.yaw) * Math.cos(p) * d];
   cam.fov = .95;
@@ -2590,6 +2622,9 @@ const PORTRAIT = {
   titanox: { az: .4, el: -.35, jaw: .3, pitch: .15, turn: -.3, sky: 'sunset' },       // glaring down
   magmasaur: { az: -.9, el: -.1, jaw: .7, pitch: -.1, turn: .2, sky: 'sunset' },      // bellowing to the left
   glaciogore: { az: .75, el: -.05, jaw: .45, pitch: .1, turn: -.2, sky: 'frost' },     // hissing to the right
+  brinecoil: { az: 1.1, el: 0, jaw: .4, pitch: .05, turn: 0, sky: 'day' },             // side on, facing right
+  stormeel: { az: -.4, el: -.2, jaw: .8, pitch: -.2, turn: .2, sky: 'day' },           // hissing up to the left
+  krakoil: { az: .3, el: -.1, jaw: .3, pitch: .1, turn: -.15, sky: 'sunset' },         // staring at you
   trifang: { az: -.5, el: -.1, jaw: .65, pitch: 0, turn: .15, sky: 'night' },           // all three heads, breathing out to the left
   nightmaw: { az: 1.35, el: 0, jaw: .6, pitch: .18, turn: .25, sky: 'sunset' },       // snapping to the right
 };
@@ -2633,7 +2668,7 @@ function openPick(m) {
   const anyK = SPECIES.some(canBe), LIST = m === 'cmd' ? CMD_SPECIES : SPECIES; refreshPickBtns();
   $('pickLine').innerHTML = m === 'cmd' ? 'Each win gives you one <b>DNA</b>. With 3 DNA you can become that kaiju. They get stronger every time you beat them.' : anyK ? 'Smash City Hall before the army wears you out.' : 'Beat a kaiju <b>3 times</b> as the Commander to collect its DNA, or buy one in the Shop. Then you can be it!';
   $('pickCards').innerHTML = LIST.map((s, i) => {
-    const beat = save.beat[s.id], open = m === 'cmd' ? (i === 0 || save.beat[SPECIES[i - 1].id] > 0) : canBe(s);
+    const beat = save.beat[s.id], open = m === 'cmd' ? (i === 0 || !!s.free || save.beat[SPECIES[i - 1].id] > 0) : canBe(s);   // free: the first sea serpent can be fought from the start
     const dna = [0, 1, 2].map(k => `<span class="dna ${beat > k ? 'on' : ''}"></span>`).join('');
     const col = `rgb(${s.skin.map(v => Math.round(Math.min(1, v * 1.6 + .1) * 255)).join(',')})`, gl2 = `rgb(${s.glow.map(v => Math.round(v * 255)).join(',')})`;
     let info;
@@ -2692,7 +2727,7 @@ function drawMini() {
   const c = $('mini'), g = c.getContext('2d'), W = c.width, s = W / 1240, ox = W / 2, oz = W * .44;
   const X = x => ox + x * s, Z = z => oz + z * s;
   g.clearRect(0, 0, W, W);
-  g.fillStyle = '#12304a'; g.fillRect(0, Z(COAST), W, W); g.fillStyle = '#243a22'; g.fillRect(0, 0, W, Z(COAST)); g.fillStyle = '#1b1a2a'; g.fillRect(X(-HALF), Z(-HALF), GN * CELL * s, GN * CELL * s);
+  g.fillStyle = '#12304a'; g.fillRect(0, Z(COAST), W, W); g.fillStyle = curMap.sea ? '#12304a' : '#243a22'; g.fillRect(0, 0, W, Z(COAST)); g.fillStyle = '#1b1a2a'; g.fillRect(X(-HALF), Z(-HALF), GN * CELL * s, GN * CELL * s);
   const cs = CELL * s;
   for (const cl of cells) {
     if (cl.kind === 0) continue;
