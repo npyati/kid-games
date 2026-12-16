@@ -6,7 +6,7 @@ All the words in the game are in capital letters, in a heavy monster-movie font 
 
 ## Commander
 
-A kaiju walks from the sea toward City Hall (the gold dome with a beam of light above it). You win when its health reaches zero and it goes home. If it knocks City Hall down (3 hits), the battle is over, but you keep all your stars and upgrades.
+A kaiju walks from the sea toward City Hall (the gold dome with a beam of light above it). You win when its health reaches zero: the words KAIJU DEAD come up, the kaiju staggers, falls over on its side with a boom and a cloud of dust, lies still for a few seconds, and then vanishes in a puff of its own glow. The result screen ("Kaiju dead! City saved!") follows about 6 seconds after the last hit. There is no gore. If it knocks City Hall down (3 hits), the battle is over, but you keep all your stars and upgrades.
 
 - **Buy machines** from the bar at the bottom. They are all remote-control robots. New machines drive out of the army depot and go and fight by themselves.
   - Tank (50): cheap and tough, short range.
@@ -18,7 +18,7 @@ A kaiju walks from the sea toward City Hall (the gold dome with a beam of light 
 - **Pick which machines** you are commanding with X (or Tab): all of them, or one kind.
 - **Lock-on:** when any machine is close enough to shoot, a red box appears round the kaiju's head with a line out to its name and the word LOCKED, and a beep plays.
 - **Back hits:** shots from behind the kaiju do 1.5 times the damage.
-- **Red marks:** a red ring means a stomp is coming, a red stripe means its breath beam. Move the army out of the red.
+- **Red marks:** a red ring around the kaiju means a stomp is coming, a red ring behind it means a tail sweep (it does this when machines get close behind it, about every 10 seconds, 7 on Tough, never on Calm), and a red stripe means its breath beam. Move the army out of the red.
 - **Air strike** (every 24 seconds) hits hard where you are pointing. **Repair all** (every 30 seconds) fixes every machine.
 - Credits come in slowly all the time, and faster when your army is hurting the kaiju. You can have 22 machines.
 
@@ -105,7 +105,17 @@ One file, plain WebGL 2, no libraries.
 - **Ray tracing:** the pixel shader walks rays through that same grid (a 2D DDA with a box test in each block) and tests them against 16 balls that follow the kaiju's skeleton. Every pixel sends a shadow ray toward the sun. On Medium and up, glass, wet streets and the sea send a reflection ray, and whatever it hits (building, kaiju, ground, sky) is shaded. Ultra sends 3 jittered shadow rays for soft edges and adds shadows inside reflections. Because the shadows come from the same texture, they change as buildings fall.
 - **Windows, streets, crosswalks, water and the sky** are drawn by maths in the shader, not textures.
 - **Speed:** a depth-only pass runs first so the lighting is worked out once per pixel. The picture is drawn to a half-float buffer, then gets bloom, tone mapping and edge smoothing.
-- **Kaiju** are built from smooth balls and tubes (about 20,000 triangles each; the city is about 330,000) on a jointed skeleton: pelvis, chest, neck, head, jaw, arms, legs and a 9-part tail. Walking, swipes, stomps, roars and breath are all poses worked out from a few numbers. The whole body is moved up or down each frame so the lower foot touches the ground.
+- **Kaiju** are built from smooth balls and tubes (about 20,000 triangles each; the city is about 330,000) on a jointed skeleton: pelvis, chest, neck, head, jaw, arms, legs and a 9-part tail. Each hand is its own part, hinged at the wrist, so it can open and half-clench. All movement is poses worked out from a few numbers; nothing is stored as animation files. The moves are:
+  - **Walking**, with the arms and tail swinging. When it is standing with nothing to do, the head slowly looks from side to side.
+  - **Three kinds of smash**, picked at random each time: a one-arm swipe (left or right), a two-arm slam from overhead, and a lunging bite. They all hit at the same moment, so the game plays the same whichever one you get. Glaciogore has no arms, so it always bites.
+  - **Stomp**, **roar** (head back and shaking, claws spread) and **tail sweep** (Commander mode only, when the computer runs the kaiju).
+  - **Charging the breath beam:** the elbows pull back, the forearms come up, and the hands go into a half clench with the claws showing and trembling. The head rears back and shakes harder and harder until the beam fires.
+  - **Firing:** the head turns and tips to follow the spot the beam is hitting, and keeps a small shake. While charging it already turns toward where the beam will go. When you are the kaiju, the arms snap into the same elbows-back pose while you hold the beam.
+  - **Getting hurt:** a flinch to the left or the right (random), with one arm thrown up and the tail kicking the other way.
+  - **Angry** (under half health): it hunches forward and lashes its tail.
+  - **Beaten:** the fall and vanish described under Commander.
+
+   The whole body is moved up or down each frame so the lower foot touches the ground.
 - **Machines** drive along the streets from crossing to crossing. Each one holds a spot (a crossing or the middle of a block's street) so they don't stack up.
 
 Game state is in top-level variables (`kaiju`, `units`, `cells`, `credits`, `save`), so it can be read and changed from the browser console. `startCmd(SPECIES[0])` and `startKaijuGame(SPECIES[0])` start a game directly.
@@ -126,4 +136,5 @@ All made with Web Audio, no sound files. Everything goes through a long echo so 
 
 - Tested in headless Chrome on a laptop with built-in Intel graphics. GPU time at 1920 x 1080: about 6 ms on Low, 10 ms on Medium, 16 ms on High, 20 ms on Ultra.
 - Whole battles were played by pretend players (the game's own update functions run in a loop). A player who buys a random machine every 4 seconds wins every Commander battle on Normal in 2 to 3 minutes; a player who buys nothing loses at about 2 minutes 40 seconds. As a kaiju, walking and smashing wins in about 2 minutes on Normal; walking without smashing loses.
+- The new moves (charge pose, head following the beam, slam, bite, the fall and vanish, and the KAIJU DEAD result screen) were checked in screenshots. How often the tail sweep happens in a real battle, and whether it changes how hard the game is, has not been measured.
 - The controller was tested with a pretend one (a fake `navigator.getGamepads`).
