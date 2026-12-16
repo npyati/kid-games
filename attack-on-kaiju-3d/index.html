@@ -1293,7 +1293,7 @@ function poseKaiju(k, time) {
     const zs = [-.3, -.1, .1, .3], by = .3 - crouch;
     mMul(root, mTRS(0, by, zs[0], 0, 0, 0, 1, _t), get('pelvis'));
     mMul(root, mTRS(0, by + .005 + Math.sin(ph) * .008 * w, zs[1], 0, 0, 0, 1, _t), get('seg1')); mMul(root, mTRS(0, by + .01 - Math.sin(ph) * .008 * w, zs[2], 0, 0, 0, 1, _t), get('seg2'));
-    mMul(root, mTRS(0, by - .06, zs[3], -.35 - stompK * .35 + br + lean * .3, chestTw, -roll, 1, _t), get('chest'));
+    mMul(root, mTRS(0, by - .05, zs[3], -.1 - stompK * .35 + br + lean * .3, chestTw, -roll, 1, _t), get('chest'));
     get('foreL').set(M.seg1); get('foreR').set(M.seg2); get('armL').set(M.seg1); get('armR').set(M.seg2);
     for (let p = 0; p < MP; p++) for (const s of [-1, 1]) {
       const nm = (s < 0 ? 'L' : 'R') + (p ? p : ''), pa = ph + p * 1.57 + (s < 0 ? 0 : Math.PI), front = p === MP - 1 ? stompK : 0;
@@ -1320,8 +1320,8 @@ function poseKaiju(k, time) {
   mMul(M.shinL, mTRS(0, -.17, -.035, -(thL + shL), 0, 0, 1, _t), get('footL'));
   mMul(M.shinR, mTRS(0, -.17, -.035, -(thR + shR), 0, 0, 1, _t), get('footR'));
   }
-  mMul(M.chest, mTRS(0, .225, .05, -.15 - lean * .6 + headPitch * .5 + (MP ? .22 : 0), k.headYaw * .5, 0, 1, _t), get('neck'));
-  mMul(M.neck, mTRS(0, .1, .055, .1 - lean * .4 + headPitch * .5 + (MP ? .22 : 0), k.headYaw * .5, 0, 1, _t), get('head'));
+  mMul(M.chest, mTRS(0, MP ? .17 : .225, MP ? .12 : .05, -.15 - lean * .6 + headPitch * .5 + (MP ? .7 : 0), k.headYaw * .5, 0, 1, _t), get('neck'));
+  mMul(M.neck, mTRS(0, .1, .055, .1 - lean * .4 + headPitch * .5 + (MP ? -.5 : 0), k.headYaw * .5, 0, 1, _t), get('head'));
   mMul(M.head, mTRS(0, -.012, .03, jaw, 0, 0, 1, _t), get('jaw'));
   let prev = M.pelvis;
   for (let i = 0; i < TAILN; i++) {
