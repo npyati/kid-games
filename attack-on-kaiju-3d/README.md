@@ -140,7 +140,17 @@ All made with Web Audio, no sound files. Everything goes through a long echo so 
 
 ## Saved data
 
-`localStorage` key `attackonkaiju3d.v1`: stars, Workshop levels, how many times each kaiju has been beaten, best Kaiju score for each, number of wins, what was bought in the Shop, the chosen map, night mode, and the settings. Every value is checked when it loads; anything odd goes back to its starting value.
+There are **three saves**. The **Saves** button on the main menu shows all three with their stars, wins and how many of the 12 kaiju have been beaten; an unused one says "Empty: start a new game here". Pick one to play it (the page reloads into that save, so sound needs one click to come back on). The main menu shows which save you are on. Each save has its own stars, upgrades, DNA, best scores, Shop purchases (including the Sea Base), chosen map, night mode and settings; nothing is shared between them.
+
+**Erase** wipes the save you are playing and takes two presses within 4 seconds, so it can't happen by accident. Erasing one save never touches the other two.
+
+`localStorage` keys:
+
+- `attackonkaiju3d.v1`: Save 1. This is the same key the game used before there were slots, so everyone's old progress is Save 1.
+- `attackonkaiju3d.v1.slot2` and `attackonkaiju3d.v1.slot3`: Saves 2 and 3. They are only created when first picked.
+- `attackonkaiju3d.slot`: which save is in use (1, 2 or 3). Anything else is removed and the game uses Save 1.
+
+Each save holds: stars, Workshop levels, how many times each kaiju has been beaten, best Kaiju score for each, number of wins, what was bought in the Shop, the chosen map, night mode, and the settings. Every value is checked when it loads; anything odd goes back to its starting value.
 
 ## Testing notes
 
@@ -148,5 +158,6 @@ All made with Web Audio, no sound files. Everything goes through a long echo so 
 - Whole battles were played by pretend players (the game's own update functions run in a loop), with City Hall at the back of the map and all nine machines in the game. On Normal, a player who buys a random unlocked machine every 4 seconds beat Tidejaw in about 2 and a half minutes, Frostfang in about 4 minutes 40 seconds, Titanox in about 5 minutes and Glaciogore in about 8 minutes 50 seconds (one run each, so these are rough). A player who buys nothing loses to Tidejaw at about 3 minutes 45 seconds. On Calm, Tidejaw falls in about 2 minutes with no machines lost. Emberhorn, Voltwing, Magmasaur, Tough difficulty and the other three maps were not re-run after City Hall moved. The "you are the kaiju" battles were not re-run either: as a kaiju you now have further to walk to City Hall.
 - The sea serpents were checked in screenshots on the Sea Base map and in pretend battles on Harbor City (Normal, random buyer, one run each): Brinecoil beaten in about 2 minutes 50 seconds, Stormeel in about 4 minutes, Krakoil in about 6 minutes; buying nothing loses to Brinecoil at about 3 minutes 35 seconds. How the serpents move: standing still or attacking they rear up like a cobra and sway; as soon as they move they drop low to the ground and slither, with a ripple running down the whole body and tail, and when the computer runs one it weaves from side to side on its way in instead of walking in a straight line. Their smash is a strike: they coil back with the mouth wide open, then lunge the head forward and down. A roar is a hiss with the head shaking from side to side. A forked tongue flicks out every few seconds. Their stomp is the body rearing back and slamming down. The body parts are long and overlap so the body reads as one smooth snake. Their tails are so long that the end can pass through buildings. No battles were run on the Sea Base map itself, but its rules are the same as the other maps.
 - The Buggy, Mortar and Ice Sprayer were checked to drive, fire and (for the sprayer) slow the kaiju, and Trifang was checked in screenshots as a playable kaiju.
+- Saves were tested in the browser: switching to Save 2 left Save 1's stars alone, erasing Save 2 left Save 1 alone, one press of Erase only arms it, and a garbled slot number falls back to Save 1. Navigating the Saves screen with a controller was not tried.
 - The new moves (charge pose, head following the beam, slam, bite, the fall and vanish, and the KAIJU DEAD result screen) were checked in screenshots. How often the tail sweep happens in a real battle, and whether it changes how hard the game is, has not been measured.
 - The controller was tested with a pretend one (a fake `navigator.getGamepads`).

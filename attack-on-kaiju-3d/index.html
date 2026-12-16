@@ -52,7 +52,7 @@ a.btn.small{font-size:13px;background:transparent;border-color:#4a3fa8;color:var
 .up img{width:76px;height:76px;border-radius:14px;border:3px solid #6a5ad8;margin-right:12px;flex:none}
 .up .tx{flex:1}
 .up button{flex:1;display:flex;justify-content:space-between;align-items:center;font-size:15px}
-.up .pips{font-family:var(--body);font-size:13px;color:var(--cyan)}
+.up .pips,#saves .pips{font-family:var(--body);font-size:13px;color:var(--cyan)}
 kbd{font-family:var(--body);font-weight:900;background:#151238;border:2px solid #4a3fa8;border-radius:7px;padding:0 6px;color:var(--ink);font-size:14px}
 #how p{text-align:left;font-size:15px}
 /* ---------- HUD ---------- */
@@ -123,7 +123,7 @@ kbd{font-family:var(--body);font-weight:900;background:#151238;border:2px solid 
       <button class="big" id="bCmd">Be the Commander</button>
       <button class="big k" id="bKai">Become a Kaiju</button>
       <div class="row"><button id="bShop">Shop</button><button id="bHow">How to play</button></div>
-      <button id="bSet">Settings</button>
+      <div class="row"><button id="bSet">Settings</button><button id="bSaves">Saves</button></div>
       <a class="btn small" href="../">← All games</a>
     </div>
     <p id="starLine"></p>
@@ -162,6 +162,19 @@ kbd{font-family:var(--body);font-weight:900;background:#151238;border:2px solid 
   </div>
 </div>
 
+<div class="screen" id="saves">
+  <div class="panel">
+    <h2>Saves</h2>
+    <p>Three separate saves, each with its own stars, kaiju, Shop items and settings. Pick one to play it.</p>
+    <div class="btns">
+      <button id="sv1"></button>
+      <button id="sv2"></button>
+      <button id="sv3"></button>
+      <button id="svErase"></button>
+      <button id="bSavesBack">← Back</button>
+    </div>
+  </div>
+</div>
 <div class="screen" id="settings">
   <div class="panel">
     <h2>Settings</h2>
@@ -1684,10 +1697,16 @@ const seaOK = s => !s.serpent || owns('seabase');   // kaiju from the sea need t
 const canBe = s => seaOK(s) && (owns(s.id) || (!s.shop && save.beat[s.id] >= 3));
 let save = null;
 function freshSave() { return { stars: 0, up: {}, beat: {}, wins: 0, best: {}, music: true, sfx: true, gfx: 'auto', diff: 1, seenHint: 0, night: false, map: 0, own: {} }; }
+// three save slots. Slot 1 keeps the first key, so saves from before there were slots carry on as Save 1
+const SLOT_KEY = 'attackonkaiju3d.slot', SLOTS = 3;
+let saveSlot = 1;
+const slotKey = n => n === 1 ? SAVE_KEY : SAVE_KEY + '.slot' + n;
+function peekSlot(n) { try { const r = JSON.parse(localStorage.getItem(slotKey(n)) || 'null'); return r && typeof r === 'object' ? r : null; } catch (e) { return null; } }
 function loadSave() {
   save = freshSave();
+  try { const n = parseInt(localStorage.getItem(SLOT_KEY), 10); saveSlot = n >= 1 && n <= SLOTS ? n : 1; if (String(n) !== String(saveSlot)) localStorage.removeItem(SLOT_KEY); } catch (e) { saveSlot = 1; }
   let raw = null;
-  try { raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { raw = null; }
+  try { raw = JSON.parse(localStorage.getItem(slotKey(saveSlot)) || 'null'); } catch (e) { raw = null; }
   const int = (v, lo, hi, d) => Number.isFinite(v) ? clamp(Math.floor(v), lo, hi) : d;
   if (raw && typeof raw === 'object') {
     save.stars = int(raw.stars, 0, 99999, 0); save.wins = int(raw.wins, 0, 99999, 0); save.seenHint = int(raw.seenHint, 0, 9, 0);
@@ -1703,7 +1722,7 @@ function loadSave() {
   for (const s of SPECIES) { if (!save.beat[s.id]) save.beat[s.id] = 0; if (!save.best[s.id]) save.best[s.id] = 0; }
   persist();
 }
-function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+function persist() { try { localStorage.setItem(slotKey(saveSlot), JSON.stringify(save)); } catch (e) {} }
 const up = id => save.up[id] || 0;
 const DIFF = ['Calm', 'Normal', 'Tough'];
 
@@ -2587,9 +2606,9 @@ function setScreen(name) {
   for (const s of document.querySelectorAll('.screen')) s.classList.toggle('show', s.id === name);
   screen = name; $('hud').classList.toggle('show', !!game); if (!name) inputLock = .35;
   if (name) { if (document.pointerLockElement === cv && document.exitPointerLock) document.exitPointerLock(); focusIdx = 0; setTimeout(() => { const f = focusables(); if (f[0]) f[0].focus(); }, 0); }
-  if (name === 'menu') { $('starLine').innerHTML = save.stars || save.wins ? save.stars + ' stars · ' + save.wins + ' kaiju beaten' : ''; }
+  if (name === 'menu') { $('starLine').innerHTML = save.stars || save.wins ? 'Save ' + saveSlot + ' · ' + save.stars + ' stars · ' + save.wins + ' kaiju beaten' : 'Save ' + saveSlot; }
 }
-function openSub(name) { screenStack.push(screen); if (name === 'settings') refreshSettings(); if (name === 'shop') refreshShop(); setScreen(name); sfx('ui'); }
+function openSub(name) { screenStack.push(screen); if (name === 'settings') refreshSettings(); if (name === 'shop') refreshShop(); if (name === 'saves') refreshSaves(); setScreen(name); sfx('ui'); }
 function back() {
   if (screen === 'pause') { resumeGame(); return; }
   if (screen === 'result' || screen === 'menu' || !screen) return;
@@ -2860,6 +2879,21 @@ function frame(ts) {
 /* ---------- buttons ---------- */
 $('bCmd').onclick = () => openPick('cmd'); $('bKai').onclick = () => openPick('kaiju');
 $('bShop').onclick = () => openSub('shop'); $('bHow').onclick = () => openSub('how'); $('bSet').onclick = () => openSub('settings');
+$('bSaves').onclick = () => openSub('saves');
+let eraseArm = -1e9;
+function refreshSaves() {
+  const num = v => Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0;
+  for (let n = 1; n <= SLOTS; n++) { const r = n === saveSlot ? save : peekSlot(n), b = $('sv' + n);
+    const dna = r && r.beat && typeof r.beat === 'object' ? SPECIES.filter(s => num(r.beat[s.id]) > 0).length : 0;
+    b.innerHTML = 'Save ' + n + (n === saveSlot ? ' (playing now)' : '') + '<br><span class="pips">' + (r ? num(r.stars) + ' stars · ' + num(r.wins) + ' wins · ' + dna + ' of ' + SPECIES.length + ' kaiju beaten' : 'Empty: start a new game here') + '</span>';
+    b.disabled = n === saveSlot;
+    b.onclick = () => { try { localStorage.setItem(SLOT_KEY, String(n)); } catch (e) { toast('Saving is turned off in this browser'); return; } location.reload(); }; }
+  eraseArm = -1e9; $('svErase').textContent = 'Erase Save ' + saveSlot;
+}
+$('svErase').onclick = () => {   // two presses, so it can't happen by accident
+  if (performance.now() - eraseArm > 4000) { eraseArm = performance.now(); $('svErase').textContent = 'Press again to erase Save ' + saveSlot + ' for good'; sfx('no'); return; }
+  try { localStorage.removeItem(slotKey(saveSlot)); } catch (e) {} location.reload(); };
+$('bSavesBack').onclick = back;
 $('bPickBack').onclick = $('bShopBack').onclick = $('bHowBack').onclick = $('bSetBack').onclick = back;
 $('sMusic').onclick = () => { save.music = !save.music; persist(); refreshSettings(); sfx('ui'); };
 $('sSfx').onclick = () => { save.sfx = !save.sfx; persist(); refreshSettings(); sfx('ui'); };
