@@ -106,6 +106,14 @@ One file, plain WebGL 2, no libraries.
 
 Game state is in top-level variables (`kaiju`, `units`, `cells`, `credits`, `save`), so it can be read and changed from the browser console. `startCmd(SPECIES[0])` and `startKaijuGame(SPECIES[0])` start a game directly.
 
+## Sound
+
+All made with Web Audio, no sound files. Everything goes through a long echo so it sounds huge.
+
+- **Roars** are a rising metal screech that falls into a long growl, pushed through a distortion box. Bigger kaiju roar lower. A kaiju also groans when it is hit hard and growls when it swipes.
+- **Footsteps** are deep booms, buildings fall with a long rumble, the breath beam whines up and then buzzes, and the alert is an air-raid siren.
+- **Music** is a slow, heavy monster march: low brass over big drums, a gong, and shivering strings when things get tense. It is lower and faster when you are the kaiju.
+
 ## Saved data
 
 `localStorage` key `attackonkaiju3d.v1`: stars, Workshop levels, how many times each kaiju has been beaten, best Kaiju score for each, number of wins, what was bought in the Shop, the chosen map, night mode, and the settings. Every value is checked when it loads; anything odd goes back to its starting value.
