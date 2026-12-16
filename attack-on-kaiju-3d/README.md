@@ -27,9 +27,9 @@ Each win gives 1 to 3 stars (more if more of the city is standing) and 1 DNA for
 
 Spend stars here.
 
-- **Exclusive weapons:** Freeze Bomb (8 stars: freezes the kaiju for 6 seconds, ready every 40 seconds, d-pad left or G), Titan Tank (12 stars: a giant tank you can then build for 150 credits) and Sky Laser (16 stars: a beam from space that locks on to the kaiju, ready every 45 seconds, d-pad right or V).
-- **Kaiju:** buy a kaiju to play as it right away, without collecting its DNA (6, 9, 12, 15 and 20 stars). Nightmaw, a winged shadow beast, costs 25 stars and can only be got here.
-- **Upgrades:** Firepower, Armor, Budget, Air strike and Repair crew (5 levels each).
+- **Exclusive weapons:** Freeze Bomb (12 stars: freezes the kaiju for 6 seconds, ready every 40 seconds, d-pad left or G), Titan Tank (18 stars: a giant tank you can then build for 150 credits) and Sky Laser (25 stars: a beam from space that locks on to the kaiju, ready every 45 seconds, d-pad right or V).
+- **Kaiju:** buy a kaiju to play as it right away, without collecting its DNA (10, 14, 18, 22 and 28 stars). Each one has a picture of its head, drawn by the game itself, facing its own way in its own pose. Nightmaw, a winged shadow beast, costs 35 stars and can only be got here.
+- **Upgrades:** Firepower, Armor, Budget, Air strike and Repair crew (5 levels each, 3 stars for the first level and one more each time).
 
 ## Maps and night mode
 

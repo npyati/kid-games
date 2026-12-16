@@ -42,13 +42,15 @@ a.btn.small{font-size:13px;background:transparent;border-color:#4a3fa8;color:var
 .cards{display:flex;gap:12px;margin-top:12px;flex-wrap:wrap;justify-content:center}
 .cards button{flex:1 1 160px;max-width:190px;padding:12px 8px;background:#2b3a8c;border-color:#5e86ff}
 .cards button.locked{background:#26224f;border-color:#44408a}
-.cards .sw{width:74px;height:74px;border-radius:50%;margin:0 auto 6px;border:4px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:38px}
+.cards .sw{width:96px;height:96px;border-radius:50%;margin:0 auto 6px;border:4px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:38px}
 .cards .nm{font-size:18px;color:var(--gold);display:block}
 .cards .ds{font-family:var(--body);font-weight:800;font-size:13.5px;color:var(--ink);display:block;margin-top:3px;line-height:1.25}
 .cards .lv{font-family:var(--body);font-weight:900;font-size:13px;color:var(--cyan);display:block;margin-top:5px}
 .dna{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--green);margin:0 2px;vertical-align:middle}
 .dna.on{background:var(--green)}
 .up{display:flex;align-items:center;gap:10px;text-align:left;margin-top:8px}
+.up img{width:76px;height:76px;border-radius:14px;border:3px solid #6a5ad8;margin-right:12px;flex:none}
+.up .tx{flex:1}
 .up button{flex:1;display:flex;justify-content:space-between;align-items:center;font-size:15px}
 .up .pips{font-family:var(--body);font-size:13px;color:var(--cyan)}
 kbd{font-family:var(--body);font-weight:900;background:#151238;border:2px solid #4a3fa8;border-radius:7px;padding:0 6px;color:var(--ink);font-size:14px}
@@ -1519,10 +1521,10 @@ const UPS = [
 ];
 const UP_MAX = 5;
 const SHOP_ITEMS = [
-  { id: 'freeze', kind: 'weapon', name: 'Freeze Bomb', desc: 'Freezes the kaiju solid for 6 seconds', cost: 8 },
-  { id: 'mega', kind: 'weapon', name: 'Titan Tank', desc: 'A giant tank you can build in battle', cost: 12 },
-  { id: 'laser', kind: 'weapon', name: 'Sky Laser', desc: 'A huge beam from space that locks on to the kaiju', cost: 16 },
-  { id: 'tidejaw', kind: 'kaiju', cost: 6 }, { id: 'magmaul', kind: 'kaiju', cost: 9 }, { id: 'frostfang', kind: 'kaiju', cost: 12 }, { id: 'voltwing', kind: 'kaiju', cost: 15 }, { id: 'titanox', kind: 'kaiju', cost: 20 }, { id: 'nightmaw', kind: 'kaiju', cost: 25 },
+  { id: 'freeze', kind: 'weapon', name: 'Freeze Bomb', desc: 'Freezes the kaiju solid for 6 seconds', cost: 12 },
+  { id: 'mega', kind: 'weapon', name: 'Titan Tank', desc: 'A giant tank you can build in battle', cost: 18 },
+  { id: 'laser', kind: 'weapon', name: 'Sky Laser', desc: 'A huge beam from space that locks on to the kaiju', cost: 25 },
+  { id: 'tidejaw', kind: 'kaiju', cost: 10 }, { id: 'magmaul', kind: 'kaiju', cost: 14 }, { id: 'frostfang', kind: 'kaiju', cost: 18 }, { id: 'voltwing', kind: 'kaiju', cost: 22 }, { id: 'titanox', kind: 'kaiju', cost: 28 }, { id: 'nightmaw', kind: 'kaiju', cost: 35 },
 ];
 const owns = id => !!(save && save.own[id]);
 const canBe = s => owns(s.id) || (!s.shop && save.beat[s.id] >= 3);
@@ -2357,17 +2359,45 @@ function refreshSettings() {
     'Ray-traced shadows on every setting. Medium and up add ray-traced reflections; Ultra adds soft shadows. ' + (glOK ? Math.round(polyCount / 1000) + ' thousand triangles in the city.' : '');
 }
 function applyGfx() { if (save.gfx === 'auto') { autoGfx = true; gfxLevel = 1; triedUp = false; highT = 0; } else { autoGfx = false; gfxLevel = save.gfx; } lastSizeKey = ''; }
+// pictures of each kaiju's head for the Shop and the kaiju cards: each one faces its own way in its own pose
+const portraits = {};
+const PORTRAIT = {
+  tidejaw: { az: -1.15, el: .05, jaw: .3, pitch: 0, turn: 0, sky: 'day' },            // side on, facing left
+  magmaul: { az: 0, el: -.2, jaw: .85, pitch: -.15, turn: 0, sky: 'sunset' },         // roaring straight at you
+  frostfang: { az: 1.05, el: .12, jaw: .08, pitch: -.3, turn: 0, sky: 'frost' },      // facing right, nose in the air
+  voltwing: { az: -.6, el: -.25, jaw: .75, pitch: -.35, turn: .3, sky: 'day' },       // shrieking at the sky
+  titanox: { az: .4, el: -.35, jaw: .3, pitch: .15, turn: -.3, sky: 'sunset' },       // glaring down
+  nightmaw: { az: 1.35, el: 0, jaw: .6, pitch: .18, turn: .25, sky: 'sunset' },       // snapping to the right
+};
+function makePortraits() {
+  if (!glOK) return;
+  const sk = kaiju, se = env, ss = envSun, sl = envLight, sEye = cam.eye, sTgt = cam.tgt, sFov = cam.fov;
+  for (const sp of SPECIES) {
+    if (portraits[sp.id]) continue;
+    const p = PORTRAIT[sp.id] || PORTRAIT.tidejaw, k = makeKaiju(sp, 1);
+    k.y = 1500; k.yaw = 0; k.jaw = p.jaw; k.headPitch = p.pitch; k.headYaw = p.turn; k.charge = p.jaw > .5 ? .5 : 0;
+    kaiju = k; setSky(p.sky); poseKaiju(k, 0);
+    const m = k.M.head, f = nrm3(m[8], m[9], m[10]), a = Math.atan2(f[0], f[2]) + p.az, d = k.H * .4, c = mPoint(m, 0, .03, .07);
+    cam.tgt = c; cam.eye = [c[0] + Math.sin(a) * Math.cos(p.el) * d, c[1] + Math.sin(p.el) * d, c[2] + Math.cos(a) * Math.cos(p.el) * d]; cam.fov = .62;
+    render();
+    const cc = document.createElement('canvas'); cc.width = cc.height = 176;
+    const s = Math.min(cv.width, cv.height) * .86;
+    try { cc.getContext('2d').drawImage(cv, (cv.width - s) / 2, (cv.height - s) / 2, s, s, 0, 0, 176, 176); portraits[sp.id] = cc.toDataURL('image/jpeg', .88); } catch (e) {}
+  }
+  kaiju = sk; env = se; envSun = ss; envLight = sl; cam.eye = sEye; cam.tgt = sTgt; cam.fov = sFov;
+}
 function refreshShop() {
+  makePortraits();
   $('shopLine').innerHTML = 'You have <b>' + save.stars + ' stars</b>. Win battles to earn more.';
   const item = it => { const sp = it.kind === 'kaiju' ? SPECIES.find(s => s.id === it.id) : null, have = sp ? canBe(sp) : owns(it.id);
-    return `<div class="up"><button data-item="${it.id}" ${have ? 'disabled' : ''}><span>${sp ? sp.name : it.name}<br><span class="pips">${sp ? 'Play as ' + sp.name + ' right away' : it.desc}</span></span><span>${have ? 'OWNED' : it.cost + ' stars'}</span></button></div>`; };
-  $('shopList').innerHTML = '<p><b>Exclusive weapons</b></p>' + SHOP_ITEMS.filter(i => i.kind === 'weapon').map(item).join('') + '<p><b>Kaiju</b></p>' + SHOP_ITEMS.filter(i => i.kind === 'kaiju').map(item).join('') + '<p><b>Upgrades</b></p>' + UPS.map((u, i) => { const lv = up(u.id), cost = lv + 2, max = lv >= UP_MAX;
+    return `<div class="up"><button data-item="${it.id}" ${have ? 'disabled' : ''}>${sp && portraits[sp.id] ? '<img alt="" src="' + portraits[sp.id] + '">' : ''}<span class="tx">${sp ? sp.name : it.name}<br><span class="pips">${sp ? 'Play as ' + sp.name + ' right away' : it.desc}</span></span><span>${have ? 'OWNED' : it.cost + ' stars'}</span></button></div>`; };
+  $('shopList').innerHTML = '<p><b>Exclusive weapons</b></p>' + SHOP_ITEMS.filter(i => i.kind === 'weapon').map(item).join('') + '<p><b>Kaiju</b></p>' + SHOP_ITEMS.filter(i => i.kind === 'kaiju').map(item).join('') + '<p><b>Upgrades</b></p>' + UPS.map((u, i) => { const lv = up(u.id), cost = lv + 3, max = lv >= UP_MAX;
     return `<div class="up"><button data-up="${i}" ${max ? 'disabled' : ''}><span>${u.name}<br><span class="pips">${u.desc} · ${'●'.repeat(lv)}${'○'.repeat(UP_MAX - lv)}</span></span><span>${max ? 'MAX' : cost + ' stars'}</span></button></div>`; }).join('');
   for (const b of $('shopList').querySelectorAll('button')) b.onclick = () => {
     const key = b.dataset.item ? '[data-item="' + b.dataset.item + '"]' : '[data-up="' + b.dataset.up + '"]';
     if (b.dataset.item) { const it = SHOP_ITEMS.find(x => x.id === b.dataset.item);
       if (save.stars < it.cost) { toast('Not enough stars'); sfx('no'); return; } save.stars -= it.cost; save.own[it.id] = true; sfx('buy'); toast('You got ' + (it.name || SPECIES.find(s => s.id === it.id).name) + '!'); }
-    else { const u = UPS[+b.dataset.up], lv = up(u.id), cost = lv + 2;
+    else { const u = UPS[+b.dataset.up], lv = up(u.id), cost = lv + 3;
       if (save.stars < cost) { toast('Not enough stars'); sfx('no'); return; } save.stars -= cost; save.up[u.id] = lv + 1; sfx('ok'); }
     persist(); refreshShop(); const nb = $('shopList').querySelector(key); (nb && !nb.disabled ? nb : $('bShopBack')).focus(); };
 }
@@ -2375,6 +2405,7 @@ let pickMode = 'cmd';
 function openPick(m) {
   pickMode = m; screenStack.push(screen);
   $('pickTitle').textContent = m === 'cmd' ? 'Kaiju alert! Pick one to fight' : 'Which kaiju will you be?';
+  makePortraits();
   const anyK = SPECIES.some(canBe), LIST = m === 'cmd' ? CMD_SPECIES : SPECIES; refreshPickBtns();
   $('pickLine').innerHTML = m === 'cmd' ? 'Each win gives you one <b>DNA</b>. With 3 DNA you can become that kaiju. They get stronger every time you beat them.' : anyK ? 'Smash City Hall before the army wears you out.' : 'Beat a kaiju <b>3 times</b> as the Commander to collect its DNA, or buy one in the Shop. Then you can be it!';
   $('pickCards').innerHTML = LIST.map((s, i) => {
@@ -2384,7 +2415,7 @@ function openPick(m) {
     let info;
     if (m === 'cmd') info = open ? `Level ${beat + 1} · DNA ${dna}` : `Locked: Beat ${SPECIES[i - 1].name} first`;
     else info = open ? (save.best[s.id] ? 'Best score ' + save.best[s.id] : 'Ready to stomp!') : s.shop ? 'Locked: only in the Shop' : `Locked: DNA ${dna}<br>Beat it ${3 - beat} more time${3 - beat === 1 ? '' : 's'} or buy it`;
-    return `<button data-sp="${i}" class="${open ? '' : 'locked'}"><span class="sw" style="background:${col};border-color:${gl2};box-shadow:0 0 16px ${gl2}">${open || m === 'kaiju' ? '' : '?'}</span><span class="nm">${open || beat || m === 'kaiju' ? s.name : '???'}</span><span class="ds">${open ? s.desc : ''}</span><span class="lv">${info}</span></button>`;
+    return `<button data-sp="${i}" class="${open ? '' : 'locked'}"><span class="sw" style="background:${(open || m === 'kaiju') && portraits[s.id] ? 'url(' + portraits[s.id] + ') center/cover' : col};border-color:${gl2};box-shadow:0 0 16px ${gl2}">${open || m === 'kaiju' ? '' : '?'}</span><span class="nm">${open || beat || m === 'kaiju' ? s.name : '???'}</span><span class="ds">${open ? s.desc : ''}</span><span class="lv">${info}</span></button>`;
   }).join('');
   for (const b of $('pickCards').querySelectorAll('button')) b.onclick = () => {
     const s = SPECIES[+b.dataset.sp];
