@@ -6,14 +6,14 @@ All the words in the game are in capital letters, in a heavy monster-movie font 
 
 ## Commander
 
-A kaiju walks from the sea toward City Hall (the gold dome with a beam of light above it). You win when its health reaches zero: the words KAIJU DEAD come up, the kaiju staggers, falls over on its side with a boom and a cloud of dust, lies still for a few seconds, and then vanishes in a puff of its own glow. The result screen ("Kaiju dead! City saved!") follows about 6 seconds after the last hit. There is no gore. If it knocks City Hall down (3 hits), the battle is over, but you keep all your stars and upgrades.
+A kaiju walks from the sea toward City Hall (the gold dome with a beam of light above it). City Hall is near the back of the map, far from the sea (it used to be in the middle), with the army depot three blocks in front of it, so the kaiju has to cross almost the whole city and you get more time to fight. To keep it fair, every kaiju has 15% more health than before. You win when its health reaches zero: the words KAIJU DEAD come up, the kaiju staggers, falls over on its side with a boom and a cloud of dust, lies still for a few seconds, and then vanishes in a puff of its own glow. The result screen ("Kaiju dead! City saved!") follows about 6 seconds after the last hit. There is no gore. If it knocks City Hall down (3 hits), the battle is over, but you keep all your stars and upgrades.
 
 - **Buy machines** from the bar at the bottom. They are all remote-control robots. New machines drive out of the army depot and go and fight by themselves.
   - Tank (50): cheap and tough, short range.
   - Rockets (80): long range, slow to reload.
   - Buggy (30): the cheapest and by far the fastest (twice as fast as a tank). Twin machine guns, short range, and very easy to squash, so it is best for getting behind the kaiju quickly for back hits.
   - Mortar (70): lobs big bombs in a high arc from further away than anything else (range 430, Rockets reach 340), one every 5 seconds. Weak armor, so keep it far back.
-  - Ice Sprayer (90): sprays a freezing jet. It does very little damage, but the kaiju walks 22% slower for as long as it is being sprayed, which buys the rest of the army more time.
+  - Ice Sprayer (90): sprays a freezing jet. It does only a little damage, but the kaiju walks 22% slower for as long as it is being sprayed, which buys the rest of the army more time.
   - Those five are all there from the very first battle. The rest unlock:
   - Chopper (120, after 1 win): flies over buildings, fast guns.
   - Jet (170, after 2 wins): flies past and fires two big missiles. Stomps can't reach it.
@@ -64,7 +64,7 @@ Beat a kaiju 3 times as the Commander (or buy it in the Shop) and you can play a
 | Kaiju | Looks | Sky |
 |---|---|---|
 | Tidejaw | teal sea lizard with glowing coral fins | sunny day |
-| Magmaul | dark rock with glowing lava cracks, horns and spikes | sunset |
+| Emberhorn (was called Magmaul; its saved-data id is still `magmaul`, so nobody loses progress) | dark rock with glowing lava cracks, horns and spikes | sunset |
 | Frostfang | pale blue, tusks, ice crystals on its back | cold and misty |
 | Voltwing | purple storm dragon with wings and a frill | night storm with rain and lightning |
 | Titanox | black and red, three horns, armor plates, the biggest | red night |
@@ -131,7 +131,7 @@ All made with Web Audio, no sound files. Everything goes through a long echo so 
 
 - **Roars** are a rising metal screech that falls into a long growl, pushed through a distortion box. Bigger kaiju roar lower. A kaiju also groans when it is hit hard and growls when it swipes.
 - **Footsteps** are deep booms, buildings fall with a long rumble, the breath beam whines up and then buzzes, and the alert is an air-raid siren.
-- **Music** is a fast taiko-drum battle piece on a Japanese five-note scale (D, E flat, G, A, B flat), an original tune. Several lines overlap: a plucked koto melody, the same melody again half a bar later and an octave up (a round), a long breathy flute line, a busy shamisen pattern, low kaiju brass and a gong. The flute and the round join in on later times through; everything plays and speeds up when things get tense, and it is lower when you are the kaiju.
+- **Music** is a fast, scary taiko-drum battle piece on a Japanese five-note scale (D, E flat, G, A, B flat), an original tune. Several lines overlap: a plucked koto melody, the same melody again half a bar later and an octave up (a round), a long low hollow flute line, a busy shamisen pattern, low kaiju brass and a gong. The scary part is underneath: a growling drone on two notes right next to each other that grind together, a bass line that lands on the two most uneasy notes (the tritone and the flat second), high shivering strings in some bars, and a wobbling wail at the end of each time through. The flute and the round join in on later times through; everything plays and speeds up when things get tense, and it is lower when you are the kaiju.
 
 ## Saved data
 
@@ -140,7 +140,7 @@ All made with Web Audio, no sound files. Everything goes through a long echo so 
 ## Testing notes
 
 - Tested in headless Chrome on a laptop with built-in Intel graphics. GPU time at 1920 x 1080: about 6 ms on Low, 10 ms on Medium, 16 ms on High, 20 ms on Ultra.
-- Whole battles were played by pretend players (the game's own update functions run in a loop). A player who buys a random machine every 4 seconds wins every Commander battle on Normal in 2 to 3 minutes; a player who buys nothing loses at about 2 minutes 40 seconds. As a kaiju, walking and smashing wins in about 2 minutes on Normal; walking without smashing loses.
-- The Buggy, Mortar and Ice Sprayer were checked to drive, fire and (for the sprayer) slow the kaiju, and Trifang was checked in screenshots as a playable kaiju. No whole battles have been re-run with the new machines, so they may make Commander mode easier than the numbers above say.
+- Whole battles were played by pretend players (the game's own update functions run in a loop), with City Hall at the back of the map and all nine machines in the game. On Normal, a player who buys a random unlocked machine every 4 seconds beat Tidejaw in about 2 and a half minutes, Frostfang in about 4 minutes 40 seconds, Titanox in about 5 minutes and Glaciogore in about 8 minutes 50 seconds (one run each, so these are rough). A player who buys nothing loses to Tidejaw at about 3 minutes 45 seconds. On Calm, Tidejaw falls in about 2 minutes with no machines lost. Emberhorn, Voltwing, Magmasaur, Tough difficulty and the other three maps were not re-run after City Hall moved. The "you are the kaiju" battles were not re-run either: as a kaiju you now have further to walk to City Hall.
+- The Buggy, Mortar and Ice Sprayer were checked to drive, fire and (for the sprayer) slow the kaiju, and Trifang was checked in screenshots as a playable kaiju.
 - The new moves (charge pose, head following the beam, slam, bite, the fall and vanish, and the KAIJU DEAD result screen) were checked in screenshots. How often the tail sweep happens in a real battle, and whether it changes how hard the game is, has not been measured.
 - The controller was tested with a pretend one (a fake `navigator.getGamepads`).
