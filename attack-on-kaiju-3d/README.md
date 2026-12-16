@@ -1,6 +1,6 @@
 # Attack on Kaiju 3D
 
-A 3D city by the sea, and giant monsters that walk out of the water to knock down City Hall. You can play both sides: command the army that stops the kaiju, or (once you have its DNA) be the kaiju. Made for an Xbox controller; keyboard and mouse work too.
+All the words in the game are in capital letters, in a heavy monster-movie font (Dela Gothic One). A 3D city by the sea, and giant monsters that walk out of the water to knock down City Hall. You can play both sides: command the army that stops the kaiju, or (once you have its DNA) be the kaiju. Made for an Xbox controller; keyboard and mouse work too.
 
 (The folder `attack-on-kaiju/` next door is a different, 2D game with a similar name.)
 
@@ -23,11 +23,28 @@ A kaiju walks from the sea toward City Hall (the gold dome with a beam of light 
 
 Each win gives 1 to 3 stars (more if more of the city is standing) and 1 DNA for that kaiju. Beating a kaiju once makes the next one appear. Every kaiju gets 22% more health each time you beat it.
 
-**Workshop:** spend stars on Firepower, Armor, Budget, Air strike and Repair crew (5 levels each).
+## Shop
+
+Spend stars here.
+
+- **Exclusive weapons:** Freeze Bomb (8 stars: freezes the kaiju for 6 seconds, ready every 40 seconds, d-pad left or G), Titan Tank (12 stars: a giant tank you can then build for 150 credits) and Sky Laser (16 stars: a beam from space that locks on to the kaiju, ready every 45 seconds, d-pad right or V).
+- **Kaiju:** buy a kaiju to play as it right away, without collecting its DNA (6, 9, 12, 15 and 20 stars). Nightmaw, a winged shadow beast, costs 25 stars and can only be got here.
+- **Upgrades:** Firepower, Armor, Budget, Air strike and Repair crew (5 levels each).
+
+## Maps and night mode
+
+On the screen where you pick a kaiju there are two buttons: **Map** and **Night mode**.
+
+- Harbor City: the first map, tall in the middle.
+- Tower Central: skyscrapers everywhere.
+- Sandstone Bay: a low desert town.
+- Frost Harbor: a snowy city.
+
+Night mode turns any battle into a night battle with lit windows, street lamps and stars. It is also in Settings.
 
 ## Kaiju
 
-Beat a kaiju 3 times as the Commander and you can play as it. Smash 30 buildings to break City Hall's shield, then smash City Hall. The army's machines come out of the depot (smash the depot and only half as many can come). Smashing a building gives a little health back. If your health runs out, the kaiju gets sleepy and swims home; nothing is lost.
+Beat a kaiju 3 times as the Commander (or buy it in the Shop) and you can play as it. Smash 30 buildings to break City Hall's shield, then smash City Hall. The army's machines come out of the depot (smash the depot and only half as many can come). Smashing a building gives a little health back. If your health runs out, the kaiju gets sleepy and swims home; nothing is lost.
 
 - **Smash** (A or click): swipe at what is in front of you. You can keep walking while you smash. Small buildings crumble when you walk into them.
 - **Stomp** (X or Space): hits everything around you.
@@ -44,6 +61,7 @@ Beat a kaiju 3 times as the Commander and you can play as it. Smash 30 buildings
 | Frostfang | pale blue, tusks, ice crystals on its back | cold and misty |
 | Voltwing | purple storm dragon with wings and a frill | night storm with rain and lightning |
 | Titanox | black and red, three horns, armor plates, the biggest | red night |
+| Nightmaw (Shop only) | black and purple, wings, horns, crystals | starry night |
 
 ## Controls
 
@@ -54,7 +72,8 @@ Beat a kaiju 3 times as the Commander and you can play as it. Smash 30 buildings
 | Turn / zoom | right stick | Q E (or drag with the right button) / wheel |
 | Go here | A | click |
 | Pick which machines | X | Tab |
-| Choose and buy | LB / RB, then Y | 1 to 5 |
+| Choose and buy | LB / RB, then Y | 1 to 6 |
+| Freeze Bomb / Sky Laser | d-pad left / right | G / V |
 | Air strike / Repair | RT / LT | F / R |
 | Everyone back to City Hall | B | B |
 | Look at kaiju / City Hall | d-pad up / down | K / H |
@@ -88,7 +107,7 @@ Game state is in top-level variables (`kaiju`, `units`, `cells`, `credits`, `sav
 
 ## Saved data
 
-`localStorage` key `attackonkaiju3d.v1`: stars, Workshop levels, how many times each kaiju has been beaten, best Kaiju score for each, number of wins, and the settings. Every value is checked when it loads; anything odd goes back to its starting value.
+`localStorage` key `attackonkaiju3d.v1`: stars, Workshop levels, how many times each kaiju has been beaten, best Kaiju score for each, number of wins, what was bought in the Shop, the chosen map, night mode, and the settings. Every value is checked when it loads; anything odd goes back to its starting value.
 
 ## Testing notes
 

@@ -6,16 +6,16 @@
 <title>Attack on Kaiju 3D</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Nunito:wght@700;800;900&display=swap">
 <style>
 :root{
   --bg:#0d0b24; --panel:#1f1a4d; --panel2:#2a2468; --ink:#fff5dc; --dim:#b9b2e6;
   --gold:#ffd23f; --hot:#ff5a7a; --cyan:#5ee6ff; --green:#7dffa0;
-  --display:"Lilita One","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;
+  --display:"Dela Gothic One","Impact","Arial Black","Trebuchet MS",system-ui,sans-serif;
   --body:"Nunito",system-ui,"Segoe UI",sans-serif;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:800;overflow:hidden;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;text-transform:uppercase;background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:800;overflow:hidden;user-select:none;-webkit-user-select:none}
 canvas#gl,canvas#ov{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 canvas#ov{pointer-events:none}
 .screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:12px;overflow:auto;background:rgba(10,8,30,.5);z-index:20}
@@ -23,33 +23,33 @@ canvas#ov{pointer-events:none}
 .panel{background:linear-gradient(180deg,rgba(42,36,104,.96),rgba(31,26,77,.96));border:3px solid #5a4ac0;border-radius:22px;padding:20px 26px;
   width:min(560px,96vw);max-height:96vh;overflow:auto;text-align:center;box-shadow:0 14px 50px rgba(0,0,0,.55)}
 .panel.wide{width:min(1000px,96vw)}
-h1{font-family:var(--display);font-weight:400;font-size:clamp(34px,7vw,64px);margin:0;line-height:1;color:var(--gold);
+h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,5.6vw,52px);margin:0;line-height:1.08;color:var(--gold);
   text-shadow:0 4px 0 #b3401c,0 8px 18px rgba(0,0,0,.5);letter-spacing:1px}
-h1 small{display:block;font-size:.42em;color:var(--cyan);text-shadow:0 3px 0 #1d4f7a;letter-spacing:6px;margin-top:4px}
-h2{font-family:var(--display);font-weight:400;font-size:clamp(24px,4.4vw,36px);margin:0 0 8px;color:var(--gold)}
+h1 small{display:block;font-size:.42em;color:var(--cyan);text-shadow:0 3px 0 #1d4f7a;letter-spacing:10px;margin-top:6px}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(20px,3.6vw,30px);margin:0 0 8px;color:var(--gold)}
 p{margin:8px 0;color:var(--dim);font-size:16px;line-height:1.35}
 p b{color:var(--ink)}
 .btns{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-button,a.btn{font-family:var(--display);font-weight:400;font-size:20px;color:var(--ink);background:#3a3190;border:3px solid #6a5ad8;
+button,a.btn{text-transform:uppercase;font-family:var(--display);font-weight:400;font-size:16px;color:var(--ink);background:#3a3190;border:3px solid #6a5ad8;
   border-radius:14px;padding:9px 16px;cursor:pointer;text-decoration:none;display:block;outline:none}
-button.big{font-size:27px;background:#e0492f;border-color:#ff9a6a;padding:12px 16px}
+button.big{font-size:21px;background:#e0492f;border-color:#ff9a6a;padding:12px 16px}
 button.big.k{background:#1f8a5b;border-color:#7dffa0}
 button:hover,a.btn:hover{filter:brightness(1.15)}
 button:focus,a.btn:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,210,63,.45);transform:scale(1.02)}
 button:disabled{opacity:.45;cursor:default;filter:none}
-a.btn.small{font-size:16px;background:transparent;border-color:#4a3fa8;color:var(--dim)}
+a.btn.small{font-size:13px;background:transparent;border-color:#4a3fa8;color:var(--dim)}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .cards{display:flex;gap:12px;margin-top:12px;flex-wrap:wrap;justify-content:center}
 .cards button{flex:1 1 160px;max-width:190px;padding:12px 8px;background:#2b3a8c;border-color:#5e86ff}
 .cards button.locked{background:#26224f;border-color:#44408a}
 .cards .sw{width:74px;height:74px;border-radius:50%;margin:0 auto 6px;border:4px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:38px}
-.cards .nm{font-size:22px;color:var(--gold);display:block}
+.cards .nm{font-size:18px;color:var(--gold);display:block}
 .cards .ds{font-family:var(--body);font-weight:800;font-size:13.5px;color:var(--ink);display:block;margin-top:3px;line-height:1.25}
 .cards .lv{font-family:var(--body);font-weight:900;font-size:13px;color:var(--cyan);display:block;margin-top:5px}
 .dna{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--green);margin:0 2px;vertical-align:middle}
 .dna.on{background:var(--green)}
 .up{display:flex;align-items:center;gap:10px;text-align:left;margin-top:8px}
-.up button{flex:1;display:flex;justify-content:space-between;align-items:center;font-size:18px}
+.up button{flex:1;display:flex;justify-content:space-between;align-items:center;font-size:15px}
 .up .pips{font-family:var(--body);font-size:13px;color:var(--cyan)}
 kbd{font-family:var(--body);font-weight:900;background:#151238;border:2px solid #4a3fa8;border-radius:7px;padding:0 6px;color:var(--ink);font-size:14px}
 #how p{text-align:left;font-size:15px}
@@ -57,36 +57,36 @@ kbd{font-family:var(--body);font-weight:900;background:#151238;border:2px solid 
 #hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:10}
 #hud.show{display:block}
 #top{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:min(560px,56vw);text-align:center}
-#kname{font-family:var(--display);font-size:24px;color:var(--gold);text-shadow:0 2px 0 #000,0 0 12px rgba(0,0,0,.8)}
+#kname{font-family:var(--display);font-size:19px;color:var(--gold);text-shadow:0 2px 0 #000,0 0 12px rgba(0,0,0,.8)}
 .bar{height:20px;border-radius:12px;background:rgba(10,8,30,.75);border:3px solid rgba(255,255,255,.55);overflow:hidden;position:relative}
 .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5a7a,#ffb03f);transition:width .15s}
 .bar.en i{background:linear-gradient(90deg,#3fd0ff,#9df7ff)}
 .bar.me i{background:linear-gradient(90deg,#4be07a,#b8ff8a)}
 #stats{position:absolute;top:10px;left:12px;background:rgba(16,13,46,.78);border:3px solid #5a4ac0;border-radius:14px;padding:8px 12px;font-size:17px;line-height:1.5;min-width:170px}
-#stats b{color:var(--gold);font-family:var(--display);font-weight:400;font-size:21px}
+#stats b{color:var(--gold);font-family:var(--display);font-weight:400;font-size:17px}
 #stats .me,#stats .en{margin:3px 0 5px;height:16px}
 #build{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
-#build button{width:104px;padding:6px 4px;font-size:15px;background:rgba(40,34,110,.9);line-height:1.15}
+#build button{width:100px;padding:6px 2px;font-size:12px;background:rgba(40,34,110,.9);line-height:1.15}
 #build button .ic{font-size:26px;display:block}
 #build button .co{font-family:var(--body);font-weight:900;color:var(--gold);font-size:14px;display:block}
 #build button.sel{border-color:var(--gold);background:rgba(74,60,170,.95)}
 #build button.no{opacity:.5}
 #build button kbd{font-size:11px;padding:0 4px}
 #abil{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:auto}
-#abil button{font-size:16px;padding:8px 12px;background:rgba(40,34,110,.9);min-width:170px;position:relative;overflow:hidden;text-align:left}
+#abil button{font-size:13px;padding:8px 12px;background:rgba(40,34,110,.9);min-width:170px;position:relative;overflow:hidden;text-align:left}
 #abil button i{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.18);width:0}
 #abil button.rdy{border-color:var(--green)}
 #group{position:absolute;bottom:134px;left:50%;transform:translateX(-50%);background:rgba(16,13,46,.78);border:2px solid #5a4ac0;border-radius:12px;padding:4px 14px;font-size:16px;white-space:nowrap}
 #group b{color:var(--cyan)}
 #mini{position:absolute;left:12px;bottom:12px;width:190px;height:190px;border:3px solid #5a4ac0;border-radius:14px;background:rgba(10,8,30,.8)}
-#banner{position:absolute;top:22%;left:50%;transform:translateX(-50%);font-family:var(--display);font-size:clamp(28px,5vw,58px);color:#fff;
+#banner{position:absolute;top:22%;left:50%;transform:translateX(-50%);font-family:var(--display);font-size:clamp(22px,4vw,46px);color:#fff;
   text-shadow:0 4px 0 #b3401c,0 0 26px rgba(0,0,0,.9);opacity:0;transition:opacity .3s;white-space:nowrap;text-align:center}
 #banner.show{opacity:1}
 #hint{position:absolute;top:84px;left:50%;transform:translateX(-50%);background:rgba(16,13,46,.8);border:2px solid #5a4ac0;border-radius:12px;padding:6px 14px;font-size:16px;max-width:92vw;text-align:center;display:none}
 #toast{position:fixed;top:14px;right:14px;background:rgba(16,13,46,.92);border:3px solid var(--gold);border-radius:14px;padding:8px 14px;font-size:17px;opacity:0;transition:opacity .25s;z-index:40;pointer-events:none}
 #toast.show{opacity:1}
 #soundHint{position:fixed;bottom:214px;left:12px;background:rgba(16,13,46,.9);border:2px solid var(--cyan);border-radius:10px;padding:4px 10px;font-size:14px;display:none;z-index:15}
-#menuBtn{position:absolute;top:10px;right:12px;pointer-events:auto;font-size:16px;padding:6px 12px;background:rgba(40,34,110,.9)}
+#menuBtn{position:absolute;top:10px;right:12px;pointer-events:auto;font-size:13px;padding:6px 12px;background:rgba(40,34,110,.9)}
 #fps{position:fixed;left:4px;bottom:2px;font-size:11px;color:#8c86c0;z-index:50;pointer-events:none}
 @media (max-width:820px){#build button{width:66px;font-size:11px}#mini{width:120px;height:120px}#abil button{min-width:0;font-size:13px}#stats{font-size:14px}}
 </style>
@@ -117,7 +117,7 @@ kbd{font-family:var(--body);font-weight:900;background:#151238;border:2px solid 
     <div class="btns">
       <button class="big" id="bCmd">Be the Commander</button>
       <button class="big k" id="bKai">Become a Kaiju</button>
-      <div class="row"><button id="bShop">Workshop</button><button id="bHow">How to play</button></div>
+      <div class="row"><button id="bShop">Shop</button><button id="bHow">How to play</button></div>
       <button id="bSet">Settings</button>
       <a class="btn small" href="../">← All games</a>
     </div>
@@ -130,13 +130,13 @@ kbd{font-family:var(--body);font-weight:900;background:#151238;border:2px solid 
     <h2 id="pickTitle"></h2>
     <p id="pickLine"></p>
     <div class="cards" id="pickCards"></div>
-    <div class="btns"><button id="bPickBack">← Back</button></div>
+    <div class="btns"><div class="row"><button id="bMap"></button><button id="bNight"></button></div><button id="bPickBack">← Back</button></div>
   </div>
 </div>
 
 <div class="screen" id="shop">
   <div class="panel">
-    <h2>Workshop</h2>
+    <h2>Shop</h2>
     <p id="shopLine"></p>
     <div id="shopList"></div>
     <div class="btns"><button id="bShopBack">← Back</button></div>
@@ -146,7 +146,7 @@ kbd{font-family:var(--body);font-weight:900;background:#151238;border:2px solid 
 <div class="screen" id="how">
   <div class="panel wide">
     <h2>How to play</h2>
-    <p><b>Commander.</b> A kaiju walks out of the sea toward <b>City Hall</b> (the gold dome). Buy robot tanks, rocket trucks, helicopters, jets and Storm Cannons, then point at a spot and tell them to <b>go there</b>. They shoot by themselves when the kaiju is close enough. Point at the kaiju itself and they will <b>chase it</b>. Shots from <b>behind</b> the kaiju hurt it more. When you see a <b>red stripe or red ring</b> on the ground, move your army out of it fast!</p>
+    <p><b>Commander.</b> A kaiju walks out of the sea toward <b>City Hall</b> (the gold dome). Buy robot tanks, rocket trucks, helicopters, jets and Storm Cannons, then point at a spot and tell them to <b>go there</b>. The <b>Shop</b> sells kaiju and exclusive weapons for stars: the Freeze Bomb (d-pad left or <kbd>G</kbd>), the Sky Laser (d-pad right or <kbd>V</kbd>) and the Titan Tank. Pick a <b>map</b> and <b>night mode</b> on the screen where you choose a kaiju. They shoot by themselves when the kaiju is close enough. Point at the kaiju itself and they will <b>chase it</b>. Shots from <b>behind</b> the kaiju hurt it more. When you see a <b>red stripe or red ring</b> on the ground, move your army out of it fast!</p>
     <p><b>Controller:</b> left stick moves · right stick turns and zooms · <kbd>A</kbd> go here · <kbd>X</kbd> pick which units · <kbd>LB</kbd>/<kbd>RB</kbd> choose a unit, <kbd>Y</kbd> buy it · <kbd>RT</kbd> air strike · <kbd>LT</kbd> repair · <kbd>B</kbd> everyone back to City Hall · d-pad up: look at kaiju, down: look at City Hall · <kbd>Start</kbd> menu</p>
     <p><b>Keyboard and mouse:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Q</kbd><kbd>E</kbd> turn · wheel zooms · <b>click</b> go here · <kbd>1</kbd>–<kbd>5</kbd> buy · <kbd>Tab</kbd> pick which units · <kbd>F</kbd> air strike · <kbd>R</kbd> repair · <kbd>B</kbd> back to City Hall · <kbd>K</kbd> look at kaiju · <kbd>H</kbd> look at City Hall · <kbd>Esc</kbd> menu</p>
     <p><b>Kaiju.</b> Stomp through the city. Smash <b>30 buildings</b> to break City Hall's shield, then smash <b>City Hall</b> before the army stops you. Small buildings crumble when you walk into them. Smashing buildings gives your health back.</p>
@@ -165,6 +165,7 @@ kbd{font-family:var(--body);font-weight:900;background:#151238;border:2px solid 
       <button id="sSfx"></button>
       <button id="sGfx"></button>
       <button id="sDiff"></button>
+      <button id="sNight"></button>
       <button id="bSetBack">← Back</button>
     </div>
     <p id="gfxLine"></p>
@@ -496,7 +497,7 @@ void main(){
 const WORLD_FS = GLSL_COMMON + `
 in vec3 vP, vN, vO; in vec4 vCol; in float vMat, vSink;
 uniform float uSkin, uCrack, uCharge, uSelf, uHurt, uIsK;
-uniform vec3 uGlow;
+uniform vec3 uGlow, uLandA, uLandB; uniform float uFields;
 out vec4 o;
 vec3 bumpN(vec3 N, vec3 P, float h, float k){
   vec3 dpx=dFdx(P), dpy=dFdy(P); float dhx=dFdx(h), dhy=dFdy(h);
@@ -564,9 +565,9 @@ void main(){
       else alb=mix(vec3(.78,.7,.5),vec3(.6,.52,.36),smoothstep(coast-22.,coast,p.y))*(.86+.2*nz);
     } else { // countryside
       float f1=fbm(p*.004), nz=vnoise(p*.3);
-      alb=mix(vec3(.15,.31,.1),vec3(.33,.4,.14),f1)*(.85+.25*nz);
+      alb=mix(uLandA,uLandB,f1)*(.85+.25*nz);
       vec2 fld=floor(p/90.); float fh=hash21(fld);
-      if(fh>.55) alb=mix(alb,mix(vec3(.5,.45,.18),vec3(.2,.36,.12),fract(fh*9.))*(.8+.3*step(.5,fract((fract(fh*5.)>.5?p.x:p.y)*.25))),.6);
+      if(fh>.55) alb=mix(alb,mix(vec3(.5,.45,.18),vec3(.2,.36,.12),fract(fh*9.))*(.8+.3*step(.5,fract((fract(fh*5.)>.5?p.x:p.y)*.25))),uFields);
     }
   } else if(m==1||m==8){ // ---- building walls ----
     vec3 lit; vec2 q=vec2(abs(N.x)>abs(N.z)?vO.z:vO.x,vO.y);
@@ -854,8 +855,16 @@ const PALETTE = [[.62, .58, .52], [.55, .3, .22], [.7, .66, .58], [.42, .44, .48
 const GLASSPAL = [[.3, .46, .6], [.22, .4, .44], [.4, .44, .56], [.5, .56, .6], [.2, .3, .42]];
 const NEON = [[1, .25, .5], [.25, .9, 1], [1, .8, .2], [.5, 1, .4], [.8, .4, 1]];
 
+const MAPS = [
+  { id: 'harbor', name: 'Harbor City', seed: 20261215, tall: 118, base: [15, 26], glass: 1, park: .07, pal: null, landA: [.15, .31, .1], landB: [.33, .4, .14], fields: .6, hill: [[.16, .3, .12], [.3, .36, .26]] },
+  { id: 'towers', name: 'Tower Central', seed: 777, tall: 150, base: [40, 50], glass: 1.35, park: .03, pal: null, landA: [.15, .31, .1], landB: [.33, .4, .14], fields: .6, hill: [[.16, .3, .12], [.3, .36, .26]] },
+  { id: 'sand', name: 'Sandstone Bay', seed: 4141, tall: 55, base: [10, 20], glass: .3, park: .05, pal: [[.78, .62, .42], [.7, .5, .32], [.85, .74, .56], [.62, .44, .3], [.8, .68, .5]], landA: [.7, .56, .34], landB: [.82, .7, .46], fields: 0, hill: [[.6, .42, .26], [.76, .6, .4]] },
+  { id: 'frost', name: 'Frost Harbor', seed: 9090, tall: 95, base: [14, 24], glass: .9, park: .1, pal: [[.7, .74, .8], [.5, .56, .66], [.82, .84, .88], [.42, .48, .58]], landA: [.78, .83, .9], landB: [.93, .95, .98], fields: 0, hill: [[.7, .76, .84], [.95, .96, 1]] },
+];
+let curMap = MAPS[0], loadedMap = -1;
+function loadMap(i) { curMap = MAPS[i] || MAPS[0]; loadedMap = MAPS.indexOf(curMap); planCity(curMap.seed); buildCityMeshes(); gridDirty = true; }
 function planCity(seed) {
-  const rng = mulberry(seed);
+  const rng = mulberry(seed), MP = curMap;
   cells = [];
   for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) {
     const c = { i, j, x: cellX(i), z: cellZ(j), kind: 1, fullH: 0, curH: 0, tgtH: 0, hx: 0, hz: 0, tf: 1, ts: 1, hp: 0, maxHp: 0, glass: false, col: null, smoke: 0, seed: rng() };
@@ -863,17 +872,17 @@ function planCity(seed) {
     if (i === HQ_I && j === HQ_J) { c.kind = 3; c.fullH = 26; c.hx = 13; c.hz = 13; c.tf = .62; c.ts = .62; c.maxHp = 1; }
     else if (i === DEPOT_I && j === DEPOT_J) { c.kind = 4; c.fullH = 9; c.hx = 13; c.hz = 11; c.maxHp = 1; }
     else if ((Math.abs(i - HQ_I) <= 1 && j === HQ_J + 1) || (i === HQ_I && j === HQ_J + 2) || (Math.abs(i - DEPOT_I) <= 1 && Math.abs(j - DEPOT_J) <= 1)) c.kind = 0;
-    else if ((i >= 6 && i <= 7 && j >= 14 && j <= 15) || rng() < .07) c.kind = 2;
+    else if ((i >= 6 && i <= 7 && j >= 14 && j <= 15) || rng() < MP.park) c.kind = 2;
     else {
-      const tall = 118 * Math.exp(-d * d / 34) * (.35 + rng() * .85);
-      let h = 15 + rng() * 26 + tall;
+      const tall = MP.tall * Math.exp(-d * d / 34) * (.35 + rng() * .85);
+      let h = MP.base[0] + rng() * MP.base[1] + tall;
       if (j >= GN - 2) h = 10 + rng() * 14;
       if (rng() < .05 && d > 4) h += 40 + rng() * 30;
       c.fullH = Math.min(150, Math.round(h / 3.6) * 3.6);
       c.hx = 9 + rng() * 4; c.hz = 9 + rng() * 4;
       if (c.fullH > 58) { c.tf = .55 + rng() * .25; c.ts = .6 + rng() * .18; }
-      c.glass = c.fullH > 44 ? rng() < .7 : rng() < .12;
-      c.col = c.glass ? GLASSPAL[Math.floor(rng() * GLASSPAL.length)] : PALETTE[Math.floor(rng() * PALETTE.length)];
+      c.glass = c.fullH > 44 ? rng() < .7 * MP.glass : rng() < .12 * MP.glass;
+      c.col = c.glass ? GLASSPAL[Math.floor(rng() * GLASSPAL.length)] : (MP.pal || PALETTE)[Math.floor(rng() * (MP.pal || PALETTE).length)];
       c.maxHp = 60 + c.fullH * 1.3;
     }
     c.curH = c.tgtH = c.fullH; c.hp = c.maxHp;
@@ -1005,7 +1014,7 @@ function buildCityMeshes() {
     const hx = Math.sin(a) * r * 1.15, hz = Math.cos(a) * r * .95 - 150;
     if (hz > 380) continue;
     const s = 240 + hr() * 420, hh = 90 + hr() * 230;
-    ball(pr, [hx, -hh * .15, hz], [s, hh, s * (.7 + hr() * .5)], mixc([.16, .3, .12], [.3, .36, .26], hr()), { seg: 18, mat: MAT.rock, cutY: -1, bump: d => .9 + .2 * Math.sin(d[0] * 4 + k) * Math.sin(d[2] * 5 + k * 2) });
+    ball(pr, [hx, -hh * .15, hz], [s, hh, s * (.7 + hr() * .5)], mixc(curMap.hill[0], curMap.hill[1], hr()), { seg: 18, mat: MAT.rock, cutY: -1, bump: d => .9 + .2 * Math.sin(d[0] * 4 + k) * Math.sin(d[2] * 5 + k * 2) });
   }
   freeMesh(cityMesh); freeMesh(propMesh); freeMesh(rubbleMesh);
   cityMesh = makeMesh(g); propMesh = makeMesh(pr); rubbleMesh = makeMesh(rb);
@@ -1074,6 +1083,7 @@ function buildUnitMeshes() {
   tubeS(t, [[0, 4, -1.6], [0, 4.3, 3.8]], [.75, .45], 12, [.34, .38, .5], { mat: MAT.metal });
   for (let k = 0; k < 4; k++) { const z = .2 + k * .9; tubeS(t, [[0, 4.05 + z * .055, z], [0, 4.06 + z * .055, z + .25]], [1.05 - k * .12, 1.05 - k * .12], 14, [.3, .9, 1], { mat: MAT.metal, e: .8, capK: .2 }); }
   ball(t, [0, 4.32, 4], [.42, .42, .42], [.6, 1, 1], { seg: 10, mat: MAT.metal, e: 1 });
+  UNIT_MESH.mega = Object.assign({}, UNIT_MESH.tank, { scale: 3.3 });
   UNIT_MESH.storm = { body: makeMesh(g), turret: makeMesh(t), scale: 1.9, muzzle: [0, 4.3, 4.2] };
 }
 
@@ -1094,7 +1104,9 @@ const SPECIES = [
   { id: 'frostfang', name: 'Frostfang', desc: 'An ice beast with crystals on its back.', H: 72, bulk: 1.05, skin: [.62, .72, .82], belly: [.9, .94, 1], deco: [.5, .8, 1], glow: [.45, .8, 1], back: 'crystals', head: 'tusks', tailK: 1.05, armK: 1.05, wings: 0, crack: 0, skinF: 60, hp: 80000, speed: 6, sky: 'frost', breath: 'Freeze Ray' },
   { id: 'voltwing', name: 'Voltwing', desc: 'A storm dragon. It brings the rain with it.', H: 76, bulk: .92, skin: [.3, .2, .46], belly: [.86, .78, .3], deco: [.95, .82, .2], glow: [.75, .65, 1], back: 'fins', head: 'frill', tailK: 1.25, armK: .9, wings: 1, crack: .35, skinF: 52, hp: 100000, speed: 7, sky: 'storm', breath: 'Lightning Breath' },
   { id: 'titanox', name: 'Titanox', desc: 'King of the kaiju. Bigger than all the others.', H: 92, bulk: 1.22, skin: [.08, .08, .1], belly: [.34, .08, .08], deco: [.5, .06, .06], glow: [1, .12, .2], back: 'plates', head: 'trihorn', tailK: 1.1, armK: 1.25, wings: 0, crack: .8, skinF: 40, hp: 150000, speed: 5.8, sky: 'blood', breath: 'Doom Ray' },
+  { id: 'nightmaw', shop: true, name: 'Nightmaw', desc: 'A winged shadow beast. You can only get it in the Shop.', H: 84, bulk: 1.1, skin: [.07, .05, .12], belly: [.2, .1, .3], deco: [.35, .1, .6], glow: [.75, .3, 1], back: 'crystals', head: 'horns', tailK: 1.2, armK: 1.15, wings: 1, crack: .7, skinF: 44, hp: 110000, speed: 6.2, sky: 'night', breath: 'Shadow Beam' },
 ];
+const CMD_SPECIES = SPECIES.filter(s => !s.shop);
 const TAILN = 9;
 const kaijuMeshCache = {};
 function buildKaiju(sp) {
@@ -1426,6 +1438,7 @@ function drawOpaque(pr) {
   const u = curU = pr.u;
   gl.uniformMatrix4fv(u.uVP, false, cam.vp); gl.uniform1i(u.uGrid, 0); gl.uniform1f(u.uTime, worldT);
   gl.uniform1f(u.uIsK, 0); gl.uniform1f(u.uHurt, 0); gl.uniform1f(u.uCharge, 0); gl.uniform1f(u.uCrack, 0); gl.uniform1f(u.uSkin, 40); gl.uniform3f(u.uGlow, 0, 0, 0); gl.uniform1f(u.uSelf, 1);
+  gl.uniform3fv(u.uLandA, curMap.landA); gl.uniform3fv(u.uLandB, curMap.landB); gl.uniform1f(u.uFields, curMap.fields);
   gl.uniform1f(u.uCity, 0); drawMesh(groundMesh); drawMesh(propMesh);
   gl.uniform1f(u.uCity, 1); drawMesh(cityMesh);
   gl.uniform1f(u.uCity, 2); drawMesh(rubbleMesh);
@@ -1505,8 +1518,16 @@ const UPS = [
   { id: 'repair', name: 'Repair crew', desc: 'Repair is ready 15% sooner' },
 ];
 const UP_MAX = 5;
+const SHOP_ITEMS = [
+  { id: 'freeze', kind: 'weapon', name: 'Freeze Bomb', desc: 'Freezes the kaiju solid for 6 seconds', cost: 8 },
+  { id: 'mega', kind: 'weapon', name: 'Titan Tank', desc: 'A giant tank you can build in battle', cost: 12 },
+  { id: 'laser', kind: 'weapon', name: 'Sky Laser', desc: 'A huge beam from space that locks on to the kaiju', cost: 16 },
+  { id: 'tidejaw', kind: 'kaiju', cost: 6 }, { id: 'magmaul', kind: 'kaiju', cost: 9 }, { id: 'frostfang', kind: 'kaiju', cost: 12 }, { id: 'voltwing', kind: 'kaiju', cost: 15 }, { id: 'titanox', kind: 'kaiju', cost: 20 }, { id: 'nightmaw', kind: 'kaiju', cost: 25 },
+];
+const owns = id => !!(save && save.own[id]);
+const canBe = s => owns(s.id) || (!s.shop && save.beat[s.id] >= 3);
 let save = null;
-function freshSave() { return { stars: 0, up: {}, beat: {}, wins: 0, best: {}, music: true, sfx: true, gfx: 'auto', diff: 1, seenHint: 0 }; }
+function freshSave() { return { stars: 0, up: {}, beat: {}, wins: 0, best: {}, music: true, sfx: true, gfx: 'auto', diff: 1, seenHint: 0, night: false, map: 0, own: {} }; }
 function loadSave() {
   save = freshSave();
   let raw = null;
@@ -1516,7 +1537,8 @@ function loadSave() {
     save.stars = int(raw.stars, 0, 99999, 0); save.wins = int(raw.wins, 0, 99999, 0); save.seenHint = int(raw.seenHint, 0, 9, 0);
     for (const u of UPS) save.up[u.id] = int(raw.up && raw.up[u.id], 0, UP_MAX, 0);
     for (const s of SPECIES) { save.beat[s.id] = int(raw.beat && raw.beat[s.id], 0, 9999, 0); save.best[s.id] = int(raw.best && raw.best[s.id], 0, 9999999, 0); }
-    save.music = raw.music !== false; save.sfx = raw.sfx !== false;
+    save.music = raw.music !== false; save.sfx = raw.sfx !== false; save.night = raw.night === true; save.map = int(raw.map, 0, MAPS.length - 1, 0);
+    for (const it of SHOP_ITEMS) save.own[it.id] = !!(raw.own && raw.own[it.id] === true);
     save.gfx = raw.gfx === 'auto' || [0, 1, 2, 3].includes(raw.gfx) ? raw.gfx : 'auto';
     save.diff = int(raw.diff, 0, 2, 1);
   }
@@ -1606,11 +1628,13 @@ const UNITS = [
   { id: 'rocket', name: 'Rockets', ic: '<svg viewBox="0 0 32 20" width="44" height="27" fill="currentColor"><path d="M2 12h28v3H2zM5 15h5v4H5zM21 15h5v4H21zM4 10 20 3l1.5 3L6 12z"/></svg>', cost: 80, hp: 95, speed: 21, range: 340, dmg: 100, rof: 3.1, air: 0, shot: 'rocket', need: 0 },
   { id: 'heli', name: 'Chopper', ic: '<svg viewBox="0 0 32 20" width="44" height="27" fill="currentColor"><path d="M2 3h24v1.6H2zM13 4h2v3h-2zM8 7h12a6 6 0 0 1 0 9H8a4 4 0 0 1-2-4L1 9V7l6 2zM7 18h16v1.5H7z"/></svg>', cost: 120, hp: 120, speed: 46, range: 160, dmg: 21, rof: .36, air: 1, alt: 78, shot: 'bullet', need: 1 },
   { id: 'jet', name: 'Jet', ic: '<svg viewBox="0 0 32 20" width="44" height="27" fill="currentColor"><path d="M1 11 12 9l5-7h3l-2 7h9l3-3h1l-1.5 4.5L31 15h-1l-3-3h-9l2 7h-3l-5-7z"/></svg>', cost: 170, hp: 140, speed: 100, range: 280, dmg: 420, rof: 5, air: 2, alt: 128, shot: 'missile', need: 2 },
+  { id: 'mega', shop: true, name: 'Titan Tank', ic: '<svg viewBox="0 0 32 20" width="44" height="27" fill="currentColor"><path d="M1 12h30v5a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3zM7 4h13v7H7zM20 5h12v2H20zM20 8h12v2H20z"/></svg>', cost: 150, hp: 520, speed: 17, range: 215, dmg: 150, rof: 1.5, air: 0, shot: 'shell', need: 0 },
   { id: 'storm', name: 'Storm Cannon', ic: '<svg viewBox="0 0 32 20" width="44" height="27" fill="currentColor"><path d="M3 14h26v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 8h5v6h-5zM17 9l13-5v2.5L17 12zM24 1l-3 5h3l-2 5 6-7h-3l2-3z"/></svg>', cost: 240, hp: 190, speed: 16, range: 215, dmg: 150, rof: 0, air: 0, shot: 'beam', need: 4 },
 ];
 const UNIT_CAP = 22;
 let units = [], unitId = 1, texts = [];
 let game = null, screen = 'menu', paused = false, over = false, overT = 0, missionT = 0, curSpecies = SPECIES[0];
+let freezeCd = 0, laserCd = 0, laserFx = null;
 let credits = 0, selGroup = 'all', buildSel = 0, strikeCd = 0, repairCd = 0, lastOrder = null, shake = 0;
 let stat = { built: 0, lost: 0, smashed: 0, units: 0, dmg: 0 };
 const cursor = { x: 0, z: 60, mouse: false };
@@ -1674,7 +1698,7 @@ function orderGroup(px, pz, quiet) {
   marks.push({ x: px, z: pz, r: chase ? 34 : 16, c: chase ? [1, .35, .2] : [.3, 1, .6], life: .9, max: .9, s: 1 });
   if (!quiet) { sfx('order'); say(px, 8, pz, chase ? 'Attack!' : 'Go here!', chase ? '#ffb03f' : '#7dffa0'); }
 }
-function say(x, y, z, text, color, size) { texts.push({ x, y, z, text, color: color || '#fff', size: size || 22, life: 1.3, max: 1.3 }); if (texts.length > 24) texts.shift(); }
+function say(x, y, z, text, color, size) { text = String(text).toUpperCase(); texts.push({ x, y, z, text, color: color || '#fff', size: size || 22, life: 1.3, max: 1.3 }); if (texts.length > 24) texts.shift(); }
 function kaijuTargetable() { const k = kaiju; return !!k && k.hp > 0 && k.sink < .6 && k.state !== 'leave' && !over; }
 function hurtUnit(u, d) {
   if (u.hp <= 0) return;
@@ -1860,6 +1884,11 @@ function actHit(k, at) { const a = k.act; if (!a || a.done) return false; if (a.
 // the kaiju when the computer runs it (Commander game)
 function updateKaijuAI(dt) {
   const k = kaiju; k.stateT += dt;
+  if (k.frozen > 0 && k.state === 'walk' && k.hp > 0) { // frozen solid by a Freeze Bomb
+    k.frozen -= dt; k.beam = null; k.tele = null; k.hurt = Math.max(k.hurt, .35);
+    if (Math.random() < dt * 12) puff(k.chestPos[0] + rnd(-18, 18), k.chestPos[1] + rnd(-30, 20), k.chestPos[2] + rnd(-18, 18), { vy: -4, life: 1, size: 2, c: [2, 4, 6], add: true, s: 5 });
+    updateKaijuBody(k, dt, false, 0); return;
+  }
   let moving = false; const calm = save.diff === 0, tough = save.diff === 2;
   const spd = k.sp.speed * (k.enraged ? 1.2 : 1) * (1 - k.slow) * (calm ? .8 : 1) * (k.state === 'leave' ? 2.2 : 1);
   const f = kaijuFwd(k);
@@ -1929,7 +1958,8 @@ function updateKaijuAI(dt) {
    ============================================================ */
 function startCmd(sp) {
   game = 'cmd'; curSpecies = sp; over = false; overT = 0; paused = false; missionT = 0;
-  resetCity(); setSky(sp.sky);
+  if (loadedMap !== save.map) loadMap(save.map);
+  resetCity(); setSky(skyFor(sp));
   units = []; shots = []; parts = []; marks = []; texts = []; lights = []; pending = []; result = null;
   stat = { built: 0, lost: 0, smashed: 0, units: 0, dmg: 0 };
   const lvl = (save.beat[sp.id] || 0) + 1;
@@ -1937,7 +1967,7 @@ function startCmd(sp) {
   kaiju.maxHp = kaiju.hp = Math.round(sp.hp * (1 + .22 * (lvl - 1)) * [.8, 1, 1.3][save.diff]);
   kaiju.x = hqCell.x + rnd(-240, 240); kaiju.z = COAST + 330; kaiju.yaw = Math.atan2(hqCell.x - kaiju.x, hqCell.z - kaiju.z); kaiju.state = 'walk'; kaiju.breathCd = 8; kaiju.landed = false;
   hqCell.hqHits = 0;
-  credits = 300 + 100 * up('budget'); selGroup = 'all'; buildSel = 0; strikeCd = 8; repairCd = 0; lastOrder = null;
+  credits = 300 + 100 * up('budget'); selGroup = 'all'; buildSel = 0; strikeCd = 8; repairCd = 0; lastOrder = null; freezeCd = 5; laserCd = 12; laserFx = null;
   camC.x = hqCell.x; camC.z = 150; camC.yaw = Math.PI; camC.dist = 470; cursor.x = camC.x; cursor.z = camC.z; cursor.mouse = false;
   poseKaiju(kaiju, 0);
   setScreen(null); buildHud();
@@ -1946,6 +1976,7 @@ function startCmd(sp) {
 }
 function buyUnit(i) {
   const def = UNITS[i]; if (!def || game !== 'cmd' || over) return;
+  if (def.shop && !owns(def.id)) { toast('Buy the ' + def.name + ' in the Shop first'); sfx('no'); return; }
   if (save.wins < def.need) { toast('Locked: Beat ' + def.need + ' kaiju to unlock the ' + def.name); sfx('no'); return; }
   if (units.length >= UNIT_CAP) { toast('Your army is full (' + UNIT_CAP + ')'); sfx('no'); return; }
   if (credits < def.cost) { toast('Not enough credits'); sfx('no'); return; }
@@ -1978,6 +2009,18 @@ function repairAll() {
   for (const u of units) { u.hp = u.maxHp; u.stun = 0; for (let i = 0; i < 4; i++) puff(u.x + rnd(-4, 4), u.y + rnd(2, 8), u.z + rnd(-4, 4), { vy: 9, life: .9, size: 1.6, c: [1, 5, 2], add: true, s: 5 }); }
   toast('All machines repaired');
 }
+function freezeBomb() {
+  if (game !== 'cmd' || over || !owns('freeze')) return;
+  const k = kaiju; if (freezeCd > 0 || !kaijuTargetable()) { sfx('no'); return; }
+  freezeCd = 40; k.frozen = 6; k.act = null; sfx('zap'); sfx('ok'); banner(k.sp.name + ' is frozen!', 2);
+  for (let i = 0; i < 40; i++) puff(k.chestPos[0] + rnd(-20, 20), k.chestPos[1] + rnd(-30, 30), k.chestPos[2] + rnd(-20, 20), { vy: rnd(2, 8), life: rnd(.8, 1.8), size: rnd(3, 7), grow: 4, c: [2, 4, 6], add: true });
+}
+function skyLaser() {
+  if (game !== 'cmd' || over || !owns('laser')) return;
+  const k = kaiju; if (laserCd > 0 || !kaijuTargetable()) { sfx('no'); return; }
+  laserCd = 45; laserFx = { t: 0 }; sfx('charge');
+  pending.push({ t: .8, fn: () => { if (!kaijuTargetable()) return; hurtKaiju(6000 * (1 + .25 * up('strike'))); sfx('bigboom'); shake = 1; boom(k.chestPos[0], k.chestPos[1], k.chestPos[2], 26, [1, .4, .9]); say(k.headPos[0], k.headPos[1] + 12, k.headPos[2], 'Sky Laser!', '#ff9aff', 28); if (!k.act) startAct(k, 'hurt', 1); } });
+}
 function fallBack() { if (game !== 'cmd' || over) return; const g = selGroup; selGroup = 'all'; orderGroup(hqCell.x, hqCell.z + 70, true); selGroup = g; toast('Everyone back to City Hall!'); sfx('order'); }
 function cycleGroup(d) {
   const have = ['all'].concat(UNITS.map(u => u.id).filter(id => units.some(u => u.type === id)));
@@ -1989,12 +2032,12 @@ function winCmd() {
   const sp = curSpecies, alive = cityAlive(); let stars = 1 + (alive >= .9 ? 1 : 0) + (alive >= .96 ? 1 : 0);
   const was = save.beat[sp.id]; save.beat[sp.id] = was + 1; save.wins++; save.stars += stars;
   const idx = SPECIES.indexOf(sp); let news = '';
-  if (was === 0 && SPECIES[idx + 1]) news += '<br>New kaiju sighted: <b>' + SPECIES[idx + 1].name + '</b>!';
+  if (was === 0 && CMD_SPECIES[idx + 1]) news += '<br>New kaiju sighted: <b>' + SPECIES[idx + 1].name + '</b>!';
   if (was + 1 === 3) news += '<br>You have enough DNA. You can now <b>become ' + sp.name + '</b>!';
   else if (was + 1 < 3) news += '<br>' + sp.name + ' DNA: ' + (was + 1) + ' of 3';
   for (const d of UNITS) if (d.need === save.wins) news += '<br>New machine: <b>' + d.name + '</b>!';
   persist();
-  result = { title: 'City saved!', line: sp.name + ' went back to the sea.<br>' + Math.round(alive * 100) + '% of the city is still standing.<br><b>' + ''.repeat(stars) + '</b> +' + stars + ' star' + (stars > 1 ? 's' : '') + ' for the Workshop' + news, delay: 4.5, snd: 'win' };
+  result = { title: 'City saved!', line: sp.name + ' went back to the sea.<br>' + Math.round(alive * 100) + '% of the city is still standing.<br><b>+' + stars + ' star' + (stars > 1 ? 's' : '') + '</b> for the Shop' + news, delay: 4.5, snd: 'win' };
 }
 function loseCmd() {
   if (over) return; over = true; overT = 0; kaiju.state = 'won'; kaiju.stateT = 0; startAct(kaiju, 'roar', 2.4); sfx('roar');
@@ -2002,7 +2045,9 @@ function loseCmd() {
 }
 let result = null;
 function updateCmd(dt) {
-  missionT += dt; credits += 5 * dt; strikeCd = Math.max(0, strikeCd - dt); repairCd = Math.max(0, repairCd - dt);
+  missionT += dt; credits += 5 * dt; strikeCd = Math.max(0, strikeCd - dt); repairCd = Math.max(0, repairCd - dt); freezeCd = Math.max(0, freezeCd - dt); laserCd = Math.max(0, laserCd - dt);
+  if (laserFx) { laserFx.t += dt; if (laserFx.t > 1.5) laserFx = null; }
+  if (input.freeze) freezeBomb(); if (input.laser) skyLaser();
   // camera and pointer
   const I = input;
   const fx = -Math.sin(camC.yaw), fz = -Math.cos(camC.yaw), rx = -fz, rz = fx, sp = camC.dist * .9 * dt;
@@ -2035,7 +2080,8 @@ function camCommander() {
    ============================================================ */
 function startKaijuGame(sp) {
   game = 'kaiju'; curSpecies = sp; over = false; overT = 0; paused = false; missionT = 0;
-  resetCity(); setSky(sp.sky);
+  if (loadedMap !== save.map) loadMap(save.map);
+  resetCity(); setSky(skyFor(sp));
   units = []; shots = []; parts = []; marks = []; texts = []; lights = []; pending = []; result = null;
   stat = { built: 0, lost: 0, smashed: 0, units: 0, dmg: 0 };
   kaiju = makeKaiju(sp, 1);
@@ -2177,6 +2223,7 @@ function emitGameFx() {
   }
   if (game === 'cmd' && !over) { const p = .85 + .15 * Math.sin(worldT * 6); fxGround(cursor.x, cursor.z, 15 * p, 1, [3, 3, 1, -1], .9); fxGround(cursor.x, cursor.z, 3, 5, [3, 3, 1, -1], .9); }
   if (shieldUp() && hqCell.hp > 0) { const p = .8 + .2 * Math.sin(worldT * 5); fxBill(hqCell.x, 22, hqCell.z, 44, 1, [.5 * p, 1.6 * p, 3 * p, -1]); fxBill(hqCell.x, 22, hqCell.z, 40, 5, [.1, .3, .6, -1]); fxGround(hqCell.x, hqCell.z, 30, 1, [.5, 1.6, 3, -1], .8); }
+  if (laserFx && kaiju) { const t = laserFx.t, c = kaiju.chestPos, w = t < .8 ? 1.5 : 16 * (1 - (t - .8) / .7), b = t < .8 ? 2 : 9; fxBeam([c[0], 900, c[2]], [c[0], 0, c[2]], w, [b, b * .35, b * .9, -1]); if (t >= .8) fxBeam([c[0], 900, c[2]], [c[0], 0, c[2]], w * .4, [9, 9, 9, -1]); }
   // City Hall's beacon, so it is easy to find
   if (game && hqCell.hp > 0) { const p = .6 + .4 * Math.sin(worldT * 3); fxBeam([hqCell.x, 44, hqCell.z], [hqCell.x, 300, hqCell.z], 2.5, [1.6 * p, 1.2 * p, .3 * p, -1]); }
   // lightning far away in a storm
@@ -2250,8 +2297,9 @@ function readInput() {
   I.lookK = padHit(12) || h.KeyK; I.lookH = padHit(13) || h.KeyH;
   // kaiju
   I.smash = pad.b[0] || pad.b[5] || k.KeyJ || mouse.l; I.stomp = padHit(2) || h.Space; I.breath = pad.b[7] || k.KeyL || mouse.r;
+  I.freeze = padHit(14) || h.KeyG; I.laser = padHit(15) || h.KeyV;
   I.roar = padHit(3) || h.KeyR; I.sprint = pad.b[6] || k.ShiftLeft || k.ShiftRight;
-  if (game === 'cmd') for (let i = 0; i < 5; i++) if (h['Digit' + (i + 1)]) { buildSel = i; buyUnit(i); }
+  if (game === 'cmd') for (let i = 0; i < UNITS.length; i++) if (h['Digit' + (i + 1)]) { buildSel = i; buyUnit(i); }
   mouse.click = false;
 }
 
@@ -2263,7 +2311,7 @@ function setScreen(name) {
   for (const s of document.querySelectorAll('.screen')) s.classList.toggle('show', s.id === name);
   screen = name; $('hud').classList.toggle('show', !!game); if (!name) inputLock = .35;
   if (name) { if (document.pointerLockElement === cv && document.exitPointerLock) document.exitPointerLock(); focusIdx = 0; setTimeout(() => { const f = focusables(); if (f[0]) f[0].focus(); }, 0); }
-  if (name === 'menu') { $('starLine').innerHTML = save.stars || save.wins ? '' + save.stars + ' stars · ' + save.wins + ' kaiju beaten' : ''; }
+  if (name === 'menu') { $('starLine').innerHTML = save.stars || save.wins ? save.stars + ' stars · ' + save.wins + ' kaiju beaten' : ''; }
 }
 function openSub(name) { screenStack.push(screen); if (name === 'settings') refreshSettings(); if (name === 'shop') refreshShop(); setScreen(name); sfx('ui'); }
 function back() {
@@ -2304,36 +2352,43 @@ function menuPad(dt) {
 function gfxName() { return save.gfx === 'auto' ? 'Auto (' + GFX[gfxLevel].name + ')' : GFX[save.gfx].name; }
 function refreshSettings() {
   $('sMusic').textContent = 'Music: ' + (save.music ? 'on' : 'off'); $('sSfx').textContent = 'Sound effects: ' + (save.sfx ? 'on' : 'off');
-  $('sGfx').textContent = 'Graphics: ' + gfxName(); $('sDiff').textContent = 'Kaiju and army: ' + DIFF[save.diff];
+  $('sGfx').textContent = 'Graphics: ' + gfxName(); $('sDiff').textContent = 'Kaiju and army: ' + DIFF[save.diff]; $('sNight').textContent = 'Night mode: ' + (save.night ? 'on' : 'off');
   $('gfxLine').innerHTML = (save.diff === 0 ? '<b>Calm:</b> kaiju never attack your machines, and the army leaves you alone when you are the kaiju.<br>' : '') +
     'Ray-traced shadows on every setting. Medium and up add ray-traced reflections; Ultra adds soft shadows. ' + (glOK ? Math.round(polyCount / 1000) + ' thousand triangles in the city.' : '');
 }
 function applyGfx() { if (save.gfx === 'auto') { autoGfx = true; gfxLevel = 1; triedUp = false; highT = 0; } else { autoGfx = false; gfxLevel = save.gfx; } lastSizeKey = ''; }
 function refreshShop() {
-  $('shopLine').innerHTML = 'You have <b>' + save.stars + '</b>. Win battles to earn more.';
-  $('shopList').innerHTML = UPS.map((u, i) => { const lv = up(u.id), cost = lv + 2, max = lv >= UP_MAX;
-    return `<div class="up"><button data-up="${i}" ${max ? 'disabled' : ''}><span>${u.name}<br><span class="pips">${u.desc} · ${'●'.repeat(lv)}${'○'.repeat(UP_MAX - lv)}</span></span><span>${max ? 'MAX' : '' + cost}</span></button></div>`; }).join('');
-  for (const b of $('shopList').querySelectorAll('button')) b.onclick = () => { const u = UPS[+b.dataset.up], lv = up(u.id), cost = lv + 2;
-    if (save.stars < cost) { toast('Not enough stars'); sfx('no'); return; } save.stars -= cost; save.up[u.id] = lv + 1; persist(); sfx('ok'); const i = +b.dataset.up; refreshShop(); const nb = $('shopList').querySelectorAll('button')[i]; (nb && !nb.disabled ? nb : $('bShopBack')).focus(); };
+  $('shopLine').innerHTML = 'You have <b>' + save.stars + ' stars</b>. Win battles to earn more.';
+  const item = it => { const sp = it.kind === 'kaiju' ? SPECIES.find(s => s.id === it.id) : null, have = sp ? canBe(sp) : owns(it.id);
+    return `<div class="up"><button data-item="${it.id}" ${have ? 'disabled' : ''}><span>${sp ? sp.name : it.name}<br><span class="pips">${sp ? 'Play as ' + sp.name + ' right away' : it.desc}</span></span><span>${have ? 'OWNED' : it.cost + ' stars'}</span></button></div>`; };
+  $('shopList').innerHTML = '<p><b>Exclusive weapons</b></p>' + SHOP_ITEMS.filter(i => i.kind === 'weapon').map(item).join('') + '<p><b>Kaiju</b></p>' + SHOP_ITEMS.filter(i => i.kind === 'kaiju').map(item).join('') + '<p><b>Upgrades</b></p>' + UPS.map((u, i) => { const lv = up(u.id), cost = lv + 2, max = lv >= UP_MAX;
+    return `<div class="up"><button data-up="${i}" ${max ? 'disabled' : ''}><span>${u.name}<br><span class="pips">${u.desc} · ${'●'.repeat(lv)}${'○'.repeat(UP_MAX - lv)}</span></span><span>${max ? 'MAX' : cost + ' stars'}</span></button></div>`; }).join('');
+  for (const b of $('shopList').querySelectorAll('button')) b.onclick = () => {
+    const key = b.dataset.item ? '[data-item="' + b.dataset.item + '"]' : '[data-up="' + b.dataset.up + '"]';
+    if (b.dataset.item) { const it = SHOP_ITEMS.find(x => x.id === b.dataset.item);
+      if (save.stars < it.cost) { toast('Not enough stars'); sfx('no'); return; } save.stars -= it.cost; save.own[it.id] = true; sfx('buy'); toast('You got ' + (it.name || SPECIES.find(s => s.id === it.id).name) + '!'); }
+    else { const u = UPS[+b.dataset.up], lv = up(u.id), cost = lv + 2;
+      if (save.stars < cost) { toast('Not enough stars'); sfx('no'); return; } save.stars -= cost; save.up[u.id] = lv + 1; sfx('ok'); }
+    persist(); refreshShop(); const nb = $('shopList').querySelector(key); (nb && !nb.disabled ? nb : $('bShopBack')).focus(); };
 }
 let pickMode = 'cmd';
 function openPick(m) {
   pickMode = m; screenStack.push(screen);
   $('pickTitle').textContent = m === 'cmd' ? 'Kaiju alert! Pick one to fight' : 'Which kaiju will you be?';
-  const anyK = SPECIES.some(s => save.beat[s.id] >= 3);
-  $('pickLine').innerHTML = m === 'cmd' ? 'Each win gives you one <b>DNA</b>. With 3 DNA you can become that kaiju. They get stronger every time you beat them.' : anyK ? 'Smash City Hall before the army wears you out.' : 'Beat a kaiju <b>3 times</b> as the Commander to collect its DNA. Then you can be it!';
-  $('pickCards').innerHTML = SPECIES.map((s, i) => {
-    const beat = save.beat[s.id], open = m === 'cmd' ? (i === 0 || save.beat[SPECIES[i - 1].id] > 0) : beat >= 3;
+  const anyK = SPECIES.some(canBe), LIST = m === 'cmd' ? CMD_SPECIES : SPECIES; refreshPickBtns();
+  $('pickLine').innerHTML = m === 'cmd' ? 'Each win gives you one <b>DNA</b>. With 3 DNA you can become that kaiju. They get stronger every time you beat them.' : anyK ? 'Smash City Hall before the army wears you out.' : 'Beat a kaiju <b>3 times</b> as the Commander to collect its DNA, or buy one in the Shop. Then you can be it!';
+  $('pickCards').innerHTML = LIST.map((s, i) => {
+    const beat = save.beat[s.id], open = m === 'cmd' ? (i === 0 || save.beat[SPECIES[i - 1].id] > 0) : canBe(s);
     const dna = [0, 1, 2].map(k => `<span class="dna ${beat > k ? 'on' : ''}"></span>`).join('');
     const col = `rgb(${s.skin.map(v => Math.round(Math.min(1, v * 1.6 + .1) * 255)).join(',')})`, gl2 = `rgb(${s.glow.map(v => Math.round(v * 255)).join(',')})`;
     let info;
     if (m === 'cmd') info = open ? `Level ${beat + 1} · DNA ${dna}` : `Locked: Beat ${SPECIES[i - 1].name} first`;
-    else info = open ? (save.best[s.id] ? 'Best score ' + save.best[s.id] : 'Ready to stomp!') : `Locked: DNA ${dna}<br>Beat it ${3 - beat} more time${3 - beat === 1 ? '' : 's'}`;
+    else info = open ? (save.best[s.id] ? 'Best score ' + save.best[s.id] : 'Ready to stomp!') : s.shop ? 'Locked: only in the Shop' : `Locked: DNA ${dna}<br>Beat it ${3 - beat} more time${3 - beat === 1 ? '' : 's'} or buy it`;
     return `<button data-sp="${i}" class="${open ? '' : 'locked'}"><span class="sw" style="background:${col};border-color:${gl2};box-shadow:0 0 16px ${gl2}">${open || m === 'kaiju' ? '' : '?'}</span><span class="nm">${open || beat || m === 'kaiju' ? s.name : '???'}</span><span class="ds">${open ? s.desc : ''}</span><span class="lv">${info}</span></button>`;
   }).join('');
   for (const b of $('pickCards').querySelectorAll('button')) b.onclick = () => {
     const s = SPECIES[+b.dataset.sp];
-    if (b.classList.contains('locked')) { sfx('no'); toast(pickMode === 'cmd' ? 'Beat the one before it first' : 'Beat ' + s.name + ' 3 times as the Commander first'); return; }
+    if (b.classList.contains('locked')) { sfx('no'); toast(pickMode === 'cmd' ? 'Beat the one before it first' : s.shop ? 'Buy ' + s.name + ' in the Shop' : 'Beat ' + s.name + ' 3 times as the Commander, or buy it in the Shop'); return; }
     sfx('ok'); screenStack = []; if (pickMode === 'cmd') startCmd(s); else startKaijuGame(s);
   };
   setScreen('pick'); sfx('ui');
@@ -2342,9 +2397,10 @@ function buildHud() {
   const cmd = game === 'cmd';
   $('build').style.display = cmd ? 'flex' : 'none'; $('group').style.display = cmd ? 'block' : 'none';
   if (cmd) {
-    $('build').innerHTML = UNITS.map((u, i) => `<button data-u="${i}" tabindex="-1"><span class="ic">${u.ic}</span>${u.name}<span class="co">${save.wins < u.need ? 'after ' + u.need + ' win' + (u.need > 1 ? 's' : '') : u.cost + ' credits'}</span><kbd>${i + 1}</kbd></button>`).join('');
+    $('build').innerHTML = UNITS.map((u, i) => `<button data-u="${i}" tabindex="-1"><span class="ic">${u.ic}</span>${u.name}<span class="co">${u.shop && !owns(u.id) ? 'in the Shop' : save.wins < u.need ? 'after ' + u.need + ' win' + (u.need > 1 ? 's' : '') : u.cost + ' credits'}</span><kbd>${i + 1}</kbd></button>`).join('');
     for (const b of $('build').querySelectorAll('button')) b.onclick = () => { buildSel = +b.dataset.u; buyUnit(buildSel); b.blur(); };
-    $('abil').innerHTML = '<button id="aStrike" tabindex="-1"><i></i><span></span></button><button id="aRepair" tabindex="-1"><i></i><span></span></button><button id="aBack" tabindex="-1">↩ Back to City Hall <kbd>B</kbd></button>';
+    $('abil').innerHTML = '<button id="aStrike" tabindex="-1"><i></i><span></span></button><button id="aRepair" tabindex="-1"><i></i><span></span></button>' + (owns('freeze') ? '<button id="aFreeze" tabindex="-1"><i></i><span></span></button>' : '') + (owns('laser') ? '<button id="aLaser" tabindex="-1"><i></i><span></span></button>' : '') + '<button id="aBack" tabindex="-1">↩ Back to City Hall <kbd>B</kbd></button>';
+    if ($('aFreeze')) $('aFreeze').onclick = () => { freezeBomb(); $('aFreeze').blur(); }; if ($('aLaser')) $('aLaser').onclick = () => { skyLaser(); $('aLaser').blur(); };
     $('aStrike').onclick = () => { airStrike(); $('aStrike').blur(); }; $('aRepair').onclick = () => { repairAll(); $('aRepair').blur(); }; $('aBack').onclick = () => { fallBack(); $('aBack').blur(); };
   } else {
     $('abil').innerHTML = '<button id="aStomp" tabindex="-1"><i></i><span></span></button><button id="aRoar" tabindex="-1"><i></i><span></span></button>';
@@ -2365,7 +2421,8 @@ function updateHud(dt) {
     $('kname').textContent = k.sp.name + ' · Level ' + k.lvl; $('kbar').className = 'bar'; $('kbar').firstElementChild.style.width = clamp(k.hp / k.maxHp, 0, 1) * 100 + '%';
     $('stats').innerHTML = `Credits <b>${Math.floor(credits)}</b><br>City <b>${Math.round(cityAlive() * 100)}%</b><br>Machines <b>${units.length}</b>/${UNIT_CAP}`;
     const bs = $('build').children;
-    for (let i = 0; i < bs.length; i++) { bs[i].classList.toggle('sel', P && i === buildSel); bs[i].classList.toggle('no', credits < UNITS[i].cost || save.wins < UNITS[i].need); }
+    for (let i = 0; i < bs.length; i++) { bs[i].classList.toggle('sel', P && i === buildSel); bs[i].classList.toggle('no', credits < UNITS[i].cost || save.wins < UNITS[i].need || (UNITS[i].shop && !owns(UNITS[i].id))); }
+    cdBtn('aFreeze', 'Freeze Bomb <kbd>' + (P ? 'D-pad left' : 'G') + '</kbd>', freezeCd, 40); cdBtn('aLaser', 'Sky Laser <kbd>' + (P ? 'D-pad right' : 'V') + '</kbd>', laserCd, 45);
     cdBtn('aStrike', 'Air strike <kbd>' + (P ? 'RT' : 'F') + '</kbd>', strikeCd, 24); cdBtn('aRepair', 'Repair all <kbd>' + (P ? 'LT' : 'R') + '</kbd>', repairCd, 30);
     const gname = selGroup === 'all' ? 'All machines' : UNITS.find(u => u.id === selGroup).name + ' only';
     $('group').innerHTML = `Commanding: <b>${gname}</b> <kbd>${P ? 'X' : 'Tab'}</kbd>` + (P ? ` · Buy <b>${UNITS[buildSel].name}</b> <kbd>Y</kbd>` : '');
@@ -2398,7 +2455,7 @@ function drawOverlay() {
   if (!game) return;
   og.textAlign = 'center'; og.lineJoin = 'round';
   if (game === 'cmd') for (const u of units) if (u.hp < u.maxHp) { const p = project(u.x, u.y + 14, u.z); if (!p) continue; const w = 30, f = clamp(u.hp / u.maxHp, 0, 1); og.fillStyle = 'rgba(0,0,0,.6)'; og.fillRect(p[0] - w / 2 - 1, p[1] - 3, w + 2, 6); og.fillStyle = f > .5 ? '#4be07a' : f > .25 ? '#ffd23f' : '#ff5a7a'; og.fillRect(p[0] - w / 2, p[1] - 2, w * f, 4); }
-  for (const t of texts) { const p = project(t.x, t.y + (1 - t.life / t.max) * 14, t.z); if (!p) continue; og.globalAlpha = Math.min(1, t.life * 2.5); og.font = `400 ${t.size}px "Lilita One",sans-serif`; og.lineWidth = 4; og.strokeStyle = 'rgba(0,0,0,.8)'; og.strokeText(t.text, p[0], p[1]); og.fillStyle = t.color; og.fillText(t.text, p[0], p[1]); }
+  for (const t of texts) { const p = project(t.x, t.y + (1 - t.life / t.max) * 14, t.z); if (!p) continue; og.globalAlpha = Math.min(1, t.life * 2.5); og.font = `400 ${t.size * .82}px "Dela Gothic One",Impact,sans-serif`; og.lineWidth = 4; og.strokeStyle = 'rgba(0,0,0,.8)'; og.strokeText(t.text, p[0], p[1]); og.fillStyle = t.color; og.fillText(t.text, p[0], p[1]); }
   og.globalAlpha = 1;
   // a marker for City Hall when it is far away or off screen (kaiju game)
   if (game === 'kaiju' && hqCell.hp > 0 && !over) {
@@ -2406,7 +2463,7 @@ function drawOverlay() {
     let x, y; if (p) { x = p[0]; y = p[1]; } else { const q = mPoint(cam.vp, hqCell.x, 60, hqCell.z); x = cx - q[0] * 9999; y = cy + 9999; }
     const m = 46, inside = p && x > m && x < innerWidth - m && y > m && y < innerHeight - m;
     if (!inside) { const dx = x - cx, dy = y - cy, k2 = Math.min((cx - m) / Math.abs(dx || 1), (cy - m) / Math.abs(dy || 1)); x = cx + dx * k2; y = cy + dy * k2; }
-    og.fillStyle = '#ffd23f'; og.strokeStyle = 'rgba(0,0,0,.8)'; og.lineWidth = 3; og.beginPath(); og.arc(x, y - 6, 9, Math.PI, 0); og.rect(x - 11, y - 6, 22, 5); og.stroke(); og.fill(); og.font = '900 13px Nunito,sans-serif'; og.lineWidth = 3; og.strokeStyle = 'rgba(0,0,0,.8)'; const d = Math.round(Math.hypot(hqCell.x - kaiju.x, hqCell.z - kaiju.z)) + ' m'; og.strokeText(d, x, y + 16); og.fillStyle = '#ffd23f'; og.fillText(d, x, y + 16);
+    og.fillStyle = '#ffd23f'; og.strokeStyle = 'rgba(0,0,0,.8)'; og.lineWidth = 3; og.beginPath(); og.arc(x, y - 6, 9, Math.PI, 0); og.rect(x - 11, y - 6, 22, 5); og.stroke(); og.fill(); og.font = '900 13px Nunito,sans-serif'; og.lineWidth = 3; og.strokeStyle = 'rgba(0,0,0,.8)'; const d = Math.round(Math.hypot(hqCell.x - kaiju.x, hqCell.z - kaiju.z)) + ' M'; og.strokeText(d, x, y + 16); og.fillStyle = '#ffd23f'; og.fillText(d, x, y + 16);
   }
 }
 
@@ -2416,9 +2473,9 @@ function drawOverlay() {
 let attractT = 0, inputLock = 0;
 function startAttract() {
   resetCity(); units = []; shots = []; parts = []; lights = [];
-  const open = SPECIES.filter((s, i) => i === 0 || save.beat[SPECIES[i - 1].id] > 0);
+  const open = SPECIES.filter((s, i) => s.shop ? owns(s.id) : i === 0 || save.beat[SPECIES[i - 1].id] > 0);
   const sp = open[Math.floor(rnd(open.length))];
-  setSky(sp.sky === 'day' ? 'sunset' : sp.sky);
+  setSky(save.night ? 'night' : sp.sky === 'day' ? 'sunset' : sp.sky);
   kaiju = makeKaiju(sp, 1); kaiju.hp = kaiju.maxHp = 1; kaiju.x = -260; kaiju.z = COAST + 95; kaiju.yaw = Math.PI / 2; kaiju.state = 'attract'; attractT = 0;
 }
 function updateAttract(dt) {
@@ -2475,6 +2532,12 @@ $('bPickBack').onclick = $('bShopBack').onclick = $('bHowBack').onclick = $('bSe
 $('sMusic').onclick = () => { save.music = !save.music; persist(); refreshSettings(); sfx('ui'); };
 $('sSfx').onclick = () => { save.sfx = !save.sfx; persist(); refreshSettings(); sfx('ui'); };
 $('sGfx').onclick = () => { const order = ['auto', 0, 1, 2, 3]; save.gfx = order[(order.indexOf(save.gfx) + 1) % order.length]; persist(); applyGfx(); refreshSettings(); sfx('ui'); };
+const skyFor = sp => save.night ? 'night' : sp.sky;
+function refreshPickBtns() { $('bMap').textContent = 'Map: ' + MAPS[save.map].name; $('bNight').textContent = 'Night mode: ' + (save.night ? 'on' : 'off'); }
+function toggleNight() { save.night = !save.night; persist(); sfx('ui'); if (game) setSky(skyFor(curSpecies)); else if (kaiju) setSky(save.night ? 'night' : kaiju.sp.sky === 'day' ? 'sunset' : kaiju.sp.sky); }
+$('sNight').onclick = () => { toggleNight(); refreshSettings(); };
+$('bNight').onclick = () => { toggleNight(); refreshPickBtns(); };
+$('bMap').onclick = () => { save.map = (save.map + 1) % MAPS.length; persist(); loadMap(save.map); sfx('ui'); refreshPickBtns(); };
 $('sDiff').onclick = () => { save.diff = (save.diff + 1) % 3; persist(); refreshSettings(); sfx('ui'); };
 $('pResume').onclick = resumeGame; $('pSet').onclick = () => openSub('settings'); $('pHow').onclick = () => openSub('how'); $('pQuit').onclick = toMenu;
 $('pRestart').onclick = $('rAgain').onclick = () => { const g = game, s = curSpecies; screenStack = []; if (g === 'cmd') startCmd(s); else startKaijuGame(s); };
@@ -2486,7 +2549,7 @@ addEventListener('resize', () => { lastSizeKey = ''; });
 /* ---------- go ---------- */
 loadSave();
 if (glOK) {
-  applyGfx(); initGL(); planCity(20261215); buildCityMeshes(); buildUnitMeshes(); gridDirty = true; resize();
+  applyGfx(); initGL(); loadMap(save.map); buildUnitMeshes(); gridDirty = true; resize();
   if (shaderErrors.length) { glOK = false; }
 }
 if (!glOK) { document.body.insertAdjacentHTML('beforeend', '<div class="screen show" style="z-index:99"><div class="panel"><h2>This game needs WebGL 2</h2><p>Your browser or graphics card could not start the 3D pictures. Try a newer browser, like Chrome or Edge on a computer.</p><div class="btns"><a class="btn" href="../">← All games</a></div></div></div>'); }
