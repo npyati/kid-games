@@ -29,7 +29,9 @@ Each win gives 1 to 3 stars (more if more of the city is standing) and 1 DNA for
 Spend stars here.
 
 - **Exclusive weapons:** Freeze Bomb (12 stars: freezes the kaiju for 6 seconds, ready every 40 seconds, d-pad left or G), Titan Tank (18 stars: a giant tank you can then build for 150 credits) and Sky Laser (25 stars: a beam from space that locks on to the kaiju, ready every 45 seconds, d-pad right or V).
-- **Kaiju:** buy a kaiju to play as it right away, without collecting its DNA (10, 14, 18, 22 and 28 stars). Each one has a picture of its head, drawn by the game itself, facing its own way in its own pose. Nightmaw, a winged shadow beast, costs 35 stars and can only be got here.
+- **Kaiju:** buy a kaiju to play as it right away, without collecting its DNA (10, 14, 18, 22, 28, 32 and 38 stars). Each one has a picture of its head, drawn by the game itself, facing its own way in its own pose. Nightmaw, a winged shadow beast, costs 35 stars and can only be got here.
+- **Army gear** (always on once bought): Force Field (15 stars: City Hall takes 5 hits instead of 3), Repair Drones (14: machines slowly fix themselves), Sea Mines (16: the kaiju loses 8% of its health as it lands) and Double Credits (20).
+- **Kaiju powers** (for when you are the kaiju): Mega Roar (12), Thick Hide (15: the army hurts you a quarter less) and Deep Breath (14: your beam lasts twice as long).
 - **Upgrades:** Firepower, Armor, Budget, Air strike and Repair crew (5 levels each, 3 stars for the first level and one more each time).
 
 ## Maps and night mode
@@ -62,6 +64,8 @@ Beat a kaiju 3 times as the Commander (or buy it in the Shop) and you can play a
 | Frostfang | pale blue, tusks, ice crystals on its back | cold and misty |
 | Voltwing | purple storm dragon with wings and a frill | night storm with rain and lightning |
 | Titanox | black and red, three horns, armor plates, the biggest | red night |
+| Magmasaur | skin coated in glowing lava, long tail, glowing magma spikes down its back | sunset |
+| Glaciogore | icy blue, four pairs of bent cat-like legs, a very long tail, horns all over, fires ice beams again and again | cold and misty |
 | Nightmaw (Shop only) | black and purple, wings, horns, crystals | starry night |
 
 ## Controls
@@ -112,7 +116,7 @@ All made with Web Audio, no sound files. Everything goes through a long echo so 
 
 - **Roars** are a rising metal screech that falls into a long growl, pushed through a distortion box. Bigger kaiju roar lower. A kaiju also groans when it is hit hard and growls when it swipes.
 - **Footsteps** are deep booms, buildings fall with a long rumble, the breath beam whines up and then buzzes, and the alert is an air-raid siren.
-- **Music** is a slow, heavy monster march: low brass over big drums, a gong, and shivering strings when things get tense. It is lower and faster when you are the kaiju.
+- **Music** is a fast taiko-drum battle piece on a Japanese five-note scale (D, E flat, G, A, B flat), an original tune. Several lines overlap: a plucked koto melody, the same melody again half a bar later and an octave up (a round), a long breathy flute line, a busy shamisen pattern, low kaiju brass and a gong. The flute and the round join in on later times through; everything plays and speeds up when things get tense, and it is lower when you are the kaiju.
 
 ## Saved data
 

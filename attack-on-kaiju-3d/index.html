@@ -72,7 +72,9 @@ kbd{font-family:var(--body);font-weight:900;background:#151238;border:2px solid 
 #build button .ic{font-size:26px;display:block}
 #build button .co{font-family:var(--body);font-weight:900;color:var(--gold);font-size:14px;display:block}
 #build button.sel{border-color:var(--gold);background:rgba(74,60,170,.95)}
-#build button.no{opacity:.5}
+#build button.no{opacity:.45}
+#build button.poor .co{color:#ff8a8a}
+#build button,#build button:hover,#build button:focus{transform:none;filter:none;box-shadow:none}
 #build button kbd{font-size:11px;padding:0 4px}
 #abil{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:auto}
 #abil button{font-size:13px;padding:8px 12px;background:rgba(40,34,110,.9);min-width:170px;position:relative;overflow:hidden;text-align:left}
@@ -589,7 +591,8 @@ void main(){
     float h=ridge*.7+n2*.3;
     N=bumpN(N,vP,h,.9);
     alb*=.62+.5*h; alb*=.8+.4*n3;
-    float cr=smoothstep(.05,.0,ridge)*smoothstep(.4,.62,n3+uCharge*.4);
+    float wide=clamp(uCrack-1.4,0.,1.);   // lava-coated skin: wide glowing rivers nearly everywhere
+    float cr=smoothstep(.05+.2*wide,.0,ridge)*smoothstep(.4-.34*wide,.62-.34*wide,n3+uCharge*.4);
     emit+=uGlow*cr*(uCrack+uCharge*2.5)*(1.2+.5*sin(uTime*3.+lp.y));
     spec=.35; shin=28.;
     float rim=pow(1.-max(dot(N,V),0.),3.);
@@ -1106,6 +1109,8 @@ const SPECIES = [
   { id: 'frostfang', name: 'Frostfang', desc: 'An ice beast with crystals on its back.', H: 72, bulk: 1.05, skin: [.62, .72, .82], belly: [.9, .94, 1], deco: [.5, .8, 1], glow: [.45, .8, 1], back: 'crystals', head: 'tusks', tailK: 1.05, armK: 1.05, wings: 0, crack: 0, skinF: 60, hp: 80000, speed: 6, sky: 'frost', breath: 'Freeze Ray' },
   { id: 'voltwing', name: 'Voltwing', desc: 'A storm dragon. It brings the rain with it.', H: 76, bulk: .92, skin: [.3, .2, .46], belly: [.86, .78, .3], deco: [.95, .82, .2], glow: [.75, .65, 1], back: 'fins', head: 'frill', tailK: 1.25, armK: .9, wings: 1, crack: .35, skinF: 52, hp: 100000, speed: 7, sky: 'storm', breath: 'Lightning Breath' },
   { id: 'titanox', name: 'Titanox', desc: 'King of the kaiju. Bigger than all the others.', H: 92, bulk: 1.22, skin: [.08, .08, .1], belly: [.34, .08, .08], deco: [.5, .06, .06], glow: [1, .12, .2], back: 'plates', head: 'trihorn', tailK: 1.1, armK: 1.25, wings: 0, crack: .8, skinF: 40, hp: 150000, speed: 5.8, sky: 'blood', breath: 'Doom Ray' },
+  { id: 'magmasaur', name: 'Magmasaur', desc: 'Lava-coated skin, a long tail, and magma spikes all down its back.', H: 88, bulk: 1.12, skin: [.2, .07, .03], belly: [.5, .17, .04], deco: [.3, .08, .03], glow: [1, .5, .1], back: 'magma', head: 'horns', tailK: 1.55, armK: 1.05, wings: 0, crack: 2.4, skinF: 30, hp: 180000, speed: 5.6, sky: 'sunset', breath: 'Magma Stream' },
+  { id: 'glaciogore', name: 'Glaciogore', desc: 'Four pairs of legs, a very long tail, horns all over, and ice beams that almost never stop.', H: 104, bulk: 1, skin: [.46, .62, .78], belly: [.85, .92, 1], deco: [.6, .85, 1], glow: [.5, .9, 1], back: 'crystals', head: 'horns', horny: true, legPairs: 4, beamy: true, tailK: 1.75, armK: 1, wings: 0, crack: .2, skinF: 55, hp: 215000, speed: 5.4, sky: 'frost', breath: 'Glacier Beam' },
   { id: 'nightmaw', shop: true, name: 'Nightmaw', desc: 'A winged shadow beast. You can only get it in the Shop.', H: 84, bulk: 1.1, skin: [.07, .05, .12], belly: [.2, .1, .3], deco: [.35, .1, .6], glow: [.75, .3, 1], back: 'crystals', head: 'horns', tailK: 1.2, armK: 1.15, wings: 1, crack: .7, skinF: 44, hp: 110000, speed: 6.2, sky: 'night', breath: 'Shadow Beam' },
 ];
 const CMD_SPECIES = SPECIES.filter(s => !s.shop);
@@ -1122,16 +1127,21 @@ function buildKaiju(sp) {
   // back decorations: a row down the spine. at(p, dirOut, size, sideways)
   const deco = (g, p, out, size, k) => {
     const tip = [p[0] + out[0] * size, p[1] + out[1] * size, p[2] + out[2] * size];
+    if (sp.back === 'magma') { const t2 = [p[0] + out[0] * size * 1.5, p[1] + out[1] * size * 1.5, p[2] + out[2] * size * 1.5]; spike(g, p, t2, size * .3, 10, [1, .3, .04], { tipCol: [1, .85, .3], e: .7 }); return; }
     if (sp.back === 'fins') spike(g, p, tip, size * .5, 10, D, { flat: .16, tipCol: G, e: .45 });
     else if (sp.back === 'spikes') spike(g, p, tip, size * .26, 10, shade(S, 1.5), { tipCol: [.85, .8, .7] });
     else if (sp.back === 'crystals') { spike(g, p, tip, size * .26, 6, D, { facet: true, tipCol: [1, 1, 1], e: .6 }); spike(g, [p[0] + size * .2, p[1], p[2]], [tip[0] + size * .5, tip[1] - size * .3, tip[2]], size * .16, 5, D, { facet: true, tipCol: [1, 1, 1], e: .6 }); spike(g, [p[0] - size * .2, p[1], p[2]], [tip[0] - size * .5, tip[1] - size * .3, tip[2]], size * .16, 5, D, { facet: true, tipCol: [1, 1, 1], e: .6 }); }
     else { spike(g, p, tip, size * .62, 10, D, { flat: .3, tipCol: shade(D, 1.8) }); spike(g, [p[0], p[1], p[2]], [tip[0] * .4 + p[0] * .6, tip[1] * .4 + p[1] * .6, tip[2] * .4 + p[2] * .6], size * .3, 8, G, { e: .5 }); }
   };
+  // little horns all over (for kaiju that are covered in them)
+  const horns = (g, c, r, n) => { if (!sp.horny) return; for (let i = 0; i < n; i++) { const d = nrm3(rng() * 2 - 1, rng() * 1.4 - .3, rng() * 2 - 1), b = [c[0] + d[0] * r[0] * .93, c[1] + d[1] * r[1] * .93, c[2] + d[2] * r[2] * .93], L = .035 + rng() * .05;
+    spike(g, b, [b[0] + d[0] * L, b[1] + d[1] * L + L * .35, b[2] + d[2] * L], .013, 6, [.72, .84, .95], { tipCol: [1, 1, 1], mat: MAT.plain }); } };
   let g;
   // pelvis
   g = new Geo(8192);
   ball(g, [0, .02, -.01], [.15 * B, .14 * B, .18 * B], S, { seg: 40, colFn: bodyCol, bump: lump(1) });
   for (let k = 0; k < 3; k++) { const a = 1.05 + k * .32; deco(g, [0, .02 + Math.cos(a) * .13 * B, -.01 - Math.sin(a) * .17 * B], [0, Math.cos(a) * .8 + .3, -Math.sin(a)], .075 + .01 * k, k); }
+  horns(g, [0, .02, -.01], [.15 * B, .14 * B, .18 * B], 14);
   parts.pelvis = fin(g);
   // chest
   g = new Geo(8192);
@@ -1139,6 +1149,7 @@ function buildKaiju(sp) {
   for (const s of [-1, 1]) ball(g, [s * .12 * B, .17, .03], [.065 * B, .06 * B, .07 * B], S, { seg: 20, bump: lump(3) });
   for (let k = 0; k < 5; k++) { const a = -.15 + k * .34; const sz = .07 + .06 * Math.sin((k + .6) / 5.2 * Math.PI); deco(g, [0, .1 + Math.cos(a) * .155 * B, .02 - Math.sin(a) * .14 * B - .01], [0, Math.cos(a), -Math.sin(a) * .9 - .25], sz, k);
     if (sp.back !== 'crystals' && k > 0 && k < 4) for (const s of [-1, 1]) deco(g, [s * .06 * B, .1 + Math.cos(a) * .14 * B, .02 - Math.sin(a) * .13 * B], [s * .5, Math.cos(a), -Math.sin(a) * .9], sz * .6, k); }
+  horns(g, [0, .1, .02], [.145 * B, .165 * B, .15 * B], 20);
   parts.chest = fin(g);
   // neck
   g = new Geo();
@@ -1164,6 +1175,7 @@ function buildKaiju(sp) {
   if (sp.head === 'trihorn') { tubeS(g, [[0, .04, .17], [0, .08, .19], [0, .13, .185]], [.016, .012, .002], 10, [.75, .7, .6], { mat: MAT.plain }); for (let k = 0; k < 7; k++) { const a = (k - 3) * .38; spike(g, [Math.sin(a) * .06, .04 + Math.cos(a) * .045, -.04], [Math.sin(a) * .12, .04 + Math.cos(a) * .11, -.075], .022, 8, D, { flat: .3, tipCol: G, e: .4 }); } }
   if (sp.head === 'frill') for (let k = 0; k < 9; k++) { const a = (k - 4) * .36; spike(g, [Math.sin(a) * .058, .03 + Math.cos(a) * .05, -.03], [Math.sin(a) * .135, .03 + Math.cos(a) * .125, -.07], .024, 8, D, { flat: .25, tipCol: G, e: .5 }); }
   if (sp.head === 'tusks') for (const s of [-1, 1]) { tubeS(g, [[s * .04, 0, .1], [s * .065, -.02, .14], [s * .06, .0, .2], [s * .05, .04, .235]], [.013, .012, .008, .001], 8, [.95, .95, 1], { mat: MAT.plain }); for (let k = 0; k < 3; k++) spike(g, [s * .05, .06, .02 - k * .03], [s * .1, .1 + k * .01, -.02 - k * .04], .016, 6, D, { facet: true, tipCol: [1, 1, 1], e: .6 }); }
+  horns(g, [0, .03, .02], [.07, .062, .08], 9);
   parts.head = fin(g);
   // jaw
   g = new Geo();
@@ -1174,7 +1186,7 @@ function buildKaiju(sp) {
   parts.jaw = fin(g);
   // arms
   const A = sp.armK;
-  for (const s of [-1, 1]) {
+  if (!sp.legPairs) for (const s of [-1, 1]) {
     g = new Geo();
     tubeS(g, [[0, 0, 0], [s * .018 * A, -.06 * A, .008], [s * .03 * A, -.115 * A, .02]], [.05 * A * B, .046 * A, .037 * A], 22, S);
     spike(g, [s * .035 * A, -.02 * A, -.02], [s * .09 * A, -.0, -.07], .02 * A, 8, shade(S, 1.3), sp.back === 'crystals' ? { facet: true, e: .5, tipCol: [1, 1, 1] } : { tipCol: [.8, .75, .65] });
@@ -1190,6 +1202,7 @@ function buildKaiju(sp) {
     g = new Geo();
     tubeS(g, [[0, .02, 0], [s * .01, -.09, .03], [0, -.19, .035]], [.092 * B, .088 * B, .06 * B], 28, S, { colFn: (t, a, d) => shade(S, .9 + .1 * Math.sin(t * 14)) });
     spike(g, [0, -.17, .08 * B], [0, -.2, .13 * B], .022, 8, shade(S, 1.3), { tipCol: [.8, .75, .65] });
+    horns(g, [0, -.08, .02], [.09 * B, .09, .09 * B], 5);
     parts['thigh' + (s < 0 ? 'L' : 'R')] = fin(g);
     g = new Geo();
     tubeS(g, [[0, 0, 0], [0, -.085, -.03], [0, -.17, -.035]], [.058 * B, .05 * B, .042 * B], 24, S);
@@ -1199,6 +1212,13 @@ function buildKaiju(sp) {
     for (let k = -1; k <= 1; k++) tubeS(g, [[k * .034 * B, -.02, .115], [k * .04 * B, -.018, .158], [k * .042 * B, -.044, .178]], [.017, .014, .001], 8, [.1, .09, .08], { mat: MAT.plain });
     spike(g, [0, -.01, -.03], [0, -.03, -.075], .018, 8, [.1, .09, .08], { mat: MAT.plain });
     parts['foot' + (s < 0 ? 'L' : 'R')] = fin(g);
+  }
+  if (sp.legPairs) { // the other pairs of legs use the same shapes, and the long body gets two more parts
+    for (let p = 1; p < sp.legPairs; p++) for (const lr of ['L', 'R']) for (const n of ['thigh', 'shin', 'foot']) parts[n + lr + p] = parts[n + lr];
+    for (const n of ['seg1', 'seg2']) { g = new Geo(8192); const r = [.16 * B, .15 * B, .17 * B];
+      ball(g, [0, .02, 0], r, S, { seg: 40, colFn: d => mixc(shade(S, .9 + .1 * Math.sin(d[2] * 9)), BL, clamp(-d[1] * 2 - .7, 0, 1)), bump: lump(n === 'seg1' ? 7 : 8) });
+      for (let k = 0; k < 3; k++) deco(g, [0, .02 + r[1] * .95, -.1 + k * .1], [0, 1, -.3], .1, k);
+      horns(g, [0, .02, 0], r, 18); parts[n] = fin(g); }
   }
   // tail
   const tailR = [], tailL = .086 * sp.tailK;
@@ -1250,14 +1270,14 @@ function poseKaiju(k, time) {
   const hit = a ? (at < .45 ? ease(at / .45) : at < .6 ? 1 : 1 - ease((at - .6) / .4)) : 0;
   let lean = k.lean + w * .08, armLx = .25 + Math.sin(ph) * .3 * w, armRx = .25 - Math.sin(ph) * .3 * w, armLz = -.25, armRz = .25, foreL = -.5, foreR = -.5;
   let thL = Math.sin(ph) * .5 * w, thR = -Math.sin(ph) * .5 * w, shL = .12 + Math.max(0, -Math.cos(ph)) * .75 * w, shR = .12 + Math.max(0, Math.cos(ph)) * .75 * w;
-  let jaw = k.jaw, headPitch = k.headPitch, chestTw = -Math.sin(ph) * .1 * w, roar = 0, tailSw = k.tailSwing, crouch = 0, roll = Math.cos(ph) * .035 * w;
+  let jaw = k.jaw, headPitch = k.headPitch, chestTw = -Math.sin(ph) * .1 * w, roar = 0, tailSw = k.tailSwing, crouch = 0, roll = Math.cos(ph) * .035 * w, stompK = 0;
   if (a) {
     if (a.type === 'swipe') { const s = a.side; const up = at < .45 ? ease(at / .45) : 1, down = at < .45 ? 0 : ease(Math.min(1, (at - .45) / .2));
       const ax = -2.5 * up + 2.2 * down * (at > .65 ? 1 - ease((at - .65) / .35) * .0 : 1); const back = at > .7 ? ease((at - .7) / .3) : 0;
       const v = lerp(ax, .25, back);
       if (s < 0) { armLx = v; foreL = -.2; armLz = -.5 * up * (1 - down); } else { armRx = v; foreR = -.2; armRz = .5 * up * (1 - down); }
       chestTw += s * (-.35 * up + .6 * down) * (1 - back); lean += .25 * down * (1 - back); jaw = Math.max(jaw, .35 * hit); }
-    else if (a.type === 'stomp') { const up = at < .5 ? ease(at / .5) : 1 - ease(Math.min(1, (at - .5) / .12)); thR = -1.15 * up; shR = 1.3 * up; lean -= .12 * up; armLx = armRx = .25 - .9 * up; armLz = -.25 - .5 * up; armRz = .25 + .5 * up;
+    else if (a.type === 'stomp') { const up = at < .5 ? ease(at / .5) : 1 - ease(Math.min(1, (at - .5) / .12)); thR = -1.15 * up; stompK = up; shR = 1.3 * up; lean -= .12 * up; armLx = armRx = .25 - .9 * up; armLz = -.25 - .5 * up; armRz = .25 + .5 * up;
       if (at > .62) crouch = (1 - (at - .62) / .38) * .03; jaw = Math.max(jaw, .3 * up); }
     else if (a.type === 'breath') { const c = at < .4 ? ease(at / .4) : 1, f = at >= .4 && at < .9 ? 1 : 0; lean += f ? .2 : -.18 * c; headPitch += f ? .12 : -.5 * c; jaw = f ? .75 : .25 * c; armLz = -.25 - .35 * c; armRz = .25 + .35 * c; armLx = armRx = .1; }
     else if (a.type === 'breathHold') { lean += .16; headPitch += .1; jaw = .75; armLz = -.6; armRz = .6; armLx = armRx = .1; }
@@ -1265,13 +1285,30 @@ function poseKaiju(k, time) {
     else if (a.type === 'hurt') { lean -= .2 * hit; headPitch -= .3 * hit; jaw = .5 * hit; chestTw += .25 * hit; }
     else if (a.type === 'tail') { tailSw += Math.sin(at * Math.PI) * 1.1 * a.side; chestTw += -Math.sin(at * Math.PI) * .5 * a.side; }
   }
+  if (sp.legPairs && a && a.type === 'swipe') { headPitch += .55 * hit; jaw = Math.max(jaw, .6 * hit); lean += .3 * hit; }   // no arms: it lunges and bites
   const br = Math.sin(time * 1.3) * .012;
   const root = mTRS(k.x, 0, k.z, lean * .5, k.yaw + Math.sin(ph) * .06 * w, roll, H, get('root'));
+  const MP = sp.legPairs || 0, feet = ['footL', 'footR'];
+  if (MP) { // a long body carried on several pairs of legs
+    const zs = [-.3, -.1, .1, .3], by = .3 - crouch;
+    mMul(root, mTRS(0, by, zs[0], 0, 0, 0, 1, _t), get('pelvis'));
+    mMul(root, mTRS(0, by + .005 + Math.sin(ph) * .008 * w, zs[1], 0, 0, 0, 1, _t), get('seg1')); mMul(root, mTRS(0, by + .01 - Math.sin(ph) * .008 * w, zs[2], 0, 0, 0, 1, _t), get('seg2'));
+    mMul(root, mTRS(0, by - .06, zs[3], -.35 - stompK * .35 + br + lean * .3, chestTw, -roll, 1, _t), get('chest'));
+    get('foreL').set(M.seg1); get('foreR').set(M.seg2); get('armL').set(M.seg1); get('armR').set(M.seg2);
+    for (let p = 0; p < MP; p++) for (const s of [-1, 1]) {
+      const nm = (s < 0 ? 'L' : 'R') + (p ? p : ''), pa = ph + p * 1.57 + (s < 0 ? 0 : Math.PI), front = p === MP - 1 ? stompK : 0;
+      // bent like a big cat's front legs: elbow back and out, forearm reaching down and forward to a flat paw
+      const th = .62 + Math.sin(pa) * .4 * w - front * 1.2, sh = -.85 - Math.max(0, Math.cos(pa)) * .55 * w + front * .5, sz = s * .68;
+      mMul(root, mTRS(s * .1 * B, by - .01, zs[p], 0, 0, sz, 1, _t), get('hip' + nm));
+      mMul(M['hip' + nm], mTRS(0, 0, 0, th, 0, 0, 1, _t), get('thigh' + nm));
+      mMul(M['thigh' + nm], mTRS(0, -.19, .035, sh, 0, 0, 1, _t), get('shin' + nm));
+      mMul(M['shin' + nm], mTRS(0, -.17, -.035, -(th + sh), 0, -sz, 1, _t), get('foot' + nm));
+      if (p && !front) feet.push('foot' + nm);
+    }
+  } else {
   mMul(root, mTRS(0, .425 - crouch, 0, 0, 0, 0, 1, _t), get('pelvis'));
   mMul(M.pelvis, mTRS(0, .13, .03, lean * .5 + br, chestTw, -roll * 1.5, 1, _t), get('chest'));
-  mMul(M.chest, mTRS(0, .225, .05, -.15 - lean * .6 + headPitch * .5, k.headYaw * .5, 0, 1, _t), get('neck'));
-  mMul(M.neck, mTRS(0, .1, .055, .1 - lean * .4 + headPitch * .5, k.headYaw * .5, 0, 1, _t), get('head'));
-  mMul(M.head, mTRS(0, -.012, .03, jaw, 0, 0, 1, _t), get('jaw'));
+
   mMul(M.chest, mTRS(-.15 * B, .17, .05, armLx, 0, armLz, 1, _t), get('armL'));
   mMul(M.chest, mTRS(.15 * B, .17, .05, armRx, 0, armRz, 1, _t), get('armR'));
   mMul(M.armL, mTRS(-.03 * A, -.115 * A, .02, foreL, 0, 0, 1, _t), get('foreL'));
@@ -1282,24 +1319,28 @@ function poseKaiju(k, time) {
   mMul(M.thighR, mTRS(0, -.19, .035, shR, 0, 0, 1, _t), get('shinR'));
   mMul(M.shinL, mTRS(0, -.17, -.035, -(thL + shL), 0, 0, 1, _t), get('footL'));
   mMul(M.shinR, mTRS(0, -.17, -.035, -(thR + shR), 0, 0, 1, _t), get('footR'));
+  }
+  mMul(M.chest, mTRS(0, .225, .05, -.15 - lean * .6 + headPitch * .5 + (MP ? .22 : 0), k.headYaw * .5, 0, 1, _t), get('neck'));
+  mMul(M.neck, mTRS(0, .1, .055, .1 - lean * .4 + headPitch * .5 + (MP ? .22 : 0), k.headYaw * .5, 0, 1, _t), get('head'));
+  mMul(M.head, mTRS(0, -.012, .03, jaw, 0, 0, 1, _t), get('jaw'));
   let prev = M.pelvis;
   for (let i = 0; i < TAILN; i++) {
     const sw = Math.sin(time * 1.1 - i * .55 + ph) * (.07 + .05 * w) + tailSw * (i < 2 ? .5 : .35);
-    const m = mMul(prev, i === 0 ? mTRS(0, -.02, -.15 * B, -.5 + lean * .4, sw, 0, 1, _t) : mTRS(0, 0, -k.mesh.tailL, .115 + Math.sin(time * .9 - i * .7) * .03, sw, 0, 1, _t), get('tail' + i));
+    const m = mMul(prev, i === 0 ? mTRS(0, -.02, -.15 * B, (MP ? -.14 : -.5) + lean * .4, sw, 0, 1, _t) : mTRS(0, 0, -k.mesh.tailL, .115 + Math.sin(time * .9 - i * .7) * .03, sw, 0, 1, _t), get('tail' + i));
     prev = m;
   }
   if (sp.wings) { const fl = .25 + Math.sin(time * 2.2) * .12 + roar * .6 + w * Math.sin(ph * 2) * .1;
     mMul(M.chest, mTRS(-.08, .2, -.11, 0, .5, fl, 1, _t), get('wingL')); mMul(M.chest, mTRS(.08, .2, -.11, 0, -.5, -fl, 1, _t), get('wingR')); }
   // stand on the ground: lift or lower everything so the lowest foot touches it
   let lo = 1e9;
-  for (const f of ['footL', 'footR']) { const m = M[f]; for (const z of [-.03, .13]) lo = Math.min(lo, m[5] * -.045 + m[9] * z + m[13]); }
+  for (const f of feet) { const m = M[f]; for (const z of [-.03, .13]) lo = Math.min(lo, m[5] * -.045 + m[9] * z + m[13]); }
   const dy = k.y - lo;
   for (const n in M) M[n][13] += dy;
   // foot plants (for the thump)
   k.footY = [M.footL[13], M.footR[13]];
   // balls for ray tracing, and handy points
   for (let i = 0; i < SPH_DEF.length; i++) {
-    const d = SPH_DEF[i], m = M[d[0]]; let r = d[4] * (d[5] === 1 ? B : 1);
+    const d = SPH_DEF[i], m = M[d[0]]; let r = d[4] * (d[5] === 1 ? B : 1); if (MP && d[0].startsWith('fore')) r = .15 * B;
     let lz = d[3]; if (d[5] === 2) { const ti = +d[0].slice(4); r = k.mesh.tailR[ti] * 1.02; lz = -k.mesh.tailL * .5; }
     k.sph[i * 4] = m[0] * d[1] + m[4] * d[2] + m[8] * lz + m[12]; k.sph[i * 4 + 1] = m[1] * d[1] + m[5] * d[2] + m[9] * lz + m[13]; k.sph[i * 4 + 2] = m[2] * d[1] + m[6] * d[2] + m[10] * lz + m[14]; k.sph[i * 4 + 3] = r * H;
   }
@@ -1525,9 +1566,17 @@ const SHOP_ITEMS = [
   { id: 'freeze', kind: 'weapon', name: 'Freeze Bomb', desc: 'Freezes the kaiju solid for 6 seconds', cost: 12 },
   { id: 'mega', kind: 'weapon', name: 'Titan Tank', desc: 'A giant tank you can build in battle', cost: 18 },
   { id: 'laser', kind: 'weapon', name: 'Sky Laser', desc: 'A huge beam from space that locks on to the kaiju', cost: 25 },
-  { id: 'tidejaw', kind: 'kaiju', cost: 10 }, { id: 'magmaul', kind: 'kaiju', cost: 14 }, { id: 'frostfang', kind: 'kaiju', cost: 18 }, { id: 'voltwing', kind: 'kaiju', cost: 22 }, { id: 'titanox', kind: 'kaiju', cost: 28 }, { id: 'nightmaw', kind: 'kaiju', cost: 35 },
+  { id: 'tidejaw', kind: 'kaiju', cost: 10 }, { id: 'magmaul', kind: 'kaiju', cost: 14 }, { id: 'frostfang', kind: 'kaiju', cost: 18 }, { id: 'voltwing', kind: 'kaiju', cost: 22 }, { id: 'titanox', kind: 'kaiju', cost: 28 }, { id: 'magmasaur', kind: 'kaiju', cost: 32 }, { id: 'glaciogore', kind: 'kaiju', cost: 38 }, { id: 'nightmaw', kind: 'kaiju', cost: 35 },
+  { id: 'shield', kind: 'gear', name: 'Force Field', desc: 'City Hall can take 5 hits, not 3', cost: 15 },
+  { id: 'drone', kind: 'gear', name: 'Repair Drones', desc: 'Your machines slowly fix themselves', cost: 14 },
+  { id: 'mines', kind: 'gear', name: 'Sea Mines', desc: 'The kaiju is hurt as it comes ashore', cost: 16 },
+  { id: 'gold', kind: 'gear', name: 'Double Credits', desc: 'Credits come in twice as fast', cost: 20 },
+  { id: 'megaroar', kind: 'power', name: 'Mega Roar', desc: 'Your roar stuns for longer and is ready sooner', cost: 12 },
+  { id: 'hide', kind: 'power', name: 'Thick Hide', desc: 'The army hurts you a quarter less', cost: 15 },
+  { id: 'deepbreath', kind: 'power', name: 'Deep Breath', desc: 'Your breath beam lasts twice as long', cost: 14 },
 ];
 const owns = id => !!(save && save.own[id]);
+const hqMax = () => owns('shield') ? 5 : 3;
 const canBe = s => owns(s.id) || (!s.shop && save.beat[s.id] >= 3);
 let save = null;
 function freshSave() { return { stars: 0, up: {}, beat: {}, wins: 0, best: {}, music: true, sfx: true, gfx: 'auto', diff: 1, seenHint: 0, night: false, map: 0, own: {} }; }
@@ -1647,29 +1696,57 @@ const SFX = {
 };
 const sfxLast = {};
 function sfx(n, gap) { if (!save.sfx || !audioOn()) return; const t = performance.now(); if (gap && t - (sfxLast[n] || 0) < gap * 1000) return; sfxLast[n] = t; SFX[n](); }
-// the music: a slow, heavy monster march. Low brass stomps out the tune over big drums, with a gong and shivering strings.
+// the music: a fast festival-drum battle piece on a Japanese five-note scale (D Eb G A Bb). Several tunes overlap:
+// a plucked koto melody, the same melody again half a bar later and higher (a round), a long breathy flute line over the top,
+// a busy shamisen pattern underneath, low kaiju brass, and taiko drums driving it all.
 let musT = 0, musStep = 0;
-const N = { A1: 55, Bb1: 58.27, C2: 65.41, D2: 73.42, Eb2: 77.78, F2: 87.31, G2: 98, Ab2: 103.83, A2: 110, Bb2: 116.54, C3: 130.81, D3: 146.83 };
-const MUS_TUNE = [
-  ['D2', 0, 'D2', 'D2', 'F2', 0, 'Eb2', 0, 'D2', 0, 'D2', 'D2', 'Bb1', 0, 'C2', 0],
-  ['D2', 0, 'D2', 'D2', 'Ab2', 0, 'G2', 0, 'F2', 0, 'Eb2', 0, 'D2', 0, 0, 0],
-  ['D2', 0, 'D2', 'D2', 'F2', 0, 'Eb2', 0, 'D2', 0, 'D2', 'D2', 'A2', 0, 'Bb2', 0],
-  ['C3', 0, 'Bb2', 0, 'Ab2', 0, 'G2', 0, 'Eb2', 0, 'Eb2', 'Eb2', 'D2', 0, 0, 0],
-];
-const MUS_DRUM = [1, 0, 0, .5, 1, 0, .4, 0, 1, 0, 0, .5, 1, 0, .6, .6];
+const MUS_SCALE = [0, 1, 5, 7, 8];
+const musHz = (base, deg) => base * Math.pow(2, (MUS_SCALE[deg % 5] + 12 * Math.floor(deg / 5)) / 12);
+// '.' = rest, '-' = hold the note, 0-9 = step of the scale (5 is one octave up)
+function musLine(str) { const out = []; for (let i = 0; i < str.length; i++) { const c = str[i]; if (c === '.' || c === '-') continue; let len = 1; while (str[i + len] === '-') len++; out[i] = [parseInt(c, 16), len]; } return out; }
+const MUS_LEAD = musLine('3.345.432.210...' + '0.123.234.543...' + '5.567.654.453...' + '4.321.012.345---' + '7.776.565.443.34' + '5.654.343.210...' + '0123432123456543' + '5.431.0.0-......');
+const MUS_FLUTE = musLine('5-------4---3---' + '3-------5-------' + '7-------6---5---' + '4---3---5-------' + '9---8---7---6---' + '5-------4---3---' + '5---6---7---8---' + '9-----------....');
+const MUS_SHAMI = musLine('0.050.030.050403');
+const MUS_BASS = [0, 0, -4, -5, 0, -4, 5, -5];
+const MUS_TAIKO = [1, 0, 0, .6, 0, 0, .8, 0, 1, 0, .5, .6, 0, 0, .8, .5];
+function koto(f, vol, delay, dest, ring) {
+  if (!audioOn()) return; const t = AC.currentTime + (delay || 0), fl = AC.createBiquadFilter(), g = AC.createGain(), dur = ring || .9;
+  fl.type = 'lowpass'; fl.Q.value = 2; fl.frequency.setValueAtTime(Math.min(f * 9, 9000), t); fl.frequency.exponentialRampToValueAtTime(f * 1.6, t + dur * .6);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(vol * .3, t + .12); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+  for (const [type, m] of [['sawtooth', 1], ['triangle', 2]]) { const o = AC.createOscillator(); o.type = type; o.frequency.setValueAtTime(f * m * 1.035, t); o.frequency.exponentialRampToValueAtTime(f * m, t + .05); o.connect(fl); o.start(t); o.stop(t + dur + .05); }
+  fl.connect(g); g.connect(dest || sfxBus);
+}
+function shami(f, vol, delay, dest) {
+  if (!audioOn()) return; const t = AC.currentTime + (delay || 0), o = AC.createOscillator(), fl = AC.createBiquadFilter(), g = AC.createGain();
+  o.type = 'square'; o.frequency.value = f; fl.type = 'bandpass'; fl.frequency.value = 1700; fl.Q.value = 1.2;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .003); g.gain.exponentialRampToValueAtTime(.0008, t + .16);
+  o.connect(fl); fl.connect(g); g.connect(dest || sfxBus); o.start(t); o.stop(t + .2); noise(.02, vol * .6, 3200, delay, 'bandpass', 0, dest);
+}
+function flute(f, dur, vol, delay, dest) {
+  voice('sine', [[0, f * .955], [.07, f], [1, f]], dur, vol, { delay, wobHz: 5.6, wobDepth: f * .011, attack: .07, hold: .8, dest });
+  voice('triangle', [[0, f * 1.91], [.07, f * 2], [1, f * 2]], dur, vol * .22, { delay, wobHz: 5.6, wobDepth: f * .02, attack: .1, hold: .7, dest });
+  noise(dur * .8, vol * .5, f * 2, delay, 'bandpass', 0, dest);
+}
+function taiko(vol, delay, dest) { tone(118, .32, 'sine', vol, 46, delay, dest); tone(176, .1, 'triangle', vol * .5, 70, delay, dest); noise(.06, vol * .5, 900, delay, 'lowpass', 150, dest); }
+function shime(vol, delay, dest) { tone(430, .07, 'triangle', vol, 300, delay, dest); noise(.035, vol * .8, 2400, delay, 'bandpass', 0, dest); }
 function musicTick() {
   if (!audioOn() || !save.music) return;
   if (musT < AC.currentTime) musT = AC.currentTime + .05;
-  const tense = game && kaiju && (game === 'kaiju' || kaiju.hp < kaiju.maxHp * .5), step = tense ? .27 : .31, quiet = screen === 'pause';
+  const tense = game && kaiju && (game === 'kaiju' || kaiju.hp < kaiju.maxHp * .5), step = tense ? .105 : .12, quiet = screen === 'pause';
   while (musT < AC.currentTime + .3) {
-    const d = musT - AC.currentTime, s = musStep++, i = s % 16, bar = (s >> 4) % 4, k = game === 'kaiju' ? .89 : 1, M = musicBus;
-    const n = MUS_TUNE[bar][i];
-    if (n && !quiet) { const long = !MUS_TUNE[bar][(i + 1) % 16]; brass(N[n] * k, step * (long ? 1.8 : .85), .3, d, M); if (tense || bar % 2) brass(N[n] * k * 2, step * (long ? 1.8 : .85), .09, d, M); }
-    if (MUS_DRUM[i]) drum(52, .5 * MUS_DRUM[i], d, M);
-    if (i % 4 === 2 && game !== 'kaiju') noise(.07, .1, 2200, d, 'highpass', 0, M);                 // the army's snare
-    if (tense && i % 2 === 1) noise(.05, .07, 2600, d, 'highpass', 0, M);
+    const d = musT - AC.currentTime, s = musStep++, i = s % 16, p = s % 128, bar = p >> 4, pass = Math.floor(s / 128) % 3, k = game === 'kaiju' ? .89 : 1, M = musicBus;
+    if (!quiet) {
+      const L = MUS_LEAD[p]; if (L) koto(musHz(293.66 * k, L[0]), .34, d, M, .5 + L[1] * .25);
+      if (pass === 2 || tense) { const C = MUS_LEAD[(p + 120) % 128]; if (C) koto(musHz(587.33 * k, C[0]), .13, d, M, .5); }        // the round: same tune, half a bar behind, an octave up
+      if (pass >= 1 || tense) { const Fn = MUS_FLUTE[p]; if (Fn) flute(musHz(587.33 * k, Fn[0]), step * Fn[1] * 1.05, .1, d, M); }
+      const S = MUS_SHAMI[i]; if (S) shami(musHz(146.83 * k, S[0]) * Math.pow(2, (bar === 2 || bar === 5 ? -4 : bar === 6 ? 5 : 0) / 12), .13, d, M);
+      if (i === 0 || i === 6 || i === 8 || i === 14) { const f = 73.42 * k * Math.pow(2, MUS_BASS[bar] / 12), long = i === 0 || i === 8; brass(f, step * (long ? 4.5 : 1.8), .26, d, M); if (long && (tense || bar > 3)) brass(f * 2, step * 4.5, .08, d, M); }
+    }
+    const fill = bar === 7 && i >= 8;
+    if (fill) taiko(.3 + (i - 8) * .05, d, M); else if (MUS_TAIKO[i]) taiko(.55 * MUS_TAIKO[i] * (quiet ? .5 : 1), d, M);
+    if (!quiet && (i % 2 === 0 || (i % 4 === 3 && (tense || bar % 2)))) shime(i % 4 === 2 ? .16 : .08, d, M);
     if (i === 0 && bar === 0) gong(.1, d, M);
-    if (i === 0 && (tense || bar === 3) && !quiet) for (const f of [440 * k, 466.16 * k]) voice('sawtooth', [[0, f], [1, f]], step * 16, .022, { delay: d, tremHz: 11, band: 1800, bandType: 'lowpass', hold: .9, attack: .5, dest: M });   // shivering strings
+    if (i === 0 && bar === 4 && !quiet) noise(step * 16, .05, 5000, d, 'highpass', 0, M);
     musT += step;
   }
 }
@@ -1767,9 +1844,10 @@ function updateUnits(dt) {
   const wasLock = lockOn; lockOn = false;
   if (game === 'cmd' && canHit) for (const u of units) if (u.stun <= 0 && Math.hypot(u.x - k.x, u.z - k.z) < u.def.range) { lockOn = true; break; }
   if (lockOn && !wasLock) sfx('lock', .5);
-  const dmgK = game === 'cmd' ? 1 + .15 * up('fire') : [0, .36, .6][save.diff];
+  const dmgK = game === 'cmd' ? 1 + .15 * up('fire') : [0, .36, .6][save.diff] * (owns('hide') ? .75 : 1);
   for (const u of units) {
     const def = u.def; u.age += dt;
+    if (game === 'cmd' && u.hp < u.maxHp && owns('drone')) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * .04 * dt);
     if (u.stun > 0) { u.stun -= dt; u.rot += dt * 8; if (def.air) { u.y = Math.max(def.air === 2 ? 60 : 40, u.y - dt * 4); } continue; }
     const dk = k ? Math.hypot(u.x - k.x, u.z - k.z) : 1e9;
     // ---- thinking: keep the kaiju in range when told to attack it ----
@@ -1966,7 +2044,7 @@ function updateKaijuAI(dt) {
         // breathe at the biggest bunch of machines
         let best = null, bn = 0;
         for (const u of units) { if (u.def.air === 2) continue; const d = Math.hypot(u.x - k.x, u.z - k.z); if (d > 400 || d < k.H * .4) continue; let n = 0; for (const v of units) if (Math.hypot(u.x - v.x, u.z - v.z) < 45) n++; if (n > bn) { bn = n; best = u; } }
-        if (best) { startAct(k, 'breath', 3.2, { tx: best.x, tz: best.z, ang: Math.atan2(best.x - k.x, best.z - k.z) }); k.breathCd = (tough ? 7 : 10) + rnd(3); sfx('charge'); if (save.seenHint < 3) { banner('Red stripe! Move your army!', 2); save.seenHint++; persist(); } }
+        if (best) { startAct(k, 'breath', 3.2, { tx: best.x, tz: best.z, ang: Math.atan2(best.x - k.x, best.z - k.z) }); k.breathCd = ((tough ? 7 : 10) + rnd(3)) * (k.sp.beamy ? .4 : 1); sfx('charge'); if (save.seenHint < 3) { banner('Red stripe! Move your army!', 2); save.seenHint++; persist(); } }
         else k.breathCd = 2;
       } else { moving = true; k.x += f[0] * spd * dt; k.z += f[1] * spd * dt; }
       // squash anything right underfoot
@@ -1977,7 +2055,7 @@ function updateKaijuAI(dt) {
       const at = a.t / a.dur;
       if (a.type === 'swipe' && actHit(k, .55)) {
         const c = a.cell; shake = Math.max(shake, .4);
-        if (c.kind === 3) { c.hqHits = (c.hqHits || 0) + 1; boom(c.x, 20, c.z, 14); if (c.hqHits >= 3) { damageCell(c, 9999); loseCmd(); } else { c.tgtH = c.fullH * (1 - c.hqHits * .22); c.smoke = 20; dustBurst(c.x, 10, c.z, 14, 12); sfx('collapse'); banner('City Hall is being smashed! ' + (3 - c.hqHits) + ' more hit' + (3 - c.hqHits === 1 ? '' : 's') + '!', 2); } }
+        if (c.kind === 3) { c.hqHits = (c.hqHits || 0) + 1; boom(c.x, 20, c.z, 14); if (c.hqHits >= hqMax()) { damageCell(c, 9999); loseCmd(); } else { c.tgtH = c.fullH * (1 - c.hqHits * .66 / hqMax()); c.smoke = 20; dustBurst(c.x, 10, c.z, 14, 12); sfx('collapse'); banner('City Hall is being smashed! ' + (hqMax() - c.hqHits) + ' more hit' + (hqMax() - c.hqHits === 1 ? '' : 's') + '!', 2); } }
         else damageCell(c, 9999);
         for (const u of units) if (Math.hypot(u.x - c.x, u.z - c.z) < 30 && u.y < k.H) hurtUnit(u, calm ? 0 : 120);
       }
@@ -1999,7 +2077,8 @@ function updateKaijuAI(dt) {
         }
       }
     }
-    if (k.z < COAST + 30 && !k.landed) { k.landed = true; startAct(k, 'roar', 2.2); sfx('roar'); shake = .6; }
+    if (k.z < COAST + 30 && !k.landed) { k.landed = true; startAct(k, 'roar', 2.2); sfx('roar'); shake = .6;
+      if (owns('mines')) { hurtKaiju(k.maxHp * .08); sfx('bigboom'); banner('Sea mines! Direct hit!', 2); for (let i = 0; i < 5; i++) boom(k.x + rnd(-30, 30), 4, k.z + rnd(-30, 30), 14, [.5, .8, 1]); } }
   } else if (k.state === 'leave') {
     if (!k.act) { const want = Math.atan2(0, 1); k.yaw += clamp(angDiff(want, k.yaw), -dt * 1.1, dt * 1.1); if (Math.abs(angDiff(want, k.yaw)) < 1.2) { moving = true; k.x += f[0] * spd * dt; k.z += f[1] * spd * dt; } }
     if (k.z > COAST + 300) k.sink = Math.min(1, k.sink + dt * .5);
@@ -2102,7 +2181,7 @@ function loseCmd() {
 }
 let result = null;
 function updateCmd(dt) {
-  missionT += dt; credits += 5 * dt; strikeCd = Math.max(0, strikeCd - dt); repairCd = Math.max(0, repairCd - dt); freezeCd = Math.max(0, freezeCd - dt); laserCd = Math.max(0, laserCd - dt);
+  missionT += dt; credits += (owns('gold') ? 10 : 5) * dt; strikeCd = Math.max(0, strikeCd - dt); repairCd = Math.max(0, repairCd - dt); freezeCd = Math.max(0, freezeCd - dt); laserCd = Math.max(0, laserCd - dt);
   if (laserFx) { laserFx.t += dt; if (laserFx.t > 1.5) laserFx = null; }
   if (input.freeze) freezeBomb(); if (input.laser) skyLaser();
   // camera and pointer
@@ -2189,7 +2268,7 @@ function updateKaijuGame(dt) {
     }
     if (breathing) {
       k.yaw += clamp(angDiff(kcam.yaw, k.yaw), -dt * 2.2, dt * 2.2);
-      pk.energy = Math.max(0, pk.energy - 20 * dt);
+      pk.energy = Math.max(0, pk.energy - (k.sp.beamy ? 9 : 20) * (owns('deepbreath') ? .5 : 1) * dt);
       if (!k.act) startAct(k, 'breathHold', 999);
       const d = nrm3(f[0], -.3 - (kcam.pitch - .3) * .5, f[1]);
       const h = beamTrace(k.mouth, d, k.H * 6);
@@ -2205,7 +2284,7 @@ function updateKaijuGame(dt) {
     if (!k.act) {
       if (I.smash && pk.smashCd <= 0) { startAct(k, 'swipe', .8, { side: Math.random() < .5 ? -1 : 1 }); pk.smashCd = .55; }
       else if (I.stomp && pk.stompCd <= 0) { startAct(k, 'stomp', 1.1); pk.stompCd = 2.2; }
-      else if (I.roar && pk.roarCd <= 0) { startAct(k, 'roar', 1.7); pk.roarCd = 9; sfx('roar'); shake = .5; let n = 0; for (const u of units) if (Math.hypot(u.x - k.x, u.z - k.z) < 430) { u.stun = 4.5; n++; } if (n) banner('The army is stunned!', 1.5); marks.push({ x: k.x, z: k.z, r: 60, c: [1, 1, .6], life: 1, max: 1, s: 1, grow: 6 }); }
+      else if (I.roar && pk.roarCd <= 0) { startAct(k, 'roar', 1.7); pk.roarCd = owns('megaroar') ? 5 : 9; sfx('roar'); shake = .5; let n = 0; for (const u of units) if (Math.hypot(u.x - k.x, u.z - k.z) < 430) { u.stun = owns('megaroar') ? 7.5 : 4.5; n++; } if (n) banner('The army is stunned!', 1.5); marks.push({ x: k.x, z: k.z, r: 60, c: [1, 1, .6], life: 1, max: 1, s: 1, grow: 6 }); }
     }
     const a = k.act;
     if (a && a.type === 'swipe' && actHit(k, .5)) { areaSmash(k.x + f[0] * k.H * .33, k.z + f[1] * k.H * .33, k.H * .28, 140, 9999, k.H * 1.25); shake = Math.max(shake, .35); sfx('boom', .1); }
@@ -2242,7 +2321,7 @@ function loseKaiju() {
 }
 function camKaiju() {
   const k = kaiju, d = k.H * 2.5, p = kcam.pitch;
-  const tx = k.x, ty = k.y + k.H * .72, tz = k.z;
+  const tx = k.x, ty = k.y + k.H * (k.sp.legPairs ? .52 : .72), tz = k.z;
   cam.tgt = [tx, ty, tz];
   cam.eye = [tx - Math.sin(kcam.yaw) * Math.cos(p) * d, Math.max(4, ty + Math.sin(p) * d), tz - Math.cos(kcam.yaw) * Math.cos(p) * d];
   cam.fov = .95;
@@ -2275,6 +2354,7 @@ function emitGameFx() {
     const g = k.sp.glow;
     if (k.charge > .05) fxBill(k.mouth[0], k.mouth[1], k.mouth[2], k.H * .1 * (k.charge + .3 * Math.sin(worldT * 30)), 5, [g[0] * 8 * k.charge, g[1] * 8 * k.charge, g[2] * 8 * k.charge, -1]);
     if (k.beam) { const e = [k.beam.x, k.beam.y, k.beam.z];
+      if (k.sp.beamy) for (const sg of [-.17, .17]) { const dx = e[0] - k.mouth[0], dz = e[2] - k.mouth[2], c = Math.cos(sg), s = Math.sin(sg); fxBeam(k.mouth, [k.mouth[0] + dx * c + dz * s, e[1], k.mouth[2] - dx * s + dz * c], k.H * .04, [g[0] * 6, g[1] * 6, g[2] * 6, -1]); }
       fxBeam(k.mouth, e, k.H * .085, [g[0] * 7, g[1] * 7, g[2] * 7, -1]); fxBeam(k.mouth, e, k.H * .03, [9, 9, 9, -1]);
       fxBill(e[0], e[1] + 2, e[2], k.H * .22, 5, [g[0] * 9, g[1] * 9, g[2] * 9, -1]); }
   }
@@ -2422,6 +2502,8 @@ const PORTRAIT = {
   frostfang: { az: 1.05, el: .12, jaw: .08, pitch: -.3, turn: 0, sky: 'frost' },      // facing right, nose in the air
   voltwing: { az: -.6, el: -.25, jaw: .75, pitch: -.35, turn: .3, sky: 'day' },       // shrieking at the sky
   titanox: { az: .4, el: -.35, jaw: .3, pitch: .15, turn: -.3, sky: 'sunset' },       // glaring down
+  magmasaur: { az: -.9, el: -.1, jaw: .7, pitch: -.1, turn: .2, sky: 'sunset' },      // bellowing to the left
+  glaciogore: { az: .75, el: -.05, jaw: .45, pitch: .1, turn: -.2, sky: 'frost' },     // hissing to the right
   nightmaw: { az: 1.35, el: 0, jaw: .6, pitch: .18, turn: .25, sky: 'sunset' },       // snapping to the right
 };
 function makePortraits() {
@@ -2446,7 +2528,7 @@ function refreshShop() {
   $('shopLine').innerHTML = 'You have <b>' + save.stars + ' stars</b>. Win battles to earn more.';
   const item = it => { const sp = it.kind === 'kaiju' ? SPECIES.find(s => s.id === it.id) : null, have = sp ? canBe(sp) : owns(it.id);
     return `<div class="up"><button data-item="${it.id}" ${have ? 'disabled' : ''}>${sp && portraits[sp.id] ? '<img alt="" src="' + portraits[sp.id] + '">' : ''}<span class="tx">${sp ? sp.name : it.name}<br><span class="pips">${sp ? 'Play as ' + sp.name + ' right away' : it.desc}</span></span><span>${have ? 'OWNED' : it.cost + ' stars'}</span></button></div>`; };
-  $('shopList').innerHTML = '<p><b>Exclusive weapons</b></p>' + SHOP_ITEMS.filter(i => i.kind === 'weapon').map(item).join('') + '<p><b>Kaiju</b></p>' + SHOP_ITEMS.filter(i => i.kind === 'kaiju').map(item).join('') + '<p><b>Upgrades</b></p>' + UPS.map((u, i) => { const lv = up(u.id), cost = lv + 3, max = lv >= UP_MAX;
+  $('shopList').innerHTML = '<p><b>Exclusive weapons</b></p>' + SHOP_ITEMS.filter(i => i.kind === 'weapon').map(item).join('') + '<p><b>Army gear (always on)</b></p>' + SHOP_ITEMS.filter(i => i.kind === 'gear').map(item).join('') + '<p><b>Kaiju powers (when you are the kaiju)</b></p>' + SHOP_ITEMS.filter(i => i.kind === 'power').map(item).join('') + '<p><b>Kaiju</b></p>' + SHOP_ITEMS.filter(i => i.kind === 'kaiju').map(item).join('') + '<p><b>Upgrades</b></p>' + UPS.map((u, i) => { const lv = up(u.id), cost = lv + 3, max = lv >= UP_MAX;
     return `<div class="up"><button data-up="${i}" ${max ? 'disabled' : ''}><span>${u.name}<br><span class="pips">${u.desc} · ${'●'.repeat(lv)}${'○'.repeat(UP_MAX - lv)}</span></span><span>${max ? 'MAX' : cost + ' stars'}</span></button></div>`; }).join('');
   for (const b of $('shopList').querySelectorAll('button')) b.onclick = () => {
     const key = b.dataset.item ? '[data-item="' + b.dataset.item + '"]' : '[data-up="' + b.dataset.up + '"]';
@@ -2507,7 +2589,7 @@ function updateHud(dt) {
     $('kname').textContent = k.sp.name + ' · Level ' + k.lvl; $('kbar').className = 'bar'; $('kbar').firstElementChild.style.width = clamp(k.hp / k.maxHp, 0, 1) * 100 + '%';
     $('stats').innerHTML = `Credits <b>${Math.floor(credits)}</b><br>City <b>${Math.round(cityAlive() * 100)}%</b><br>Machines <b>${units.length}</b>/${UNIT_CAP}`;
     const bs = $('build').children;
-    for (let i = 0; i < bs.length; i++) { bs[i].classList.toggle('sel', P && i === buildSel); bs[i].classList.toggle('no', credits < UNITS[i].cost || save.wins < UNITS[i].need || (UNITS[i].shop && !owns(UNITS[i].id))); }
+    for (let i = 0; i < bs.length; i++) { bs[i].classList.toggle('sel', P && i === buildSel); bs[i].classList.toggle('no', save.wins < UNITS[i].need || !!(UNITS[i].shop && !owns(UNITS[i].id))); bs[i].classList.toggle('poor', credits < UNITS[i].cost); }
     cdBtn('aFreeze', 'Freeze Bomb <kbd>' + (P ? 'D-pad left' : 'G') + '</kbd>', freezeCd, 40); cdBtn('aLaser', 'Sky Laser <kbd>' + (P ? 'D-pad right' : 'V') + '</kbd>', laserCd, 45);
     cdBtn('aStrike', 'Air strike <kbd>' + (P ? 'RT' : 'F') + '</kbd>', strikeCd, 24); cdBtn('aRepair', 'Repair all <kbd>' + (P ? 'LT' : 'R') + '</kbd>', repairCd, 30);
     const gname = selGroup === 'all' ? 'All machines' : UNITS.find(u => u.id === selGroup).name + ' only';
