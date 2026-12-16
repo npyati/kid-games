@@ -131,6 +131,7 @@ a.btn{text-decoration:none;color:var(--cream)}
     <div class="stagewrap">
       <div class="namebar"><input id="name" maxlength="32" aria-label="Monster name"><button class="btn" id="bName" title="New silly name">🎲 Name</button></div>
       <svg id="stage" viewBox="0 0 1000 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+        <defs id="shades"></defs>
         <g id="scene"></g>
         <g id="monster"></g>
         <g id="ghost" opacity="0.6" pointer-events="none"></g>
@@ -143,7 +144,7 @@ a.btn{text-decoration:none;color:var(--cream)}
 <div class="overlay" id="ovHelp"><div class="panel">
   <h2>How to build a monster</h2>
   <ol>
-    <li><b>Pick a part</b> from the drawer on the left (bodies, eyes, mouths, noses, horns and ears, arms, legs, wings, tails and extras).</li>
+    <li><b>Pick a part</b> from the drawer on the left (bodies, heads, eyes, mouths, noses, horns and ears, arms, legs, wings, tails and extras).</li>
     <li><b>Click on your monster</b> to stick it there. You can also drag a part straight onto the monster.</li>
     <li><b>Click a part on the monster</b> to pick it. Drag it to move it, and use the buttons under the monster to make it bigger or smaller, turn it, flip it, color it, bring it to the front or send it to the back, or throw it away.</li>
     <li><b>🪞 Mirror copy</b> makes a matching part on the other side, great for arms, ears, horns and wings.</li>
@@ -175,13 +176,31 @@ const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, 
 const dk = (c, t) => mix(c, '#000000', t === undefined ? 0.32 : t);
 const lt = (c, t) => mix(c, '#ffffff', t === undefined ? 0.45 : t);
 // a thick bendy line with an outline (arms, legs, antlers): the outline grows with the part
-const limb = (d, w, col) => `<path d="${d}" fill="none" stroke="${K}" stroke-width="${w + 3.5}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+// It is shaded like a tube: dark underneath, the color on top, and a shiny line along it.
+const limb = (d, w, col) => { const L = (c, sw, o) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${sw.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"${o ? ` transform="translate(${(-o * w).toFixed(1)} ${(-o * 1.2 * w).toFixed(1)})"` : ''}/>`; return L(K, w + 3.5) + L(dk(col, 0.3), w) + L(col, w * 0.7, 0.09) + L(lt(col, 0.5), w * 0.2, 0.19); };
+/* ---------- the 3D look ----------
+   Every filled shape gets a round shading (bright spot at the top left, darker at the bottom right) by swapping its
+   flat color for a gradient of that color. Parts that sit on the monster also drop a soft shadow on what's below. */
+const shadeSet = new Set(); let shadeDirty = false;
+function shade(m) {
+  return m.replace(/fill="(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6})"/g, (_, h) => {
+    if (h.length === 4) h = '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3];
+    h = h.toLowerCase();
+    if (!shadeSet.has(h)) { shadeSet.add(h); shadeDirty = true; }
+    return `fill="url(#sh${h.slice(1)})"`;
+  });
+}
+const shadeDefs = () => [...shadeSet].map(h => `<radialGradient id="sh${h.slice(1)}" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="${lt(h, 0.5)}"/><stop offset=".4" stop-color="${h}"/><stop offset="1" stop-color="${dk(h, 0.3)}"/></radialGradient>`).join('')
+  + '<radialGradient id="shGround"><stop offset="0" stop-color="#000" stop-opacity=".38"/><stop offset=".6" stop-color="#000" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>';
+function syncDefs() { if (shadeDirty) { $('shades').innerHTML = shadeDefs(); shadeDirty = false; } }
+const darkCopy = m => m.replace(/fill="(?!none)[^"]*"/g, 'fill="#000"').replace(/stroke="[^"]*"/g, 'stroke="#000"');
+const NO_SHADOW_CATS = ['body', 'wings', 'tails', 'legs'], NO_SHADOW_PARTS = ['spots', 'cheeks', 'holes'];
 const eyeBall = (x, y, r, iris, look) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" ${O}/><g class="${look ? 'look' : ''}"><circle cx="${x}" cy="${y + r * 0.1}" r="${r * 0.55}" fill="${iris}"/><circle cx="${x}" cy="${y + r * 0.1}" r="${r * 0.28}" fill="#120c1c"/><circle cx="${x - r * 0.18}" cy="${y - r * 0.12}" r="${r * 0.13}" fill="#fff"/></g>`;
 const starPath = (n, R, r) => { let d = ''; for (let i = 0; i < n * 2; i++) { const a = Math.PI * i / n - Math.PI / 2, q = i % 2 ? r : R; d += (i ? 'L' : 'M') + (Math.cos(a) * q).toFixed(1) + ' ' + (Math.sin(a) * q).toFixed(1); } return d + 'Z'; };
 
 const COLORS = ['#7ee36b', '#4fc3f7', '#9575cd', '#f06292', '#ff8a3d', '#ffd23f', '#ef5350', '#26a69a', '#8d6e63', '#90a4ae', '#f5efe0', '#3d3560', '#c6ff00', '#ff80ab', '#5c6bc0', '#1e88e5'];
 const CATS = [
-  { id: 'body', name: 'Bodies', icon: '🫧', size: 380 }, { id: 'eyes', name: 'Eyes', icon: '👀', size: 90 }, { id: 'mouth', name: 'Mouths', icon: '👄', size: 150 },
+  { id: 'body', name: 'Bodies', icon: '🫧', size: 380 }, { id: 'head', name: 'Heads', icon: '🙂', size: 240 }, { id: 'eyes', name: 'Eyes', icon: '👀', size: 90 }, { id: 'mouth', name: 'Mouths', icon: '👄', size: 150 },
   { id: 'nose', name: 'Noses', icon: '👃', size: 70 }, { id: 'horns', name: 'Horns & Ears', icon: '🦄', size: 120 }, { id: 'arms', name: 'Arms', icon: '💪', size: 190 },
   { id: 'legs', name: 'Legs', icon: '🦵', size: 180 }, { id: 'wings', name: 'Wings', icon: '🦇', size: 260 }, { id: 'tails', name: 'Tails', icon: '🦎', size: 230 },
   { id: 'extras', name: 'Extras', icon: '🎩', size: 130 },
@@ -203,6 +222,19 @@ const PARTS = [
   P('body', 'star', 'Starry', '#ffd23f', c => `<path d="${starPath(5, 47, 26)}" fill="${c}" ${O}/><circle cy="6" r="13" fill="${lt(c)}"/>`),
   P('body', 'gumdrop', 'Gumdrop', '#26a69a', c => `<path d="M0 -44 C12 -44 46 28 42 38 C38 46 -38 46 -42 38 C-46 28 -12 -44 0 -44Z" fill="${c}" ${O}/><ellipse cx="0" cy="24" rx="20" ry="13" fill="${lt(c)}"/>`),
   P('body', 'fuzzy', 'Fuzzy', '#8d6e63', c => { let d = ''; for (let i = 0; i < 28; i++) { const a = Math.PI * 2 * i / 28, r = i % 2 ? 38 : 46; d += (i ? 'L' : 'M') + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r * 0.95).toFixed(1); } return `<path d="${d}Z" fill="${c}" ${O}/><ellipse cy="12" rx="22" ry="18" fill="${lt(c)}"/>`; }),
+  // ---------- heads (no face: add the eyes and mouth yourself) ----------
+  P('head', 'roundhead', 'Round head', '#7ee36b', c => `<circle r="44" fill="${c}" ${O}/>`),
+  P('head', 'boxhead', 'Boxy head', '#ef5350', c => `<rect x="-42" y="-38" width="84" height="76" rx="18" fill="${c}" ${O}/>`),
+  P('head', 'alienhead', 'Alien head', '#c6ff00', c => `<path d="M0 -46 C34 -46 48 -22 44 0 C40 24 18 46 0 46 C-18 46 -40 24 -44 0 C-48 -22 -34 -46 0 -46Z" fill="${c}" ${O}/>`),
+  P('head', 'snouthead', 'Dino head', '#26a69a', c => `<path d="M-44 -6 C-44 -34 -20 -44 0 -40 C14 -38 22 -28 30 -22 C42 -20 48 -10 46 2 C44 14 34 20 20 20 C10 32 -10 38 -26 32 C-40 26 -44 10 -44 -6Z" fill="${c}" ${O}/><ellipse cx="38" cy="-8" rx="3" ry="4" fill="${K}"/>`),
+  P('head', 'cathead', 'Cat head', '#ff8a3d', c => `<path d="M-40 -6 L-36 -46 L-8 -30Z M40 -6 L36 -46 L8 -30Z" fill="${c}" ${O}/><path d="M-33 -14 L-31 -36 L-16 -27Z M33 -14 L31 -36 L16 -27Z" fill="#ffb3c8"/><ellipse cy="8" rx="44" ry="37" fill="${c}" ${O}/>`),
+  P('head', 'bearhead', 'Bear head', '#8d6e63', c => `<circle cx="-30" cy="-30" r="15" fill="${c}" ${O}/><circle cx="30" cy="-30" r="15" fill="${c}" ${O}/><circle cx="-30" cy="-30" r="7" fill="${lt(c)}"/><circle cx="30" cy="-30" r="7" fill="${lt(c)}"/><circle cy="6" r="40" fill="${c}" ${O}/>`),
+  P('head', 'pumpkinhead', 'Pumpkin head', '#ff8a3d', c => `<path d="M-5 -30 L-3 -46 L8 -44 L5 -30Z" fill="#2e9b52" ${O}/><ellipse cx="-22" cy="6" rx="23" ry="35" fill="${c}" ${O}/><ellipse cx="22" cy="6" rx="23" ry="35" fill="${c}" ${O}/><ellipse cy="6" rx="21" ry="38" fill="${c}" ${O}/>`),
+  P('head', 'robothead', 'Robot head', '#90a4ae', c => `<rect x="-5" y="-47" width="10" height="16" fill="${dk(c)}" ${O}/><circle cx="-43" cy="4" r="8" fill="${dk(c)}" ${O}/><circle cx="43" cy="4" r="8" fill="${dk(c)}" ${O}/><rect x="-40" y="-34" width="80" height="74" rx="9" fill="${c}" ${O}/><circle cx="-31" cy="-25" r="3" fill="${dk(c, 0.5)}"/><circle cx="31" cy="-25" r="3" fill="${dk(c, 0.5)}"/><circle cx="-31" cy="31" r="3" fill="${dk(c, 0.5)}"/><circle cx="31" cy="31" r="3" fill="${dk(c, 0.5)}"/>`),
+  P('head', 'fuzzyhead', 'Fuzzy head', '#9575cd', c => { let d = ''; for (let i = 0; i < 26; i++) { const a = Math.PI * 2 * i / 26, r = i % 2 ? 37 : 46; d += (i ? 'L' : 'M') + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1); } return `<path d="${d}Z" fill="${c}" ${O}/>`; }),
+  P('head', 'bonyhead', 'Bony head', '#f5efe0', c => `<path d="M0 -44 C28 -44 42 -24 40 -2 C39 12 30 18 24 22 L24 38 C24 44 -24 44 -24 38 L-24 22 C-30 18 -39 12 -40 -2 C-42 -24 -28 -44 0 -44Z" fill="${c}" ${O}/><path d="M-12 30 V42 M0 30 V42 M12 30 V42" fill="none" ${O}/>`),
+  P('head', 'lumpyhead', 'Lumpy head', '#f06292', c => `<path d="M-40 4 C-48 -22 -30 -44 -12 -36 C-4 -48 22 -48 28 -34 C46 -30 50 -4 40 12 C44 30 20 44 0 40 C-22 46 -44 30 -40 4Z" fill="${c}" ${O}/>`),
+  P('head', 'tallhead', 'Tall head', '#4fc3f7', c => `<rect x="-28" y="-46" width="56" height="92" rx="26" fill="${c}" ${O}/>`),
   // ---------- eyes ----------
   P('eyes', 'eye', 'Eye', '#4fc3f7', c => `<circle r="40" fill="#fff" ${O}/><circle cy="4" r="22" fill="${c}"/><circle cy="4" r="11" fill="#120c1c"/><circle cx="-7" cy="-5" r="5" fill="#fff"/>`, { anim: 'blink' }),
   P('eyes', 'googly', 'Googly', '#120c1c', c => `<circle r="42" fill="#fff" ${O}/><g class="look"><circle cx="8" cy="10" r="19" fill="${c}"/></g>`),
@@ -324,17 +356,32 @@ const SCENE_IDS = Object.keys(SCENES);
 let parts = [], sel = -1, held = null, scene = 'meadow', mName = '';
 let undoStack = [];
 const BODY_X = 500, BODY_Y = 390;
+const starter = c => [{ p: 'blob', x: BODY_X, y: BODY_Y + 80, s: 0.8, r: 0, f: 1, c, k: 0 }, { p: 'roundhead', x: BODY_X, y: 250, s: 1, r: 0, f: 1, c, k: 0 }];
 const bodyIndex = () => parts.findIndex(q => PART[q.p].cat === 'body');
 const bodyPos = () => { const b = parts[bodyIndex()]; return b ? [b.x, b.y] : [BODY_X, BODY_Y]; };
 function partMarkup(q, i, selIdx) {
   const def = PART[q.p], k = partSize(q.p) / 100 * q.s;
   const anim = def.anim === 'mouth' ? 'mouth' : def.anim ? 'anim ' + def.anim : '';
-  return `<g class="pt${i === selIdx ? ' sel' : ''}" data-i="${i}" transform="translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) rotate(${q.r}) scale(${(k * q.f).toFixed(3)} ${k.toFixed(3)})"><g class="${anim}" style="animation-delay:-${q.k.toFixed(2)}s">${def.svg(q.c)}</g></g>`;
+  const raw = def.svg(q.c);
+  const tf = (dx, dy) => `translate(${(q.x + dx).toFixed(1)} ${(q.y + dy).toFixed(1)}) rotate(${q.r}) scale(${(k * q.f).toFixed(3)} ${k.toFixed(3)})`;
+  const inner = m => `<g class="${anim}" style="animation-delay:-${q.k.toFixed(2)}s">${m}</g>`;
+  const shadow = selIdx === -2 || NO_SHADOW_CATS.includes(def.cat) || NO_SHADOW_PARTS.includes(q.p) ? '' : `<g transform="${tf(5, 7)}" opacity=".2" pointer-events="none">${inner(darkCopy(raw))}</g>`;
+  return `<g class="pt${i === selIdx ? ' sel' : ''}" data-i="${i}">${shadow}<g transform="${tf(0, 0)}">${inner(shade(raw))}</g></g>`;
 }
-const monsterMarkup = (list, selIdx) => list.map((q, i) => partMarkup(q, i, selIdx)).join('');
+// the soft shadow on the ground under the monster's feet
+function groundShadow(list) {
+  if (!list.length) return '';
+  const low = list.filter(q => ['body', 'legs'].includes(PART[q.p].cat)), use = low.length ? low : list;
+  const b = list.find(q => PART[q.p].cat === 'body');
+  const cx = b ? b.x : use.reduce((a, q) => a + q.x, 0) / use.length;
+  const cy = Math.min(742, Math.max(...use.map(q => q.y + partSize(q.p) * q.s * 0.47)));
+  const rx = Math.max(110, Math.min(330, b ? partSize(b.p) * b.s * 0.52 : 160));
+  return `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${(rx * 0.16).toFixed(1)}" fill="url(#shGround)" pointer-events="none"/>`;
+}
+const monsterMarkup = (list, selIdx) => groundShadow(list) + list.map((q, i) => partMarkup(q, i, selIdx)).join('');
 function render() {
   $('monster').innerHTML = monsterMarkup(parts, sel);
-  renderTools(); renderHint(); save();
+  syncDefs(); renderTools(); renderHint(); save();
 }
 function renderScene() { $('scene').innerHTML = SCENES[scene].svg(); }
 
@@ -356,6 +403,9 @@ function addPart(id, x, y) {
     q.c = COLORS[Math.floor(Math.random() * 9)];
     if (bi >= 0) { const old = parts[bi]; q.x = old.x; q.y = old.y; q.s = old.s; parts[bi] = q; sel = bi; }
     else { parts.unshift(q); sel = 0; }
+  } else if (cat === 'head') {       // just on top of the body (under the face), in the body's color
+    const bi = bodyIndex();
+    if (bi >= 0) { q.c = parts[bi].c; parts.splice(bi + 1, 0, q); sel = bi + 1; } else { parts.unshift(q); sel = 0; }
   } else if (cat === 'wings' || cat === 'tails') { parts.unshift(q); sel = 0; }        // behind everything
   else if (cat === 'legs') { const bi = bodyIndex(); const at = bi >= 0 ? bi : 0; parts.splice(at, 0, q); sel = at; }     // behind the body
   else { parts.push(q); sel = parts.length - 1; }
@@ -409,7 +459,8 @@ function renderHint() {
 let tab = 'body';
 function renderDrawer() {
   $('tabs').innerHTML = CATS.map(c => `<button class="tab${c.id === tab ? ' on' : ''}" data-tab="${c.id}">${c.icon} ${c.name}</button>`).join('');
-  $('items').innerHTML = PARTS.filter(p => p.cat === tab).map(p => `<button class="item${held === p.id ? ' on' : ''}" data-p="${p.id}"><svg viewBox="-56 -56 112 112">${p.svg(p.c)}</svg><span>${p.name}</span></button>`).join('');
+  $('items').innerHTML = PARTS.filter(p => p.cat === tab).map(p => `<button class="item${held === p.id ? ' on' : ''}" data-p="${p.id}"><svg viewBox="-56 -56 112 112">${shade(p.svg(p.c))}</svg><span>${p.name}</span></button>`).join('');
+  syncDefs();
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; tab = b.dataset.tab; sfx('click'); renderDrawer(); });
 
@@ -424,6 +475,7 @@ function showGhost(e) {
   const pt = stagePt(e), [bx] = bodyPos(), def = PART[held];
   const f = ['arms', 'wings', 'tails', 'legs', 'horns'].includes(def.cat) && pt.x < bx - 5 ? -1 : 1;
   $('ghost').innerHTML = partMarkup({ p: held, x: pt.x, y: pt.y, s: 1, r: 0, f, c: def.c, k: 0 }, -1, -2);
+  syncDefs();
 }
 let drawerDrag = null;
 $('items').addEventListener('pointerdown', e => {
@@ -505,21 +557,24 @@ function randomMonster() {
   const add = (id, x, y, o) => out.push(Object.assign({ p: id, x, y, s: 1, r: 0, f: 1, c: PART[id].c, k: k() }, o || {}));
   const pair = (id, dx, y, o) => { add(id, bx - dx, y, Object.assign({ f: -1 }, o || {})); add(id, bx + dx, y, o); };
   const body = R(of('body').filter(i => i !== 'worm' && i !== 'star'));
-  if (Math.random() < 0.5) pair(R(of('wings')), 150, by - 70, { c: R(COLORS) });
-  if (Math.random() < 0.5) add(R(of('tails')), bx + 150, by + 90, { c: col });
-  pair(R(of('legs')), 70, by + 210, { c: col });
-  add(body, bx, by, { c: col });
-  const hornY = by - 175;
-  if (Math.random() < 0.7) { const h = R(of('horns')); pair(h, 95, hornY, { c: PART[h].c, r: 0 }); }
-  pair(R(of('arms')), 225, by + 20, { c: col });
+  // most monsters get a head on top of a smaller body, with the face on the head; the rest wear their face on the body
+  const headed = Math.random() < 0.8, bs = headed ? 0.8 : 1, bY = headed ? by + 80 : by;
+  const fy = headed ? 245 : by - 15, fs = headed ? 0.62 : 1;       // the middle of the face, and how big the face parts are
+  if (Math.random() < 0.5) pair(R(of('wings')), 150 * bs, bY - 70 * bs, { c: R(COLORS) });
+  if (Math.random() < 0.5) add(R(of('tails')), bx + 150 * bs, bY + 90 * bs, { c: col });
+  pair(R(of('legs')), 70 * bs, bY + 210 * bs, { c: col });
+  add(body, bx, bY, { c: col, s: bs });
+  if (headed) add(R(of('head')), bx, fy + 5, { c: col });
+  if (Math.random() < 0.7) { const h = R(of('horns')); pair(h, headed ? 62 : 95, headed ? fy - 110 : fy - 160, { c: PART[h].c, s: headed ? 0.8 : 1 }); }
+  pair(R(of('arms')), headed ? 190 : 225, bY + (headed ? -10 : 20), { c: col });
   const eyes = R(of('eyes')), nEyes = R([1, 2, 2, 2, 3]);
-  if (nEyes === 1) add(eyes, bx, by - 70, { s: 1.4 });
-  else if (nEyes === 2) { add(eyes, bx - 55, by - 70); add(eyes, bx + 55, by - 70); }
-  else { add(eyes, bx - 70, by - 60); add(eyes, bx, by - 95); add(eyes, bx + 70, by - 60); }
-  if (Math.random() < 0.5) add(R(of('nose')), bx, by - 10);
-  add(R(of('mouth')), bx, by + 45);
-  if (Math.random() < 0.35) add(R(['tophat', 'crown', 'party', 'bow', 'hair', 'mohawk', 'flower']), bx, by - 210);
-  else if (Math.random() < 0.3) { const x = R(['glasses', 'shades', 'stache', 'cheeks', 'bowtie']); add(x, bx, { glasses: by - 70, shades: by - 70, stache: by + 10, cheeks: by - 15, bowtie: by + 120 }[x]); }
+  if (nEyes === 1) add(eyes, bx, fy - 55 * fs, { s: 1.4 * fs });
+  else if (nEyes === 2) { add(eyes, bx - 55 * fs, fy - 55 * fs, { s: fs }); add(eyes, bx + 55 * fs, fy - 55 * fs, { s: fs }); }
+  else { add(eyes, bx - 70 * fs, fy - 45 * fs, { s: fs }); add(eyes, bx, fy - 80 * fs, { s: fs }); add(eyes, bx + 70 * fs, fy - 45 * fs, { s: fs }); }
+  if (Math.random() < 0.5) add(R(of('nose')), bx, fy + 5 * fs, { s: fs });
+  add(R(of('mouth')), bx, fy + 60 * fs, { s: fs });
+  if (Math.random() < 0.35) add(R(['tophat', 'crown', 'party', 'bow', 'hair', 'mohawk', 'flower']), bx, headed ? fy - 135 : fy - 195, { s: headed ? 0.85 : 1 });
+  else if (Math.random() < 0.3) { const x = R(['glasses', 'shades', 'stache', 'cheeks', 'bowtie']); add(x, bx, { glasses: fy - 55 * fs, shades: fy - 55 * fs, stache: fy + 25 * fs, cheeks: fy, bowtie: headed ? bY - 60 : by + 120 }[x], { s: x === 'bowtie' ? 1 : fs }); }
   parts = out; sel = -1;
   mName = randName(); $('name').value = mName;
   sfx('place'); render();
@@ -530,7 +585,7 @@ let sureNew = 0;
 $('bNew').addEventListener('click', () => {
   if (Date.now() - sureNew > 3000) { sureNew = Date.now(); $('bNew').textContent = '🧽 Sure? Click again'; setTimeout(() => { $('bNew').textContent = '🧽 Start over'; }, 3000); return; }
   sureNew = 0; $('bNew').textContent = '🧽 Start over';
-  remember(); parts = [{ p: 'blob', x: BODY_X, y: BODY_Y, s: 1, r: 0, f: 1, c: COLORS[Math.floor(Math.random() * 9)], k: 0 }]; sel = -1; mName = randName(); $('name').value = mName;
+  remember(); parts = starter(COLORS[Math.floor(Math.random() * 9)]); sel = -1; mName = randName(); $('name').value = mName;
   sfx('remove'); render();
 });
 
@@ -591,6 +646,7 @@ let sureDel = -1;
 function renderGallery() {
   $('galNote').textContent = gallery.length ? `Click a monster to bring it back. (${gallery.length} of ${MAX_SAVED})` : 'No saved monsters yet. Build one and press 💾 Save!';
   $('gallery').innerHTML = gallery.map((g, i) => `<div class="gcard" data-g="${i}">${sceneThumb(g.scene, g.parts)}<b>${g.name.replace(/[<>&"]/g, '')}</b><button class="x${sureDel === i ? ' sure' : ''}" data-del="${i}" title="Remove">${sureDel === i ? 'Sure?' : '✕'}</button></div>`).join('');
+  syncDefs();
 }
 $('gallery').addEventListener('click', e => {
   const del = e.target.closest('[data-del]');
@@ -610,7 +666,7 @@ document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e
 /* ---------- save a picture (PNG) ---------- */
 $('bPic').addEventListener('click', () => {
   const name = (mName.trim() || 'My monster').replace(/[<>&"]/g, '');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 760" width="1000" height="760">${SCENES[scene].svg()}${monsterMarkup(parts, -1)}<text x="500" y="60" text-anchor="middle" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-size="44" font-weight="bold" fill="#ffd23f" stroke="#2b1d3f" stroke-width="6" paint-order="stroke">${name}</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 760" width="1000" height="760">${SCENES[scene].svg()}${(m => `<defs>${shadeDefs()}</defs>` + m)(monsterMarkup(parts, -1))}<text x="500" y="60" text-anchor="middle" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-size="44" font-weight="bold" fill="#ffd23f" stroke="#2b1d3f" stroke-width="6" paint-order="stroke">${name}</text></svg>`;
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })), img = new Image();
   img.onload = () => {
     const cv = document.createElement('canvas'); cv.width = 1000; cv.height = 760;
@@ -705,7 +761,7 @@ function startMusic() {
 
 /* ---------- start ---------- */
 const saved = load();
-if (!parts.length) parts = [{ p: 'blob', x: BODY_X, y: BODY_Y, s: 1, r: 0, f: 1, c: '#7ee36b', k: 0 }];
+if (!parts.length) parts = starter('#7ee36b');
 if (!mName) mName = randName();
 $('name').value = mName;
 setToggles(); renderScene(); renderDrawer(); render();
