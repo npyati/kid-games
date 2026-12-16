@@ -16,6 +16,7 @@ A kaiju walks from the sea toward City Hall (the gold dome with a beam of light 
   - Storm Cannon (240, after 4 wins): a lightning beam that also slows the kaiju down.
 - **Go here:** point at a spot and press A (or click). Point at the kaiju itself and the machines chase it and stay in range.
 - **Pick which machines** you are commanding with X (or Tab): all of them, or one kind.
+- **Lock-on:** when any machine is close enough to shoot, a red box appears round the kaiju's head with a line out to its name and the word LOCKED, and a beep plays.
 - **Back hits:** shots from behind the kaiju do 1.5 times the damage.
 - **Red marks:** a red ring means a stomp is coming, a red stripe means its breath beam. Move the army out of the red.
 - **Air strike** (every 24 seconds) hits hard where you are pointing. **Repair all** (every 30 seconds) fixes every machine.
