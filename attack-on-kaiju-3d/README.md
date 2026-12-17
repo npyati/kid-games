@@ -26,7 +26,7 @@ A kaiju walks from the sea toward City Hall (the gold dome with a beam of light 
 - **Air strike** (every 24 seconds) hits hard where you are pointing. **Repair all** (every 30 seconds) fixes every machine.
 - Credits come in slowly all the time, and faster when your army is hurting the kaiju. You can have 22 machines.
 
-Each win gives 1 to 3 stars (more if more of the city is standing) and 1 DNA for that kaiju. The three sea serpents are their own short chain, which opens when you buy the Sea Base: Brinecoil can then be fought straight away, beating it once opens Stormeel, and beating Stormeel opens Krakoil. Beating a kaiju once makes the next one appear. Every kaiju gets 22% more health each time you beat it.
+Each time you beat a kaiju you get 2 stars (always 2, however much of the city is standing) and 1 DNA for that kaiju. The three sea serpents are their own short chain, which opens when you buy the Sea Base: Brinecoil can then be fought straight away, beating it once opens Stormeel, and beating Stormeel opens Krakoil. Beating a kaiju once makes the next one appear. Every kaiju gets 22% more health each time you beat it.
 
 ## Shop
 

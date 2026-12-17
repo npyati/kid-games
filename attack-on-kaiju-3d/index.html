@@ -2364,7 +2364,7 @@ function cycleGroup(d) {
 let pending = [];
 function winCmd() {
   if (over) return; over = true; overT = 0;
-  const sp = curSpecies, alive = cityAlive(); let stars = 1 + (alive >= .9 ? 1 : 0) + (alive >= .96 ? 1 : 0);
+  const sp = curSpecies, alive = cityAlive(); const stars = 2;
   const was = save.beat[sp.id]; save.beat[sp.id] = was + 1; save.wins++; save.stars += stars;
   const idx = SPECIES.indexOf(sp); let news = '';
   if (was === 0 && CMD_SPECIES[idx + 1]) news += '<br>New kaiju sighted: <b>' + SPECIES[idx + 1].name + '</b>!';
@@ -2730,7 +2730,7 @@ function makePortraits() {
 }
 function refreshShop() {
   makePortraits();
-  $('shopLine').innerHTML = 'You have <b>' + save.stars + ' stars</b>. Win battles to earn more.';
+  $('shopLine').innerHTML = 'You have <b>' + save.stars + ' stars</b>. Beat a kaiju to get 2 more.';
   const item = it => { const sp = it.kind === 'kaiju' ? SPECIES.find(s => s.id === it.id) : null, have = sp ? owns(sp.id) || (!sp.shop && save.beat[sp.id] >= 3) : owns(it.id), need = !!sp && !seaOK(sp);
     return `<div class="up"><button data-item="${it.id}" ${have || need ? 'disabled' : ''}>${sp && portraits[sp.id] ? '<img alt="" src="' + portraits[sp.id] + '">' : ''}<span class="tx">${sp ? sp.name : it.name}<br><span class="pips">${sp ? 'Play as ' + sp.name + ' right away' : it.desc}</span></span><span>${have ? 'OWNED' : need ? 'Needs the Sea Base' : it.cost + ' stars'}</span></button></div>`; };
   $('shopList').innerHTML = '<p><b>Exclusive weapons</b></p>' + SHOP_ITEMS.filter(i => i.kind === 'weapon').map(item).join('') + '<p><b>Army gear (always on)</b></p>' + SHOP_ITEMS.filter(i => i.kind === 'gear').map(item).join('') + '<p><b>Kaiju powers (when you are the kaiju)</b></p>' + SHOP_ITEMS.filter(i => i.kind === 'power').map(item).join('') + '<p><b>Maps</b></p>' + SHOP_ITEMS.filter(i => i.kind === 'map').map(item).join('') + '<p><b>Kaiju</b></p>' + SHOP_ITEMS.filter(i => i.kind === 'kaiju').map(item).join('') + '<p><b>Upgrades</b></p>' + UPS.map((u, i) => { const lv = up(u.id), cost = lv + 3, max = lv >= UP_MAX;
