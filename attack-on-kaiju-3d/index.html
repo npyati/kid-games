@@ -153,7 +153,7 @@ kbd{font-family:var(--body);font-weight:900;background:#151238;border:2px solid 
 <div class="screen" id="how">
   <div class="panel wide">
     <h2>How to play</h2>
-    <p><b>Commander.</b> A kaiju walks out of the sea toward <b>City Hall</b> (the gold dome). Buy robot tanks, rocket trucks, buggies, mortars, ice sprayers, helicopters, jets and Storm Cannons, then point at a spot and tell them to <b>go there</b>. The <b>Shop</b> sells kaiju and exclusive weapons for stars: the Freeze Bomb (d-pad left or <kbd>G</kbd>), the Sky Laser (d-pad right or <kbd>V</kbd>) and the Titan Tank. Pick a <b>map</b> and <b>night mode</b> on the screen where you choose a kaiju. They shoot by themselves when the kaiju is close enough. Point at the kaiju itself and they will <b>chase it</b>. When a machine is close enough to shoot, a red box <b>locks on</b> to the kaiju's head. Shots from <b>behind</b> the kaiju hurt it more. When you see a <b>red stripe or red ring</b> on the ground, move your army out of it fast!</p>
+    <p><b>Commander.</b> A kaiju walks out of the sea toward <b>City Hall</b> (the gold dome). Buy robot tanks, rocket trucks, buggies, mortars, ice sprayers, helicopters, jets and Storm Cannons, then point at a spot and tell them to <b>go there</b>. The <b>Shop</b> sells kaiju and exclusive weapons for stars: the Freeze Bomb (d-pad left or <kbd>G</kbd>), the Sky Laser (d-pad right or <kbd>V</kbd>) and the Titan Tank. Pick a <b>map</b> and <b>night mode</b> on the screen where you choose a kaiju. They shoot by themselves when the kaiju is close enough. Point at the kaiju itself and they will <b>chase it</b>. When a machine is close enough to shoot, a red box <b>locks on</b> to the kaiju's head. Shots from <b>behind</b> the kaiju hurt it more. When you see a <b>red stripe or red ring</b> on the ground, move your army out of it fast! <b>Skyrazor</b> is different: it never lands. It circles over the city and drops <b>hatchlings</b> that run along the streets to City Hall and chew on it. Your machines shoot hatchlings that come near them by themselves, so keep some machines near City Hall while the rest shoot the flyer down.</p>
     <p><b>Controller:</b> left stick moves · right stick turns and zooms · <kbd>A</kbd> go here · <kbd>X</kbd> pick which units · <kbd>LB</kbd>/<kbd>RB</kbd> choose a unit, <kbd>Y</kbd> buy it · <kbd>RT</kbd> air strike · <kbd>LT</kbd> repair · <kbd>B</kbd> everyone back to City Hall · d-pad up: look at kaiju, down: look at City Hall · <kbd>Start</kbd> menu</p>
     <p><b>Keyboard and mouse:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Q</kbd><kbd>E</kbd> turn · wheel zooms · <b>click</b> go here · <kbd>1</kbd>–<kbd>5</kbd> buy · <kbd>Tab</kbd> pick which units · <kbd>F</kbd> air strike · <kbd>R</kbd> repair · <kbd>B</kbd> back to City Hall · <kbd>K</kbd> look at kaiju · <kbd>H</kbd> look at City Hall · <kbd>Esc</kbd> menu</p>
     <p><b>Mech.</b> You pilot a giant robot and fight the kaiju yourself. Walk up and <b>punch</b> it, shoot the <b>blaster</b> (it locks on when you face the kaiju, and runs on energy that refills), fire <b>rockets</b>, and put up the <b>shield</b> when you see a red mark on the ground. If the mech is knocked down it restarts by itself after 5 seconds, but the kaiju keeps walking to City Hall while you wait. Beat the kaiju before City Hall falls.</p>
@@ -1050,7 +1050,21 @@ function buildCityMeshes() {
   }
   cyl(pr, 210, 2, COAST + 104, 3.4, 26, 14, [.92, .9, .86], MAT.plain, 0, 2.4); cyl(pr, 210, 9, COAST + 104, 3.15, 15, 14, [.85, .16, .14], MAT.plain, 0, 2.8);
   cyl(pr, 210, 26, COAST + 104, 2.2, 29, 12, [1, .9, .5], MAT.glow, 1); cyl(pr, 210, 29, COAST + 104, 2.8, 31.5, 12, [.3, .1, .1], MAT.plain, 0, .2);
-  for (const b of [[-330, 60, .3], [-90, 85, 2.8], [-25, 40, .1], [180, 30, 1.7], [330, 95, 2.2], [420, 50, .9]]) {
+  for (const sb of [[-286, 46, 0], [-74, 62, Math.PI], [-46, 30, 0], [224, 52, 0]]) {   // submarines tied up beside the piers: a long dark hull low in the water, a tower, dive planes, tail fins and a propeller
+    pr.m = mTRS(sb[0], 0, COAST + sb[1], 0, sb[2], 0, 1); const HU = [.1, .11, .13], HU2 = [.16, .17, .19];
+    tubeS(pr, [[0, -.9, -27], [0, -.8, -20], [0, -.7, -8], [0, -.7, 12], [0, -.75, 21], [0, -.85, 25]], [.5, 2.1, 3.3, 3.3, 2.6, 1.2], 16, HU, { mat: MAT.metal, capK: .6 });
+    box(pr, -1.3, 2.3, -14, 1.3, 2.62, 18, HU2, MAT.metal);   // flat deck
+    box(pr, -3.32, -.2, -16, 3.32, .0, 20, [.5, .1, .08], MAT.plain);   // red line at the water
+    tubeS(pr, [[0, 2.4, 3.2], [0, 2.4, 9.5]], [1.25, 1.25], 12, HU, { mat: MAT.metal, capK: .5, flat: 1 }); ball(pr, [0, 4.6, 6.4], [1.15, 2.6, 3.6], HU, { seg: 14, mat: MAT.metal });   // the tower
+    box(pr, -4.2, 5.2, 5.6, 4.2, 5.42, 7.6, HU2, MAT.metal);   // dive planes on the tower
+    cyl(pr, 0, 6.8, 7.4, .16, 11, 6, [.3, .32, .35], MAT.metal); cyl(pr, .5, 6.8, 6, .11, 9.6, 6, [.3, .32, .35], MAT.metal); cyl(pr, -.45, 6.8, 5.2, .2, 8.6, 6, HU2, MAT.metal); box(pr, -.18, 10.9, 7.3, .5, 11.25, 7.5, [.3, .32, .35], MAT.metal);   // periscope and masts
+    box(pr, -.14, -.5, -25.5, .14, 4.4, -21, HU2, MAT.metal); box(pr, -4, -.75, -25, 4, -.5, -21.5, HU2, MAT.metal);   // rudder and stern planes
+    ball(pr, [0, -.9, -27.4], [.45, .45, .7], [.55, .45, .2], { seg: 8, mat: MAT.metal }); for (let q = 0; q < 5; q++) { const a = q * 1.2566; box(pr, Math.cos(a) * .9 - .35, -.9 + Math.sin(a) * .9 - .35, -27.7, Math.cos(a) * .9 + .35, -.9 + Math.sin(a) * .9 + .35, -27.5, [.55, .45, .2], MAT.metal); }   // propeller
+    for (const z of [-10, 0, 14]) { box(pr, -.5, 2.62, z, .5, 2.72, z + 1, [.3, .32, .35], MAT.metal); }   // hatches
+    box(pr, 1.16, 4.2, 5.2, 1.2, 5, 7.6, [.85, .85, .85], MAT.plain); box(pr, -1.2, 4.2, 5.2, -1.16, 5, 7.6, [.85, .85, .85], MAT.plain);   // white number plates
+    pr.m = null;
+  }
+  for (const b of [[-360, 95, .3], [330, 95, 2.2], [420, 50, .9]]) {
     pr.m = mTRS(b[0], 0, COAST + b[1], 0, b[2], 0, 1);
     tubeS(pr, [[0, .6, -7], [0, .9, 0], [0, .6, 7]], [1.6, 2.7, 1.2], 10, [.9, .9, .92], { mat: MAT.plain });
     box(pr, -1.6, 2.2, -4, 1.6, 4.4, 1, [.85, .3, .2], MAT.metal); box(pr, -.15, 4.4, -1.6, .15, 9, -1.3, [.5, .5, .5], MAT.plain);
@@ -1332,6 +1346,81 @@ function buildMech() {
   MECH_MESH.tris = tris;
   DETAIL = 1;
 }
+/* ---- hatchlings: the dinosaur-sized creatures the flying kaiju drops ---- */
+let mobs = [], mobMesh = null;
+const MOB_CAP = 12;
+function buildMob() {
+  DETAIL = 1.3; const g = new Geo(8192), S = [.36, .24, .15], BL = [.8, .68, .45], C = [.85, .35, .1], BK = [.9, .72, .3];
+  ball(g, [0, .5, 0], [.16, .18, .3], S, { seg: 16, colFn: d => mixc(S, BL, clamp(-d[1] * 1.6, 0, 1)) });
+  tubeS(g, [[0, .58, .2], [0, .78, .3], [0, .9, .36]], [.085, .065, .06], 10, S);
+  ball(g, [0, .93, .42], [.08, .075, .12], S, { seg: 12 });
+  spike(g, [0, .93, .5], [0, .89, .9], .05, 8, BK, { flat: .7, mat: MAT.plain }); spike(g, [0, .89, .5], [0, .87, .82], .035, 8, shade(BK, .8), { flat: .6, mat: MAT.plain });
+  spike(g, [0, .98, .4], [0, 1.16, .06], .05, 8, C, { flat: .18, e: .3 });
+  for (const s of [-1, 1]) { ball(g, [s * .06, .96, .47], [.02, .02, .02], [1, .8, .2], { seg: 8, e: 1 });
+    tubeS(g, [[s * .1, .42, 0], [s * .11, .22, .1], [s * .1, .03, .0]], [.07, .04, .03], 8, S); ball(g, [s * .1, .03, .05], [.045, .03, .09], shade(S, .7), { seg: 8, cutY: 0 });
+    spike(g, [s * .14, .62, .08], [s * .3, .5, -.5], .11, 8, shade(C, .8), { flat: .14 }); tubeS(g, [[s * .12, .62, .12], [s * .2, .5, .22], [s * .17, .4, .3]], [.03, .022, .008], 6, S); }
+  tubeS(g, [[0, .5, -.22], [0, .56, -.6], [0, .52, -.95]], [.11, .05, .008], 10, S);
+  mobMesh = makeMesh(g); DETAIL = 1;
+}
+function spawnMob(x, y, z) { const m = { x, y, z, yaw: rnd(TAU), hp: 120, maxHp: 120, tx: null, tz: 0, bite: 0, age: rnd(9), id: unitId++ }; mobs.push(m); return m; }
+function hurtMob(m, d) {
+  if (m.hp <= 0) return; m.hp -= d;
+  if (m.hp <= 0) { dustBurst(m.x, m.y + 3, m.z, 6, 6, [.8, .5, .25]); chips(m.x, m.y + 4, m.z, 6, 22, [.9, .6, .2]); sfx('boom', .1); if (game === 'cmd') credits += 10; }
+}
+function nearestMob(x, z, range) { let best = null, bd = range; for (const m of mobs) { if (m.hp <= 0) continue; const d = Math.hypot(m.x - x, m.z - z); if (d < bd) { bd = d; best = m; } } return best; }
+function updateMobs(dt) {
+  const calm = save.diff === 0, tough = save.diff === 2; let chewed = false;
+  for (const m of mobs) {
+    m.age += dt; m.bite = 0;
+    if (m.y > 0) { m.y = Math.max(0, m.y - 55 * dt); if (m.y === 0) dustBurst(m.x, 1, m.z, 4, 4); continue; }   // still dropping from the sky
+    if (over) continue;
+    let prey = null; if (!calm) for (const u of units) if (!u.def.air && Math.hypot(u.x - m.x, u.z - m.z) < 10) { prey = u; break; }
+    const dh = Math.hypot(hqCell.x - m.x, hqCell.z - m.z);
+    if (prey) { m.bite = 1; m.yaw += angDiff(Math.atan2(prey.x - m.x, prey.z - m.z), m.yaw) * Math.min(1, dt * 8); hurtUnit(prey, (tough ? 26 : 18) * dt); }
+    else if (dh < 24 && hqCell.hp > 0) { // gnawing on City Hall: enough gnawing counts as one hit
+      m.bite = 1; m.yaw += angDiff(Math.atan2(hqCell.x - m.x, hqCell.z - m.z), m.yaw) * Math.min(1, dt * 8);
+      const c = hqCell; if (!chewed) { chewed = true; c.chew = (c.chew || 0) + dt; }   // however many are gnawing, it counts once, so City Hall lasts a fair while
+      c.smoke = Math.max(c.smoke || 0, 2);
+      if (c.chew >= (tough ? 11 : calm ? 18 : 14)) { c.chew = 0; c.hqHits = (c.hqHits || 0) + 1; boom(c.x, 14, c.z, 10);
+        if (c.hqHits >= hqMax()) { damageCell(c, 9999); loseCmd(); } else { c.tgtH = c.fullH * (1 - c.hqHits * .66 / hqMax()); c.smoke = 20; dustBurst(c.x, 10, c.z, 14, 12); sfx('collapse'); banner('Hatchlings are chewing City Hall! ' + (hqMax() - c.hqHits) + ' more hit' + (hqMax() - c.hqHits === 1 ? '' : 's') + '!', 2); } }
+    } else {
+      if (m.tx === null || Math.hypot(m.tx - m.x, m.tz - m.z) < 1.5) { // pick the next street corner on the way to City Hall
+        const n = nearestNode(m.x, m.z), ti = HQ_I, tj = HQ_J + 1;
+        if (m.tx === null) { m.tx = nodeP(n[0]); m.tz = nodeP(n[1]); }
+        else if (n[0] === ti && n[1] === tj) { m.tx = hqCell.x; m.tz = hqCell.z; }
+        else { const di = Math.sign(ti - n[0]), dj = Math.sign(tj - n[1]), goI = di && (!dj || Math.random() < .5); m.tx = nodeP(n[0] + (goI ? di : 0)); m.tz = nodeP(n[1] + (goI ? 0 : dj)); }
+      }
+      const dx = m.tx - m.x, dz = m.tz - m.z, d = Math.hypot(dx, dz) || 1, st = Math.min(d, (tough ? 17 : 13) * dt);
+      m.x += dx / d * st; m.z += dz / d * st; m.yaw += angDiff(Math.atan2(dx, dz), m.yaw) * Math.min(1, dt * 8);
+    }
+  }
+  mobs = mobs.filter(m => m.hp > 0);
+}
+function drawMobs() {
+  if (!mobMesh) return;
+  for (const m of mobs) { const hop = m.y > 0 ? 0 : Math.abs(Math.sin(m.age * 9)) * (m.bite ? .5 : 1.4);
+    drawMesh(mobMesh, mTRS(m.x, m.y + hop, m.z, m.bite ? .35 + Math.sin(m.age * 16) * .25 : Math.sin(m.age * 9) * .12, m.yaw, 0, 9, _m1)); }
+}
+// the flying kaiju: it circles over the city for ever and drops hatchlings
+function updateFlyer(k, dt) {
+  const calm = save.diff === 0, tough = save.diff === 2;
+  if (k.hp <= 0) { k.state = 'dead'; k.stateT = 0; k.fallSide = Math.random() < .5 ? -1 : 1; startAct(k, 'hurt', 1.1, { side: k.fallSide }); sfx('roar'); banner('KAIJU DEAD', 4.5); winCmd(); for (const m of mobs) hurtMob(m, 9999); }
+  else {
+    if (!k.enraged && k.hp < k.maxHp * .5) { k.enraged = true; startAct(k, 'roar', 2); sfx('roar'); banner(k.sp.name + ' is angry!', 2); }
+    k.orb = (k.orb || 0) + dt * .12;
+    const tx = hqCell.x * .5 + Math.sin(k.orb) * 230, tz = 60 + Math.cos(k.orb) * 230;
+    const turn = clamp(angDiff(Math.atan2(tx - k.x, tz - k.z), k.yaw), -dt * .9, dt * .9); k.yaw += turn; k.bank = (k.bank || 0) + (-turn / dt * .45 - (k.bank || 0)) * Math.min(1, dt * 2.5);
+    const spd = k.sp.speed * 5 * (1 - k.slow * .6) * (k.enraged ? 1.15 : 1); k.x += Math.sin(k.yaw) * spd * dt; k.z += Math.cos(k.yaw) * spd * dt;
+    k.dropCd = (k.dropCd === undefined ? 5 : k.dropCd) - dt;
+    if (k.dropCd <= 0 && k.z < COAST - 60 && Math.abs(k.x) < HALF - 20 && k.z > -HALF + 20 && mobs.length < MOB_CAP) {
+      k.dropCd = (tough ? 7 : calm ? 13 : 9.5) * (k.enraged ? .8 : 1);
+      for (let i = 0; i < (tough ? 3 : 2); i++) spawnMob(k.chestPos[0] + rnd(-14, 14), Math.max(20, k.chestPos[1] - 10), k.chestPos[2] + rnd(-14, 14));
+      sfx('roar', 2); if (!k.dropMsg) { k.dropMsg = true; banner('Hatchlings! Send machines to stop them!', 3); }
+    }
+  }
+  k.beam = null; k.tele = null;
+  updateKaijuBody(k, dt, false, 0); k.y = 0;
+}
 let mech = null;
 function makeMech() {
   const m = { x: 0, y: 0, z: 0, yaw: 0, H: 62, hp: 1000, maxHp: 1000, walk: 0, walkAmt: 0, act: null, energy: 100, beamOn: false, aim: 0, beam: null,
@@ -1384,11 +1473,12 @@ const SPECIES = [
   { id: 'tidejaw', name: 'Tidejaw', desc: 'A sea lizard with glowing coral fins.', H: 68, bulk: 1, skin: [.09, .36, .38], belly: [.7, .74, .5], deco: [.1, .6, .6], glow: [.2, 1, .85], back: 'fins', head: 'crest', tailK: 1, armK: 1, wings: 0, crack: 0, skinF: 46, hp: 30000, speed: 6.2, sky: 'day', breath: 'Tide Beam' },
   { id: 'magmaul', name: 'Emberhorn', desc: 'Rock skin with lava glowing in the cracks.', H: 74, bulk: 1.18, skin: [.16, .13, .12], belly: [.3, .2, .16], deco: [.2, .16, .14], glow: [1, .42, .08], back: 'spikes', head: 'horns', tailK: .85, armK: 1.2, wings: 0, crack: .9, skinF: 34, hp: 46000, speed: 5.6, sky: 'sunset', breath: 'Lava Blast' },
   { id: 'frostfang', name: 'Frostfang', desc: 'An ice beast with crystals on its back.', H: 72, bulk: 1.05, skin: [.62, .72, .82], belly: [.9, .94, 1], deco: [.5, .8, 1], glow: [.45, .8, 1], back: 'crystals', head: 'tusks', tailK: 1.05, armK: 1.05, wings: 0, crack: 0, skinF: 60, hp: 80000, speed: 6, sky: 'frost', breath: 'Freeze Ray' },
-  { id: 'voltwing', name: 'Voltwing', desc: 'A storm dragon. It brings the rain with it.', H: 76, bulk: .92, skin: [.3, .2, .46], belly: [.86, .78, .3], deco: [.95, .82, .2], glow: [.75, .65, 1], back: 'fins', head: 'frill', tailK: 1.25, armK: .9, wings: 1, crack: .35, skinF: 52, hp: 100000, speed: 7, sky: 'storm', breath: 'Lightning Breath' },
+  { id: 'voltwing', name: 'Voltwing', desc: 'A storm dragon. It brings the rain with it.', H: 76, bulk: .92, skin: [.3, .2, .46], belly: [.86, .78, .3], deco: [.95, .82, .2], glow: [.75, .65, 1], back: 'fins', head: 'dragon', neckK: 1.45, tailSpade: true, wingK: 1.25, tailK: 1.4, armK: .9, wings: 1, crack: .35, skinF: 52, hp: 100000, speed: 7, sky: 'storm', breath: 'Lightning Breath' },
   { id: 'titanox', name: 'Titanox', desc: 'King of the kaiju. Bigger than all the others.', H: 92, bulk: 1.22, skin: [.08, .08, .1], belly: [.34, .08, .08], deco: [.5, .06, .06], glow: [1, .12, .2], back: 'plates', head: 'trihorn', tailK: 1.1, armK: 1.25, wings: 0, crack: .8, skinF: 40, hp: 150000, speed: 5.8, sky: 'blood', breath: 'Doom Ray' },
   { id: 'magmasaur', name: 'Magmasaur', desc: 'Lava-coated skin, a long tail, and magma spikes all down its back.', H: 88, bulk: 1.12, skin: [.2, .07, .03], belly: [.5, .17, .04], deco: [.3, .08, .03], glow: [1, .5, .1], back: 'magma', head: 'horns', tailK: 1.55, armK: 1.05, wings: 0, crack: 2.4, skinF: 30, hp: 180000, speed: 5.6, sky: 'sunset', breath: 'Magma Stream' },
   { id: 'glaciogore', name: 'Glaciogore', desc: 'Four pairs of legs, a very long tail, horns all over, and ice beams that almost never stop.', H: 104, bulk: 1, skin: [.46, .62, .78], belly: [.85, .92, 1], deco: [.6, .85, 1], glow: [.5, .9, 1], back: 'crystals', head: 'horns', horny: true, legPairs: 4, beamy: true, tailK: 1.75, armK: 1, wings: 0, crack: .2, skinF: 55, hp: 215000, speed: 5.4, sky: 'frost', breath: 'Glacier Beam' },
-  { id: 'quillhorn', free: true, knuckle: true, legK: .74, name: 'Quillhorn', desc: 'A dark red hunchback that walks on its knuckles. Long gorilla arms, a nose horn, two huge horns behind its head and small venom quills on its hump.', H: 88, bulk: 1.2, skin: [.17, .022, .028], belly: [.34, .07, .06], deco: [.13, .02, .03], glow: [.55, 1, .2], back: 'quills', head: 'rhino', tailK: 1.7, armK: 2.05, wings: 0, crack: .12, skinF: 38, hp: 60000, speed: 6.6, sky: 'sunset', breath: 'Venom Spray' },
+  { id: 'quillhorn', free: true, knuckle: true, legK: .74, name: 'Quillhorn', desc: 'A dark red hunchback that walks on its knuckles, with a nose horn and venom quills.', H: 88, bulk: 1.2, skin: [.17, .022, .028], belly: [.34, .07, .06], deco: [.13, .02, .03], glow: [.55, 1, .2], back: 'quills', head: 'rhino', tailK: 1.7, armK: 2.05, wings: 0, crack: .12, skinF: 38, hp: 60000, speed: 6.6, sky: 'sunset', breath: 'Venom Spray' },
+  { id: 'skyrazor', free: true, flyer: true, name: 'Skyrazor', desc: 'A giant pterosaur that never lands. It drops hatchlings that run for City Hall.', H: 80, bulk: .82, skin: [.3, .2, .13], belly: [.75, .62, .4], deco: [.8, .32, .08], glow: [1, .6, .15], back: 'none', head: 'ptero', tailK: .55, armK: 1, wings: 1, wingK: 1.4, crack: 0, skinF: 48, hp: 26000, speed: 6.4, sky: 'day', breath: 'Screech' },
   { id: 'brinecoil', free: true, serpent: true, name: 'Brinecoil', desc: 'A silver sea serpent with dark stripes, a red ribbon mane, long whiskers, fan fins and glowing spots.', H: 84, bulk: .8, skin: [.42, .55, .68], belly: [.93, .95, .97], deco: [.9, .18, .12], glow: [.3, .95, 1], back: 'ribbon', head: 'mane', stripe: true, sideFins: true, spots: true, tailK: 3, armK: 1, wings: 0, crack: 0, skinF: 50, hp: 36000, speed: 6.6, sky: 'day', breath: 'Brine Jet' },
   { id: 'stormeel', serpent: true, name: 'Stormeel', desc: 'A giant electric eel with a frill. It crackles with yellow lightning.', H: 90, bulk: .78, skin: [.09, .09, .2], belly: [.85, .8, .3], deco: [.95, .85, .2], glow: [1, .95, .4], back: 'fins', head: 'frill', tailK: 3.3, armK: 1, wings: 0, crack: .55, skinF: 56, hp: 70000, speed: 7, sky: 'storm', breath: 'Thunder Spit' },
   { id: 'krakoil', serpent: true, tentacles: 6, name: 'Krakoil', desc: 'Half serpent, half kraken: a dome head, face feelers and six waving tentacles.', H: 96, bulk: .95, skin: [.34, .07, .15], belly: [.85, .55, .55], deco: [.55, .1, .3], glow: [1, .4, .65], back: 'spikes', head: 'kraken', tailK: 2.6, armK: 1, wings: 0, crack: .3, skinF: 38, hp: 120000, speed: 5.8, sky: 'sunset', breath: 'Ink Blast' },
@@ -1412,6 +1502,7 @@ function buildKaiju(sp) {
     const tip = [p[0] + out[0] * size, p[1] + out[1] * size, p[2] + out[2] * size];
     if (sp.back === 'magma') { const t2 = [p[0] + out[0] * size * 1.5, p[1] + out[1] * size * 1.5, p[2] + out[2] * size * 1.5]; spike(g, p, t2, size * .3, 10, [1, .3, .04], { tipCol: [1, .85, .3], e: .7 }); return; }
     if (sp.back === 'ribbon') { spike(g, p, [p[0] + out[0] * size * 2.1, p[1] + out[1] * size * 2.1, p[2] + out[2] * size * 2.1 - size * .5], size * .34, 8, D, { flat: .1, tipCol: G, e: .5 }); return; }   // a tall thin ribbon fin
+    if (sp.back === 'none') return;
     if (sp.back === 'quills') { for (const q of [-1, 0, 1]) spike(g, [p[0] + q * size * .22, p[1], p[2]], [p[0] + out[0] * size * .6 + q * size * .4, p[1] + out[1] * size * .6, p[2] + out[2] * size * .6], size * .085, 6, D, { tipCol: G, e: .7 }); return; }   // small venom quills, three at a time
     if (sp.back === 'fins') spike(g, p, tip, size * .5, 10, D, { flat: .16, tipCol: G, e: .45 });
     else if (sp.back === 'spikes') spike(g, p, tip, size * .26, 10, shade(S, 1.5), { tipCol: [.85, .8, .7] });
@@ -1470,6 +1561,15 @@ function buildKaiju(sp) {
     for (const s of [-1, 1]) { tubeS(g, [[s * .045, .07, -.03], [s * .1, .11, -.1], [s * .135, .19, -.16], [s * .12, .3, -.15]], [.032, .028, .018, .002], 12, HN, { mat: MAT.plain });
       for (let k = 0; k < 6; k++) { const z = .07 + k * .02, x = s * (.05 - k * .004); spike(g, [x, -.008, z], [x * 1.08, -.05 + Math.abs(k - 2.5) * .004, z + .004], .0085, 6, [.96, .94, .86], { mat: MAT.plain }); }
       ball(g, [s * .05, .066, .075], [.024, .012, .03], shade(S, .6), { seg: 10 }); } }
+  if (sp.head === 'dragon') { const HN = [.8, .74, .6];   // a dragon: two long horns swept straight back, a row of cheek spines, a nose horn and chin barbels
+    for (const s of [-1, 1]) { tubeS(g, [[s * .04, .068, .0], [s * .062, .105, -.08], [s * .068, .125, -.18], [s * .058, .165, -.28]], [.019, .016, .011, .002], 10, HN, { mat: MAT.plain });
+      for (let q = 0; q < 4; q++) spike(g, [s * .06, .045 - q * .014, -.0 - q * .004], [s * (.11 + q * .008), .075 - q * .03, -.1 - q * .012], .017, 8, D, { flat: .2, tipCol: G, e: .5 });
+      tubeS(g, [[s * .028, -.012, .16], [s * .04, -.05, .15], [s * .034, -.085, .12]], [.006, .005, .001], 6, D); }
+    spike(g, [0, .04, .17], [0, .085, .16], .012, 8, HN, { mat: MAT.plain });
+    for (let k = 0; k < 4; k++) spike(g, [0, .08, .05 - k * .03], [0, .115 + k * .006, .02 - k * .036], .014, 8, D, { flat: .18, tipCol: G, e: .45 }); }
+  if (sp.head === 'ptero') { const BK = [.88, .7, .3];   // a pterosaur: a long pointed beak and one long crest sweeping back from the head
+    spike(g, [0, .02, .1], [0, .004, .46], .04, 10, BK, { flat: .75, tipCol: [.5, .3, .1], mat: MAT.plain });
+    spike(g, [0, .07, .0], [0, .15, -.34], .045, 10, D, { flat: .16, tipCol: G, e: .4 }); }
   if (sp.head === 'frill') for (let k = 0; k < 9; k++) { const a = (k - 4) * .36; spike(g, [Math.sin(a) * .058, .03 + Math.cos(a) * .05, -.03], [Math.sin(a) * .135, .03 + Math.cos(a) * .125, -.07], .024, 8, D, { flat: .25, tipCol: G, e: .5 }); }
   if (sp.head === 'tusks') for (const s of [-1, 1]) { tubeS(g, [[s * .04, 0, .1], [s * .065, -.02, .14], [s * .06, .0, .2], [s * .05, .04, .235]], [.013, .012, .008, .001], 8, [.95, .95, 1], { mat: MAT.plain }); for (let k = 0; k < 3; k++) spike(g, [s * .05, .06, .02 - k * .03], [s * .1, .1 + k * .01, -.02 - k * .04], .016, 6, D, { facet: true, tipCol: [1, 1, 1], e: .6 }); }
   if (sp.head === 'mane') { // a mane of long ribbons, whiskers and cheek fans
@@ -1487,11 +1587,12 @@ function buildKaiju(sp) {
   ball(g, [0, .0, .06], [.032, .012, .06], [.5, .1, .14], { seg: 14, mat: MAT.plain, e: .12 });
   for (const s of [-1, 1]) for (let k = 0; k < 6; k++) { const z = .07 + k * .018, x = s * (.04 - k * .004); spike(g, [x, -.004, z], [x, .014, z + .002], .005, 6, [.95, .93, .85], { mat: MAT.plain }); }
   if (sp.head === 'tusks') for (const s of [-1, 1]) spike(g, [s * .038, -.004, .15], [s * .05, .05, .16], .01, 8, [.95, .95, 1], { mat: MAT.plain });
+  if (sp.head === 'ptero') spike(g, [0, -.012, .09], [0, -.004, .4], .03, 10, [.88, .7, .3], { flat: .6, tipCol: [.5, .3, .1], mat: MAT.plain });   // lower beak
   if (sp.head === 'rhino') for (const s of [-1, 1]) for (let k = 0; k < 5; k++) { const z = .08 + k * .02, x = s * (.043 - k * .004); spike(g, [x, -.002, z], [x * 1.05, .034, z + .003], .0075, 6, [.96, .94, .86], { mat: MAT.plain }); }
   parts.jaw = fin(g);
   // arms
   const A = sp.armK;
-  if (!sp.legPairs && !sp.serpent) for (const s of [-1, 1]) {
+  if (!sp.legPairs && !sp.serpent && !sp.flyer) for (const s of [-1, 1]) {
     g = new Geo();
     tubeS(g, [[0, 0, 0], [s * .018 * A, -.06 * A, .008], [s * .03 * A, -.115 * A, .02]], [.05 * A * B, .046 * A, .037 * A], 22, S);
     spike(g, [s * .035 * A, -.02 * A, -.02], [s * .09 * A, -.0, -.07], .02 * A, 8, shade(S, 1.3), sp.back === 'crystals' ? { facet: true, e: .5, tipCol: [1, 1, 1] } : { tipCol: [.8, .75, .65] });
@@ -1542,21 +1643,24 @@ function buildKaiju(sp) {
     tubeS(g, [[0, 0, 0], [0, 0, -tailL * .5], [0, 0, -tailL]], [tailR[k], (tailR[k] + tailR[k + 1]) / 2, tailR[k + 1]], 24, S, { colFn: (t, a, d) => mixc(shade(S, sp.stripe && k % 2 ? .42 : .92), BL, clamp(-d[1] * 2 - .9, 0, 1) * .7), capK: .5 });
     if (sp.spots && k < 7) for (const s of [-1, 1]) ball(g, [s * tailR[k] * .93, 0, -tailL * .5], [.016, .016, .016], G, { seg: 8, e: 1 });
     if (k < TAILN - 1 || sp.back === 'spikes') deco(g, [0, tailR[k] * .85, -tailL * .5], [0, 1, -.45], Math.max(.022, tailR[k] * .78), k);
+    if (sp.tailSpade && k === TAILN - 1) { spike(g, [0, 0, -tailL * .5], [0, 0, -tailL * 2.3], .075, 10, D, { flat: .14, tipCol: G, e: .5 }); for (const s2 of [-1, 1]) spike(g, [0, 0, -tailL * .9], [s2 * .09, 0, -tailL * .5], .03, 8, D, { flat: .14, tipCol: G, e: .5 }); }   // a spade on the end of a dragon's tail
     if (sp.tailSpikes && k >= TAILN - 2) for (const z of [.25, .6, .92]) for (let q = 0; q < 6; q++) { const a = q * 1.047 + z * 3, r = tailR[k] * .8, L = .085 - (k === TAILN - 1 ? z * .03 : 0); spike(g, [Math.cos(a) * r, Math.sin(a) * r, -tailL * z], [Math.cos(a) * (r + L), Math.sin(a) * (r + L), -tailL * z - .02], .016, 8, [.55, .68, .95], { tipCol: [.9, .95, 1], mat: MAT.plain }); }   // a spiked club on the end
     else if (k === TAILN - 1 && (sp.back === 'spikes' || sp.back === 'plates')) for (const s of [-1, 1]) for (const z of [.3, .8]) spike(g, [0, 0, -tailL * z], [s * .09, .03, -tailL * z - .03], .013, 8, [.8, .75, .65], { mat: MAT.plain });
     parts['tail' + k] = fin(g);
   }
-  // wings
+  // wings: one smooth curved arm and three long fingers with skin between them (few joints, like a dragon's or a pterosaur's)
   if (sp.wings) for (const s of [-1, 1]) {
-    g = new Geo();
-    const sh = [0, 0, 0], el = [s * .2, .16, -.06], wr = [s * .42, .1, -.1];
-    const tips = [[s * .62, .3, -.12], [s * .7, .02, -.2], [s * .56, -.2, -.26], [s * .3, -.3, -.24]];
-    tubeS(g, [sh, el, wr], [.03, .024, .016], 10, S);
-    for (const tp of tips) tubeS(g, [wr, tp], [.014, .003], 8, S);
+    g = new Geo(); const K = sp.wingK || 1, P = (x, y, z) => [s * x * K, y * K, z * K];
+    const sh = [0, 0, 0], wr = P(.56, .2, -.08), tips = [P(.98, .05, -.14), P(.8, -.21, -.2), P(.5, -.34, -.22)], inner = [s * .05, -.2 * K, -.08];
+    tubeS(g, [sh, P(.27, .17, -.03), wr], [.034 * K, .027 * K, .016 * K], 10, S);
+    for (const tp of tips) tubeS(g, [wr, [(wr[0] + tp[0]) / 2, (wr[1] + tp[1]) / 2 + .015 * K, (wr[2] + tp[2]) / 2], tp], [.014 * K, .009 * K, .002], 8, S);
+    spike(g, wr, P(.6, .31, -.03), .013 * K, 6, [.1, .09, .08], { mat: MAT.plain });   // thumb claw
     const mem = (a, b, c) => { const col = mixc(D, S, .3); const n = nrm3((b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
-      for (const p of [a, b, c]) g.v(p[0], p[1], p[2], n[0], n[1], n[2], MAT.skin, col, .06); for (const p of [a, c, b]) g.v(p[0], p[1], p[2] - .002, -n[0], -n[1], -n[2], MAT.skin, shade(col, .7), .06); };
-    for (let k = 0; k < tips.length - 1; k++) mem(wr, tips[k], tips[k + 1]);
-    mem(el, wr, tips[3]); mem(sh, el, tips[3]); mem(sh, tips[3], [s * .06, -.2, -.1]);
+      const cs = [mixc(col, S, .55), shade(col, .8), shade(col, .8)], ps = [a, b, c];   // lighter by the arm, darker out at the edge
+      for (const i of [0, 1, 2]) { const p = ps[i]; g.v(p[0], p[1], p[2], n[0], n[1], n[2], MAT.skin, cs[i], .06); } for (const i of [0, 2, 1]) { const p = ps[i]; g.v(p[0], p[1], p[2] - .002, -n[0], -n[1], -n[2], MAT.skin, shade(cs[i], .7), .06); } };
+    const dip = (a, b, o) => [(a[0] + b[0]) / 2 * .86 + o[0] * .14, (a[1] + b[1]) / 2 * .86 + o[1] * .14, (a[2] + b[2]) / 2 * .86 + o[2] * .14];   // the skin curves in between the fingers
+    const d01 = dip(tips[0], tips[1], wr), d12 = dip(tips[1], tips[2], wr), d2i = dip(tips[2], inner, sh);
+    mem(wr, tips[0], d01); mem(wr, d01, tips[1]); mem(wr, tips[1], d12); mem(wr, d12, tips[2]); mem(sh, wr, tips[2]); mem(sh, tips[2], d2i); mem(sh, d2i, inner);
     parts['wing' + (s < 0 ? 'L' : 'R')] = fin(g);
   }
   DETAIL = 1;
@@ -1616,7 +1720,9 @@ function poseKaiju(k, time) {
   if (fall) { roll += fall * 1.5 * (k.fallSide || 1); jaw = Math.max(jaw, .45 * fall); headPitch += .35 * fall; armLx += .6 * fall; armRx += .6 * fall; hand = .5; }
   const look = a || fall ? 0 : Math.sin(time * .43 + H) * .22 * (1 - w * .6), hy = k.headYaw + (k.aimYaw || 0) + look + (sp.serpent ? Math.sin(time * 8.5) * .22 * roar + Math.sin(time * .9) * .13 * (a ? 0 : 1) : 0);   // looks around when it has nothing to do
   const br = Math.sin(time * 1.3) * .012;
-  const root = mTRS(k.x, 0, k.z, sp.serpent ? 0 : lean * .5, k.yaw + Math.sin(ph) * .06 * w, roll, H * Math.max(.001, fade), get('root'));
+  const FLY = sp.flyer ? 1.2 : 0;   // the flyer is tipped right over so it lies flat in the air: legs trail behind, wings out to the sides
+  if (FLY) { roll += (k.bank || 0); }
+  const root = mTRS(k.x, 0, k.z, sp.serpent ? 0 : lean * .5 + FLY, k.yaw + Math.sin(ph) * .06 * w, roll, H * Math.max(.001, fade), get('root'));
   const MP = sp.legPairs || 0, feet = ['footL', 'footR'], NKp = sp.neckK > 1 ? sp.neckK : 0;
   if (sp.serpent) { // no legs. Standing still or attacking, it rears up like a cobra; on the move it drops low and slithers, the whole body rippling from side to side
     const upT = a || fall ? 1 : 1 - .78 * w; k.rearS = k.rearS === undefined ? 1 : k.rearS + (upT - k.rearS) * .07; const U = ease(clamp(k.rearS, 0, 1));
@@ -1651,6 +1757,7 @@ function poseKaiju(k, time) {
       if (p && !front) feet.push('foot' + nm);
     }
   } else {
+  if (FLY) { serpP = FLY * .92; shL = shR = .5; thL = thR = .25; }
   const LK = sp.legK || 1, hunch = sp.knuckle ? Math.max(.2, .82 - roar * .5 - stompK * .35) : 0;
   if (sp.knuckle) { // a knuckle walker: the long arms hang straight down to the ground and take turns stepping with the legs. A move lifts the arms it uses.
     const t = a ? a.type : '', both = t === 'roar' || t === 'stomp' || t === 'breath' || t === 'breathHold' || t === 'hurt' ? 1 : 0, sw = t === 'swipe' && a.v !== 'bite';
@@ -1687,15 +1794,17 @@ function poseKaiju(k, time) {
   let prev = M.pelvis;
   for (let i = 0; i < TAILN; i++) {
     const sw = sp.serpent ? Math.sin(ph * 2 - (i + 4) * .9) * (.08 + .2 * w) + Math.sin(time * 1.2 - i * .8) * .11 + tailSw * .4 : Math.sin(time * 1.1 - i * .55 + ph) * (.07 + .05 * w) + tailSw * (i < 2 ? .5 : .35);   // a serpent's tail snakes from side to side
-    const m = mMul(prev, i === 0 ? mTRS(0, -.02, -.15 * B, (sp.serpent ? .45 : MP ? -.14 : -.5) + lean * .4, sw, 0, 1, _t) : mTRS(0, 0, -k.mesh.tailL, sp.serpent ? [0, -.07, -.07, .07, .07][i] || 0 : .115 + Math.sin(time * .9 - i * .7) * .03, sw, 0, 1, _t), get('tail' + i));
+    const m = mMul(prev, i === 0 ? mTRS(0, -.02, -.15 * B, (FLY ? -1.5 : sp.serpent ? .45 : MP ? -.14 : -.5) + lean * .4, sw, 0, 1, _t) : mTRS(0, 0, -k.mesh.tailL, FLY ? .02 : sp.serpent ? [0, -.07, -.07, .07, .07][i] || 0 : .115 + Math.sin(time * .9 - i * .7) * .03, sw, 0, 1, _t), get('tail' + i));
     prev = m;
   }
-  if (sp.wings) { const fl = .25 + Math.sin(time * 2.2) * .12 + roar * .6 + w * Math.sin(ph * 2) * .1;
+  if (sp.wings && FLY) { const fl = Math.sin(time * 2.6) * .38 * (1 - fall) + .08 + fall * .9;   // slow, deep wing beats
+    mMul(M.chest, mTRS(-.08, .2, -.05, 0, fl, 0, 1, _t), get('wingL')); mMul(M.chest, mTRS(.08, .2, -.05, 0, -fl, 0, 1, _t), get('wingR')); }
+  else if (sp.wings) { const fl = .25 + Math.sin(time * 2.2) * .12 + roar * .6 + w * Math.sin(ph * 2) * .1;
     mMul(M.chest, mTRS(-.08, .2, -.11, 0, .5, fl, 1, _t), get('wingL')); mMul(M.chest, mTRS(.08, .2, -.11, 0, -.5, -fl, 1, _t), get('wingR')); }
   // stand on the ground: lift or lower everything so the lowest foot touches it
   let lo = 1e9;
   for (const f of feet) { const m = M[f]; for (const z of [-.03, .13]) lo = Math.min(lo, m[5] * -.045 + m[9] * z + m[13]); }
-  const dy = (sp.serpent ? k.y : k.y - lo) + fall * .07 * B * H * fade;
+  const dy = (FLY ? k.y + (k.alt || 0) : sp.serpent ? k.y : k.y - lo) + fall * .07 * B * H * fade;
   for (const n in M) M[n][13] += dy;
   // foot plants (for the thump)
   k.footY = [M.footL[13], M.footR[13]];
@@ -1851,7 +1960,7 @@ function drawOpaque(pr) {
   gl.uniform1f(u.uCity, 1); drawMesh(cityMesh);
   gl.uniform1f(u.uCity, 2); drawMesh(rubbleMesh);
   gl.uniform1f(u.uCity, 0);
-  drawUnits(); drawMech();
+  drawUnits(); drawMech(); drawMobs();
   if (kaiju && kaiju.sink < 1) {
     const k = kaiju;
     gl.uniform1f(u.uIsK, 1); gl.uniform1f(u.uHurt, clamp(k.hurt, 0, 1)); gl.uniform1f(u.uCharge, k.charge); gl.uniform1f(u.uCrack, k.sp.crack + (k.enraged ? .5 : 0)); gl.uniform1f(u.uSkin, k.sp.skinF); gl.uniform3fv(u.uGlow, k.sp.glow);
@@ -1943,7 +2052,7 @@ const SHOP_ITEMS = [
 const owns = id => !!(save && save.own[id]);
 const hqMax = () => owns('shield') ? 5 : 3;
 const seaOK = s => !s.serpent || owns('seabase');   // kaiju from the sea need the Sea Base
-const canBe = s => seaOK(s) && (owns(s.id) || (!s.shop && save.beat[s.id] >= 3));
+const canBe = s => !s.flyer && seaOK(s) && (owns(s.id) || (!s.shop && save.beat[s.id] >= 3));   // the flyer never lands, so nobody can be it
 let save = null;
 function freshSave() { return { stars: 0, up: {}, beat: {}, wins: 0, best: {}, music: true, sfx: true, gfx: 'auto', diff: 1, seenHint: 0, night: false, map: 0, own: {} }; }
 // three save slots. Slot 1 keeps the first key, so saves from before there were slots carry on as Save 1
@@ -2279,6 +2388,13 @@ function updateUnits(dt) {
     }
     // ---- shooting ----
     u.cd -= dt; u.beamOn = 0;
+    const mb = mobs.length && def.air !== 2 && def.shot !== 'mortar' ? nearestMob(u.x, u.z, Math.min(def.range, 190)) : null;   // hatchlings close by come first (mortars and jets keep to the kaiju)
+    if (mb && mb.y <= 0) {
+      u.tyaw += angDiff(Math.atan2(mb.x - u.x, mb.z - u.z), u.tyaw) * Math.min(1, dt * 6);
+      if (def.shot === 'beam' || def.shot === 'spray') { hurtMob(mb, def.dmg * dmgK * dt * (def.shot === 'spray' ? 3 : 1)); sfx(def.shot === 'beam' ? 'zap' : 'spray', .25); if (Math.random() < dt * 20) puff(mb.x + rnd(-3, 3), 4 + rnd(-2, 3), mb.z + rnd(-3, 3), { life: .25, size: 2.5, c: [1.5, 4, 5], add: true }); }
+      else if (u.cd <= 0) { u.cd = def.rof * rnd(.85, 1.15); const sc = UNIT_MESH[u.type].scale, mz = UNIT_MESH[u.type].muzzle, ty = def.air === 0 ? u.tyaw : u.yaw;
+        shots.push({ x: u.x + Math.sin(ty) * mz[2] * sc, y: u.y + mz[1] * sc, z: u.z + Math.cos(ty) * mz[2] * sc, mob: mb, tgt: 0, dmg: def.dmg * dmgK, type: def.shot, sx: u.x, sz: u.z, spd: def.shot === 'rocket' ? 130 : 280, life: 3, off: [0, 0, 0], arc: 0, t: 0 }); sfx(def.shot, .07); }
+    } else
     if (canHit && dk < def.range) {
       const aim = Math.atan2(k.x - u.x, k.z - u.z);
       u.tyaw += angDiff(aim, u.tyaw) * Math.min(1, dt * 5);
@@ -2307,6 +2423,10 @@ function updateUnits(dt) {
   // shots in flight
   for (const s of shots) {
     s.life -= dt; s.t += dt;
+    if (s.mob) { const mb = s.mob, dx = mb.x - s.x, dy = mb.y + 4 - s.y, dz = mb.z - s.z, d = Math.hypot(dx, dy, dz) || 1, st = s.spd * dt; s.px = s.x; s.py = s.y; s.pz = s.z;
+      if (mb.hp <= 0 || d <= st + 3) { s.life = 0; if (mb.hp > 0) { hurtMob(mb, s.dmg); if (s.type === 'bullet') puff(s.x, s.y, s.z, { life: .18, size: 2.4, c: [5, 4, 2], add: true }); else boom(mb.x, mb.y + 3, mb.z, 4); } }
+      else { s.x += dx / d * st; s.y += dy / d * st; s.z += dz / d * st; s.dx = dx / d; s.dy = dy / d; s.dz = dz / d; }
+      continue; }
     if (!k || k.sink >= 1) { s.life = 0; continue; }
     const r = k.sph[s.tgt * 4 + 3] * .7, tx = k.sph[s.tgt * 4] + s.off[0] * r, ty = k.sph[s.tgt * 4 + 1] + s.off[1] * r + s.arc * Math.max(0, 1.2 - s.t) * 60, tz = k.sph[s.tgt * 4 + 2] + s.off[2] * r;
     const dx = tx - s.x, dy = ty - s.y, dz = tz - s.z, d = Math.hypot(dx, dy, dz), st = s.spd * dt;
@@ -2416,8 +2536,10 @@ function updateKaijuAI(dt) {
   if (k.frozen > 0 && k.state === 'walk' && k.hp > 0) { // frozen solid by a Freeze Bomb
     k.frozen -= dt; k.beam = null; k.tele = null; k.hurt = Math.max(k.hurt, .35);
     if (Math.random() < dt * 12) puff(k.chestPos[0] + rnd(-18, 18), k.chestPos[1] + rnd(-30, 20), k.chestPos[2] + rnd(-18, 18), { vy: -4, life: 1, size: 2, c: [2, 4, 6], add: true, s: 5 });
-    updateKaijuBody(k, dt, false, 0); return;
+    updateKaijuBody(k, dt, false, 0); if (k.sp.flyer) k.y = 0; return;
   }
+  if (k.sp.flyer && k.state === 'walk') { updateFlyer(k, dt); return; }
+  if (k.state === 'dead' && k.alt > 0) k.alt = Math.max(0, k.alt - dt * 70);   // a flyer drops out of the sky
   let moving = false; const calm = save.diff === 0, tough = save.diff === 2;
   const spd = k.sp.speed * (k.enraged ? 1.2 : 1) * (1 - k.slow) * (calm ? .8 : 1) * (k.state === 'leave' ? 2.2 : 1);
   const f = kaijuFwd(k);
@@ -2506,13 +2628,14 @@ function startCmd(sp) {
   game = 'cmd'; curSpecies = sp; over = false; overT = 0; paused = false; missionT = 0;
   if (loadedMap !== save.map) loadMap(save.map);
   resetCity(); setSky(skyFor(sp));
-  units = []; shots = []; parts = []; marks = []; texts = []; lights = []; pending = []; result = null;
+  units = []; shots = []; mobs = []; parts = []; marks = []; texts = []; lights = []; pending = []; result = null;
   stat = { built: 0, lost: 0, smashed: 0, units: 0, dmg: 0 };
   const lvl = (save.beat[sp.id] || 0) + 1;
   kaiju = makeKaiju(sp, lvl);
   kaiju.maxHp = kaiju.hp = Math.round(sp.hp * 1.15 * (1 + .22 * (lvl - 1)) * [.8, 1, 1.3][save.diff]);   // x1.15: the walk to City Hall is longer now, so the army gets more time to shoot
   kaiju.x = hqCell.x + rnd(-240, 240); kaiju.z = COAST + 330; kaiju.yaw = Math.atan2(hqCell.x - kaiju.x, hqCell.z - kaiju.z); kaiju.state = 'walk'; kaiju.breathCd = 8; kaiju.landed = false;
-  hqCell.hqHits = 0;
+  hqCell.hqHits = 0; hqCell.chew = 0;
+  if (sp.flyer) { kaiju.alt = 115; kaiju.landed = true; kaiju.x = hqCell.x + 200; }
   credits = 300 + 100 * up('budget'); selGroup = 'all'; buildSel = 0; strikeCd = 8; repairCd = 0; lastOrder = null; freezeCd = 5; laserCd = 12; laserFx = null;
   camC.x = hqCell.x; camC.z = 60; camC.yaw = Math.PI; camC.dist = 470; cursor.x = camC.x; cursor.z = camC.z; cursor.mouse = false;
   poseKaiju(kaiju, 0);
@@ -2579,7 +2702,7 @@ function winCmd() {
   const was = save.beat[sp.id]; save.beat[sp.id] = was + 1; save.wins++; save.stars += stars;
   const idx = SPECIES.indexOf(sp); let news = '';
   if (was === 0 && CMD_SPECIES[idx + 1]) news += '<br>New kaiju sighted: <b>' + SPECIES[idx + 1].name + '</b>!';
-  if (was + 1 === 3) news += '<br>You have enough DNA. You can now <b>become ' + sp.name + '</b>!';
+  if (sp.flyer) news += ''; else if (was + 1 === 3) news += '<br>You have enough DNA. You can now <b>become ' + sp.name + '</b>!';
   else if (was + 1 < 3) news += '<br>' + sp.name + ' DNA: ' + (was + 1) + ' of 3';
   for (const d of UNITS) if (d.need === save.wins) news += '<br>New machine: <b>' + d.name + '</b>!';
   persist();
@@ -2612,6 +2735,7 @@ function updateCmd(dt) {
   if (I.lookK && kaiju) { camC.x = kaiju.x; camC.z = Math.min(kaiju.z, COAST + 300); }
   if (I.lookH) { camC.x = hqCell.x; camC.z = hqCell.z + 60; }
   updateKaijuAI(dt);
+  updateMobs(dt);
   updateUnits(dt);
 }
 function camCommander() {
@@ -2628,7 +2752,7 @@ function startKaijuGame(sp) {
   game = 'kaiju'; curSpecies = sp; over = false; overT = 0; paused = false; missionT = 0;
   if (loadedMap !== save.map) loadMap(save.map);
   resetCity(); setSky(skyFor(sp));
-  units = []; shots = []; parts = []; marks = []; texts = []; lights = []; pending = []; result = null;
+  units = []; shots = []; mobs = []; parts = []; marks = []; texts = []; lights = []; pending = []; result = null;
   stat = { built: 0, lost: 0, smashed: 0, units: 0, dmg: 0 };
   kaiju = makeKaiju(sp, 1);
   kaiju.maxHp = kaiju.hp = 15000 + SPECIES.indexOf(sp) * 2500;
@@ -2769,7 +2893,7 @@ function startMech(sp) {
   game = 'mech'; curSpecies = sp; over = false; overT = 0; paused = false; missionT = 0;
   if (loadedMap !== save.map) loadMap(save.map);
   resetCity(); setSky(skyFor(sp));
-  units = []; shots = []; parts = []; marks = []; texts = []; lights = []; pending = []; result = null;
+  units = []; shots = []; mobs = []; parts = []; marks = []; texts = []; lights = []; pending = []; result = null;
   stat = { built: 0, lost: 0, smashed: 0, units: 0, dmg: 0 };
   const lvl = (save.beat[sp.id] || 0) + 1;
   kaiju = makeKaiju(sp, lvl);
@@ -2899,6 +3023,7 @@ function emitGameFx() {
     if (s.dx !== undefined) fxBeam([s.x - s.dx * sz * 9, s.y - s.dy * sz * 9, s.z - s.dz * sz * 9], [s.x, s.y, s.z], sz * .6, c);
   }
   emitMechFx();
+  for (const m of mobs) fxGround(m.x, m.z, 5, 0, [0, 0, 0, .45], .35);
   if (game === 'kaiju' && kaiju) for (const s of skyShots) { const g = kaiju.sp.glow, c = [g[0] * 8, g[1] * 8, g[2] * 8, -1]; fxBill(s.x, s.y, s.z, 7, 5, c); if (s.px !== undefined) fxBeam([s.px * 2 - s.x, s.py * 2 - s.y, s.pz * 2 - s.z], [s.x, s.y, s.z], 2.2, c); }
   for (const m of marks) { const t = m.life / m.max, r = m.r * (m.grow ? 1 + (1 - t) * m.grow : 1); fxGround(m.x, m.z, r, m.s, [m.c[0] * 2 * t, m.c[1] * 2 * t, m.c[2] * 2 * t, -1], .7); }
   const k = kaiju;
@@ -3016,7 +3141,7 @@ function back() {
 }
 function pauseGame() { if (!game || screen) return; paused = true; screenStack = []; setScreen('pause'); }
 function resumeGame() { paused = false; setScreen(null); }
-function toMenu() { game = null; paused = false; over = false; result = null; screenStack = []; units = []; shots = []; marks = []; texts = []; pending = []; hurtFx = 0; $('hint').style.display = 'none'; startAttract(); setScreen('menu'); }
+function toMenu() { game = null; paused = false; over = false; result = null; screenStack = []; units = []; shots = []; mobs = []; marks = []; texts = []; pending = []; hurtFx = 0; $('hint').style.display = 'none'; startAttract(); setScreen('menu'); }
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400); }
 function banner(msg, secs) { const b = $('banner'); b.textContent = msg; b.classList.add('show'); bannerT = secs || 2; }
 function showHint(html) { const h = $('hint'); if (!html) { h.style.display = 'none'; return; } h.innerHTML = html; h.style.display = 'block'; hintT = 14; }
@@ -3062,6 +3187,7 @@ const PORTRAIT = {
   titanox: { az: .4, el: -.35, jaw: .3, pitch: .15, turn: -.3, sky: 'sunset' },       // glaring down
   magmasaur: { az: -.9, el: -.1, jaw: .7, pitch: -.1, turn: .2, sky: 'sunset' },      // bellowing to the left
   quillhorn: { az: -.85, el: -.12, jaw: .7, pitch: 0, turn: .15, sky: 'sunset' },       // snarling to the left
+  skyrazor: { az: 1.0, el: -.05, jaw: .5, pitch: 0, turn: 0, sky: 'day' },              // side on, beak to the right
   glaciogore: { az: .75, el: -.05, jaw: .45, pitch: .1, turn: -.2, sky: 'frost' },     // hissing to the right
   brinecoil: { az: 1.1, el: 0, jaw: .4, pitch: .05, turn: 0, sky: 'day' },             // side on, facing right
   stormeel: { az: -.4, el: -.2, jaw: .8, pitch: -.2, turn: .2, sky: 'day' },           // hissing up to the left
@@ -3110,18 +3236,19 @@ function openPick(m) {
   const anyK = SPECIES.some(canBe), LIST = cm ? CMD_SPECIES : SPECIES; refreshPickBtns();
   $('pickLine').innerHTML = m === 'mech' ? 'You pilot a giant robot and fight the kaiju yourself. A win here counts just like a Commander win: <b>2 stars</b> and one <b>DNA</b>.' : cm ? 'Each win gives you one <b>DNA</b>. With 3 DNA you can become that kaiju. They get stronger every time you beat them.' : anyK ? 'Smash City Hall before the army wears you out.' : 'Beat a kaiju <b>3 times</b> as the Commander to collect its DNA, or buy one in the Shop. Then you can be it!';
   $('pickCards').innerHTML = LIST.map((s, i) => {
-    const beat = save.beat[s.id], open = cm ? seaOK(s) && (i === 0 || !!s.free || save.beat[SPECIES[i - 1].id] > 0) : canBe(s);   // free: the first sea serpent can be fought from the start
+    const beat = save.beat[s.id], fly = !!s.flyer && m !== 'cmd', open = fly ? false : cm ? seaOK(s) && (i === 0 || !!s.free || save.beat[SPECIES[i - 1].id] > 0) : canBe(s);   // free: the first sea serpent can be fought from the start
     const dna = [0, 1, 2].map(k => `<span class="dna ${beat > k ? 'on' : ''}"></span>`).join('');
     const col = `rgb(${s.skin.map(v => Math.round(Math.min(1, v * 1.6 + .1) * 255)).join(',')})`, gl2 = `rgb(${s.glow.map(v => Math.round(v * 255)).join(',')})`;
     let info;
-    if (!seaOK(s)) info = 'Locked: Buy the Sea Base in the Shop (15 stars)';
+    if (fly) info = 'Commander only: it never comes down';
+    else if (!seaOK(s)) info = 'Locked: Buy the Sea Base in the Shop (15 stars)';
     else if (cm) info = open ? `Level ${beat + 1} · DNA ${dna}` : `Locked: Beat ${SPECIES[i - 1].name} first`;
     else info = open ? (save.best[s.id] ? 'Best score ' + save.best[s.id] : 'Ready to stomp!') : s.shop ? 'Locked: only in the Shop' : `Locked: DNA ${dna}<br>Beat it ${3 - beat} more time${3 - beat === 1 ? '' : 's'} or buy it`;
     return `<button data-sp="${i}" class="${open ? '' : 'locked'}"><span class="sw" style="background:${(open || m === 'kaiju') && portraits[s.id] ? 'url(' + portraits[s.id] + ') center/cover' : col};border-color:${gl2};box-shadow:0 0 16px ${gl2}">${open || m === 'kaiju' ? '' : '?'}</span><span class="nm">${open || beat || m === 'kaiju' ? s.name : '???'}</span><span class="ds">${open ? s.desc : ''}</span><span class="lv">${info}</span></button>`;
   }).join('');
   for (const b of $('pickCards').querySelectorAll('button')) b.onclick = () => {
     const s = SPECIES[+b.dataset.sp];
-    if (b.classList.contains('locked')) { sfx('no'); toast(!seaOK(s) ? 'Sea serpents need the Sea Base. Buy it in the Shop for 15 stars' : pickMode !== 'kaiju' ? 'Beat the one before it first' : s.shop ? 'Buy ' + s.name + ' in the Shop' : 'Beat ' + s.name + ' 3 times as the Commander, or buy it in the Shop'); return; }
+    if (b.classList.contains('locked')) { sfx('no'); toast(s.flyer && pickMode !== 'cmd' ? s.name + ' never lands. Fight it as the Commander' : !seaOK(s) ? 'Sea serpents need the Sea Base. Buy it in the Shop for 15 stars' : pickMode !== 'kaiju' ? 'Beat the one before it first' : s.shop ? 'Buy ' + s.name + ' in the Shop' : 'Beat ' + s.name + ' 3 times as the Commander, or buy it in the Shop'); return; }
     sfx('ok'); screenStack = []; if (pickMode === 'cmd') startCmd(s); else if (pickMode === 'mech') startMech(s); else startKaijuGame(s);
   };
   setScreen('pick'); sfx('ui');
@@ -3187,6 +3314,7 @@ function drawMini() {
     g.fillRect(X(cl.x) - cs * .36, Z(cl.z) - cs * .36, cs * .72, cs * .72);
   }
   if (hqCell.hp > 0) { g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.beginPath(); g.arc(X(hqCell.x), Z(hqCell.z), 5 + 2 * Math.sin(worldT * 4), 0, TAU); g.stroke(); }
+  g.fillStyle = '#ff9a4a'; for (const m of mobs) g.fillRect(X(m.x) - 2, Z(m.z) - 2, 4, 4);
   for (const u of units) { g.fillStyle = game === 'cmd' ? (inGroup(u) ? '#5ee6ff' : '#3a8fa8') : '#ff9a4a'; g.fillRect(X(u.x) - 1.5, Z(u.z) - 1.5, 3, 3); }
   const k = kaiju;
   if (k && k.sink < 1) { g.fillStyle = game === 'kaiju' ? '#7dffa0' : '#ff3b5c'; g.beginPath(); g.arc(X(k.x), Z(k.z), 5, 0, TAU); g.fill(); const f = kaijuFwd(k); g.strokeStyle = g.fillStyle; g.lineWidth = 2; g.beginPath(); g.moveTo(X(k.x), Z(k.z)); g.lineTo(X(k.x) + f[0] * 10, Z(k.z) + f[1] * 10); g.stroke(); }
@@ -3197,6 +3325,7 @@ function drawOverlay() {
   const s = ov.width / innerWidth; og.setTransform(s, 0, 0, s, 0, 0); og.clearRect(0, 0, innerWidth, innerHeight);
   if (!game) return;
   og.textAlign = 'center'; og.lineJoin = 'round';
+  for (const m of mobs) if (m.hp < m.maxHp) { const p = project(m.x, m.y + 13, m.z); if (!p) continue; const w = 22, f = clamp(m.hp / m.maxHp, 0, 1); og.fillStyle = 'rgba(0,0,0,.6)'; og.fillRect(p[0] - w / 2 - 1, p[1] - 3, w + 2, 6); og.fillStyle = '#ff9a4a'; og.fillRect(p[0] - w / 2, p[1] - 2, w * f, 4); }
   if (game === 'cmd') for (const u of units) if (u.hp < u.maxHp) { const p = project(u.x, u.y + 14, u.z); if (!p) continue; const w = 30, f = clamp(u.hp / u.maxHp, 0, 1); og.fillStyle = 'rgba(0,0,0,.6)'; og.fillRect(p[0] - w / 2 - 1, p[1] - 3, w + 2, 6); og.fillStyle = f > .5 ? '#4be07a' : f > .25 ? '#ffd23f' : '#ff5a7a'; og.fillRect(p[0] - w / 2, p[1] - 2, w * f, 4); }
   for (const t of texts) { const p = project(t.x, t.y + (1 - t.life / t.max) * 14, t.z); if (!p) continue; og.globalAlpha = Math.min(1, t.life * 2.5); og.font = `400 ${t.size * .82}px "Dela Gothic One",Impact,sans-serif`; og.lineWidth = 4; og.strokeStyle = 'rgba(0,0,0,.8)'; og.strokeText(t.text, p[0], p[1]); og.fillStyle = t.color; og.fillText(t.text, p[0], p[1]); }
   og.globalAlpha = 1;
@@ -3235,11 +3364,11 @@ function drawOverlay() {
    ============================================================ */
 let attractT = 0, inputLock = 0;
 function startAttract() {
-  resetCity(); units = []; shots = []; parts = []; lights = [];
+  resetCity(); units = []; shots = []; mobs = []; parts = []; lights = [];
   const open = SPECIES.filter((s, i) => s.shop ? owns(s.id) : i === 0 || save.beat[SPECIES[i - 1].id] > 0);
   const sp = open[Math.floor(rnd(open.length))];
   setSky(save.night ? 'night' : sp.sky === 'day' ? 'sunset' : sp.sky);
-  kaiju = makeKaiju(sp, 1); kaiju.hp = kaiju.maxHp = 1; kaiju.x = -260; kaiju.z = COAST + 95; kaiju.yaw = Math.PI / 2; kaiju.state = 'attract'; attractT = 0;
+  kaiju = makeKaiju(sp, 1); kaiju.hp = kaiju.maxHp = 1; kaiju.x = -260; kaiju.z = COAST + 95; kaiju.yaw = Math.PI / 2; kaiju.state = 'attract'; attractT = 0; if (sp.flyer) kaiju.alt = 55;
 }
 function updateAttract(dt) {
   const k = kaiju; attractT += dt;
@@ -3328,7 +3457,7 @@ addEventListener('resize', () => { lastSizeKey = ''; });
 /* ---------- go ---------- */
 loadSave();
 if (glOK) {
-  applyGfx(); initGL(); loadMap(save.map); buildUnitMeshes(); buildMech(); gridDirty = true; resize();
+  applyGfx(); initGL(); loadMap(save.map); buildUnitMeshes(); buildMech(); buildMob(); gridDirty = true; resize();
   if (shaderErrors.length) { glOK = false; }
 }
 if (!glOK) { document.body.insertAdjacentHTML('beforeend', '<div class="screen show" style="z-index:99"><div class="panel"><h2>This game needs WebGL 2</h2><p>Your browser or graphics card could not start the 3D pictures. Try a newer browser, like Chrome or Edge on a computer.</p><div class="btns"><a class="btn" href="../">← All games</a></div></div></div>'); }
