@@ -34,12 +34,13 @@ The morph picker is split into sections and shows a picture of every morph. The 
 | Section | Morphs |
 |---|---|
 | Hero | Runner |
-| Land Monsters | Goblin, Robot, Alien, Yeti, Cyclops, Shade, Lava Golem, Stone Titan, Kaiju |
-| Beasts | Shadow Hound, Hornback, Hydra (three heads) |
-| Sea Monsters | Sand Worm, Megalodon (a giant shark), Glow Serpent, Kraken, Void Serpent (a giant sea serpent), Abyss Worm |
-| Sky Monsters | Fang Bat, Gargoyle, Dragon |
-| Rollers | Slime, Pumpkin, Eyeball |
-| Machines | Tank, Fighter Jet |
+| Kaiju | Kaiju, Stone Titan, Lava Golem, Hydra (three heads) |
+| Sea Monsters | Megalodon (a giant shark), Kraken |
+| Worms and Serpents | Sand Worm, Glow Serpent, Void Serpent (a giant sea serpent), Abyss Worm |
+| Winged Monsters | Fang Bat, Gargoyle, Dragon |
+| Creatures | Goblin, Alien, Shadow Hound, Yeti, Cyclops, Hornback, Shade |
+| Blobs | Slime, Pumpkin, Eyeball |
+| Machines | Robot, Tank, Fighter Jet |
 
 All of the monsters are original designs for this game. The Kaiju is our own giant reptile with glowing back plates and a nose horn, and the Void Serpent is our own star-speckled sea serpent. They are not copies of characters from other games or films.
 
@@ -47,19 +48,21 @@ Morph number N unlocks at level N, in this order:
 
 1. Runner, 2. Goblin, 3. Slime, 4. Fang Bat, 5. Robot, 6. Sand Worm, 7. Tank, 8. Alien, 9. Shadow Hound, 10. Pumpkin, 11. Yeti, 12. Gargoyle, 13. Megalodon, 14. Cyclops, 15. Glow Serpent, 16. Eyeball, 17. Fighter Jet, 18. Hornback, 19. Shade, 20. Kraken, 21. Hydra, 22. Lava Golem, 23. Stone Titan, 24. Dragon, 25. Void Serpent, 26. Kaiju, 27. Abyss Worm.
 
-Moves depend on how the morph is built:
+Each morph has a short list of moves, depending on how it is built:
 
-- **Walkers** (the Land Monsters): Punch, Combo, Uppercut, High Kick, Spin Kick, Stomp, Ground Slam, Charge, Backflip, Front Flip, Tornado, Super Jump, Belly Flop, Wave, Dance.
-- **Four-legged** (the Beasts and the Kraken, which walks on its tentacles): Bite, Paw Swipe, Pounce, Rear Up, Tail Whip, Charge, Howl, Backflip, Barrel Roll, Dig, Super Jump, Sit, Shake.
-- **Fliers** (the Sky Monsters): Peck, Wing Gust, Dive Bomb, Sky Launch, Barrel Roll, Loop, Wing Spin, Screech, Swoop, Egg Drop, Flap Dance. Hold jump to flap up and let go to glide.
-- **Rollers**: Boost, Mega Bounce, Meteor, Shockwave, Spin Storm, Drill, Hop, Pinball.
-- **Worms and the Megalodon**: Chomp, Tail Slam, Burrow, Tower Roar, Rear Slam, Charge, Whirl, Sky Leap, Wiggle. The Megalodon swims across the land, and across the sea on Castle Island.
-- **Tank**: Cannon, Rapid Fire, Turbo Ram, Jump Jets, Shockwave, Donut Spin, Hop. It drives straight through buildings.
-- **Fighter Jet**: Missile, Machine Guns, Dive Bomb, Sky Launch, Barrel Roll, Loop, Afterburner, Bomb Drop. It flies like the other fliers: hold jump to climb.
+- **Walkers** (Goblin, Robot, Alien, Yeti, Cyclops, Shade, Lava Golem, Stone Titan, Kaiju): Punch, Uppercut, Spin Kick, Ground Slam, Charge, Super Jump, Dance.
+- **Four-legged** (Shadow Hound, Hornback, Hydra, and the Kraken, which walks on its tentacles): Bite, Paw Swipe, Pounce, Tail Whip, Charge, Howl, Super Jump.
+- **Fliers** (Fang Bat, Gargoyle, Dragon): Peck, Wing Gust, Dive Bomb, Sky Launch, Swoop, Egg Drop. Hold jump to flap up and let go to glide.
+- **Rollers** (the Blobs): Boost, Mega Bounce, Shockwave, Spin Storm, Pinball.
+- **Worms and the Megalodon**: Chomp, Tail Slam, Burrow, Charge, Sky Leap. The Megalodon swims across the land, and across the sea on Castle Island.
+- **Tank**: Cannon, Rapid Fire, Turbo Ram, Jump Jets, Donut Spin. It drives straight through buildings.
+- **Fighter Jet**: Missile, Machine Guns, Dive Bomb, Barrel Roll, Loop, Bomb Drop. It flies like the other fliers: hold jump to climb.
 
 Every morph except the Runner also has its own special move (for example the Kaiju's Plasma Breath, the Hydra's Triple Fire, the Kraken's Ink Blast, the Tank's Mega Shell and the Jet's Sonic Boom).
 
-**The Runner** has one attack, Punch, and five weapons that it holds in its hand: Sword, Hammer, Blaster, Rocket and Boom Bat. It also has Wave and Dance.
+**The Runner** has one attack, Punch, and five weapons: Sword, Hammer, Blaster, Rocket and Boom Bat. It also has Dance. While walking or running it carries the chosen weapon steady in front instead of swinging it.
+
+The wanderers still use the longer move lists (waving, sitting, shaking and so on).
 
 ## Levels
 
