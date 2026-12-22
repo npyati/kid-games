@@ -41,6 +41,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var
 #panel p{margin:6px 0 12px;color:var(--muted);font-size:16px;line-height:1.4}
 #panel h3{font-family:var(--display);font-weight:400;font-size:18px;color:var(--mint);margin:12px 0 6px;text-align:left}
 #btns{display:grid;gap:8px;justify-content:center}
+#btns.secs{display:block}
+.sg{display:grid;gap:8px;justify-content:start}
+#btns.secs h3{margin:8px 0 5px}
 .btn{font-family:var(--display);font-size:18px;background:#34298080;color:var(--cream);border:3px solid var(--line);border-radius:14px;padding:9px 18px;cursor:pointer;min-width:230px;text-align:center}
 .btn small{display:block;font-family:var(--body);font-size:12px;color:var(--muted);font-weight:700}
 .btn.f{background:var(--sun);color:var(--ink);border-color:#fff3b8;transform:scale(1.03)}
@@ -397,6 +400,22 @@ function humHead(g, o) {
   } else if (st === 'mask') {
     ell(g, [0, cy, 0], [.1, .12, .11], Bc(), { nu: 36, nv: 26 }); ell(g, [0, cy + .012, .03], [.088, .03, .086], A(), { nu: 30, nv: 12 }); for (const s of [-1, 1]) { eye(s * .036, cy + .012, .102, .015); ptube(g, [[0, cy + .04, -.1], [s * .05, cy, -.2], [s * .08, cy - .08, -.27]], [.02, .018, .004], F(o.acc[0], o.acc[1], o.acc[2]), { flat: .25, nu: 8 }); }
     tube(g, [[cy + .03, .1, .11], [cy + .035, .104, .114], [cy + .055, .104, .114], [cy + .06, .1, .11]], F(o.acc[0], o.acc[1], o.acc[2]), { nv: 6 });
+  } else if (st === 'goblin') {
+    ell(g, [0, cy, 0], [.11 * hs, .105 * hs, .11 * hs], A(), { nu: 36, nv: 26 });
+    ptube(g, [[0, cy - .01 * hs, .1 * hs], [0, cy - .03 * hs, .16 * hs], [0, cy - .07 * hs, .2 * hs]], [.03 * hs, .024 * hs, .008], A(.85), { nu: 10 });
+    for (const s of [-1, 1]) { eye(s * .045 * hs, cy + .02 * hs, .092 * hs, .024 * hs, 1, F(1.6, 1.4, .2, .8)); ptube(g, [[s * .09 * hs, cy, 0], [s * .2 * hs, cy + .05 * hs, -.02 * hs], [s * .3 * hs, cy + .12 * hs, -.05 * hs]], [.05 * hs, .04 * hs, .004], A(.9), { flat: .3, nu: 10, ref: [0, 0, 1] });
+      ptube(g, [[s * .03 * hs, cy - .066 * hs, .094 * hs], [s * .032 * hs, cy - .04 * hs, .105 * hs]], [.01 * hs, .002], F(.97, .95, .85, .6), { nu: 6, nv: 3 }); }
+    ell(g, [0, cy - .064 * hs, .088 * hs], [.045 * hs, .008 * hs, .014 * hs], F(.2, .08, .1), { nu: 12, nv: 6 });
+  } else if (st === 'kaiju') {
+    const sc = (u, v, p) => A(nz(p, 14, .2)), pc = F(o.acc[0] * 2, o.acc[1] * 2, o.acc[2] * 2);
+    ell(g, [0, cy, -.01], [.105, .1, .12], sc, { rough: .12, rf: 9, nu: 36, nv: 26 });
+    ptube(g, [[0, cy, .06], [0, cy - .005, .16], [0, cy - .02, .25], [0, cy - .03, .31]], [.095, .08, .06, .03], sc, { nu: 20, nv: 24 });
+    ptube(g, [[0, cy - .07, .02], [0, cy - .078, .14], [0, cy - .072, .26]], [.07, .06, .03], A(.75), { nu: 16 });
+    ell(g, [0, cy - .046, .16], [.06, .012, .11], F(.5, .1, .12), { nu: 12, nv: 6 });
+    for (const s of [-1, 1]) { ell(g, [s * .086, cy + .03, .09], [.018, .014, .022], F(2.6, 1.4, .2), { nu: 10, nv: 8 }); ptube(g, [[s * .06, cy + .05, .13], [s * .1, cy + .066, .04], [s * .1, cy + .06, -.04]], [.015, .025, .012], A(.7), { nu: 8 });
+      for (let k = 0; k < 5; k++) ptube(g, [[s * (.066 - .008 * k), cy - .03, .12 + k * .035], [s * (.066 - .008 * k), cy - .06, .12 + k * .035]], [.01, .002], F(.97, .95, .88, .6), { nu: 6, nv: 3 }); }
+    ptube(g, [[0, cy + .02, .28], [0, cy + .06, .3], [0, cy + .11, .28]], [.022, .016, .003], F(.93, .9, .78, .5), { nu: 8 });
+    for (let i = 0; i < 3; i++) ptube(g, [[0, cy + .06 - i * .05, -.1], [0, cy + .1 - i * .05, -.17], [0, cy + .16 - i * .05, -.2]], [.03, .02, .003], pc, { flat: .35, nu: 8, ref: [1, 0, 0] });
   } else if (st === 'alien') {
     ell(g, [0, cy + .03, -.02], [.125 * hs, .14 * hs, .15 * hs], A(), { nu: 40, nv: 28 });
     for (const s of [-1, 1]) { gAt(g, s * .055 * hs, cy + .02, .1 * hs, 0, s * .35, s * .5); ell(g, [0, 0, 0], [.036 * hs, .056 * hs, .022 * hs], F(.02, .02, .05, 1), { nu: 18, nv: 12 }); g.m = null; ptube(g, [[s * .05, cy + .15 * hs, 0], [s * .09, cy + .25 * hs, .01], [s * .13, cy + .3 * hs, .03]], [.008, .006, .005], A(.8), { nu: 8 }); ell(g, [s * .13, cy + .31 * hs, .03], [.02, .02, .02], F(.5, 2.2, 1.2), { nu: 10, nv: 8 }); }
@@ -427,12 +446,15 @@ function buildHum(o) {
   tube(g, [[-.13, .02, .02], [-.1, .125, .1], [0, .155, .115], [.12, .142, .105], [.23, .135, .1], [.26, .02, .02]], rk || ((u, v, p) => p[1] < .06 ? A() : Bc()), T);
   if (o.robe) tube(g, [[.12, .13, .1], [.08, .16, .125], [-.15, .21, .18], [-.4, .27, .24], [-.41, .25, .22], [-.2, .1, .1]], (u, v, p) => Bc(.86 + .1 * Math.sin(u * 50)), { b, nv: 20 });
   if (o.belt) tube(g, [[.03, .1, .1], [.04, .163, .123], [.085, .163, .123], [.095, .1, .1]], F(.22, .15, .09, .4), { b, sq: T.sq, nv: 6 });
+  if (o.tail) { ptube(g, [[0, .04, -.06 * b], [0, -.06, -.34 * b], [0, -.28, -.72 * b], [0, -.5, -1.08 * b], [0, -.58, -1.4 * b]], [.15 * b, .13 * b, .09 * b, .05 * b, .01], rk || A(), { nu: 20, nv: 36 });
+    const pc = F(o.acc[0] * 2, o.acc[1] * 2, o.acc[2] * 2); for (let i = 0; i < 5; i++) { const t = i / 4, z = -.3 * b - t * .78 * b, y = -.02 - t * .5 + .1 * b * (1 - t * .5), h = .13 * (1 - t * .6); ptube(g, [[0, y, z], [0, y + h * .6, z - .03], [0, y + h, z - .07]], [h * .38, h * .26, .004], pc, { flat: .35, nu: 8, ref: [1, 0, 0] }); } }
   M.lt = makeMesh(g); g = new Geo();
   tube(g, [[-.06, .02, .02], [-.03, .13, .095], [.08, .15, .11, 0, .008], [.2, .18, .12, 0, .012], [.27, .19, .112], [.305, .13, .09], [.33, .055, .055], [.35, .01, .01]], rk || ((u, v, p) => p[1] > .315 && !o.suit ? Bc() : A()), T);
   if (o.pads) for (const s of [-1, 1]) ell(g, [s * .215 * b, .275, 0], [.09 * b, .065, .095 * b], F(o.acc[0], o.acc[1], o.acc[2], .8), { nu: 20, nv: 12 });
   if (o.pack) { cbox(g, .12 * b, .16, .06, .03, F(.75, .77, .82, .6), { y: .14, z: -.15 * b }); for (const s of [-1, 1]) tube(gAt(g, s * .07, -.02, -.16 * b), [[0, .02, .02], [.01, .03, .03], [.1, .04, .04], [.11, .02, .02]], F(.3, .3, .34, .7), { nu: 12, nv: 6 }); g.m = null; }
   if (o.light) ell(g, [0, .17, .118 * b], [.04, .04, .02], F(.4, 2.2, 2.6), { nu: 14, nv: 8 });
   if (o.cape) surf(g, (u, v) => [(u - .5) * (.3 + v * .2), .3 - v * .62, -.11 * b - v * .12 - Math.sin(u * PI) * .03 + Math.sin(u * 9) * .012 * v], 18, 14, F(o.acc[0], o.acc[1], o.acc[2]), { two: 1, sign: 1 });
+  if (o.plates) { const pc = F(o.acc[0] * 2, o.acc[1] * 2, o.acc[2] * 2); for (let i = 0; i < 5; i++) { const y = .03 + i * .065, h = .08 + .07 * Math.sin(i / 4 * PI), z = -.1 * b; ptube(g, [[0, y, z], [0, y + h * .5, z - h * .7], [0, y + h, z - h * 1.05]], [h * .42, h * .3, .004], pc, { flat: .35, nu: 8, ref: [1, 0, 0] }); } }
   M.ut = makeMesh(g); g = new Geo(); humHead(g, o); M.hd = makeMesh(g);
   g = new Geo(); joint(g, 0, .062 * ab);
   tube(g, [[-.05, .01, .01], [-.03, .05, .05], [.02, .058, .06], [.14, .05, .052], [.27, .042, .042], [.31, .03, .03], [.33, .005, .005]], rk || ((u, v, p) => p[1] > .16 && !o.ls ? Bc() : A()), { sq: T.sq, rough: T.rough, rf: T.rf, b: ab });
@@ -455,14 +477,8 @@ function buildQuad(o) {
   const d = o.d, K = quadLens(d), br = d.br, L = d.L, hr = d.hr, hl = d.hl, t = d.t, M = {}, ro = o.rough || 0, T = { rough: ro, rf: o.rf || 9 };
   const pat = (p, lon) => { if (o.pat === 'stripe' && Math.sin(lon * (o.pf || 34) + Math.sin(p[0] * 14) * .7 + Math.sin(p[2] * 11) * .5) > .5) return F(.07, .05, .04); if (o.pat === 'spot' && fbm(p[0] * 11, p[1] * 11, p[2] * 11, 2) > .56) return F(.1, .07, .05); return null; };
   const coat = (u, v, p) => pat(p, p[1]) || (p[2] < -br * .35 && o.belly ? Bc() : A(ro ? nz(p, 18, .15) : 1));
-  let g = new Geo(); const bf = o.fat || 1;
-  tube(g, [[-1.05 * br, .02, .02], [-.9 * br, .6 * br, .7 * br], [0, .95 * br, 1 * br], [.5 * L, bf * br, 1.05 * bf * br, 0, -.03], [L, .95 * br, 1.15 * br, 0, .02], [L + .75 * br, .6 * br, .75 * br, 0, .04], [L + .95 * br, .02, .02, 0, .05]], coat, Object.assign({ nu: 36, nv: 44 }, T));
-  if (o.spikes) for (let i = 0; i < 9; i++) { const y = -br * .5 + i / 8 * (L + br * .8), h = br * (.5 + .4 * Math.sin(i / 8 * PI)); ptube(g, [[0, y, br * .85], [0, y - h * .15, br * .9 + h * .6], [0, y - h * .3, br * .9 + h]], [h * .3, h * .2, .004], Bc(), { flat: .35, nu: 10, ref: [1, 0, 0] }); }
-  M.body = makeMesh(g); g = new Geo(); const nk = d.nk, nt = o.nt || 1;
-  tube(g, [[-.6 * br, .02, .02], [-.4 * br, .6 * br, .75 * br], [.3 * nk, .55 * br * nt, .64 * br * nt], [nk, .46 * br * nt, .5 * br * nt], [nk + .3 * br, .02, .02]], coat, T);
-  if (o.mane === 'lion') ell(g, [0, nk * .72, .02], [br * 1.02, nk * .5, br * 1.08], (u, v, p) => Bc(nz(p, 26, .3)), { rough: .22, rf: 12, nu: 36, nv: 24 });
-  if (o.mane === 'horse') surf(g, (u, v) => { const a = u * TAU; return [Math.cos(a) * .028, -.1 * br + v * (nk + .2 * br), br * .45 * nt + .13 * br + Math.sin(a) * br * .42 * (1 + .25 * Math.sin(v * 40))]; }, 12, 40, Bc());
-  M.neck = makeMesh(g); g = new Geo(); const sw = o.sw || 1;
+  let g = new Geo(); const bf = o.fat || 1, sw = o.sw || 1;
+  const mkHead = g => {
   ell(g, [0, 0, 0], [hr, hr * 1.05, hr], coat, Object.assign({ nu: 32, nv: 22 }, T));
   tube(g, [[-.2 * hr, .02, .02], [.2 * hr, .82 * hr * sw, .76 * hr], [.6 * hl, .62 * hr * sw, .54 * hr, 0, -.1 * hr], [hl - .02, .46 * hr * sw, .4 * hr, 0, -.13 * hr], [hl + .03, .02, .02, 0, -.12 * hr]], (u, v, p) => o.muzzle && p[1] > .3 * hl && p[2] < -.2 * hr ? Bc() : coat(u, v, p), T);
   if (!o.trunk) ell(g, [0, hl + .01, -.06 * hr], [.2 * hr * sw, .1 * hr, .14 * hr], F(.06, .05, .06, .8), { nu: 12, nv: 8 });
@@ -481,6 +497,23 @@ function buildQuad(o) {
   }
   if (o.horns) { ptube(g, [[0, hl * .8, .1 * hr], [0, hl * .95, .6 * hr], [0, hl * 1.1, .95 * hr]], [.16 * hr, .1 * hr, .01], F(.93, .9, .78, .5), { nu: 10 }); surf(g, (u, v) => { const a = (u - .5) * PI * 1.25, r = hr * (.9 + v * 1.1) * (1 + .06 * Math.sin(u * 44) * v); return [Math.sin(a) * r, -.45 * hr - v * .5 * hr, Math.cos(a) * r * .95 + .1 * hr]; }, 36, 8, (u, v) => v > .8 ? F(.9, .82, .6) : Bc(), { two: 1, sign: 1 }); }
   if (o.trunk) ptube(g, [[0, hl * .8, -.15 * hr], [0, hl + .45 * hr, -1.1 * hr], [0, hl + .4 * hr, -2.4 * hr], [0, hl + .9 * hr, -3.1 * hr]], [.42 * hr, .33 * hr, .23 * hr, .15 * hr], (u, v, p) => A(.9 + .1 * Math.sin(v * 80)), { nu: 18, nv: 40 });
+  };
+  tube(g, [[-1.05 * br, .02, .02], [-.9 * br, .6 * br, .7 * br], [0, .95 * br, 1 * br], [.5 * L, bf * br, 1.05 * bf * br, 0, -.03], [L, .95 * br, 1.15 * br, 0, .02], [L + .75 * br, .6 * br, .75 * br, 0, .04], [L + .95 * br, .02, .02, 0, .05]], coat, Object.assign({ nu: 36, nv: 44 }, T));
+  if (o.spikes) for (let i = 0; i < 9; i++) { const y = -br * .5 + i / 8 * (L + br * .8), h = br * (.5 + .4 * Math.sin(i / 8 * PI)); ptube(g, [[0, y, br * .85], [0, y - h * .15, br * .9 + h * .6], [0, y - h * .3, br * .9 + h]], [h * .3, h * .2, .004], Bc(), { flat: .35, nu: 10, ref: [1, 0, 0] }); }
+  if (o.kraken) { ptube(g, [[0, L * .7, br * .3], [0, L * .1, br * 1.3], [0, -L * .7, br * 2.3], [0, -L * 1.5, br * 3]], [br * 1.05, br * 1.45, br * 1.15, br * .12], coat, { nu: 32, nv: 40 });
+    for (const s of [-1, 1]) { ell(g, [s * br * .95, -L * 1.15, br * 2.7], [br * .9, L * .35, br * .12], A(.8), { nu: 16, nv: 10 });
+      for (const k of [0, 1]) ptube(g, [[s * br * .7, L * (.9 - k * .7), -.3 * br], [s * br * (2.1 + k * .3), L * (1.3 - k * 1.1), -d.H * .45], [s * br * (2.9 + k * .4), L * (1.0 - k * 1.2), -d.H * .8], [s * br * (3.5 + k * .3), L * (.4 - k * .9), -d.H * .86]], [.5 * br, .4 * br, .26 * br, .05 * br], coat, { nu: 14, nv: 30 }); } }
+  M.body = makeMesh(g); g = new Geo(); const nk = d.nk, nt = o.nt || 1;
+  tube(g, [[-.6 * br, .02, .02], [-.4 * br, .6 * br, .75 * br], [.3 * nk, .55 * br * nt, .64 * br * nt], [nk, .46 * br * nt, .5 * br * nt], [nk + .3 * br, .02, .02]], coat, T);
+  if (o.mane === 'lion') ell(g, [0, nk * .72, .02], [br * 1.02, nk * .5, br * 1.08], (u, v, p) => Bc(nz(p, 26, .3)), { rough: .22, rf: 12, nu: 36, nv: 24 });
+  if (o.mane === 'horse') surf(g, (u, v) => { const a = u * TAU; return [Math.cos(a) * .028, -.1 * br + v * (nk + .2 * br), br * .45 * nt + .13 * br + Math.sin(a) * br * .42 * (1 + .25 * Math.sin(v * 40))]; }, 12, 40, Bc());
+  if (o.heads) for (const s of [-1, 1]) { const ex = s * (.3 * br + .55 * nk); ptube(g, [[s * .3 * br, -.1 * br, 0], [s * (.3 * br + .32 * nk), .5 * nk, .03], [ex, nk, 0]], [.56 * br * nt, .5 * br * nt, .44 * br * nt], coat, { nu: 20, nv: 28 }); gAt(g, ex, nk, 0, o.hx || 0, 0, -s * .3); mkHead(g); g.m = null; }
+  M.neck = makeMesh(g); g = new Geo();
+  if (o.kraken) { ell(g, [0, .1 * hr, 0], [hr, hr * 1.1, hr * .95], coat, { nu: 32, nv: 22 });
+    for (const s of [-1, 1]) { ell(g, [s * .8 * hr, .45 * hr, .3 * hr], [.3 * hr, .34 * hr, .34 * hr], F(1.8, 1.5, .3, .9), { nu: 16, nv: 12 }); ell(g, [s * 1.03 * hr, .5 * hr, .3 * hr], [.1 * hr, .07 * hr, .3 * hr], F(.02, .02, .04, 1), { nu: 10, nv: 8 }); }
+    ptube(g, [[0, .9 * hr, -.3 * hr], [0, 1.25 * hr, -.45 * hr], [0, 1.35 * hr, -.78 * hr]], [.3 * hr, .2 * hr, .01], F(.15, .1, .08, .7), { nu: 12 });
+    for (let i = 0; i < 4; i++) { const x = (i - 1.5) * .45 * hr; ptube(g, [[x, .75 * hr, -.5 * hr], [x * 1.4, 1.3 * hr, -1.2 * hr], [x * 1.8, 1.1 * hr, -2.1 * hr], [x * 1.5, 1.6 * hr, -2.7 * hr]], [.24 * hr, .2 * hr, .13 * hr, .03 * hr], coat, { nu: 12, nv: 24 }); }
+  } else mkHead(g);
   M.head = makeMesh(g);
   const paw = (g, y, hoof) => { if (hoof) tube(g, [[y - 1.0 * t, .02, .02], [y - .9 * t, .62 * t, .66 * t], [y + .5 * t, .8 * t, .9 * t, 0, .1 * t], [y + .6 * t, .02, .02, 0, .1 * t]], F(.1, .08, .07, .5), { nv: 8 }); else ell(g, [0, y + .05 * t, .35 * t], [.9 * t * (o.pw || 1), .62 * t, 1.25 * t * (o.pw || 1)], o.sock ? Bc() : A(.92), { nu: 16, nv: 12 }); };
   g = new Geo(); tube(g, [[-1.2 * t, .02, .02], [-.6 * t, 1.3 * t, 1.5 * t], [.5 * K.a1, 1.05 * t, 1.2 * t], [K.a1, .8 * t, .85 * t], [K.a1 + .8 * t, .02, .02]], (u, v, p) => pat(p, p[1]) || A(), T); M.fu = makeMesh(g);
@@ -543,19 +576,51 @@ function buildFly(o) {
 function buildWorm(o) {
   const r = o.r, sg = o.seg, hl = o.hl, M = {};
   let g = new Geo();
+  const skin = (u, v, p) => o.stars && fbm(p[0] * 26 / r, p[1] * 26 / r, p[2] * 26 / r, 2) > .63 ? F(2.2, 2.2, 2.8) : A(nz(p, 4 / r, .2) * (.8 + .2 * Math.cos(u * TAU * 10)));
+  if (o.head === 'serpent') {
+    tube(g, [[-.5 * r, .02, .02], [-.2 * r, .95 * r, .95 * r], [.3 * hl, 1.2 * r, 1.0 * r], [.65 * hl, .95 * r, .7 * r, 0, .1 * r], [hl, .5 * r, .32 * r, 0, .12 * r], [hl + .1 * r, .02, .02, 0, .12 * r]], skin, { nu: 40, nv: 30 });
+    tube(g, [[.1 * hl, .02, .02, 0, -.55 * r], [.25 * hl, .8 * r, .25 * r, 0, -.62 * r], [.7 * hl, .6 * r, .2 * r, 0, -.52 * r], [hl - .1 * r, .3 * r, .12 * r, 0, -.42 * r], [hl, .02, .02, 0, -.4 * r]], A(.6), { nu: 24, nv: 16 });
+    ell(g, [0, .6 * hl, -.32 * r], [.5 * r, .33 * hl, .1 * r], Bc(2.2, 1), { nu: 16, nv: 8 });
+    for (const s of [-1, 1]) { for (let k = 0; k < 6; k++) ptube(g, [[s * (.7 - .08 * k) * r, (.42 + .1 * k) * hl, -.08 * r], [s * (.7 - .08 * k) * r, (.42 + .1 * k) * hl, -.42 * r]], [.07 * r, .004], F(.97, .95, .9, .6), { nu: 6, nv: 3 });
+      for (let i = 0; i < 3; i++) ell(g, [s * (1.02 - .13 * i) * r, (.33 + .14 * i) * hl, (.5 - .04 * i) * r], [.1 * r, .13 * r, .1 * r], Bc(2.6, 1), { nu: 8, nv: 6 });
+      ptube(g, [[s * .7 * r, .15 * hl, .7 * r], [s * 1.1 * r, -.3 * hl, 1.3 * r], [s * 1.2 * r, -.9 * hl, 1.6 * r]], [.22 * r, .15 * r, .01], A(.5, .6), { nu: 10 });
+      ptube(g, [[s * .95 * r, .1 * hl, 0], [s * 1.9 * r, -.2 * hl, .1 * r], [s * 2.5 * r, -.7 * hl, .2 * r]], [.5 * r, .4 * r, .01], Bc(1.4, 1), { flat: .15, nu: 10, ref: [0, 0, 1] }); }
+  } else {
   tube(g, [[-.5 * r, .02, .02], [-.2 * r, .9 * r, .9 * r], [.4 * hl, 1.12 * r, 1.12 * r], [hl - .25 * r, 1.25 * r, 1.25 * r], [hl, 1.1 * r, 1.1 * r], [hl + .05 * r, .86 * r, .86 * r]], (u, v, p) => v > .86 ? Bc(1.5) : A(nz(p, 4 / r, .2) * (.8 + .2 * Math.cos(u * TAU * 10))), { nu: 40, nv: 30, rough: .05, rf: 3 / r });
   surf(g, (u, v) => { const a = u * TAU, q = (1 - v) * .9 * r; return [Math.cos(a) * q, hl + .05 * r - (1 - v) * (1 - v) * 0 - v * .9 * r, Math.sin(a) * q]; }, 32, 8, (u, v) => F(.25 - .2 * v, .03, .1 - .06 * v), { sign: -1, two: 1 });
   for (let k = 0; k < 3; k++) for (let i = 0; i < 12; i++) { const a = (i + k * .5) / 12 * TAU, q = r * (.82 - k * .22), y = hl - k * .3 * r; ptube(g, [[Math.cos(a) * q, y, Math.sin(a) * q], [Math.cos(a) * q * .6, y + .2 * r, Math.sin(a) * q * .6], [Math.cos(a) * q * .3, y + .42 * r - k * .1 * r, Math.sin(a) * q * .3]], [.11 * r, .07 * r, .004], F(.97, .95, .88, .6), { nu: 7, nv: 5 }); }
   for (const s of [-1, 1]) for (let i = 0; i < 4; i++) ell(g, [s * 1.1 * r * Math.cos(.5), .15 * hl + i * .2 * hl, 1.1 * r * Math.sin(.5) * (1 + i * .04)], [.07 * r, .1 * r, .07 * r], Bc(2.4, 1), { nu: 8, nv: 6 });
   for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + .78; ptube(g, [[Math.cos(a) * 1.15 * r, hl - .4 * r, Math.sin(a) * 1.15 * r], [Math.cos(a) * 1.7 * r, hl + .1 * r, Math.sin(a) * 1.7 * r], [Math.cos(a) * 1.35 * r, hl + .9 * r, Math.sin(a) * 1.35 * r]], [.24 * r, .17 * r, .01], A(.55, .6), { nu: 10 }); }
+  }
   M.head = makeMesh(g);
   const seg = (k0, k1, spike) => { const g = new Geo();
-    tube(g, [[-.35 * sg, .02, .02], [-.2 * sg, .75 * r * k0, .75 * r * k0], [.25 * sg, 1.06 * r * k0, 1.06 * r * k0], [.5 * sg, r * (k0 + k1) * .5, r * (k0 + k1) * .5], [.8 * sg, 1.04 * r * k1, 1.04 * r * k1], [1.2 * sg, .75 * r * k1, .75 * r * k1], [1.35 * sg, .02, .02]], (u, v, p) => Math.abs(v - .5) < .045 ? Bc(1.9, 1) : Math.sin(u * TAU) < -.72 ? A(1.35) : A(nz(p, 4 / r, .2) * (.8 + .2 * Math.cos(u * TAU * 10))), { nu: 36, nv: 26, rough: .05, rf: 3 / r });
+    tube(g, [[-.35 * sg, .02, .02], [-.2 * sg, .75 * r * k0, .75 * r * k0], [.25 * sg, 1.06 * r * k0, 1.06 * r * k0], [.5 * sg, r * (k0 + k1) * .5, r * (k0 + k1) * .5], [.8 * sg, 1.04 * r * k1, 1.04 * r * k1], [1.2 * sg, .75 * r * k1, .75 * r * k1], [1.35 * sg, .02, .02]], (u, v, p) => Math.abs(v - .5) < .045 ? Bc(1.9, 1) : Math.sin(u * TAU) < -.72 ? A(1.35) : skin(u, v, p), { nu: 36, nv: 26, rough: .05, rf: 3 / r });
     if (spike) ptube(g, [[0, .3 * sg, .9 * r * k0], [0, .5 * sg, 1.5 * r * k0], [0, .85 * sg, 1.75 * r * k0]], [.2 * r * k0, .13 * r * k0, .005], A(.5, .6), { flat: .5, nu: 10, ref: [1, 0, 0] });
     return makeMesh(g); };
   M.s0 = seg(1, 1, 1); M.s1 = seg(1, .86, 1); M.s2 = seg(.86, .66, 1); M.s3 = seg(.66, .42, 0);
   g = new Geo(); tube(g, [[-.3 * sg, .02, .02], [-.1 * sg, .42 * r, .42 * r], [.5 * sg, .28 * r, .28 * r], [sg, .1 * r, .1 * r], [1.5 * sg, .01, .01]], A(.8), { nu: 20, nv: 16 }); ptube(g, [[0, sg * .9, 0], [0, sg * 1.3, .25 * r], [0, sg * 1.9, .1 * r]], [.08 * r, .2 * r, .005], Bc(1.6, 1), { flat: .3, nu: 10, ref: [1, 0, 0] }); M.tail = makeMesh(g);
   return M;
+}
+
+/* ---------- the megalodon: a shark hung on the worm skeleton, every piece its own shape ---------- */
+function buildFish(o) {
+  const r = o.r, sg = o.seg, hl = o.hl, M = {}, K = [1.12, 1.2, 1.22, 1.16, 1.04, .9, .74, .58, .44, .32, .22, .15];
+  const skin = (u, v, p) => p[2] < -.25 * r ? F(.93, .94, .95, .5) : A(nz(p, 3 / r, .12), .5), fin = { flat: .2, nu: 10, ref: [1, 0, 0] };
+  let g = new Geo();
+  tube(g, [[-.5 * r, .02, .02], [-.2 * r, 1.08 * r, 1.0 * r], [.35 * hl, 1.05 * r, .95 * r], [.7 * hl, .8 * r, .62 * r, 0, .06 * r], [hl, .3 * r, .2 * r, 0, .14 * r], [hl + .12 * r, .01, .01, 0, .14 * r]], skin, { nu: 40, nv: 30 });
+  ell(g, [0, .5 * hl, -.56 * r], [.62 * r, .3 * hl, .3 * r], F(.45, .08, .1), { nu: 20, nv: 10 });
+  for (let i = 0; i < 11; i++) { const a = (i / 10 - .5) * 2.3, x = Math.sin(a) * .6 * r, y = .5 * hl + Math.cos(a) * .3 * hl; ptube(g, [[x, y, -.62 * r], [x * .95, y - .02 * r, -.98 * r]], [.075 * r, .004], F(.98, .97, .92, .6), { nu: 6, nv: 3 }); }
+  for (const s of [-1, 1]) { ell(g, [s * .88 * r, .62 * hl, .2 * r], [.09 * r, .11 * r, .11 * r], F(.02, .02, .03, 1), { nu: 10, nv: 8 }); for (let k = 0; k < 3; k++) ell(g, [s * 1.05 * r, .1 * hl - k * .16 * r, 0], [.03 * r, .03 * r, .42 * r], F(.12, .14, .18), { nu: 6, nv: 8 }); }
+  M.head = makeMesh(g);
+  for (let i = 0; i < 11; i++) { g = new Geo(); const k0 = K[i], k1 = K[i + 1], km = (k0 + k1) / 2;
+    tube(g, [[-.3 * sg, .02, .02], [-.15 * sg, .9 * r * k0, .95 * r * k0], [.5 * sg, r * km, 1.02 * r * km], [1.15 * sg, .9 * r * k1, .95 * r * k1], [1.3 * sg, .02, .02]], skin, { nu: 36, nv: 20 });
+    if (i === 2) ptube(g, [[0, .1 * sg, r * k0 * .7], [0, 1.1 * sg, r * k0 * .7 + 1.1 * r], [0, 2.2 * sg, r * k0 * .7 + 1.8 * r]], [.7 * r, .45 * r, .01], A(.9, .5), fin);
+    if (i === 1) for (const s of [-1, 1]) ptube(g, [[s * r * k0 * .8, .3 * sg, -.3 * r], [s * (r * k0 + .9 * r), 1.3 * sg, -.6 * r], [s * (r * k0 + 1.7 * r), 2.4 * sg, -.8 * r]], [.5 * r, .34 * r, .01], A(.9, .5), { flat: .2, nu: 10, ref: [0, 0, 1] });
+    if (i === 7) { ptube(g, [[0, .1 * sg, r * k0 * .7], [0, .7 * sg, r * k0 * .7 + .4 * r], [0, 1.3 * sg, r * k0 * .7 + .6 * r]], [.26 * r, .18 * r, .01], A(.9, .5), fin); ptube(g, [[0, .1 * sg, -r * k0 * .7], [0, .7 * sg, -r * k0 * .7 - .35 * r], [0, 1.2 * sg, -r * k0 * .7 - .5 * r]], [.22 * r, .15 * r, .01], F(.93, .94, .95, .5), fin); }
+    M['g' + i] = makeMesh(g); }
+  g = new Geo(); tube(g, [[-.3 * sg, .02, .02], [0, .16 * r, .2 * r], [sg, .1 * r, .14 * r], [sg * 1.2, .01, .01]], skin, { nu: 16, nv: 10 });
+  ptube(g, [[0, .4 * sg, 0], [0, 1.6 * sg, 1.2 * r], [0, 2.8 * sg, 2.5 * r]], [.42 * r, .32 * r, .01], A(.9, .5), fin); ptube(g, [[0, .4 * sg, 0], [0, 1.4 * sg, -.8 * r], [0, 2.2 * sg, -1.5 * r]], [.36 * r, .26 * r, .01], A(.9, .5), fin);
+  M.tail = makeMesh(g); return M;
 }
 
 /* ---------- rolling morphs: radius 1 ---------- */
@@ -568,6 +633,21 @@ function buildBall(o) {
   else if (k === 'slime') { ell(g, [0, 0, 0], [1, 1, 1], (u, v, p) => A(.85 + .3 * fbm(p[0] * 3, p[1] * 3, p[2] * 3, 2), .95), { rough: .07, rf: 2, nu: 64, nv: 44 }); for (const s of [-1, 1]) { ell(g, [s * .34, .3, .82], [.2, .24, .14], F(.98, .98, .98, .8), { nu: 16, nv: 12 }); ell(g, [s * .34, .3, .93], [.1, .13, .06], F(.04, .04, .06, 1), { nu: 12, nv: 8 }); } ptube(g, [[-.25, -.08, .95], [0, -.2, .99], [.25, -.08, .95]], [.01, .035, .01], F(.1, .25, .1), { nu: 8 }); }
   else if (k === 'eye') { ell(g, [0, 0, 0], [1, 1, 1], (u, v, p) => { const d = Math.hypot(p[0], p[1]); if (p[2] > 0 && d < .28) return F(.02, .02, .04, 1); if (p[2] > 0 && d < .56) return [.5 + .5 * Math.sin(Math.atan2(p[1], p[0]) * 24) * .3, 1, 1, 1, .9]; return Math.abs(fbm(p[0] * 5, p[1] * 5, p[2] * 5, 3) - .47) < .02 && p[2] < .6 ? F(.85, .25, .25, .7) : F(.97, .96, .93, .85); }, { nu: 96, nv: 64 }); ell(g, [.2, .22, .93], [.1, .1, .05], F(2, 2, 2, 1), { nu: 10, nv: 8 }); }
   else if (k === 'pumpkin') { ell(g, [0, 0, 0], [1, .86, 1], (u, v, p) => A(.82 + .18 * Math.abs(Math.cos(u * TAU * 5)), .4), { nu: 80, nv: 44, d: (x, y, z) => 1 - .06 * Math.pow(Math.abs(Math.sin(Math.atan2(z, x) * 5)), 6) }); ptube(g, [[0, .78, 0], [.03, 1, 0], [.12, 1.12, .04]], [.12, .09, .07], F(.25, .4, .15), { nu: 12 }); for (const s of [-1, 1]) ell(g, [s * .32, .22, .9], [.15, .17, .08], F(2.4, 1.7, .3), { nu: 3, nv: 6 }); ell(g, [0, -.2, .93], [.4, .1, .08], F(2.4, 1.7, .3), { nu: 14, nv: 6 }); }
+  else if (k === 'tank') {
+    cbox(g, .78, .26, 1.2, .08, A(1, .4), { y: -.42 }); cbox(g, .7, .1, 1.0, .05, A(.85, .4), { y: -.12, z: -.05 });
+    for (const s of [-1, 1]) { cbox(g, .2, .3, 1.28, .12, F(.09, .09, .1, .3), { x: s * .82, y: -.68 }); cbox(g, .24, .04, 1.3, .02, A(.7, .4), { x: s * .82, y: -.36 });
+      for (let i = 0; i < 5; i++) { gAt(g, s * 1.03, -.72, -1 + i * .5, 0, 0, PI / 2); tube(g, [[-.03, .02, .02], [-.02, .2, .2], [.02, .2, .2], [.03, .02, .02]], F(.3, .31, .34, .6), { nu: 14, nv: 4 }); g.m = null; }
+      ell(g, [s * .5, -.3, 1.2], [.1, .07, .04], F(2.2, 2, 1.4), { nu: 8, nv: 6 }); }
+    tube(g, [[-.1, .02, .02], [-.08, .56, .62], [.2, .5, .56], [.3, .3, .34], [.32, .02, .02]], A(.92, .5), { nu: 28, nv: 12, sq: 3 });
+    ptube(g, [[0, .1, .4], [0, .12, 1.75]], [.1, .09], A(.7, .6), { nu: 14, nv: 6 }); ptube(g, [[0, .12, 1.7], [0, .12, 1.95]], [.14, .13], F(.12, .12, .14, .6), { nu: 14, nv: 4 });
+    ell(g, [.25, .33, -.1], [.16, .05, .16], A(.75, .5), { nu: 14, nv: 6 }); ptube(g, [[-.4, .3, -.4], [-.4, .9, -.45]], [.012, .008], F(.1, .1, .1), { nu: 6, nv: 3 }); }
+  else if (k === 'jet') { const Y = -.35;
+    ptube(g, [[0, Y, -1.25], [0, Y, -.8], [0, Y + .03, .3], [0, Y + .02, 1.0], [0, Y - .02, 1.55]], [.16, .24, .24, .15, .01], A(1, .7), { nu: 24, nv: 40 });
+    ell(g, [0, Y + .2, .55], [.13, .12, .42], F(.1, .2, .35, 1), { nu: 16, nv: 12 });
+    for (const s of [-1, 1]) { gAt(g, s * .2, Y, -.1, 0, s * .5, 0); ell(g, [s * .62, 0, 0], [.78, .03, .36], A(.92, .7), { nu: 16, nv: 8 }); g.m = null;
+      ell(g, [s * .45, Y, -1.05], [.4, .025, .2], A(.9, .7), { nu: 12, nv: 6 }); gAt(g, s * .2, Y + .15, -1.0, 0, 0, -s * .18); ell(g, [0, .3, 0], [.03, .36, .24], A(.85, .7), { nu: 8, nv: 10 }); g.m = null;
+      ell(g, [s * .26, Y - .02, .25], [.1, .12, .4], A(.8, .6), { nu: 12, nv: 10 }); ptube(g, [[s * .14, Y, -1.2], [s * .14, Y, -1.4]], [.11, .09], F(.15, .15, .17, .7), { nu: 12, nv: 4 }); ell(g, [s * .14, Y, -1.38], [.07, .07, .03], F(2.6, 1.2, .3), { nu: 8, nv: 6 });
+      ptube(g, [[s * .8, Y - .1, -.4], [s * .8, Y - .1, .25], [s * .8, Y - .1, .4]], [.04, .04, .005], F(.9, .9, .92, .6), { nu: 8, nv: 6 }); } }
   return { ball: makeMesh(g) };
 }
 
@@ -726,6 +806,7 @@ const RIG = {
     cons: [[14, 1], [14, 0], [14, 2]], mins: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => [i, i + 2, .75]) },
   ball: { n: 0, parts: [], feet: [], pivot: c => 1 },
 };
+RIG.fish = Object.assign({}, RIG.worm, { parts: [['head', 1, 0, 'z', 1, 14]].concat([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i, k) => ['g' + k, i - 1, i, 'z', 1, 14]), [['tail', 12, 13, 'z', 1, 14]]) });
 
 /* ---------- moves. k: keyframes [time 0..1, pose values]; h: hits [time, forward, radius, force, lift];
    go: pushes [time, forward speed, up speed]; land: a blast when you touch down; f: extra motion by code ---------- */
@@ -813,47 +894,58 @@ const WPN = {}, WEAPON = {
 };
 function wpn(name) { if (!WPN[name]) { const g = new Geo(); WEAPON[name](g); g.m = null; WPN[name] = makeMesh(g); } return WPN[name]; }
 const FAM_MOVES = { hum: HUM_MOVES, quad: QUAD_MOVES, fly: FLY_MOVES, ball: BALL_MOVES, worm: WORM_MOVES };
+const mvAs = (list, from, n) => Object.assign({}, list.find(m => m.n === from), { n: n || from });
+const MACHINE_MOVES = {
+  tank: [{ n: 'Cannon', d: .45, shot: [[2.4, 1.5, .4], 5.5] }, { n: 'Rapid Fire', d: .18, shot: [[2.2, 2, .6], 2.2] }, mvAs(BALL_MOVES, 'Boost', 'Turbo Ram'), { n: 'Jump Jets', d: .5, go: [[.1, 0, 15]], land: [4, 12, 7] }, mvAs(BALL_MOVES, 'Shockwave'), mvAs(BALL_MOVES, 'Spin Storm', 'Donut Spin'), mvAs(BALL_MOVES, 'Hop')],
+  jet: [{ n: 'Missile', d: .35, shot: [[2.4, 1, .2], 6] }, { n: 'Machine Guns', d: .15, shot: [[2.4, 2, .8], 2] }, mvAs(FLY_MOVES, 'Dive Bomb'), mvAs(FLY_MOVES, 'Sky Launch'), mvAs(FLY_MOVES, 'Barrel Roll'), mvAs(FLY_MOVES, 'Loop'), mvAs(FLY_MOVES, 'Swoop', 'Afterburner'), mvAs(FLY_MOVES, 'Egg Drop', 'Bomb Drop')],
+};
 
 /* ---------- the morphs ---------- */
 const HUMP = (skin, top, bot, shoe, hair) => ({ skin, top, bot, shoe, hair });
 /* In the order you unlock them: the first is level 1, the second level 2, and so on. */
+const SECS = ['Hero', 'Land Monsters', 'Beasts', 'Sea Monsters', 'Sky Monsters', 'Rollers', 'Machines'];
 const MORPHS = [
-  { id: 'runner', n: 'Runner', fam: 'hum', s: 1, sp: 6.2, jump: 8.5, pow: 1, rad: .32, h: 1.75, o: {}, pal: HUMP([.93, .7, .55], [.16, .55, .95], [.18, .2, .4], [.95, .3, .25], [.3, .18, .1]), sig: ['Power Clap', 'quake', [1, .9, .4], 6] },
-  { id: 'wolf', n: 'Wolf', fam: 'quad', s: 1.25, sp: 10, jump: 9, pow: 1.2, rad: .4, h: 1, o: { d: { L: .72, H: .6, br: .17, nk: .28, na: .55, hl: .23, hr: .1, t: .058, tl: .3, tr: .045 }, tail: 'bushy', belly: 1, muzzle: 1, rough: .05 }, pal: { a: [.48, .49, .52], b: [.92, .92, .9] }, sig: ['Mega Howl', 'quake', [.7, .8, 1], 9] },
-  { id: 'boulder', n: 'Boulder', fam: 'ball', s: 1.2, sp: 15, jump: 9, pow: 1.8, rad: 1, h: 2, smash: 5, o: { kind: 'rock' }, pal: { a: [.5, .47, .44], b: [.3, 1, .9] }, sig: ['Rock Quake', 'quake', [.7, .6, .5], 9] },
-  { id: 'eagle', n: 'Eagle', fam: 'fly', s: 1.6, sp: 12, jump: 8, pow: 1.1, rad: .35, h: .7, o: { d: { bl: .42, br: .15, nk: .16, hl: .17, hr: .075, w1: .5, w2: .62, wc: .36, lh: .26, fl: .1, tl: .3 }, face: 1 }, pal: { a: [.32, .2, .12], b: [.97, .95, .9] }, sig: ['Sky Scream', 'quake', [1, 1, .7], 8] },
-  { id: 'robot', n: 'Robot', fam: 'hum', s: 1.15, sp: 5.6, jump: 8.5, pow: 1.3, rad: .36, h: 1.8, o: { head: 'robot', sq: 5, bulk: 1.12, light: 1, ls: 1, suit: 1 }, pal: HUMP([.55, .58, .64], [.78, .8, .86], [.5, .53, .6], [.25, .27, .32], [.8, .8, .86]), sig: ['Laser', 'bolt', [.3, 1.6, 2], 3.6] },
-  { id: 'fox', n: 'Fox', fam: 'quad', s: 1.3, sp: 9.5, jump: 9, pow: .9, rad: .3, h: .7, o: { d: { L: .5, H: .36, br: .11, nk: .2, na: .6, hl: .18, hr: .075, t: .037, tl: .26, tr: .04 }, tail: 'bushy', belly: 1, muzzle: 1, sock: 0 }, pal: { a: [.92, .42, .1], b: [1, .97, .92] }, sig: ['Fox Dash', 'dash', [1, .6, .2]] },
-  { id: 'snowball', n: 'Snowball', fam: 'ball', s: 1, sp: 14, jump: 9, pow: 1.4, rad: 1, h: 2, smash: 6, o: { kind: 'snow' }, pal: { a: [1, 1, 1], b: [1, 1, 1] }, sig: ['Blizzard', 'breath', [.9, .95, 1]] },
-  { id: 'sandworm', n: 'Sand Worm', fam: 'worm', s: 1, sp: 9, jump: 9, pow: 1.6, rad: .7, h: 1.2, o: { r: .5, seg: .8, hl: 1.1 }, pal: { a: [.78, .58, .34], b: [1, .7, .25] }, sig: ['Sand Blast', 'breath', [1, .8, .5]] },
-  { id: 'parrot', n: 'Parrot', fam: 'fly', s: 1.7, sp: 10, jump: 8, pow: .9, rad: .3, h: .5, o: { d: { bl: .3, br: .11, nk: .1, hl: .13, hr: .07, w1: .32, w2: .4, wc: .26, lh: .16, fl: .07, tl: .4 }, crest: 1, beakCol: [.15, .14, .16] }, pal: { a: [.92, .14, .12], b: [.12, .4, .95] }, sig: ['Squawk Bomb', 'bolt', [2, .5, .3], 3.6] },
-  { id: 'tiger', n: 'Tiger', fam: 'quad', s: 1.15, sp: 11, jump: 10, pow: 1.5, rad: .5, h: 1.1, o: { d: { L: .95, H: .72, br: .22, nk: .3, na: .35, hl: .26, hr: .13, t: .06, tl: .45, tr: .035 }, pat: 'stripe', belly: 1, muzzle: 1, ears: 'round', pw: 1.2, sw: 1.15 }, pal: { a: [.96, .55, .1], b: [1, .96, .88] }, sig: ['Tiger Roar', 'quake', [1, .6, .2], 8] },
-  { id: 'alien', n: 'Alien', fam: 'hum', s: .95, sp: 6, jump: 11, pow: 1, rad: .3, h: 1.8, o: { head: 'alien', bulk: .8, hs: 1.05, ls: 1, suit: 1 }, pal: HUMP([.45, .85, .4], [.7, .72, .8], [.45, .85, .4], [.6, .62, .7], [.45, .85, .4]), sig: ['Zap Ray', 'bolt', [.5, 2.2, .7], 3.8] },
-  { id: 'beach', n: 'Beach Ball', fam: 'ball', s: .8, sp: 12, jump: 14, pow: .8, rad: 1, h: 2, bounce: .8, o: { kind: 'beach' }, pal: { a: [1, 1, 1], b: [1, 1, 1] }, sig: ['Sky Bounce', 'jet', [1, 1, 1]] },
-  { id: 'stag', n: 'Stag', fam: 'quad', s: 1.15, sp: 12, jump: 12, pow: 1.2, rad: .42, h: 1.6, o: { d: { L: .85, H: .95, br: .2, nk: .5, na: .9, hl: .26, hr: .09, t: .046, tl: .08, tr: .04 }, antlers: 1, hoof: 1, ears: 'long', belly: 1, muzzle: 1 }, pal: { a: [.62, .42, .24], b: [.96, .92, .82] }, sig: ['Antler Rush', 'dash', [.9, .8, .5]] },
-  { id: 'owl', n: 'Owl', fam: 'fly', s: 1.8, sp: 10, jump: 8, pow: 1, rad: .35, h: .55, o: { d: { bl: .3, br: .16, nk: .06, hl: .1, hr: .12, w1: .36, w2: .42, wc: .32, lh: .16, fl: .08, tl: .18 }, beak: 'short', eye: .32, eyeX: .42, eyeF: .32, iris: [1, .8, .1], tufts: 1.9, face: 1 }, pal: { a: [.55, .42, .3], b: [.92, .86, .76] }, sig: ['Moon Beam', 'bolt', [1.4, 1.6, 2.2], 4] },
-  { id: 'slime', n: 'Slime', fam: 'ball', s: .9, sp: 11, jump: 12, pow: 1.1, rad: 1, h: 2, bounce: .55, o: { kind: 'slime' }, pal: { a: [.3, .9, .35], b: [1, 1, 1] }, sig: ['Goo Burst', 'quake', [.4, 1, .4], 8] },
-  { id: 'bear', n: 'Bear', fam: 'quad', s: 1.3, sp: 8.5, jump: 8, pow: 2, rad: .6, h: 1.3, o: { d: { L: .9, H: .7, br: .32, nk: .28, na: .3, hl: .3, hr: .17, t: .085, tl: .05, tr: .05 }, ears: 'round', muzzle: 1, fat: 1.1, pw: 1.2, rough: .06, rf: 20 }, pal: { a: [.36, .22, .12], b: [.66, .5, .34] }, sig: ['Bear Slam', 'quake', [.7, .5, .3], 11] },
-  { id: 'yeti', n: 'Yeti', fam: 'hum', s: 1.9, sp: 7, jump: 10, pow: 2, rad: .42, h: 1.8, smash: 0, o: { head: 'fur', rough: .1, rf: 22, bulk: 1.45, arm: 1.3, fore: 1.3, ls: 1, suit: 1 }, pal: HUMP([.93, .95, 1], [.93, .95, 1], [.88, .9, .97], [.7, .75, .85], [.4, .55, .7]), sig: ['Snow Breath', 'breath', [.9, .95, 1]] },
-  { id: 'horse', n: 'Horse', fam: 'quad', s: 1.1, sp: 13, jump: 10, pow: 1.4, rad: .5, h: 1.8, o: { d: { L: 1.1, H: 1.15, br: .27, nk: .7, na: .85, hl: .42, hr: .14, t: .066, tl: .42, tr: .05 }, hoof: 1, mane: 'horse', tail: 'bushy', sw: .8 }, pal: { a: [.52, .31, .16], b: [.12, .08, .06] }, sig: ['Gallop Rush', 'dash', [.9, .8, .6]] },
-  { id: 'bat', n: 'Bat', fam: 'fly', s: 2.2, sp: 11, jump: 8, pow: .9, rad: .3, h: .4, o: { d: { bl: .22, br: .09, nk: .05, hl: .09, hr: .075, w1: .34, w2: .46, wc: .3, lh: .1, fl: .05, tl: .08 }, wing: 'bat', beak: 'nose', tufts: 2.3, rough: .08, legCol: [.2, .16, .2] }, pal: { a: [.27, .22, .3], b: [.5, .3, .42] }, sig: ['Sonic Screech', 'breath', [.8, .6, 1]] },
-  { id: 'iron', n: 'Iron Ball', fam: 'ball', s: 1, sp: 13, jump: 8, pow: 2.4, rad: 1, h: 2, smash: 3, o: { kind: 'iron' }, pal: { a: [.22, .23, .27], b: [.85, .65, .2] }, sig: ['Cannonball', 'dash', [1, .7, .3]] },
-  { id: 'lion', n: 'Lion', fam: 'quad', s: 1.15, sp: 10.5, jump: 9.5, pow: 1.5, rad: .5, h: 1.1, o: { d: { L: .95, H: .74, br: .22, nk: .32, na: .4, hl: .27, hr: .135, t: .06, tl: .42, tr: .03 }, mane: 'lion', tail: 'tuft', ears: 'round', pw: 1.2, sw: 1.15 }, pal: { a: [.84, .64, .32], b: [.42, .25, .1] }, sig: ['Lion Roar', 'quake', [1, .8, .3], 9] },
-  { id: 'cyclops', n: 'Cyclops', fam: 'hum', s: 2.4, sp: 7.5, jump: 10, pow: 2.2, rad: .42, h: 1.85, smash: 0, o: { head: 'cyclops', bulk: 1.4, arm: 1.3, fore: 1.35, shorts: 1, belt: 1 }, pal: HUMP([.45, .7, .62], [.45, .7, .62], [.4, .26, .15], [.45, .7, .62], [.2, .2, .2]), sig: ['Eye Beam', 'bolt', [2.4, 1.2, .2], 4.5] },
-  { id: 'serpent', n: 'Glow Serpent', fam: 'worm', s: 1.5, sp: 12, jump: 11, pow: 2, rad: .7, h: 1.2, smash: 9, o: { r: .42, seg: .8, hl: 1.1 }, pal: { a: [.08, .3, .32], b: [.3, 1, .8] }, sig: ['Glow Pulse', 'quake', [.3, 1.6, 1.2], 8] },
-  { id: 'pumpkin', n: 'Pumpkin', fam: 'ball', s: 1, sp: 13, jump: 10, pow: 1.4, rad: 1, h: 1.8, smash: 6, o: { kind: 'pumpkin' }, pal: { a: [.98, .5, .08], b: [1, 1, 1] }, sig: ['Seed Shot', 'bolt', [2.2, 1.4, .3], 3.6] },
-  { id: 'shade', n: 'Shade', fam: 'hum', s: 1.55, sp: 8.5, jump: 11, pow: 1.6, rad: .28, h: 1.8, o: { head: 'shade', bulk: .66, arm: .9, fore: .9, ls: 1, suit: 1, glove: [.03, .03, .05] }, pal: HUMP([.05, .05, .08], [.05, .05, .08], [.04, .04, .07], [.03, .03, .05], [.05, .05, .08]), sig: ['Shadow Dash', 'dash', [.5, .4, .9]] },
-  { id: 'elephant', n: 'Elephant', fam: 'quad', s: 1.4, sp: 9, jump: 8, pow: 2.8, rad: .95, h: 2.3, smash: 1, o: { d: { L: 1.6, H: 1.5, br: .62, nk: .35, na: .2, hl: .35, hr: .42, t: .17, tl: .5, tr: .04, hk: .25 }, ears: 'big', trunk: 1, tail: 'tuft', pw: .9 }, pal: { a: [.52, .52, .57], b: [.3, .3, .34] }, sig: ['Trumpet Blast', 'breath', [.8, .9, 1]] },
-  { id: 'hound', n: 'Shadow Hound', fam: 'quad', s: 1.7, sp: 12, jump: 11, pow: 2, rad: .5, h: 1.1, o: { d: { L: .8, H: .66, br: .19, nk: .3, na: .45, hl: .26, hr: .11, t: .064, tl: .34, tr: .04 }, spikes: 1, glowEye: [2.6, .4, .3], tail: 'thick', rough: .05 }, pal: { a: [.08, .07, .11], b: [.75, .12, .2] }, sig: ['Night Howl', 'quake', [.8, .3, 1], 10] },
-  { id: 'hornback', n: 'Hornback', fam: 'quad', s: 1.5, sp: 9.5, jump: 8, pow: 2.6, rad: .9, h: 1.7, smash: 1, o: { d: { L: 1.5, H: .95, br: .5, nk: .4, na: .15, hl: .6, hr: .3, t: .14, tl: .8, tr: .22 }, horns: 1, spikes: 1, ears: 'none', tail: 'thick', belly: 1, pw: .9, rough: .04, rf: 14 }, pal: { a: [.33, .55, .3], b: [.9, .7, .3] }, sig: ['Horn Charge', 'dash', [.6, .9, .4]] },
-  { id: 'eyeball', n: 'Eyeball', fam: 'ball', s: 1.1, sp: 14, jump: 11, pow: 1.6, rad: 1, h: 2, smash: 6, o: { kind: 'eye' }, pal: { a: [.3, .75, .9], b: [1, 1, 1] }, sig: ['Stare Beam', 'bolt', [.6, 1.8, 2.4], 4.2] },
-  { id: 'lava', n: 'Lava Golem', fam: 'hum', s: 3, sp: 8.5, jump: 11, pow: 2.8, rad: .42, h: 1.75, smash: 1, o: { head: 'rock', rough: .2, lava: 1, bulk: 1.3, arm: 1.4, fore: 1.5, hs: .9, ls: 1, suit: 1 }, pal: HUMP([.2, .16, .15], [.2, .16, .15], [.17, .14, .13], [.15, .12, .12], [.2, .2, .2]), sig: ['Lava Burst', 'breath', [2.4, .7, .1]] },
-  { id: 'titan', n: 'Stone Titan', fam: 'hum', s: 5, sp: 10, jump: 13, pow: 3.4, rad: .42, h: 1.75, smash: 1, o: { head: 'rock', rough: .22, bulk: 1.35, arm: 1.5, fore: 1.5, hs: .85, ls: 1, suit: 1 }, pal: HUMP([.52, .5, .47], [.52, .5, .47], [.45, .43, .41], [.4, .38, .36], [.5, .5, .5]), sig: ['Earthquake', 'quake', [.8, .6, .3], 5] },
-  { id: 'dragon', n: 'Dragon', fam: 'fly', s: 2, sp: 14, jump: 10, pow: 2.6, rad: .6, h: 1.3, smash: 1, o: { d: { bl: 1, br: .3, nk: .78, hl: .56, hr: .17, w1: 1.45, w2: 1.9, wc: 1.15, lh: .62, fl: .24, tl: 2.1, ba: .1, gw: 1 }, wing: 'bat', beak: 'dragon', dragon: 1, legT: 2.6, legCol: [.2, .17, .24], iris: [2.4, 1.5, .2], rough: .05 }, pal: { a: [.17, .15, .22], b: [1, .42, .1] }, sig: ['Fire Breath', 'breath', [2.2, .8, .15]] },
-  { id: 'abyss', n: 'Abyss Worm', fam: 'worm', s: 3.4, sp: 13, jump: 12, pow: 3.4, rad: .8, h: 1.3, smash: 1, o: { r: .55, seg: .85, hl: 1.25 }, pal: { a: [.12, .07, .2], b: [.75, .25, 1] }, sig: ['Abyss Roar', 'quake', [.7, .3, 1.4], 7] },
+  { id: 'runner', sec: 'Hero', n: 'Runner', fam: 'hum', s: 1, sp: 6.2, jump: 8.5, pow: 1, rad: .32, h: 1.75, o: {}, pal: HUMP([.93, .7, .55], [.16, .55, .95], [.18, .2, .4], [.95, .3, .25], [.3, .18, .1]), sig: ['Power Clap', 'quake', [1, .9, .4], 6] },
+  { id: 'goblin', sec: 'Land Monsters', n: 'Goblin', fam: 'hum', s: .8, sp: 7.5, jump: 9.5, pow: 1, rad: .3, h: 1.75, o: { head: 'goblin', bulk: .9, arm: 1.15, fore: 1.2, shorts: 1, belt: 1, hs: 1.25 }, pal: HUMP([.45, .68, .25], [.42, .28, .16], [.36, .22, .12], [.25, .16, .1], [.45, .68, .25]), sig: ['Goblin Bomb', 'bolt', [1.2, 2, .3], 4] },
+  { id: 'slime', sec: 'Rollers', n: 'Slime', fam: 'ball', s: .9, sp: 11, jump: 12, pow: 1.1, rad: 1, h: 2, bounce: .55, o: { kind: 'slime' }, pal: { a: [.3, .9, .35], b: [1, 1, 1] }, sig: ['Goo Burst', 'quake', [.4, 1, .4], 8] },
+  { id: 'bat', sec: 'Sky Monsters', n: 'Fang Bat', fam: 'fly', s: 2.2, sp: 11, jump: 8, pow: .9, rad: .3, h: .4, o: { d: { bl: .22, br: .09, nk: .05, hl: .09, hr: .075, w1: .34, w2: .46, wc: .3, lh: .1, fl: .05, tl: .08 }, wing: 'bat', beak: 'nose', tufts: 2.3, rough: .08, legCol: [.2, .16, .2] }, pal: { a: [.27, .22, .3], b: [.5, .3, .42] }, sig: ['Sonic Screech', 'breath', [.8, .6, 1]] },
+  { id: 'robot', sec: 'Land Monsters', n: 'Robot', fam: 'hum', s: 1.15, sp: 5.6, jump: 8.5, pow: 1.3, rad: .36, h: 1.8, o: { head: 'robot', sq: 5, bulk: 1.12, light: 1, ls: 1, suit: 1 }, pal: HUMP([.55, .58, .64], [.78, .8, .86], [.5, .53, .6], [.25, .27, .32], [.8, .8, .86]), sig: ['Laser', 'bolt', [.3, 1.6, 2], 3.6] },
+  { id: 'sandworm', sec: 'Sea Monsters', n: 'Sand Worm', fam: 'worm', s: 1, sp: 9, jump: 9, pow: 1.6, rad: .7, h: 1.2, o: { r: .5, seg: .8, hl: 1.1 }, pal: { a: [.78, .58, .34], b: [1, .7, .25] }, sig: ['Sand Blast', 'breath', [1, .8, .5]] },
+  { id: 'tank', sec: 'Machines', n: 'Tank', fam: 'ball', fixed: 1, mv: 'tank', s: 1.5, sp: 11, jump: 7, pow: 2.4, rad: 1, h: 1.5, smash: 1, o: { kind: 'tank' }, pal: { a: [.33, .42, .22], b: [1, 1, 1] }, sig: ['Mega Shell', 'bolt', [2.6, 1.4, .3], 8] },
+  { id: 'alien', sec: 'Land Monsters', n: 'Alien', fam: 'hum', s: .95, sp: 6, jump: 11, pow: 1, rad: .3, h: 1.8, o: { head: 'alien', bulk: .8, hs: 1.05, ls: 1, suit: 1 }, pal: HUMP([.45, .85, .4], [.7, .72, .8], [.45, .85, .4], [.6, .62, .7], [.45, .85, .4]), sig: ['Zap Ray', 'bolt', [.5, 2.2, .7], 3.8] },
+  { id: 'hound', sec: 'Beasts', n: 'Shadow Hound', fam: 'quad', s: 1.7, sp: 12, jump: 11, pow: 2, rad: .5, h: 1.1, o: { d: { L: .8, H: .66, br: .19, nk: .3, na: .45, hl: .26, hr: .11, t: .064, tl: .34, tr: .04 }, spikes: 1, glowEye: [2.6, .4, .3], tail: 'thick', rough: .05 }, pal: { a: [.08, .07, .11], b: [.75, .12, .2] }, sig: ['Night Howl', 'quake', [.8, .3, 1], 10] },
+  { id: 'pumpkin', sec: 'Rollers', n: 'Pumpkin', fam: 'ball', s: 1, sp: 13, jump: 10, pow: 1.4, rad: 1, h: 1.8, smash: 6, o: { kind: 'pumpkin' }, pal: { a: [.98, .5, .08], b: [1, 1, 1] }, sig: ['Seed Shot', 'bolt', [2.2, 1.4, .3], 3.6] },
+  { id: 'yeti', sec: 'Land Monsters', n: 'Yeti', fam: 'hum', s: 1.9, sp: 7, jump: 10, pow: 2, rad: .42, h: 1.8, smash: 0, o: { head: 'fur', rough: .1, rf: 22, bulk: 1.45, arm: 1.3, fore: 1.3, ls: 1, suit: 1 }, pal: HUMP([.93, .95, 1], [.93, .95, 1], [.88, .9, .97], [.7, .75, .85], [.4, .55, .7]), sig: ['Snow Breath', 'breath', [.9, .95, 1]] },
+  { id: 'gargoyle', sec: 'Sky Monsters', n: 'Gargoyle', fam: 'fly', s: 2, sp: 12, jump: 9, pow: 1.8, rad: .4, h: .8, o: { d: { bl: .45, br: .17, nk: .14, hl: .2, hr: .11, w1: .6, w2: .8, wc: .55, lh: .34, fl: .12, tl: .2 }, wing: 'bat', beak: 'snout', tufts: 2, rough: .1, legT: 1.8, legCol: [.3, .3, .34], iris: [2.4, .5, .2] }, pal: { a: [.45, .46, .5], b: [.3, .3, .34] }, sig: ['Stone Dive', 'quake', [.7, .7, .8], 8] },
+  { id: 'megalodon', sec: 'Sea Monsters', n: 'Megalodon', fam: 'worm', rig: 'fish', build: 'fish', s: 2.6, sp: 13, jump: 12, pow: 2.6, rad: .8, h: 1.3, smash: 1, o: { r: .55, seg: .5, hl: 1.3 }, pal: { a: [.35, .42, .5], b: [1, 1, 1] }, sig: ['Mega Chomp', 'quake', [.6, .8, 1], 8] },
+  { id: 'cyclops', sec: 'Land Monsters', n: 'Cyclops', fam: 'hum', s: 2.4, sp: 7.5, jump: 10, pow: 2.2, rad: .42, h: 1.85, smash: 0, o: { head: 'cyclops', bulk: 1.4, arm: 1.3, fore: 1.35, shorts: 1, belt: 1 }, pal: HUMP([.45, .7, .62], [.45, .7, .62], [.4, .26, .15], [.45, .7, .62], [.2, .2, .2]), sig: ['Eye Beam', 'bolt', [2.4, 1.2, .2], 4.5] },
+  { id: 'serpent', sec: 'Sea Monsters', n: 'Glow Serpent', fam: 'worm', s: 1.5, sp: 12, jump: 11, pow: 2, rad: .7, h: 1.2, smash: 9, o: { r: .42, seg: .8, hl: 1.1 }, pal: { a: [.08, .3, .32], b: [.3, 1, .8] }, sig: ['Glow Pulse', 'quake', [.3, 1.6, 1.2], 8] },
+  { id: 'eyeball', sec: 'Rollers', n: 'Eyeball', fam: 'ball', s: 1.1, sp: 14, jump: 11, pow: 1.6, rad: 1, h: 2, smash: 6, o: { kind: 'eye' }, pal: { a: [.3, .75, .9], b: [1, 1, 1] }, sig: ['Stare Beam', 'bolt', [.6, 1.8, 2.4], 4.2] },
+  { id: 'jet', sec: 'Machines', n: 'Fighter Jet', fam: 'fly', rig: 'ball', build: 'ball', fixed: 1, mv: 'jet', s: 1.6, sp: 22, jump: 10, pow: 2, rad: .8, h: 1.2, smash: 12, o: { kind: 'jet', d: { lh: .3, bl: .8, br: .2 } }, pal: { a: [.6, .64, .7], b: [1, 1, 1] }, sig: ['Sonic Boom', 'quake', [.8, .9, 1.2], 9] },
+  { id: 'hornback', sec: 'Beasts', n: 'Hornback', fam: 'quad', s: 1.5, sp: 9.5, jump: 8, pow: 2.6, rad: .9, h: 1.7, smash: 1, o: { d: { L: 1.5, H: .95, br: .5, nk: .4, na: .15, hl: .6, hr: .3, t: .14, tl: .8, tr: .22 }, horns: 1, spikes: 1, ears: 'none', tail: 'thick', belly: 1, pw: .9, rough: .04, rf: 14 }, pal: { a: [.33, .55, .3], b: [.9, .7, .3] }, sig: ['Horn Charge', 'dash', [.6, .9, .4]] },
+  { id: 'shade', sec: 'Land Monsters', n: 'Shade', fam: 'hum', s: 1.55, sp: 8.5, jump: 11, pow: 1.6, rad: .28, h: 1.8, o: { head: 'shade', bulk: .66, arm: .9, fore: .9, ls: 1, suit: 1, glove: [.03, .03, .05] }, pal: HUMP([.05, .05, .08], [.05, .05, .08], [.04, .04, .07], [.03, .03, .05], [.05, .05, .08]), sig: ['Shadow Dash', 'dash', [.5, .4, .9]] },
+  { id: 'kraken', sec: 'Sea Monsters', n: 'Kraken', fam: 'quad', s: 2.6, sp: 9.5, jump: 9, pow: 2.8, rad: .9, h: 1.6, smash: 1, o: { d: { L: .8, H: 1.0, br: .4, nk: .12, na: .2, hl: .3, hr: .44, t: .15, tl: 1.3, tr: .17 }, kraken: 1, ears: 'none', belly: 1, tail: 'thick', pat: 'spot', sock: 1, pw: .8 }, pal: { a: [.6, .14, .2], b: [.95, .75, .7] }, sig: ['Ink Blast', 'breath', [.15, .1, .25]] },
+  { id: 'hydra', sec: 'Beasts', n: 'Hydra', fam: 'quad', s: 2.4, sp: 9, jump: 8, pow: 3, rad: .9, h: 1.8, smash: 1, o: { d: { L: 1.3, H: .85, br: .42, nk: .8, na: .75, hl: .42, hr: .16, t: .13, tl: .95, tr: .2 }, heads: 1, hx: -.6, spikes: 1, ears: 'none', tail: 'thick', belly: 1, glowEye: [2.4, 1.6, .2], rough: .04, rf: 14, nt: .75 }, pal: { a: [.2, .45, .4], b: [.85, .8, .5] }, sig: ['Triple Fire', 'breath', [2.2, 1, .2]] },
+  { id: 'lava', sec: 'Land Monsters', n: 'Lava Golem', fam: 'hum', s: 3, sp: 8.5, jump: 11, pow: 2.8, rad: .42, h: 1.75, smash: 1, o: { head: 'rock', rough: .2, lava: 1, bulk: 1.3, arm: 1.4, fore: 1.5, hs: .9, ls: 1, suit: 1 }, pal: HUMP([.2, .16, .15], [.2, .16, .15], [.17, .14, .13], [.15, .12, .12], [.2, .2, .2]), sig: ['Lava Burst', 'breath', [2.4, .7, .1]] },
+  { id: 'titan', sec: 'Land Monsters', n: 'Stone Titan', fam: 'hum', s: 5, sp: 10, jump: 13, pow: 3.4, rad: .42, h: 1.75, smash: 1, o: { head: 'rock', rough: .22, bulk: 1.35, arm: 1.5, fore: 1.5, hs: .85, ls: 1, suit: 1 }, pal: HUMP([.52, .5, .47], [.52, .5, .47], [.45, .43, .41], [.4, .38, .36], [.5, .5, .5]), sig: ['Earthquake', 'quake', [.8, .6, .3], 5] },
+  { id: 'dragon', sec: 'Sky Monsters', n: 'Dragon', fam: 'fly', s: 2, sp: 14, jump: 10, pow: 2.6, rad: .6, h: 1.3, smash: 1, o: { d: { bl: 1, br: .3, nk: .78, hl: .56, hr: .17, w1: 1.45, w2: 1.9, wc: 1.15, lh: .62, fl: .24, tl: 2.1, ba: .1, gw: 1 }, wing: 'bat', beak: 'dragon', dragon: 1, legT: 2.6, legCol: [.2, .17, .24], iris: [2.4, 1.5, .2], rough: .05 }, pal: { a: [.17, .15, .22], b: [1, .42, .1] }, sig: ['Fire Breath', 'breath', [2.2, .8, .15]] },
+  { id: 'voidserpent', sec: 'Sea Monsters', n: 'Void Serpent', fam: 'worm', s: 4.2, sp: 14, jump: 13, pow: 3.6, rad: .8, h: 1.3, smash: 1, o: { r: .5, seg: .9, hl: 1.6, head: 'serpent', stars: 1 }, pal: { a: [.05, .04, .1], b: [.6, .5, 1.6] }, sig: ['Void Roar', 'quake', [.6, .4, 1.6], 7.5] },
+  { id: 'kaiju', sec: 'Land Monsters', n: 'Kaiju', fam: 'hum', s: 6.5, sp: 11, jump: 12, pow: 3.8, rad: .5, h: 1.8, smash: 1, o: { head: 'kaiju', rough: .12, rf: 9, bulk: 1.5, arm: 1.25, fore: 1.3, ls: 1, suit: 1, tail: 1, plates: 1, acc: [.15, .9, 1.1] }, pal: HUMP([.2, .36, .3], [.2, .36, .3], [.18, .32, .27], [.16, .28, .24], [.2, .36, .3]), sig: ['Plasma Breath', 'breath', [.3, 1.8, 2.4]] },
+  { id: 'abyss', sec: 'Sea Monsters', n: 'Abyss Worm', fam: 'worm', s: 3.4, sp: 13, jump: 12, pow: 3.4, rad: .8, h: 1.3, smash: 1, o: { r: .55, seg: .85, hl: 1.25 }, pal: { a: [.12, .07, .2], b: [.75, .25, 1] }, sig: ['Abyss Roar', 'quake', [.7, .3, 1.4], 7] },
 ];
 /* The people who live in the worlds. You can't morph into these. */
 const NPC_MORPHS = [
+  { id: 'wolf', n: 'Wolf', fam: 'quad', s: 1.25, sp: 10, jump: 9, pow: 1.2, rad: .4, h: 1, o: { d: { L: .72, H: .6, br: .17, nk: .28, na: .55, hl: .23, hr: .1, t: .058, tl: .3, tr: .045 }, tail: 'bushy', belly: 1, muzzle: 1, rough: .05 }, pal: { a: [.48, .49, .52], b: [.92, .92, .9] }, sig: ['Mega Howl', 'quake', [.7, .8, 1], 9] },
+  { id: 'fox', n: 'Fox', fam: 'quad', s: 1.3, sp: 9.5, jump: 9, pow: .9, rad: .3, h: .7, o: { d: { L: .5, H: .36, br: .11, nk: .2, na: .6, hl: .18, hr: .075, t: .037, tl: .26, tr: .04 }, tail: 'bushy', belly: 1, muzzle: 1, sock: 0 }, pal: { a: [.92, .42, .1], b: [1, .97, .92] }, sig: ['Fox Dash', 'dash', [1, .6, .2]] },
+  { id: 'tiger', n: 'Tiger', fam: 'quad', s: 1.15, sp: 11, jump: 10, pow: 1.5, rad: .5, h: 1.1, o: { d: { L: .95, H: .72, br: .22, nk: .3, na: .35, hl: .26, hr: .13, t: .06, tl: .45, tr: .035 }, pat: 'stripe', belly: 1, muzzle: 1, ears: 'round', pw: 1.2, sw: 1.15 }, pal: { a: [.96, .55, .1], b: [1, .96, .88] }, sig: ['Tiger Roar', 'quake', [1, .6, .2], 8] },
+  { id: 'stag', n: 'Stag', fam: 'quad', s: 1.15, sp: 12, jump: 12, pow: 1.2, rad: .42, h: 1.6, o: { d: { L: .85, H: .95, br: .2, nk: .5, na: .9, hl: .26, hr: .09, t: .046, tl: .08, tr: .04 }, antlers: 1, hoof: 1, ears: 'long', belly: 1, muzzle: 1 }, pal: { a: [.62, .42, .24], b: [.96, .92, .82] }, sig: ['Antler Rush', 'dash', [.9, .8, .5]] },
+  { id: 'bear', n: 'Bear', fam: 'quad', s: 1.3, sp: 8.5, jump: 8, pow: 2, rad: .6, h: 1.3, o: { d: { L: .9, H: .7, br: .32, nk: .28, na: .3, hl: .3, hr: .17, t: .085, tl: .05, tr: .05 }, ears: 'round', muzzle: 1, fat: 1.1, pw: 1.2, rough: .06, rf: 20 }, pal: { a: [.36, .22, .12], b: [.66, .5, .34] }, sig: ['Bear Slam', 'quake', [.7, .5, .3], 11] },
+  { id: 'horse', n: 'Horse', fam: 'quad', s: 1.1, sp: 13, jump: 10, pow: 1.4, rad: .5, h: 1.8, o: { d: { L: 1.1, H: 1.15, br: .27, nk: .7, na: .85, hl: .42, hr: .14, t: .066, tl: .42, tr: .05 }, hoof: 1, mane: 'horse', tail: 'bushy', sw: .8 }, pal: { a: [.52, .31, .16], b: [.12, .08, .06] }, sig: ['Gallop Rush', 'dash', [.9, .8, .6]] },
+  { id: 'lion', n: 'Lion', fam: 'quad', s: 1.15, sp: 10.5, jump: 9.5, pow: 1.5, rad: .5, h: 1.1, o: { d: { L: .95, H: .74, br: .22, nk: .32, na: .4, hl: .27, hr: .135, t: .06, tl: .42, tr: .03 }, mane: 'lion', tail: 'tuft', ears: 'round', pw: 1.2, sw: 1.15 }, pal: { a: [.84, .64, .32], b: [.42, .25, .1] }, sig: ['Lion Roar', 'quake', [1, .8, .3], 9] },
+  { id: 'elephant', n: 'Elephant', fam: 'quad', s: 1.4, sp: 9, jump: 8, pow: 2.8, rad: .95, h: 2.3, smash: 1, o: { d: { L: 1.6, H: 1.5, br: .62, nk: .35, na: .2, hl: .35, hr: .42, t: .17, tl: .5, tr: .04, hk: .25 }, ears: 'big', trunk: 1, tail: 'tuft', pw: .9 }, pal: { a: [.52, .52, .57], b: [.3, .3, .34] }, sig: ['Trumpet Blast', 'breath', [.8, .9, 1]] },
+  { id: 'eagle', n: 'Eagle', fam: 'fly', s: 1.6, sp: 12, jump: 8, pow: 1.1, rad: .35, h: .7, o: { d: { bl: .42, br: .15, nk: .16, hl: .17, hr: .075, w1: .5, w2: .62, wc: .36, lh: .26, fl: .1, tl: .3 }, face: 1 }, pal: { a: [.32, .2, .12], b: [.97, .95, .9] }, sig: ['Sky Scream', 'quake', [1, 1, .7], 8] },
+  { id: 'parrot', n: 'Parrot', fam: 'fly', s: 1.7, sp: 10, jump: 8, pow: .9, rad: .3, h: .5, o: { d: { bl: .3, br: .11, nk: .1, hl: .13, hr: .07, w1: .32, w2: .4, wc: .26, lh: .16, fl: .07, tl: .4 }, crest: 1, beakCol: [.15, .14, .16] }, pal: { a: [.92, .14, .12], b: [.12, .4, .95] }, sig: ['Squawk Bomb', 'bolt', [2, .5, .3], 3.6] },
+  { id: 'owl', n: 'Owl', fam: 'fly', s: 1.8, sp: 10, jump: 8, pow: 1, rad: .35, h: .55, o: { d: { bl: .3, br: .16, nk: .06, hl: .1, hr: .12, w1: .36, w2: .42, wc: .32, lh: .16, fl: .08, tl: .18 }, beak: 'short', eye: .32, eyeX: .42, eyeF: .32, iris: [1, .8, .1], tufts: 1.9, face: 1 }, pal: { a: [.55, .42, .3], b: [.92, .86, .76] }, sig: ['Moon Beam', 'bolt', [1.4, 1.6, 2.2], 4] },
   { id: 'knight', n: 'Knight', fam: 'hum', s: 1.1, sp: 5.4, jump: 8, pow: 1.4, rad: .36, h: 1.8, o: { head: 'helmet', bulk: 1.14, pads: 1, belt: 1, ls: 1, suit: 1, cape: 1, acc: [.85, .12, .15], glove: [.5, .52, .58] }, pal: HUMP([.7, .72, .78], [.72, .74, .8], [.5, .52, .58], [.3, .3, .35], [.78, .8, .86]), sig: ['Sword Wave', 'bolt', [1.8, 1.8, 1.2], 3.2] },
   { id: 'astro', n: 'Astronaut', fam: 'hum', s: 1.05, sp: 5.2, jump: 9.5, pow: 1, rad: .38, h: 1.85, o: { head: 'globe', bulk: 1.3, pack: 1, ls: 1, suit: 1, belt: 1, glove: [.85, .4, .1] }, pal: HUMP([1, 1, 1], [.94, .94, .96], [.9, .9, .93], [.6, .62, .68], [1, 1, 1]), sig: ['Jetpack', 'jet', [1, .7, .2]] },
   { id: 'ninja', n: 'Ninja', fam: 'hum', s: 1, sp: 8, jump: 10.5, pow: 1.1, rad: .3, h: 1.75, o: { head: 'mask', bulk: .94, ls: 1, suit: 1, belt: 1, acc: [.85, .1, .15], glove: [.08, .08, .1] }, pal: HUMP([.9, .68, .52], [.1, .1, .14], [.09, .09, .12], [.06, .06, .08], [.1, .1, .14]), sig: ['Shadow Dash', 'dash', [.3, .3, .4]] },
@@ -862,14 +954,14 @@ const NPC_MORPHS = [
 ];
 const FAM_NAMES = { hum: 'Walker', quad: 'Beast', fly: 'Flier', ball: 'Roller', worm: 'Worm' };
 const morphById = id => MORPHS.find(m => m.id === id) || NPC_MORPHS.find(m => m.id === id) || MORPHS[0];
-const BUILDERS = { hum: buildHum, quad: buildQuad, fly: buildFly, ball: buildBall, worm: buildWorm };
-function morphMeshes(mo) { if (!mo.M) { if (!mo.o.acc) mo.o.acc = [.9, .2, .2]; mo.M = BUILDERS[mo.fam](mo.o); LODF = .4; mo.Mlo = BUILDERS[mo.fam](mo.o); LODF = 1; } return mo.M; }
+const BUILDERS = { hum: buildHum, quad: buildQuad, fly: buildFly, ball: buildBall, worm: buildWorm, fish: buildFish };
+function morphMeshes(mo) { if (!mo.M) { if (!mo.o.acc) mo.o.acc = [.9, .2, .2]; const B = BUILDERS[mo.build || mo.fam]; mo.M = B(mo.o); LODF = .4; mo.Mlo = B(mo.o); LODF = 1; } return mo.M; }
 function freeMorphMeshes() { for (const mo of MORPHS.concat(NPC_MORPHS)) if (mo.M) { for (const k in mo.M) { freeMesh(mo.M[k]); freeMesh(mo.Mlo[k]); } mo.M = mo.Mlo = null; } }
-function morphMoves(mo) { if (!mo.moves) mo.moves = mo.id === 'runner' ? RUNNER_MOVES : FAM_MOVES[mo.fam].concat([{ n: mo.sig[0], d: .6, sig: mo.sig, k: mo.fam === 'hum' ? [[.3, { aw: 1, la: 1.4, ra: 1.4, le: .3, re: .3, lean: -.1 }], [.7, { aw: 1, la: 1.5, ra: 1.5, lean: .1 }]] : mo.fam === 'quad' ? [[.3, { hp: .4, np: .4 }], [.7, { hp: .3, np: .5 }]] : mo.fam === 'fly' ? [[.3, { hp: .3, np: .3, ww: 1, wa: .6 }], [.7, { hp: .3, np: .4, ww: 1, wa: .7 }]] : mo.fam === 'worm' ? [[.3, { rise: 1, hp: .7 }], [.7, { rise: 1, hp: .5 }]] : null }]); return mo.moves; }
+function morphMoves(mo) { if (!mo.moves) mo.moves = mo.id === 'runner' ? RUNNER_MOVES : (mo.mv ? MACHINE_MOVES[mo.mv] : FAM_MOVES[mo.fam]).concat([{ n: mo.sig[0], d: .6, sig: mo.sig, k: mo.fam === 'hum' ? [[.3, { aw: 1, la: 1.4, ra: 1.4, le: .3, re: .3, lean: -.1 }], [.7, { aw: 1, la: 1.5, ra: 1.5, lean: .1 }]] : mo.fam === 'quad' ? [[.3, { hp: .4, np: .4 }], [.7, { hp: .3, np: .5 }]] : mo.fam === 'fly' ? [[.3, { hp: .3, np: .3, ww: 1, wa: .6 }], [.7, { hp: .3, np: .4, ww: 1, wa: .7 }]] : mo.fam === 'worm' ? [[.3, { rise: 1, hp: .7 }], [.7, { rise: 1, hp: .5 }]] : null }]); return mo.moves; }
 
 /* ---------- characters ---------- */
 function makeChar(mo, x, z, pal) {
-  const rig = RIG[mo.fam], c = { mo, rig, s: mo.s, x, y: 0, z, yaw: rnd(TAU), vx: 0, vy: 0, vz: 0, onG: true, pal: pal || mo.pal, d: mo.o.d || null, K: mo.o.d && mo.fam === 'quad' ? quadLens(mo.o.d) : null,
+  const rig = RIG[mo.rig || mo.fam], c = { mo, rig, s: mo.s, x, y: 0, z, yaw: rnd(TAU), vx: 0, vy: 0, vz: 0, onG: true, pal: pal || mo.pal, d: mo.o.d || null, K: mo.o.d && mo.fam === 'quad' ? quadLens(mo.o.d) : null,
     g: { ph: rnd(1), w: 0, r: 0, tr: 0, air: 0, t: rnd(9), C: .3, fl: 0, fa: .15 }, J: new Float32Array(rig.n * 3), L: new Float32Array(rig.n * 3), fo: [0, 0, 0, 0], P: {}, move: null, rag: null, blend: 0, Jr: null, q: [0, 0, 0, 1], landFx: null, grow: 0, pin: 0, dashT: 0, dashV: 0 };
   morphMeshes(mo); c.y = gy(x, z); poseChar(c);
   if (rig.n) { c.cons = rig.cons.concat(rig.parts.map(p => [p[1], p[2]])).map(([a, b]) => [a, b, jdist(c.J, a, b)]); c.mins = rig.mins.map(([a, b, f]) => [a, b, jdist(c.J, a, b) * f]); }
@@ -923,6 +1015,8 @@ function poseChar(c) {
 const _pm = new Float32Array(16);
 function drawChar(c) {
   const rig = c.rig, far = Math.hypot(c.x - cull.ex, c.y - cull.ey, c.z - cull.ez) > 26 * Math.max(1, c.s), M = far ? c.mo.Mlo : c.mo.M, s = c.s, J = c.rag ? c.rag.p : c.J, pal = c.pal;
+  if (!rig.n && c.mo.fixed) { const P = c.P, m = _pm; c.pt = (c.pt || 0) + ((c.mo.fam === 'fly' && !c.onG ? clamp(-c.vy * .05, -.6, .6) : 0) - (c.pt || 0)) * .12;
+    const R = mRot((P.flip || 0) + c.pt, c.yaw + (P.spin || 0), P.roll || 0); for (let i = 0; i < 12; i++) m[i] = R[i] * s; m[3] = m[7] = m[11] = 0; m[12] = c.x; m[13] = c.y + s + (P.rise || 0) * s; m[14] = c.z; m[15] = 1; draw(M.ball, m, pal.a, pal.b); return; }
   if (!rig.n) { const q = c.q, m = _pm, x = q[0], y = q[1], z = q[2], w = q[3], r = s * (1 + (c.P.sq || 0));
     m[0] = (1 - 2 * (y * y + z * z)) * r; m[1] = 2 * (x * y + z * w) * r; m[2] = 2 * (x * z - y * w) * r; m[3] = 0; m[4] = 2 * (x * y - z * w) * r; m[5] = (1 - 2 * (x * x + z * z)) * r; m[6] = 2 * (y * z + x * w) * r; m[7] = 0;
     m[8] = 2 * (x * z + y * w) * r; m[9] = 2 * (y * z - x * w) * r; m[10] = (1 - 2 * (x * x + y * y)) * r; m[11] = 0; m[12] = c.x; m[13] = c.y + s + (c.P.rise || 0) * s; m[14] = c.z; m[15] = 1; draw(M.ball, m, pal.a, pal.b); return; }
@@ -1196,7 +1290,7 @@ const PLANS = {
     B.push(() => { scatter(60, 36, 112, 3.5, palm); scatter(20, 38, 100, 4, (x, z) => tree(x, z)); scatter(10, 36, 100, 5, (x, z) => stack(x, z, RNG() < .5 ? 'crate' : 'barrel', 3, .65, RNG() < .5 ? WHITE : [.5, .35, .2], .25)); scatter(24, 36, 110, 3, (x, z) => { const r = .5 + RNG() * .9; addBrick('rock', x, gy(x, z) + r * .7, z, r, r * .8, r, [.6, .58, .55]); }); scatter(6, 40, 100, 5, (x, z) => addPad(x, z, 2.4, 28)); });
     return B; },
 };
-const NPC_KINDS = { town: ['knight', 'sprout', 'wizard', 'ninja', 'sprout', 'fox', 'astro'], canyon: ['ninja', 'sprout', 'wizard', 'fox', 'stag', 'knight'], frost: ['sprout', 'knight', 'wizard', 'sprout', 'wolf', 'stag', 'ninja'], moon: ['astro', 'astro', 'robot', 'astro', 'alien'], island: ['knight', 'knight', 'sprout', 'wizard', 'knight', 'horse', 'ninja'] };
+const NPC_KINDS = { town: ['knight', 'sprout', 'wizard', 'ninja', 'sprout', 'fox', 'astro', 'wolf', 'sprout', 'owl'], canyon: ['ninja', 'sprout', 'wizard', 'fox', 'stag', 'knight', 'lion', 'eagle'], frost: ['sprout', 'knight', 'wizard', 'sprout', 'wolf', 'stag', 'ninja', 'bear'], moon: ['astro', 'astro', 'robot', 'astro', 'alien'], island: ['knight', 'knight', 'sprout', 'wizard', 'tiger', 'horse', 'ninja', 'elephant', 'parrot'] };
 let chars = [], flung = 0;
 function loadWorld(i) {
   mapIdx = (i + MAPS.length) % MAPS.length; curMap = MAPS[mapIdx]; curMap.fog = curMap.hor;
@@ -1471,11 +1565,11 @@ let state = 'menu', menuName = 'main', menuItems = [], menuFocus = 0, menuCols =
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const onOff = v => v ? 'On' : 'Off';
 const MENUS = {
-  main: () => ({ h1: 'Morph Playground', p: 'Turn into creatures and monsters. Walk into the houses, smash five worlds, and level up to unlock all 33 morphs.', items: [
+  main: () => ({ h1: 'Morph Playground', p: 'Turn into monsters and machines. Walk into the houses, smash five worlds, and level up to unlock all ' + MORPHS.length + ' morphs.', items: [
     { l: 'Play', f: startPlay }, { l: 'World', s: curMap.n, f: () => openMenu('worlds') }, { l: 'Morph', s: MORPHS[morphIdx].n, f: () => openMenu('morphs') }, { l: 'Settings', f: () => openMenu('settings') }, { l: 'How to play', f: () => openMenu('how') }, { l: 'All games', f: () => { location.href = '../'; } }] }),
   pause: () => ({ h2: 'Paused', items: [{ l: 'Keep playing', f: closeMenu }, { l: 'Morphs', s: MORPHS[morphIdx].n, f: () => openMenu('morphs') }, { l: 'Rebuild this world', s: 'Puts everything back up', f: () => { rebuildWorld(); closeMenu(); } }, { l: 'Change world', s: curMap.n, f: () => openMenu('worlds') }, { l: 'Settings', f: () => openMenu('settings') }, { l: 'How to play', f: () => openMenu('how') }, { l: 'Main menu', f: () => { state = 'menu'; menuFrom = []; openMenu('main', true); $('hud').style.display = 'none'; } }, { l: 'All games', f: () => { location.href = '../'; } }] }),
   worlds: () => ({ h2: 'Pick a world', items: MAPS.map((m, i) => ({ l: m.n, s: m.blurb + (settings.best[m.id] ? ' Most smashed: ' + settings.best[m.id] + '%.' : ''), cur: i === mapIdx, f: () => { if (i !== mapIdx) { loadWorld(i); settings.map = i; saveSoon(); hudAll(); } if (state === 'play') { menuFrom = []; closeMenu(); } else backMenu(); } })), wide: 1 }),
-  morphs: () => ({ h2: 'Pick a morph', p: 'Smash things and send wanderers flying to level up. Every level unlocks a new morph.', cols: 7, items: MORPHS.map((m, i) => ({ l: m.n, mi: i, img: thumbs[m.id], s: i < level ? FAM_NAMES[m.fam] : 'Locked: level ' + (i + 1), lock: i >= level, cur: i === morphIdx, f: () => { if (i >= level) { toast('Reach level ' + (i + 1) + ' to unlock'); return; } setMorph(i, state !== 'play'); if (state === 'play') { menuFrom = []; closeMenu(); } else backMenu(); } })) }),
+  morphs: () => ({ h2: 'Pick a morph', p: 'Smash things and send wanderers flying to level up. Every level unlocks a new morph.', cols: 7, items: [].concat(...SECS.map(sec => MORPHS.map((m, i) => [m, i]).filter(e => e[0].sec === sec).map(([m, i]) => ({ l: m.n, sec, mi: i, img: thumbs[m.id], s: i < level ? '' : 'Level ' + (i + 1), lock: i >= level, cur: i === morphIdx, f: () => { if (i >= level) { toast('Reach level ' + (i + 1) + ' to unlock'); return; } setMorph(i, state !== 'play'); if (state === 'play') { menuFrom = []; closeMenu(); } else backMenu(); } })))) }),
   settings: () => ({ h2: 'Settings', items: [
     { l: 'Music: ' + onOff(settings.music), f: () => { settings.music = !settings.music; } }, { l: 'Sound effects: ' + onOff(settings.sfx), f: () => { settings.sfx = !settings.sfx; } },
     { l: 'Graphics: ' + GFX[settings.gfx].n, s: 'Ultra has the most triangles and the sharpest picture', f: () => { settings.gfx = (settings.gfx + 1) % 3; applyGfx(); } },
@@ -1486,7 +1580,7 @@ const MENUS = {
     <tr><td>Jump</td><td>A, or Space. Fliers: hold it to flap up, let go to glide</td></tr>
     <tr><td>Do a move</td><td>X or right trigger, or J, or click. It does the yellow move at the bottom</td></tr>
     <tr><td>Pick a move</td><td>D-pad left and right, or Z and C, or the mouse wheel. Number keys do a move straight away</td></tr>
-    <tr><td>Special move</td><td>Y, or K, or right click. Every creature has its own</td></tr>
+    <tr><td>Special move</td><td>Y, or K, or right click. Every monster and machine has its own</td></tr>
     <tr><td>Weapons</td><td>The Runner has one punch and five weapons: sword, hammer, blaster, rocket and boom bat. Pick one like any other move</td></tr>
     <tr><td>Flop</td><td>B, or F. You go floppy like a ragdoll. Press again to stand up</td></tr>
     <tr><td>Change morph</td><td>LB and RB, or Q and E. D-pad up or Tab shows them all with pictures. D-pad down picks a surprise</td></tr>
@@ -1530,11 +1624,16 @@ function drawMenu() {
   const m = MENUS[menuName](); menuItems = m.items; menuCols = m.cols || 1;
   if (menuFocus < 0) { menuFocus = Math.max(0, m.items.findIndex(i => i.cur)); }
   menuFocus = clamp(menuFocus, 0, menuItems.length - 1);
-  $('panel').innerHTML = (m.h1 ? `<h1>${esc(m.h1)}</h1>` : '') + (m.h2 ? `<h2>${esc(m.h2)}</h2>` : '') + (m.p ? `<p>${esc(m.p)}</p>` : '') + (m.html || '') +
-    `<div id="btns" class="${menuCols > 1 ? 'grid' : ''}" style="grid-template-columns:repeat(${menuCols},auto)">` + m.items.map((it, i) => `<div class="btn${i === menuFocus ? ' f' : ''}${it.cur ? ' cur' : ''}${it.lock ? ' lock' : ''}" data-i="${i}" ${m.wide ? 'style="min-width:min(80vw,560px)"' : ''}>${it.mi !== undefined ? `<img class="th" data-m="${it.mi}" src="${it.img || BLANK}" alt="">` : ''}${esc(it.l)}${it.s ? `<small>${esc(it.s)}</small>` : ''}</div>`).join('') + '</div>';
+  const btn = (it, i) => `<div class="btn${i === menuFocus ? ' f' : ''}${it.cur ? ' cur' : ''}${it.lock ? ' lock' : ''}" data-i="${i}" ${m.wide ? 'style="min-width:min(80vw,560px)"' : ''}>${it.mi !== undefined ? `<img class="th" data-m="${it.mi}" src="${it.img || BLANK}" alt="">` : ''}${esc(it.l)}${it.s ? `<small>${esc(it.s)}</small>` : ''}</div>`;
+  let body;
+  if (m.items[0] && m.items[0].sec) { body = '<div id="btns" class="secs">'; let sec = null, row = -1, col = 0; m.items.forEach((it, i) => { if (it.sec !== sec) { body += (sec ? '</div>' : '') + `<h3>${esc(it.sec)}</h3><div class="grid sg" style="grid-template-columns:repeat(${menuCols},auto)">`; sec = it.sec; row++; col = 0; } else if (col >= menuCols) { row++; col = 0; } it.r = row; it.c = col++; body += btn(it, i); }); body += '</div></div>'; }
+  else body = `<div id="btns" class="${menuCols > 1 ? 'grid' : ''}" style="grid-template-columns:repeat(${menuCols},auto)">` + m.items.map(btn).join('') + '</div>';
+  $('panel').innerHTML = (m.h1 ? `<h1>${esc(m.h1)}</h1>` : '') + (m.h2 ? `<h2>${esc(m.h2)}</h2>` : '') + (m.p ? `<p>${esc(m.p)}</p>` : '') + (m.html || '') + body;
   const f = $('panel').querySelector('.btn.f'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'nearest' });
 }
-function menuMove(dx, dy) { const n = menuItems.length; let i = menuFocus + dx + dy * menuCols; if (menuCols === 1) i = (menuFocus + dy + n) % n; i = clamp(i, 0, n - 1); if (i !== menuFocus) { menuFocus = i; drawMenu(); sfx('ui', .3); } }
+function menuMove(dx, dy) { const n = menuItems.length; let i = menuFocus + dx + dy * menuCols; const cur = menuItems[menuFocus];
+  if (cur && cur.r !== undefined && dy) { i = menuFocus; let best = 1e9; menuItems.forEach((it, k) => { if (it.r === cur.r + dy && Math.abs(it.c - cur.c) < best) { best = Math.abs(it.c - cur.c); i = k; } }); }
+  if (menuCols === 1) i = (menuFocus + dy + n) % n; i = clamp(i, 0, n - 1); if (i !== menuFocus) { menuFocus = i; drawMenu(); sfx('ui', .3); } }
 function menuChoose() { const it = menuItems[menuFocus]; if (!it) return; const keep = menuName; sfx('ui', .5); it.f(); if (menuOpen() && menuName === keep) drawMenu(); saveSoon(); }
 $('panel').addEventListener('click', e => { const b = e.target.closest('.btn'); if (!b) return; audioInit(); menuFocus = +b.dataset.i; menuChoose(); });
 $('panel').addEventListener('mousemove', e => { const b = e.target.closest('.btn'); if (b && +b.dataset.i !== menuFocus) { menuFocus = +b.dataset.i; for (const el of $('panel').querySelectorAll('.btn')) el.classList.toggle('f', +el.dataset.i === menuFocus); } });

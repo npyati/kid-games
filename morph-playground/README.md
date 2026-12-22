@@ -1,6 +1,6 @@
 # Morph Playground
 
-A 3D sandbox. You turn into creatures and monsters, walk around five worlds, go into the houses, and knock everything down. Everything in a world is made of blocks that fall when you hit them, and the people and animals who live there flop like ragdolls and then stand back up. Knocking things down gives XP, and every level unlocks a new morph.
+A 3D sandbox. You turn into monsters and machines, walk around five worlds, go into the houses, and knock everything down. Everything in a world is made of blocks that fall when you hit them, and the people and animals who live there flop like ragdolls and then stand back up. Knocking things down gives XP, and every level unlocks a new morph.
 
 There is no way to lose. Nobody gets hurt, and a world can be rebuilt at any time.
 
@@ -27,30 +27,44 @@ The whole menu works with the d-pad or stick plus A (choose) and B (back). A toa
 
 ## Morphs
 
-There are 33 morphs. You start with the Runner. Morph number N unlocks at level N, in this order:
+There are 27 morphs: monsters and machines, plus the Runner you start as. The animals (wolves, tigers, eagles and so on) are not morphs. They live in the worlds as wanderers.
 
-1. Runner, 2. Wolf, 3. Boulder, 4. Eagle, 5. Robot, 6. Fox, 7. Snowball, 8. Sand Worm, 9. Parrot, 10. Tiger, 11. Alien, 12. Beach Ball, 13. Stag, 14. Owl, 15. Slime, 16. Bear, 17. Yeti, 18. Horse, 19. Bat, 20. Iron Ball, 21. Lion, 22. Cyclops, 23. Glow Serpent, 24. Pumpkin, 25. Shade, 26. Elephant, 27. Shadow Hound, 28. Hornback, 29. Eyeball, 30. Lava Golem, 31. Stone Titan, 32. Dragon, 33. Abyss Worm.
+The morph picker is split into sections and shows a picture of every morph. The pictures are snapshots of the real 3D models, taken one per frame while the picker is open. Locked morphs show as dark grey pictures with the level that unlocks them.
 
-The monsters are original designs for this game.
+| Section | Morphs |
+|---|---|
+| Hero | Runner |
+| Land Monsters | Goblin, Robot, Alien, Yeti, Cyclops, Shade, Lava Golem, Stone Titan, Kaiju |
+| Beasts | Shadow Hound, Hornback, Hydra (three heads) |
+| Sea Monsters | Sand Worm, Megalodon (a giant shark), Glow Serpent, Kraken, Void Serpent (a giant sea serpent), Abyss Worm |
+| Sky Monsters | Fang Bat, Gargoyle, Dragon |
+| Rollers | Slime, Pumpkin, Eyeball |
+| Machines | Tank, Fighter Jet |
 
-Each morph belongs to one of five families, and each family moves in its own way:
+All of the monsters are original designs for this game. The Kaiju is our own giant reptile with glowing back plates and a nose horn, and the Void Serpent is our own star-speckled sea serpent. They are not copies of characters from other games or films.
 
-- **Walkers** (Runner, Robot, Alien, Yeti, Cyclops, Shade, Lava Golem, Stone Titan): Punch, Combo, Uppercut, High Kick, Spin Kick, Stomp, Ground Slam, Charge, Backflip, Front Flip, Tornado, Super Jump, Belly Flop, Wave, Dance.
-- **Beasts** (Wolf, Fox, Tiger, Stag, Bear, Horse, Lion, Elephant, Shadow Hound, Hornback): Bite, Paw Swipe, Pounce, Rear Up, Tail Whip, Charge, Howl, Backflip, Barrel Roll, Dig, Super Jump, Sit, Shake.
-- **Fliers** (Eagle, Parrot, Owl, Bat, Dragon): Peck, Wing Gust, Dive Bomb, Sky Launch, Barrel Roll, Loop, Wing Spin, Screech, Swoop, Egg Drop, Flap Dance.
-- **Rollers** (Boulder, Snowball, Beach Ball, Slime, Iron Ball, Pumpkin, Eyeball): Boost, Mega Bounce, Meteor, Shockwave, Spin Storm, Drill, Hop, Pinball.
-- **Worms** (Sand Worm, Glow Serpent, Abyss Worm): Chomp, Tail Slam, Burrow, Tower Roar, Rear Slam, Charge, Whirl, Sky Leap, Wiggle.
+Morph number N unlocks at level N, in this order:
 
-Most morphs also have their own special move (for example the Dragon's Fire Breath, the Shade's Shadow Dash and the Abyss Worm's Abyss Roar).
+1. Runner, 2. Goblin, 3. Slime, 4. Fang Bat, 5. Robot, 6. Sand Worm, 7. Tank, 8. Alien, 9. Shadow Hound, 10. Pumpkin, 11. Yeti, 12. Gargoyle, 13. Megalodon, 14. Cyclops, 15. Glow Serpent, 16. Eyeball, 17. Fighter Jet, 18. Hornback, 19. Shade, 20. Kraken, 21. Hydra, 22. Lava Golem, 23. Stone Titan, 24. Dragon, 25. Void Serpent, 26. Kaiju, 27. Abyss Worm.
 
-**The Runner** is different. It has one attack, Punch, and five weapons that it holds in its hand: Sword, Hammer, Blaster, Rocket and Boom Bat. It also has Wave and Dance. It has no special move.
+Moves depend on how the morph is built:
 
-The morph picker shows a picture of every morph. The pictures are snapshots of the real 3D models, taken one per frame while the picker is open. Locked morphs show as dark grey pictures with the level that unlocks them.
+- **Walkers** (the Land Monsters): Punch, Combo, Uppercut, High Kick, Spin Kick, Stomp, Ground Slam, Charge, Backflip, Front Flip, Tornado, Super Jump, Belly Flop, Wave, Dance.
+- **Four-legged** (the Beasts and the Kraken, which walks on its tentacles): Bite, Paw Swipe, Pounce, Rear Up, Tail Whip, Charge, Howl, Backflip, Barrel Roll, Dig, Super Jump, Sit, Shake.
+- **Fliers** (the Sky Monsters): Peck, Wing Gust, Dive Bomb, Sky Launch, Barrel Roll, Loop, Wing Spin, Screech, Swoop, Egg Drop, Flap Dance. Hold jump to flap up and let go to glide.
+- **Rollers**: Boost, Mega Bounce, Meteor, Shockwave, Spin Storm, Drill, Hop, Pinball.
+- **Worms and the Megalodon**: Chomp, Tail Slam, Burrow, Tower Roar, Rear Slam, Charge, Whirl, Sky Leap, Wiggle. The Megalodon swims across the land, and across the sea on Castle Island.
+- **Tank**: Cannon, Rapid Fire, Turbo Ram, Jump Jets, Shockwave, Donut Spin, Hop. It drives straight through buildings.
+- **Fighter Jet**: Missile, Machine Guns, Dive Bomb, Sky Launch, Barrel Roll, Loop, Afterburner, Bomb Drop. It flies like the other fliers: hold jump to climb.
+
+Every morph except the Runner also has its own special move (for example the Kaiju's Plasma Breath, the Hydra's Triple Fire, the Kraken's Ink Blast, the Tank's Mega Shell and the Jet's Sonic Boom).
+
+**The Runner** has one attack, Punch, and five weapons that it holds in its hand: Sword, Hammer, Blaster, Rocket and Boom Bat. It also has Wave and Dance.
 
 ## Levels
 
 - 1 XP for every block knocked down, 4 XP for every wanderer sent flying.
-- Level L needs `30(L-1) + 6L(L-1)` XP in total. Level 2 takes 42 XP and level 33 takes 7,296.
+- Level L needs `30(L-1) + 6L(L-1)` XP in total. Level 2 takes 42 XP and level 27 takes 4,992.
 - In testing, a player who walks up to things and punches them reached level 2 in about 24 seconds and level 4 in about 44 seconds.
 - XP is saved, so unlocked morphs stay unlocked.
 
@@ -83,7 +97,7 @@ One file, `index.html`, with inline CSS and JavaScript. Plain WebGL 2, no librar
 
 - **Drawing.** Every mesh is drawn with instancing. There is a shadow map, a sky shader with clouds and stars, fog, and particles. Far-away things use simpler copies of their meshes. Things outside the view are skipped.
 - **Models.** All models are built in code from curved surfaces, tubes, ellipsoids and rounded boxes. Nothing is loaded from image or model files.
-- **Animation.** Each family has a rig of joint positions. Walking is worked out from foot placement (two-bone leg solving), so feet land on the ground instead of sliding. Moves are lists of key poses. The same joints are driven by a ragdoll simulation when a character flops, and the two are blended when it stands back up.
+- **Animation.** Each kind of body has a rig of joint positions. Walking is worked out from foot placement (two-bone leg solving), so feet land on the ground instead of sliding. Moves are lists of key poses. The same joints are driven by a ragdoll simulation when a character flops, and the two are blended when it stands back up.
 - **Blocks.** Standing blocks sit in a grid lookup for fast collision checks. Knocked blocks become simple rigid bodies that tumble and settle flat.
 - **World building.** Each world has a plan in `PLANS`. The height map code sits between `TERRAIN-BEGIN` and `TERRAIN-END` comments so a script can pull it out.
 - **State.** Game state is in top-level variables and functions (`player`, `bricks`, `chars`, `settings`, `loadWorld(i)`, `setMorph(i)`, `playerMove(i)`, `startPlay()`), so tests can read and drive it directly.
@@ -96,8 +110,9 @@ One `localStorage` key: `morphplayground.v1`. It holds XP, the music and sound s
 
 Tested in headless Chrome driven by a script:
 
-- Every move of all 33 morphs in Brick Town, and a subset in the other four worlds, with no errors and no broken positions.
-- Frame rate of 57 to 60 in all five worlds on a laptop with Intel Iris Xe graphics.
+- Every move of all 27 morphs in Brick Town, and a subset in the other four worlds, with no errors and no broken positions.
+- The sectioned morph picker with a pretend controller, the Megalodon in the sea, the Fighter Jet climbing and firing, and loading a save that names a morph which no longer exists (it falls back to the Runner).
+- Frame rate of 57 to 60 in all five worlds on a laptop with Intel Iris Xe graphics (measured before the monster roster change; the last run was on battery power, which capped the browser at 30).
 - Walking into a house, jumping inside it, smashing it from inside, and morphing into a Stone Titan indoors.
 - Starting from level 1 and levelling up by punching things.
 - A pretend controller (a fake gamepad object) for the menu, playing, pausing and disconnecting. A real controller has not been tried yet.
