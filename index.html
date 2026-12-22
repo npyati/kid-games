@@ -82,6 +82,31 @@ footer a{color:var(--muted)}
    art is an inline SVG (viewBox 0 0 320 180) shown at the top of the card. */
 const GAMES = [
   {
+    folder: 'morph-playground',
+    title: 'Morph Playground',
+    blurb: 'Turn into 33 creatures and monsters: wolves, dragons, giant worms, a Shade, a Lava Golem and more. Five 3D worlds with real towns you can walk into. Every wall, bed and bookshelf can be knocked down, and people flop like ragdolls and stand back up. Smash things to level up and unlock new morphs. The Runner gets a sword, hammer, blaster, rocket and boom bat.',
+    tags: ['3D', 'Sandbox', 'Monsters', 'Controller'],
+    accent: '#5ef0c0', artBg: '#2a2166',
+    art: `<svg viewBox="0 0 320 180" aria-hidden="true">
+      <defs><linearGradient id="mpSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#221a5c"/><stop offset=".7" stop-color="#5b3fa8"/><stop offset="1" stop-color="#e86a8a"/></linearGradient></defs>
+      <rect width="320" height="180" fill="url(#mpSky)"/>
+      <circle cx="262" cy="40" r="20" fill="#ffe9a8" opacity=".9"/>
+      <rect x="0" y="150" width="320" height="30" fill="#2f8f4e"/>
+      <g stroke="#1a1440" stroke-width="2" stroke-linejoin="round">
+        <rect x="18" y="96" width="62" height="54" fill="#e2735f"/><path d="M12 98 L49 72 L86 98Z" fill="#8a3f3a"/><rect x="42" y="120" width="16" height="30" fill="#1a1440"/><rect x="24" y="106" width="12" height="12" fill="#9fd8ff"/><rect x="62" y="106" width="12" height="12" fill="#9fd8ff"/>
+        <rect x="236" y="84" width="24" height="22" fill="#8fa8d8" transform="rotate(18 248 95)"/><rect x="270" y="112" width="22" height="20" fill="#e2c36b" transform="rotate(-24 281 122)"/><rect x="246" y="128" width="26" height="22" fill="#8fa8d8"/><rect x="284" y="134" width="20" height="16" fill="#e2735f" transform="rotate(12 294 142)"/>
+      </g>
+      <path d="M96 150 C92 96 120 60 152 62 C186 64 202 96 190 122 C182 140 160 138 158 122" fill="none" stroke="#120d2e" stroke-width="30" stroke-linecap="round"/>
+      <path d="M96 150 C92 96 120 60 152 62 C186 64 202 96 190 122 C182 140 160 138 158 122" fill="none" stroke="#c44dff" stroke-width="30" stroke-linecap="round" stroke-dasharray="4 18" opacity=".9"/>
+      <path d="M96 150 C92 96 120 60 152 62 C186 64 202 96 190 122 C182 140 160 138 158 122" fill="none" stroke="#120d2e" stroke-width="22" stroke-linecap="round"/>
+      <circle cx="158" cy="120" r="19" fill="#120d2e"/><circle cx="158" cy="124" r="9" fill="#ff5fa2"/>
+      <g fill="#fff"><path d="M150 118 l3 8 3 -8Z"/><path d="M160 118 l3 8 3 -8Z"/></g>
+      <g fill="#ff7be0"><circle cx="146" cy="110" r="3"/><circle cx="158" cy="106" r="3"/><circle cx="170" cy="110" r="3"/></g>
+      <g fill="#120d2e"><path d="M118 70 l-4 -16 12 10Z"/><path d="M146 54 l2 -16 9 14Z"/><path d="M176 62 l10 -13 3 16Z"/></g>
+      <g fill="#5ef0c0"><path d="M214 40 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z"/><path d="M110 28 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5Z"/></g>
+    </svg>`,
+  },
+  {
     folder: 'attack-on-kaiju-3d',
     title: 'Attack on Kaiju 3D',
     blurb: 'Giant monsters walk out of the sea toward a big 3D city. Be the Commander and buy robot tanks, rocket trucks, buggies, mortars, ice sprayers, helicopters, jets and Storm Cannons and tell them where to go. Beat a kaiju 3 times to collect its DNA, then become that kaiju and smash the city yourself. Or pilot a giant mech and punch the kaiju yourself. Fourteen kaiju including three sea serpents and a flying one that drops hatchlings, five maps (one is a base out at sea), night mode, and a Shop that sells kaiju and exclusive weapons like the Freeze Bomb and Sky Laser. Ray-traced shadows and reflections, made for an Xbox controller.',
