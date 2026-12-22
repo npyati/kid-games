@@ -44,7 +44,7 @@ The morph picker is split into sections and shows a picture of every morph. The 
 About the designs:
 
 - The Hydra follows the Hydra from World Creator (another game in this repo): dark green scales, a cream belly, three necks, curling cream horns, yellow eyes, back spikes and a spiked tail club.
-- The Kaiju, the Megasaurus (a lean, raptor-like giant with back fins) and the Dragon are original designs for this game. They are not copies of characters from films or other games.
+- The Kaiju, the Megasaurus (a lean, raptor-like giant with back fins, a heavy chin and big clawed arms) and the Dragon are original designs for this game. They are not copies of characters from films or other games.
 - The Megalodon keeps a straight back and only sweeps its tail, like a shark.
 
 **Unlock order.** Morphs unlock from weakest to strongest. Morph number N unlocks at level N:
