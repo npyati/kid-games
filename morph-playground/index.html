@@ -441,6 +441,7 @@ function humHead(g, o) {
 }
 function buildHum(o) {
   const b = o.bulk || 1, T = { sq: o.sq || 2, rough: o.rough || 0, rf: o.rf || 5, b }, M = {}, ab = (o.arm || 1) * b, rk = o.rough ? (o.lava ? (u, v, p) => Math.abs(fbm(p[0] * 9 + 3, p[1] * 9, p[2] * 9, 3) - .47) < .028 ? F(2.6, .9, .12) : A(nz(p, 9, .28)) : (u, v, p) => A(nz(p, 9, .28))) : null;
+  const TL = Object.assign({}, T, { b: b * (o.leg || 1) });
   const joint = (g, y, r) => { if (o.sq) ell(g, [0, y, 0], [r, r, r], F(.13, .14, .18, .7), { nu: 14, nv: 10 }); };
   let g = new Geo();
   tube(g, [[-.13, .02, .02], [-.1, .125, .1], [0, .155, .115], [.12, .142, .105], [.23, .135, .1], [.26, .02, .02]], rk || ((u, v, p) => p[1] < .06 ? A() : Bc()), T);
@@ -463,9 +464,9 @@ function buildHum(o) {
   tube(g, [[-.035, .01, .01], [-.01, .042, .042], [.06, .046 * fk, .044 * fk], [.2, .034 * fk, .03 * fk], [.26, .028, .024], [.3, .042, .02], [.36, .044, .022], [.42, .03, .018], [.44, .005, .005]], rk || ((u, v, p) => p[1] > .255 ? hc : o.ls ? A() : Bc()), { sq: T.sq, rough: T.rough, rf: T.rf, b: ab, nv: 40 });
   ell(g, [0, .32, .036 * ab], [.014 * ab, .036, .016 * ab], rk ? A(.9) : hc, { nu: 10, nv: 8 });
   M.fa = makeMesh(g); g = new Geo(); joint(g, 0, .08 * b);
-  tube(g, [[-.06, .01, .01], [-.03, .075, .08], [.05, .088, .092], [.2, .075, .078], [.38, .058, .06], [.45, .05, .052], [.48, .01, .01]], rk || A(), T);
+  tube(g, [[-.06, .01, .01], [-.03, .075, .08], [.05, .088, .092], [.2, .075, .078], [.38, .058, .06], [.45, .05, .052], [.48, .01, .01]], rk || A(), TL);
   M.th = makeMesh(g); g = new Geo(); joint(g, 0, .058 * b);
-  tube(g, [[-.05, .01, .01], [-.02, .052, .055], [.08, .056, .062, 0, -.012], [.25, .044, .046], [.4, .034, .036], [.45, .03, .03], [.47, .005, .005]], rk || (o.shorts ? Bc() : A()), T);
+  tube(g, [[-.05, .01, .01], [-.02, .052, .055], [.08, .056, .062, 0, -.012], [.25, .044, .046], [.4, .034, .036], [.45, .03, .03], [.47, .005, .005]], rk || (o.shorts ? Bc() : A()), TL);
   M.sh = makeMesh(g); g = new Geo();
   tube(g, [[-.07, .01, .01, 0, -.06], [-.055, .04, .03, 0, -.055], [0, .046, .055, 0, -.035], [.085, .05, .036, 0, -.054], [.16, .046, .027, 0, -.063], [.205, .025, .018, 0, -.07], [.215, .003, .003, 0, -.072]], rk || ((u, v, p) => p[2] < -.068 * b ? F(.9, .9, .88) : A(1, .3)), { sq: Math.max(2.6, T.sq), rough: T.rough, b, nv: 30 });
   M.ft = makeMesh(g); return M;
@@ -930,7 +931,7 @@ const MORPHS = [
   { id: 'titan', sec: 'Land Monsters', n: 'Stone Titan', fam: 'hum', s: 5, sp: 10, jump: 13, pow: 3.4, rad: .42, h: 1.75, smash: 1, o: { head: 'rock', rough: .22, bulk: 1.35, arm: 1.5, fore: 1.5, hs: .85, ls: 1, suit: 1 }, pal: HUMP([.52, .5, .47], [.52, .5, .47], [.45, .43, .41], [.4, .38, .36], [.5, .5, .5]), sig: ['Earthquake', 'quake', [.8, .6, .3], 5] },
   { id: 'dragon', sec: 'Sky Monsters', n: 'Dragon', fam: 'fly', s: 2, sp: 14, jump: 10, pow: 2.6, rad: .6, h: 1.3, smash: 1, o: { d: { bl: 1, br: .3, nk: .78, hl: .56, hr: .17, w1: 1.45, w2: 1.9, wc: 1.15, lh: .62, fl: .24, tl: 2.1, ba: .1, gw: 1 }, wing: 'bat', beak: 'dragon', dragon: 1, legT: 2.6, legCol: [.2, .17, .24], iris: [2.4, 1.5, .2], rough: .05 }, pal: { a: [.17, .15, .22], b: [1, .42, .1] }, sig: ['Fire Breath', 'breath', [2.2, .8, .15]] },
   { id: 'voidserpent', sec: 'Sea Monsters', n: 'Void Serpent', fam: 'worm', s: 4.2, sp: 14, jump: 13, pow: 3.6, rad: .8, h: 1.3, smash: 1, o: { r: .5, seg: .9, hl: 1.6, head: 'serpent', stars: 1 }, pal: { a: [.05, .04, .1], b: [.6, .5, 1.6] }, sig: ['Void Roar', 'quake', [.6, .4, 1.6], 7.5] },
-  { id: 'kaiju', sec: 'Land Monsters', n: 'Kaiju', fam: 'hum', s: 6.5, sp: 11, jump: 12, pow: 3.8, rad: .5, h: 1.8, smash: 1, o: { head: 'kaiju', rough: .12, rf: 9, bulk: 1.5, arm: 1.25, fore: 1.3, ls: 1, suit: 1, tail: 1, plates: 1, acc: [.15, .9, 1.1] }, pal: HUMP([.2, .36, .3], [.2, .36, .3], [.18, .32, .27], [.16, .28, .24], [.2, .36, .3]), sig: ['Plasma Breath', 'breath', [.3, 1.8, 2.4]] },
+  { id: 'kaiju', sec: 'Land Monsters', n: 'Kaiju', fam: 'hum', s: 6.5, sp: 11, jump: 12, pow: 3.8, rad: .5, h: 1.8, smash: 1, o: { head: 'kaiju', rough: .12, rf: 9, bulk: 1.6, leg: 1.55, arm: 1.3, fore: 1.35, ls: 1, suit: 1, tail: 1, plates: 1, acc: [.15, .9, 1.1] }, pal: HUMP([.2, .36, .3], [.2, .36, .3], [.18, .32, .27], [.16, .28, .24], [.2, .36, .3]), sig: ['Plasma Breath', 'breath', [.3, 1.8, 2.4]] },
   { id: 'abyss', sec: 'Sea Monsters', n: 'Abyss Worm', fam: 'worm', s: 3.4, sp: 13, jump: 12, pow: 3.4, rad: .8, h: 1.3, smash: 1, o: { r: .55, seg: .85, hl: 1.25 }, pal: { a: [.12, .07, .2], b: [.75, .25, 1] }, sig: ['Abyss Roar', 'quake', [.7, .3, 1.4], 7] },
 ];
 /* The people who live in the worlds. You can't morph into these. */
