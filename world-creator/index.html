@@ -1006,21 +1006,33 @@ function subdivide(V0, F0) {
 }
 const [ICO1_V, ICO1_F] = subdivide(ICO_V, ICO_F);
 const [ICO2_V, ICO2_F] = subdivide(ICO1_V, ICO1_F);
+const [ICO3_V, ICO3_F] = subdivide(ICO2_V, ICO2_F);       // 1,280 faces, for big round parts seen close up
+// skin: every little patch of a surface is shaded a bit differently (like scales, fur or stone grain), with soft blotches over it.
+// It costs nothing to draw: the shapes already have a colour on every corner.
+function skinK(x, y, z) {
+  let h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; h -= Math.floor(h);
+  return 0.94 + h * 0.12 + Math.sin(x * 6.1 + z * 3.3) * Math.sin(y * 5.3 - x * 2.7) * 0.05;
+}
 // a smooth ball (squashed to rx, ry, rz); cutBelow flattens the bottom
 let LO = false;                        // (true while building the low-detail copy of a shape)
+let HI = false;                        // (true while building the close-up copy: rounder parts, more tube sides, finer skin)
 function orb(g, x, y, z, rx, ry, rz, col, opts = {}) {
-  const VV = opts.lo ? (LO ? ICO_V : ICO1_V) : (LO ? ICO1_V : ICO2_V), FF = opts.lo ? (LO ? ICO_F : ICO1_F) : (LO ? ICO1_F : ICO2_F), mode = opts.leaf ? 1 : -1, sway = opts.sway || 0, bump = opts.bump || 0;
+  const big = HI && Math.max(rx, ry, rz) >= 0.1;
+  const VV = opts.lo ? (LO ? ICO_V : HI ? ICO2_V : ICO1_V) : (LO ? ICO1_V : big ? ICO3_V : ICO2_V), FF = opts.lo ? (LO ? ICO_F : HI ? ICO2_F : ICO1_F) : (LO ? ICO1_F : big ? ICO3_F : ICO2_F), mode = opts.leaf ? 1 : -1, sway = opts.sway || 0, bump = opts.bump || 0;
   const k = bump ? VV.map((v, i) => 1 + Math.sin(v[0] * 5.1 + v[1] * 3.7 + i * 0.01) * bump * Math.sin(v[2] * 4.3 + v[1] * 2.1)) : null;
   const P = VV.map((v, i) => { const s = k ? k[i] : 1; let py = y + v[1] * ry * s; if (opts.cutBelow !== undefined && py < opts.cutBelow) py = opts.cutBelow; return [x + v[0] * rx * s, py, z + v[2] * rz * s]; });
   const N = VV.map(v => norm3(v[0] / rx, v[1] / ry, v[2] / rz));
-  for (const f of FF) for (const i of f) {
-    const sh = opts.grad ? mixc(shade(col, 0.82), col, VV[i][1] * 0.5 + 0.5) : col;
-    g.v(P[i][0], P[i][1], P[i][2], N[i][0], N[i][1], N[i][2], mode, sh[0], sh[1], sh[2], sway * Math.max(0, VV[i][1] * 0.5 + 0.5));
+  for (const f of FF) {
+    const sk = LO || opts.smooth ? 1 : skinK((P[f[0]][0] + P[f[1]][0] + P[f[2]][0]) / 3, (P[f[0]][1] + P[f[1]][1] + P[f[2]][1]) / 3, (P[f[0]][2] + P[f[1]][2] + P[f[2]][2]) / 3);
+    for (const i of f) {
+      const sh = opts.grad ? mixc(shade(col, 0.82), col, VV[i][1] * 0.5 + 0.5) : col;
+      g.v(P[i][0], P[i][1], P[i][2], N[i][0], N[i][1], N[i][2], mode, sh[0] * sk, sh[1] * sk, sh[2] * sk, sway * Math.max(0, VV[i][1] * 0.5 + 0.5));
+    }
   }
 }
 // a smooth tube from p0 (radius r0) to p1 (radius r1), with caps
 function cyl(g, p0, p1, r0, r1, col, sides = 16, caps = true, col1) {
-  if (LO) sides = Math.max(5, Math.round(sides * 0.45));
+  if (LO) sides = Math.max(5, Math.round(sides * 0.45)); else if (HI) sides = Math.min(48, sides * 2);
   const ax = norm3(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]);
   const u0 = Math.abs(ax[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
   const ux = norm3(u0[1] * ax[2] - u0[2] * ax[1], u0[2] * ax[0] - u0[0] * ax[2], u0[0] * ax[1] - u0[1] * ax[0]);
@@ -1028,13 +1040,19 @@ function cyl(g, p0, p1, r0, r1, col, sides = 16, caps = true, col1) {
   const ring = [];
   for (let i = 0; i <= sides; i++) { const a = i / sides * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); ring.push([ux[0] * c + w[0] * s, ux[1] * c + w[1] * s, ux[2] * c + w[2] * s]); }
   const ca = col, cb = col1 || col, slope = (r0 - r1) / (Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]) || 1);
+  const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]), segs = HI ? Math.max(1, Math.min(8, Math.round(len / (Math.max(r0, r1, 0.01) * 1.6)))) : 1;
   for (let i = 0; i < sides; i++) {
     const d0 = ring[i], d1 = ring[i + 1];
     const n0 = norm3(d0[0] + ax[0] * slope, d0[1] + ax[1] * slope, d0[2] + ax[2] * slope), n1 = norm3(d1[0] + ax[0] * slope, d1[1] + ax[1] * slope, d1[2] + ax[2] * slope);
     const A0 = [p0[0] + d0[0] * r0, p0[1] + d0[1] * r0, p0[2] + d0[2] * r0], A1 = [p0[0] + d1[0] * r0, p0[1] + d1[1] * r0, p0[2] + d1[2] * r0];
     const B0 = [p1[0] + d0[0] * r1, p1[1] + d0[1] * r1, p1[2] + d0[2] * r1], B1 = [p1[0] + d1[0] * r1, p1[1] + d1[1] * r1, p1[2] + d1[2] * r1];
-    g.v(A0[0], A0[1], A0[2], n0[0], n0[1], n0[2], -1, ca[0], ca[1], ca[2], 0); g.v(A1[0], A1[1], A1[2], n1[0], n1[1], n1[2], -1, ca[0], ca[1], ca[2], 0); g.v(B1[0], B1[1], B1[2], n1[0], n1[1], n1[2], -1, cb[0], cb[1], cb[2], 0);
-    g.v(A0[0], A0[1], A0[2], n0[0], n0[1], n0[2], -1, ca[0], ca[1], ca[2], 0); g.v(B1[0], B1[1], B1[2], n1[0], n1[1], n1[2], -1, cb[0], cb[1], cb[2], 0); g.v(B0[0], B0[1], B0[2], n0[0], n0[1], n0[2], -1, cb[0], cb[1], cb[2], 0);
+    for (let j = 0; j < segs; j++) {
+      const t0 = j / segs, t1 = (j + 1) / segs, L = (P, Q, t) => [P[0] + (Q[0] - P[0]) * t, P[1] + (Q[1] - P[1]) * t, P[2] + (Q[2] - P[2]) * t];
+      const a0 = L(A0, B0, t0), a1 = L(A1, B1, t0), b0 = L(A0, B0, t1), b1 = L(A1, B1, t1), c0 = mixc(ca, cb, t0), c1 = mixc(ca, cb, t1);
+      const sk = LO ? 1 : skinK((a0[0] + b1[0]) / 2, (a0[1] + b1[1]) / 2, (a0[2] + b1[2]) / 2), e0 = shade(c0, sk), e1 = shade(c1, sk);
+      g.v(a0[0], a0[1], a0[2], n0[0], n0[1], n0[2], -1, e0[0], e0[1], e0[2], 0); g.v(a1[0], a1[1], a1[2], n1[0], n1[1], n1[2], -1, e0[0], e0[1], e0[2], 0); g.v(b1[0], b1[1], b1[2], n1[0], n1[1], n1[2], -1, e1[0], e1[1], e1[2], 0);
+      g.v(a0[0], a0[1], a0[2], n0[0], n0[1], n0[2], -1, e0[0], e0[1], e0[2], 0); g.v(b1[0], b1[1], b1[2], n1[0], n1[1], n1[2], -1, e1[0], e1[1], e1[2], 0); g.v(b0[0], b0[1], b0[2], n0[0], n0[1], n0[2], -1, e1[0], e1[1], e1[2], 0);
+    }
     if (caps) {
       if (r0 > 0.001) tri(g, p0, A1, A0, [-ax[0], -ax[1], -ax[2]], -1, ca, ca, ca, 0, 0, 0);
       if (r1 > 0.001) tri(g, p1, B0, B1, ax, -1, cb, cb, cb, 0, 0, 0);
@@ -1049,8 +1067,15 @@ function box(g, x, y, z, w, h, d, col) {
   const F = [[0, 3, 2, 1, [0, 0, -1]], [4, 5, 6, 7, [0, 0, 1]], [0, 4, 7, 3, [-1, 0, 0]], [1, 2, 6, 5, [1, 0, 0]], [3, 7, 6, 2, [0, 1, 0]], [0, 1, 5, 4, [0, -1, 0]]];
   for (const [a, b, c, e, n] of F) {
     const k = n[1] > 0 ? 1.04 : n[1] < 0 ? 0.6 : 1, cc = shade(col, k);
-    tri(g, P[a], P[b], P[c], n, -1, cc, cc, cc, 0, 0, 0);
-    tri(g, P[a], P[c], P[e], n, -1, cc, cc, cc, 0, 0, 0);
+    if (LO || n[1] < 0) { tri(g, P[a], P[b], P[c], n, -1, cc, cc, cc, 0, 0, 0); tri(g, P[a], P[c], P[e], n, -1, cc, cc, cc, 0, 0, 0); continue; }
+    const U = [P[b][0] - P[a][0], P[b][1] - P[a][1], P[b][2] - P[a][2]], V = [P[e][0] - P[a][0], P[e][1] - P[a][1], P[e][2] - P[a][2]];
+    const cell = HI ? 0.45 : 1.2, nu = Math.max(1, Math.min(HI ? 12 : 4, Math.round(Math.hypot(...U) / cell))), nv = Math.max(1, Math.min(HI ? 12 : 4, Math.round(Math.hypot(...V) / cell)));
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+      const at = (u, v) => [P[a][0] + U[0] * u + V[0] * v, P[a][1] + U[1] * u + V[1] * v, P[a][2] + U[2] * u + V[2] * v];
+      const q0 = at(i / nu, j / nv), q1 = at((i + 1) / nu, j / nv), q2 = at((i + 1) / nu, (j + 1) / nv), q3 = at(i / nu, (j + 1) / nv);
+      const sk = skinK((q0[0] + q2[0]) / 2, (q0[1] + q2[1]) / 2, (q0[2] + q2[2]) / 2), c2 = shade(cc, sk);
+      tri(g, q0, q1, q2, n, -1, c2, c2, c2, 0, 0, 0); tri(g, q0, q2, q3, n, -1, c2, c2, c2, 0, 0, 0);
+    }
   }
 }
 // a gable roof along x: w wide, d deep, h tall, sitting on y
@@ -1508,12 +1533,12 @@ function def(id, cat, name, icon, o) {
   if (!o.hidden && c) c.items.push(id);              // (the old Weapons things have no group any more, but old islands can still have them)
   return d;
 }
-const meshCache = {}, meshCacheLo = {};
-function meshesFor(d, lo) {
-  const C = lo ? meshCacheLo : meshCache;
+const meshCache = {}, meshCacheLo = {}, meshCacheHi = {};
+function meshesFor(d, lo) {                     // lo: true (far away), 'hi' (close up) or nothing
+  const C = lo === 'hi' ? meshCacheHi : lo ? meshCacheLo : meshCache;
   if (C[d.id]) return C[d.id];
-  LO = !!lo;
-  try { return (C[d.id] = buildMeshes(d)); } finally { LO = false; }
+  const was = [LO, HI]; LO = !!lo && lo !== 'hi'; HI = lo === 'hi';
+  try { return (C[d.id] = buildMeshes(d)); } finally { [LO, HI] = was; }
 }
 function buildMeshes(d) {
   const m = {}, mk = fn => { if (!fn) return null; const g = new Geo(4096); fn(g); return makeMesh(g); };
@@ -1948,6 +1973,13 @@ bipedDef('penguin', 'Penguin', '🐧', { r: 0.35, h: 0.9, speed: 0.8, amp: 0.3, 
 // Dinosaurs: every one is drawn in pieces so its tail and neck can bend like the dragon's and the hydra's.
 // The tail is a chain that swishes (faster when walking) and swings out when the dinosaur turns; the neck sways,
 // rears back to wind up a bite and strikes forward, and the jaw opens wide. Legs swing as it walks.
+function sideEye(g, x, y, z, r, iris, slit, lid) {
+  for (const s of [-1, 1]) {
+    orb(g, s * x, y, z, r * 0.7, r, r, iris, { lo: true });
+    orb(g, s * (x + r * 0.45), y, z, r * 0.35, slit ? r * 0.8 : r * 0.5, slit ? r * 0.18 : r * 0.5, D_BLACK, { lo: true });
+    orb(g, s * x, y + r * 0.35, z, r * 0.85, r * 0.6, r * 1.15, lid, { lo: true });      // the heavy lid
+  }
+}
 const D_TOOTH = [0.96, 0.95, 0.86], D_CLAW = [0.92, 0.9, 0.82], D_MOUTH = [0.55, 0.1, 0.12], D_HORN = [0.93, 0.89, 0.76], D_BLACK = [0.05, 0.05, 0.05];
 function dinoLeg(len, col, dark, opts = {}) {             // a leg from the hip (0,0,0) down to the foot at -len
   return g => {
@@ -1982,21 +2014,40 @@ const DINO = {};
     jawAt: [0, -0.1, 0.2],
     tail: { at: [0, 2.7, -1.35], n: 12, len: 0.45, r0: 0.62, r1: 0.07, wag: 0.1, lift: 0.08 } };
 }
-// Velociraptor: small and quick, feathered, with a crest and sickle claws
+// Velociraptor: small, quick and covered in feathers. Dark stripes across its back, feathered arms like little wings with
+// three claws, a long snout full of teeth, yellow eyes with slit pupils, a feather crest, feathery thighs, sickle claws, and a fan of feathers on its tail.
 {
-  const C = [0.55, 0.42, 0.28], CD = [0.3, 0.22, 0.14], F = [0.25, 0.38, 0.65];
+  const C = [0.58, 0.45, 0.3], CD = [0.3, 0.2, 0.12], CB = [0.85, 0.78, 0.62], F = [0.18, 0.42, 0.58], FW = [0.92, 0.9, 0.85];
+  const feather = (g, base, tip, w, c1, c2) => { const d = [tip[0] - base[0], tip[1] - base[1], tip[2] - base[2]], side = norm3(d[2], 0, -d[0]); tri(g, [base[0] - side[0] * w, base[1], base[2] - side[2] * w], tip, [base[0] + side[0] * w, base[1], base[2] + side[2] * w], [0, 1, 0], 0, c1, c2, c1, 0, 0, 0); };
   DINO.raptor = { col: C, legs: [[-0.24, 1.05, -0.2, 1.0], [0.24, 1.05, -0.2, 1.0]], legOpts: { bent: true, r: 0.12, sickle: true }, dark: CD,
+    legExtra: g => { for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; coneS(g, Math.cos(a) * 0.16, -0.08 - (i % 2) * 0.08, Math.sin(a) * 0.17, 0.05, -0.14, i % 2 ? F : C, 4); } },   // feathery thighs
     body: g => {
-      orb(g, 0, 1.15, 0, 0.35, 0.38, 0.7, C, { grad: true }); orb(g, 0, 1.3, 0.45, 0.3, 0.33, 0.35, C); orb(g, 0, 1.05, 0.15, 0.26, 0.22, 0.5, [0.78, 0.7, 0.55]);
-      for (let i = 0; i < 7; i++) coneS(g, 0, 1.48 - i * 0.02, 0.5 - i * 0.18, 0.06, 0.12, i % 2 ? F : CD, 5);   // feathers down the back
-      for (const s of [-1, 1]) { cyl(g, [s * 0.25, 1.28, 0.55], [s * 0.35, 1.02, 0.75], 0.06, 0.045, C, 6); for (let i = 0; i < 4; i++) tri(g, [s * 0.27, 1.25 - i * 0.06, 0.58 + i * 0.05], [s * 0.42, 1.18 - i * 0.07, 0.5 + i * 0.05], [s * 0.3, 1.2 - i * 0.06, 0.62 + i * 0.05], [s, 0, 0], 0, F, F, CD, 0, 0, 0); for (const c of [-1, 0, 1]) cyl(g, [s * 0.35 + c * 0.02, 1.0, 0.76], [s * 0.36 + c * 0.03, 0.93, 0.84], 0.015, 0.003, D_CLAW, 4); }   // feathered arms with claws
+      orb(g, 0, 1.15, 0, 0.35, 0.38, 0.72, C, { grad: true, bump: 0.03 }); orb(g, 0, 1.3, 0.45, 0.3, 0.33, 0.36, C); orb(g, 0, 1.03, 0.15, 0.25, 0.2, 0.5, CB);
+      for (let i = 0; i < 6; i++) orb(g, 0, 1.5 - Math.abs(i - 2) * 0.03, 0.45 - i * 0.2, 0.3, 0.06, 0.06, CD, { lo: true });       // dark stripes across the back
+      for (let row = 0; row < 3; row++) for (let i = 0; i < 8; i++) { const z = 0.55 - i * 0.17, y = 1.48 - row * 0.12, x = (row - 1) * 0.16; coneS(g, x, y, z, 0.05, 0.11 - row * 0.02, (i + row) % 3 ? F : CD, 4); }   // layered feathers
+      for (const s of [-1, 1]) {
+        cyl(g, [s * 0.25, 1.3, 0.55], [s * 0.36, 1.12, 0.68], 0.065, 0.05, C, 6); cyl(g, [s * 0.36, 1.12, 0.68], [s * 0.38, 0.98, 0.84], 0.05, 0.04, C, 6);   // upper arm and forearm
+        for (let i = 0; i < 6; i++) { const t = i / 5; feather(g, [s * (0.3 + t * 0.08), 1.2 - t * 0.2, 0.62 + t * 0.2], [s * (0.56 + t * 0.06), 1.0 - t * 0.3, 0.46 + t * 0.16], 0.07, F, i % 2 ? FW : F); }   // wing feathers along the arm
+        for (const c of [-1, 0, 1]) { cyl(g, [s * 0.38 + c * 0.02, 0.98, 0.84], [s * 0.39 + c * 0.03, 0.9, 0.92], 0.018, 0.012, CD, 4); cyl(g, [s * 0.39 + c * 0.03, 0.9, 0.92], [s * 0.39 + c * 0.035, 0.85, 0.98], 0.012, 0.002, D_CLAW, 4); }   // three clawed fingers
+      }
     },
-    neck: { at: [0, 1.4, 0.6], tilt: 0.7, n: 4, len: 0.16, r0: 0.16, r1: 0.13, bend: 0.12, sway: 0.07, rear: 0.35, lunge: 0.6 },
-    head: g => { orb(g, 0, 0.06, 0.15, 0.16, 0.15, 0.22, C); orb(g, 0, 0.02, 0.38, 0.11, 0.09, 0.22, C); for (let i = 0; i < 4; i++) coneS(g, 0, 0.18, 0.12 - i * 0.07, 0.04, 0.12 - i * 0.02, F, 4); eyes(g, 0.1, 0.12, 0.24, 0.04); for (const s of [-1, 1]) for (let i = 0; i < 5; i++) coneS(g, s * 0.08, -0.04, 0.22 + i * 0.06, 0.012, -0.04, D_TOOTH, 4); },
-    jaw: g => { orb(g, 0, -0.03, 0.24, 0.1, 0.04, 0.22, C); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) coneS(g, s * 0.07, -0.01, 0.18 + i * 0.06, 0.01, 0.035, D_TOOTH, 4); },
+    neck: { at: [0, 1.4, 0.6], tilt: 0.75, n: 5, len: 0.14, r0: 0.16, r1: 0.12, bend: 0.1, sway: 0.08, rear: 0.35, lunge: 0.6 },
+    head: g => {
+      orb(g, 0, 0.06, 0.12, 0.15, 0.15, 0.2, C, { grad: true }); cyl(g, [0, 0.04, 0.25], [0, 0.0, 0.55], 0.1, 0.06, C, 8); orb(g, 0, 0.0, 0.55, 0.06, 0.05, 0.06, C);   // skull and long snout
+      orb(g, 0, 0.14, 0.3, 0.05, 0.03, 0.2, CD, { lo: true });                                                               // a dark ridge down the snout
+      for (const s of [-1, 1]) {
+        orb(g, s * 0.1, 0.1, 0.18, 0.045, 0.04, 0.035, [1, 0.8, 0.15]); orb(g, s * 0.125, 0.1, 0.19, 0.01, 0.03, 0.015, D_BLACK, { lo: true });   // yellow eyes with slit pupils
+        orb(g, s * 0.09, 0.15, 0.17, 0.05, 0.02, 0.06, CD, { lo: true });                                                    // brow
+        orb(g, s * 0.035, 0.03, 0.58, 0.01, 0.008, 0.006, D_BLACK, { lo: true });                                            // nostril
+        for (let i = 0; i < 7; i++) coneS(g, s * (0.07 - i * 0.004), -0.03, 0.22 + i * 0.05, 0.012, -0.04, D_TOOTH, 4);      // upper teeth
+      }
+      for (let i = -2; i <= 2; i++) feather(g, [0, 0.16, 0.08 - Math.abs(i) * 0.02], [i * 0.05, 0.34 - Math.abs(i) * 0.03, -0.14], 0.045, F, FW);   // a crest of feathers
+      orb(g, 0, -0.03, 0.35, 0.06, 0.015, 0.18, D_MOUTH, { lo: true });
+    },
+    jaw: g => { cyl(g, [0, -0.03, 0.05], [0, -0.04, 0.42], 0.07, 0.04, C, 6); orb(g, 0, -0.01, 0.25, 0.05, 0.015, 0.14, [0.8, 0.35, 0.4], { lo: true }); for (const s of [-1, 1]) for (let i = 0; i < 6; i++) coneS(g, s * (0.055 - i * 0.004), -0.01, 0.12 + i * 0.05, 0.01, 0.035, D_TOOTH, 4); },
     jawAt: [0, -0.04, 0.08],
-    tail: { at: [0, 1.2, -0.65], n: 10, len: 0.22, r0: 0.2, r1: 0.03, wag: 0.05, lift: 0.15 },
-    tip: g => { for (let i = -2; i <= 2; i++) tri(g, [0, 0, 0], [i * 0.1 - 0.04, 0.35, 0], [i * 0.1 + 0.04, 0.35, 0], [0, 0, 1], 0, F, F, F, 0, 0, 0); } };
+    tail: { at: [0, 1.2, -0.68], n: 12, len: 0.21, r0: 0.2, r1: 0.03, wag: 0.05, lift: 0.15 },
+    tip: g => { for (let i = -3; i <= 3; i++) feather(g, [0, 0, 0], [i * 0.13, 0.55 - Math.abs(i) * 0.06, 0], 0.09, F, Math.abs(i) % 2 ? FW : F); } };
 }
 // Spinosaurus: a tall sail on its back and a long crocodile snout full of teeth
 {
@@ -2011,11 +2062,29 @@ const DINO = {};
     },
     neck: { at: [0, 2.9, 1.4], tilt: 1.1, n: 4, len: 0.35, r0: 0.45, r1: 0.36, bend: 0.1, sway: 0.05, rear: 0.4, lunge: 0.6 },
     head: g => {
-      orb(g, 0, 0.1, 0.35, 0.35, 0.35, 0.45, C, { grad: true }); cyl(g, [0, 0.04, 0.6], [0, 0.0, 1.75], 0.2, 0.13, C, 10); orb(g, 0, 0.0, 1.75, 0.18, 0.15, 0.22, C);
-      orb(g, 0, 0.35, 0.5, 0.06, 0.12, 0.25, SAIL, { lo: true }); eyes(g, 0.22, 0.28, 0.55, 0.06);
-      for (const s of [-1, 1]) for (let i = 0; i < 9; i++) coneS(g, s * 0.15, -0.1, 0.65 + i * 0.13, 0.025, -0.09, D_TOOTH, 4);
+      orb(g, 0, 0.1, 0.3, 0.36, 0.33, 0.45, C, { grad: true });                                                              // skull
+      const SN = t => 0.25 - t * 0.09 + Math.max(0, t - 0.82) * 0.55;                                                       // half-width of the snout along its length (wider at the rosette)
+      for (let i = 0; i <= 12; i++) { const t = i / 12; orb(g, 0, 0.03 - t * 0.05, 0.6 + t * 1.2, SN(t), 0.13 - t * 0.03, 0.24, C, { grad: true }); }   // long, flat upper jaw
+      orb(g, 0, 0.09, 1.78, 0.11, 0.07, 0.1, C); for (const s of [-1, 1]) orb(g, s * 0.045, 0.14, 1.8, 0.025, 0.012, 0.02, D_BLACK, { lo: true });   // nostrils on a bump at the tip
+      for (let i = 0; i < 9; i++) for (const s of [-1, 1]) orb(g, s * 0.07, 0.1 - i * 0.004, 0.65 + i * 0.12, 0.04, 0.03, 0.05, CD, { lo: true });   // rows of bony bumps down the snout
+      orb(g, 0, 0.35, 0.45, 0.06, 0.12, 0.25, SAIL, { lo: true });                                                          // crest
+      for (const s of [-1, 1]) orb(g, s * 0.16, 0.3, 0.52, 0.12, 0.08, 0.14, C);                                            // raised eye sockets, like a crocodile's
+      sideEye(g, 0.2, 0.31, 0.55, 0.06, [0.85, 0.7, 0.2], true, CD);
+      for (const s of [-1, 1]) for (let i = 0; i < 13; i++) {                                                               // jagged upper teeth along the outside of the lips
+        const t = i / 12, z = 0.62 + t * 1.18, w = SN(t) - 0.02, L = (i % 2 ? 0.08 : 0.13) + (t > 0.85 ? 0.06 : 0);
+        cyl(g, [s * w, -0.06, z], [s * (w + 0.03), -0.06 - L, z + 0.01], 0.026, 0.003, D_TOOTH, 5);
+      }
+      orb(g, 0, -0.08, 1.15, 0.15, 0.025, 0.6, D_MOUTH, { lo: true });
     },
-    jaw: g => { cyl(g, [0, -0.1, 0.3], [0, -0.12, 1.7], 0.16, 0.1, C, 8); orb(g, 0, -0.05, 1.0, 0.1, 0.03, 0.6, D_MOUTH, { lo: true }); for (const s of [-1, 1]) for (let i = 0; i < 8; i++) coneS(g, s * 0.12, -0.04, 0.6 + i * 0.13, 0.022, 0.07, D_TOOTH, 4); },
+    jaw: g => {
+      const SN = t => 0.21 - t * 0.08 + Math.max(0, t - 0.82) * 0.5;
+      for (let i = 0; i <= 12; i++) { const t = i / 12; orb(g, 0, -0.1, 0.32 + t * 1.4, SN(t), 0.09, 0.24, [0.72, 0.68, 0.58]); }   // long, flat lower jaw with a pale underside
+      orb(g, 0, -0.03, 1.0, 0.13, 0.025, 0.6, [0.8, 0.35, 0.4], { lo: true });                                              // tongue
+      for (const s of [-1, 1]) for (let i = 0; i < 12; i++) {                                                               // lower teeth stick up outside the upper jaw, between its teeth
+        const t = i / 11, z = 0.42 + t * 1.25, w = SN(t) + 0.01, L = (i % 2 ? 0.12 : 0.07) + (t > 0.85 ? 0.05 : 0);
+        cyl(g, [s * w, -0.04, z], [s * (w + 0.025), -0.04 + L, z + 0.01], 0.022, 0.003, D_TOOTH, 5);
+      }
+    },
     jawAt: [0, -0.1, 0.25],
     tail: { at: [0, 2.5, -1.5], n: 12, len: 0.45, r0: 0.6, r1: 0.08, wag: 0.12, lift: 0.04 } };
 }
@@ -2026,15 +2095,22 @@ const DINO = {};
     body: g => { orb(g, 0, 1.9, 0, 1.0, 1.0, 1.7, C, { grad: true, bump: 0.04 }); orb(g, 0, 1.6, 0.1, 0.85, 0.6, 1.4, [0.7, 0.62, 0.48]); },
     neck: { at: [0, 2.1, 1.55], tilt: 1.35, n: 2, len: 0.3, r0: 0.55, r1: 0.5, bend: 0.02, sway: 0.04, rear: 0.25, lunge: 0.45 },
     head: g => {
-      orb(g, 0, 0, 0.45, 0.55, 0.5, 0.6, C, { grad: true }); cyl(g, [0, -0.05, 0.95], [0, -0.25, 1.35], 0.22, 0.03, CD, 8);   // skull and beak
+      orb(g, 0, 0, 0.45, 0.55, 0.5, 0.6, C, { grad: true });                                                                // skull
+      orb(g, 0, -0.02, 0.98, 0.26, 0.36, 0.34, C, { grad: true });                                                         // deep snout (narrow and tall, like the real one)
+      const BK = [0.4, 0.36, 0.32], bk = [[0, 0.02, 1.18, 0.2, 0.3], [0, -0.04, 1.32, 0.15, 0.25], [0, -0.14, 1.44, 0.1, 0.17], [0, -0.28, 1.5, 0.06, 0.1], [0, -0.4, 1.48, 0.025, 0.04]];
+      for (let i = 0; i < bk.length - 1; i++) { const [x0, y0, z0, w0] = bk[i], [x1, y1, z1, w1] = bk[i + 1]; cyl(g, [x0, y0, z0], [x1, y1, z1], w0, w1, i ? BK : mixc(C, BK, 0.5), 10); }   // the hooked upper beak, curving down to a sharp point
+      orb(g, 0, 0.08, 1.2, 0.17, 0.2, 0.16, mixc(C, BK, 0.5));                                                             // where the beak meets the face
+      for (const s of [-1, 1]) { orb(g, s * 0.17, 0.1, 1.08, 0.06, 0.1, 0.12, D_BLACK, { lo: true }); orb(g, s * 0.2, 0.1, 1.08, 0.04, 0.12, 0.14, CD, { lo: true }); }   // big nostrils with a rim
+      for (const s of [-1, 1]) { cyl(g, [s * 0.2, -0.28, 0.75], [s * 0.15, -0.3, 1.25], 0.012, 0.012, [0.2, 0.14, 0.12], 4, false); }   // the line of the mouth
       cyl(g, [0, 0.25, 1.0], [0, 0.65, 1.2], 0.09, 0.01, D_HORN, 8);                                                             // nose horn
       for (const s of [-1, 1]) cyl(g, [s * 0.25, 0.45, 0.55], [s * 0.35, 1.2, 1.25], 0.1, 0.01, D_HORN, 8);                       // two long brow horns
-      const ctr = [0, 0.5, 0.05], pts = []; for (let i = 0; i <= 12; i++) { const a = -1.5 + i / 12 * 3; pts.push([Math.sin(a) * 1.1, 0.5 + Math.cos(a) * 1.05, 0.0 - Math.cos(a) * 0.3]); }
+      orb(g, 0, 0.22, 0.02, 0.6, 0.52, 0.24, FR); for (const s of [-1, 1]) orb(g, s * 0.42, -0.02, 0.3, 0.2, 0.22, 0.22, C);   // the thick base of the frill on the back of the skull, and cheeks
+      const ctr = [0, 0.2, 0.0], pts = []; for (let i = 0; i <= 12; i++) { const a = -1.5 + i / 12 * 3; pts.push([Math.sin(a) * 1.0, 0.2 + Math.cos(a) * 1.0, -0.05 - Math.cos(a) * 0.35]); }
       for (let i = 0; i < 12; i++) { tri(g, ctr, pts[i], pts[i + 1], [0, 0, 1], 0, FR, shade(FR, 1.15), shade(FR, 1.15), 0, 0, 0); coneS(g, pts[i][0], pts[i][1], pts[i][2], 0.07, 0.12, D_HORN, 5); }   // the frill, with knobs round its edge
-      for (const [x, y] of [[-0.5, 1.0], [0.5, 1.0], [0, 1.25], [-0.25, 0.75], [0.25, 0.75]]) orb(g, x, y, -0.05 + 0.02, 0.1, 0.1, 0.03, CD, { lo: true });   // spots on the frill
+      for (const [x, y] of [[-0.5, 0.7], [0.5, 0.7], [0, 0.95], [-0.25, 0.5], [0.25, 0.5]]) orb(g, x, y, -0.05 - (y - 0.2) * 0.35 + 0.025, 0.1, 0.1, 0.03, CD, { lo: true });   // spots on the frill
       eyes(g, 0.32, 0.25, 0.75, 0.06);
     },
-    jaw: g => { orb(g, 0, -0.15, 0.55, 0.28, 0.13, 0.45, C); cyl(g, [0, -0.15, 0.95], [0, -0.25, 1.2], 0.12, 0.03, CD, 6); },
+    jaw: g => { orb(g, 0, -0.15, 0.55, 0.28, 0.14, 0.45, C); orb(g, 0, -0.2, 0.95, 0.2, 0.12, 0.3, C); cyl(g, [0, -0.22, 1.12], [0, -0.26, 1.3], 0.13, 0.05, [0.4, 0.36, 0.32], 8); cyl(g, [0, -0.26, 1.3], [0, -0.2, 1.38], 0.05, 0.01, [0.4, 0.36, 0.32], 6); },   // lower jaw and its scoop-shaped beak, which tucks in under the hook
     jawAt: [0, -0.15, 0.3],
     tail: { at: [0, 1.9, -1.6], n: 7, len: 0.4, r0: 0.5, r1: 0.08, wag: 0.12, lift: 0.0 } };
 }
@@ -2067,8 +2143,21 @@ const DINO = {};
       for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const z = 1.1 - i * 0.45; cyl(g, [s * 1.05, 1.4, z], [s * 1.45, 1.35, z - 0.05], 0.09, 0.01, D_HORN, 6); }   // side spikes
     },
     neck: { at: [0, 1.45, 1.5], tilt: 1.45, n: 2, len: 0.25, r0: 0.42, r1: 0.38, bend: 0.0, sway: 0.04, rear: 0.2, lunge: 0.35 },
-    head: g => { orb(g, 0, 0, 0.3, 0.45, 0.32, 0.42, CD, { bump: 0.04 }); for (const s of [-1, 1]) { coneS(g, s * 0.38, 0.15, 0.05, 0.08, 0.18, D_HORN, 5); cyl(g, [s * 0.4, -0.05, 0.1], [s * 0.6, -0.1, -0.05], 0.06, 0.01, D_HORN, 5); } cyl(g, [0, -0.08, 0.6], [0, -0.15, 0.78], 0.15, 0.03, CD, 6); eyes(g, 0.28, 0.08, 0.5, 0.05); },
-    jaw: g => { orb(g, 0, -0.12, 0.4, 0.3, 0.08, 0.32, C); },
+    head: g => {
+      orb(g, 0, 0, 0.25, 0.46, 0.26, 0.4, C, { grad: true }); orb(g, 0, -0.04, 0.62, 0.3, 0.2, 0.25, C, { grad: true });   // wide skull, narrowing to the snout
+      const BK = [0.3, 0.27, 0.24];
+      orb(g, 0, -0.08, 0.84, 0.2, 0.12, 0.08, mixc(C, BK, 0.6)); for (const s of [-1, 1]) orb(g, s * 0.1, 0.0, 0.84, 0.045, 0.035, 0.03, D_BLACK, { lo: true });   // short broad beak and nostrils
+      for (const [x, z, r] of [[0, 0.3, 0.13], [-0.2, 0.2, 0.1], [0.2, 0.2, 0.1], [-0.12, 0.5, 0.09], [0.12, 0.5, 0.09], [0, 0.05, 0.1], [-0.28, -0.02, 0.08], [0.28, -0.02, 0.08]])
+        orb(g, x, 0.22 - Math.abs(x) * 0.25, z, r, 0.05, r, CD, { bump: 0.08 });                                         // armour plates over the top of the head
+      for (const s of [-1, 1]) {
+        orb(g, s * 0.33, 0.13, 0.42, 0.13, 0.06, 0.13, CD);                                                              // bony brow over the eye
+        cyl(g, [s * 0.35, 0.08, 0.02], [s * 0.6, 0.1, -0.18], 0.09, 0.01, D_HORN, 7);                                    // horn at the back corner
+        cyl(g, [s * 0.38, -0.12, 0.12], [s * 0.58, -0.22, 0.0], 0.07, 0.01, D_HORN, 6);                                  // cheek horn
+        cyl(g, [s * 0.28, -0.14, 0.3], [s * 0.18, -0.13, 0.8], 0.012, 0.012, [0.2, 0.15, 0.12], 4, false);               // the line of the mouth
+      }
+      sideEye(g, 0.37, 0.05, 0.43, 0.055, [0.75, 0.55, 0.2], false, CD);
+    },
+    jaw: g => { orb(g, 0, -0.13, 0.4, 0.34, 0.08, 0.36, C); orb(g, 0, -0.15, 0.78, 0.17, 0.05, 0.08, [0.3, 0.27, 0.24]); },
     jawAt: [0, -0.1, 0.15],
     tail: { at: [0, 1.4, -1.55], n: 8, len: 0.4, r0: 0.4, r1: 0.12, wag: 0.22, lift: 0.05 },
     tip: g => { orb(g, 0, 0.25, 0, 0.45, 0.35, 0.28, CD, { bump: 0.06 }); for (const s of [-1, 1]) orb(g, s * 0.32, 0.25, 0, 0.18, 0.2, 0.18, ST, { lo: true }); } };
@@ -2092,7 +2181,7 @@ function dinoMeshes(id) {
   if (dinoMesh[id]) return dinoMesh[id];
   const sp = DINO[id], mk = fn => { if (!fn) return null; const g = new Geo(16384); fn(g); return makeMesh(g); };
   const legs = {};
-  for (const L of sp.legs) if (!legs[L[3]]) legs[L[3]] = mk(dinoLeg(L[3], sp.col, sp.dark, sp.legOpts));
+  for (const L of sp.legs) if (!legs[L[3]]) legs[L[3]] = mk(g => { dinoLeg(L[3], sp.col, sp.dark, sp.legOpts)(g); if (sp.legExtra) sp.legExtra(g); });
   return (dinoMesh[id] = { body: mk(sp.body), head: mk(sp.head), jaw: mk(sp.jaw), tip: mk(sp.tip), legs });
 }
 function dinoDraw(o, base, time, flash) {
@@ -3663,7 +3752,7 @@ for (const id of CATS.find(c => c.id === 'legendary').items) CAT[id].shop = id =
 const SIZES = [0.5, 1, 1.75, 3], SIZE_NAMES = ['Small', 'Medium', 'Big', 'Giant'], SIZE_SHORT = ['S', 'M', 'L', 'XL'];
 // the brush on the left: how many things go down at once, and how wide the land tools reach
 // some things are bigger (or smaller) than their size button says, and the biggest monsters are limited to 3 of each per island
-const GROW = { dino: 1.6, raptor: 0.9, spinosaurus: 1.6, triceratops: 1.4, stegosaurus: 1.4, ankylosaurus: 1.3, brachiosaurus: 1.6, pteranodon: 1.6, dragon: 2.6, icedragon: 2.6, stormdragon: 2.6, waterdragon: 2.6, golddragon: 3.4, cosmicdragon: 4.6, cerberus: 0.85, roc: 1, killerrobot: 0.52, alienrobot: 0.61, owlbear: 1.25, jackalope: 1.2, mimic: 1, hydra: 1.6, seaserpent: 2.2, troll: 0.62, fairy: 1, griffin: 1.2, nessie: 1.6, kraken: 1.4, chupacabra: 1 }, ONLY3 = new Set(['dragon', 'icedragon', 'stormdragon', 'waterdragon', 'golddragon', 'cosmicdragon', 'hydra', 'seaserpent', 'nessie', 'kraken']);
+const GROW = { dino: 1.6, raptor: 0.9, spinosaurus: 1.7, triceratops: 1.4, stegosaurus: 1.4, ankylosaurus: 1.3, brachiosaurus: 1.6, pteranodon: 1.6, dragon: 2.6, icedragon: 2.6, stormdragon: 2.6, waterdragon: 2.6, golddragon: 3.4, cosmicdragon: 4.6, cerberus: 0.85, roc: 1, killerrobot: 0.52, alienrobot: 0.61, owlbear: 1.25, jackalope: 1.2, mimic: 1, hydra: 1.6, seaserpent: 2.2, troll: 0.62, fairy: 1, griffin: 1.2, nessie: 1.6, kraken: 1.4, chupacabra: 1 }, ONLY3 = new Set(['dragon', 'icedragon', 'stormdragon', 'waterdragon', 'golddragon', 'cosmicdragon', 'hydra', 'seaserpent', 'nessie', 'kraken']);
 const AUTO_MAX = 6000;                  // towns, caves and spawning stop adding things by themselves past this many (you can place as many as you like)
 // people, animals and monsters are 0.7 times the size they used to be (so the islands are more to scale), except the big monsters
 const SHRINK = 0.7, growOf = id => GROW[id] || (['people', 'creatures', 'mythical', 'conspiracy', 'legendary', 'shopcreatures'].includes(CAT[id].cat) ? SHRINK : 1);
@@ -4156,7 +4245,7 @@ const STATS = {
   nessie: [1250, 25, 8, 30], kraken: [19500 / 14, 15, 18, 26], bigfoot: [40, 5.5, 2.4, 20], alien: [100 / 7, 3, 1.4, 22], chupacabra: [60, 6, 1.6, 20],
   griffin: [70 / 3, 5, 2.4, 20], fairy: [2, 0, 0, 0], yeti: [40, 5.5, 2.4, 20], dragon: [900, 24, 4.5, 40], icedragon: [900, 24, 4.5, 40], stormdragon: [900, 24, 4.5, 40], waterdragon: [900, 24, 4.5, 40], golddragon: [25000 / 34, 26, 4.5, 40], cosmicdragon: [35000 / 46, 40, 4.5, 45], cerberus: [10000 / 8.5, 16, 3.5, 24], roc: [900, 0, 0, 0], hydra: [1437.5, 18, 4, 24], seaserpent: [1000, 18, 5, 22], goblin: [7, 1.5, 1.2, 20],
   knight: [100 / 7, 3.5, 1.6, 20], king: [14, 2.5, 1.4, 18], pirate: [12, 2.6, 1.5, 18],
-  lion: [26, 4.5, 1.8, 18], tiger: [26, 4.5, 1.8, 18], wolf: [12, 2.5, 1.4, 16], bear: [24, 4, 1.8, 16], polarbear: [28, 4.5, 1.9, 16], fox: [6, 1.4, 1.0, 12], croc: [20, 4, 1.8, 10], shark: [18, 4, 2.0, 14], dino: [8000 / 16, 20, 3.2, 26], raptor: [800 / 9, 6, 1.2, 22], spinosaurus: [7000 / 16, 16, 3.0, 24], triceratops: [6000 / 14, 8, 2.4, 14], stegosaurus: [5000 / 14, 8, 2.4, 14], ankylosaurus: [7000 / 13, 9, 2.4, 14], brachiosaurus: [12000 / 16, 6, 2.6, 14], pteranodon: [600 / 16, 0, 0, 0],
+  lion: [26, 4.5, 1.8, 18], tiger: [26, 4.5, 1.8, 18], wolf: [12, 2.5, 1.4, 16], bear: [24, 4, 1.8, 16], polarbear: [28, 4.5, 1.9, 16], fox: [6, 1.4, 1.0, 12], croc: [20, 4, 1.8, 10], shark: [18, 4, 2.0, 14], dino: [8000 / 16, 20, 3.2, 26], raptor: [800 / 9, 6, 1.2, 22], spinosaurus: [9000 / 17, 18, 3.0, 24], triceratops: [6000 / 14, 8, 2.4, 14], stegosaurus: [5000 / 14, 8, 2.4, 14], ankylosaurus: [6000 / 13, 9, 2.4, 14], brachiosaurus: [12000 / 16, 6, 2.6, 14], pteranodon: [600 / 16, 0, 0, 0],
   human: [10, 2, 1.4, 18], elf: [9, 2.2, 1.6, 24], dwarf: [13, 2.5, 1.4, 16], orc: [13, 2.8, 1.5, 22], animal: [5, 0, 0, 0],
 };
 const FACTION = { mimic: 'monster', killerrobot: 'monster', alienrobot: 'monster', owlbear: 'predator', icedragon: 'monster', stormdragon: 'monster', waterdragon: 'monster', golddragon: 'monster', cosmicdragon: 'monster', cerberus: 'monster', skeleton: 'undead', zombie: 'undead', demon: 'monster', yeti: 'monster', griffin: 'predator', nessie: 'monster', kraken: 'monster', bigfoot: 'monster', alien: 'monster', chupacabra: 'predator', minotaur: 'monster', dragon: 'monster', hydra: 'monster', seaserpent: 'monster',
@@ -5159,6 +5248,7 @@ function lifeInfo(o) {                    // fill in the name, age and personali
   if (!o.gn) o.gn = o.ruler ? (o.ruler === 'queen' ? 'f' : 'm') : o.t === 'human3' || o.t === 'dwarf3' ? 'f' : o.t === 'dwarf' || o.t === 'dwarf2' ? 'm' : Math.random() < 0.5 ? 'f' : 'm';
   dwarfLook(o);
   if (o.ruler && o.rname) o.nm = o.rname;
+  if (DINO[o.t] || o.t === 'pteranodon') o.nm = d.name;   // (dinosaurs don't get names, not even ones saved before)
   const byGn = list => pick(list.filter((n, i) => (i % 2 === 1) === (o.gn === 'f')));
   if (!o.nm) {
     if (o.race) o.nm = byGn(FIRST_NAMES[o.race]);
@@ -5257,9 +5347,9 @@ function fillInspect() {
         + row('Health', healthTxt(o))
         + row('Doing', doing);
       // the story so far
-      const he = (d.cat === 'mythical' && !GENTLE_MYTH.includes(o.t)) || (d.cat === 'conspiracy' && o.t !== 'alien') || d.cat === 'shopcreatures' || d.cat === 'legendary' ? 'it' : o.gn === 'f' ? 'she' : 'he';
+      const he = DINO[o.t] || o.t === 'pteranodon' || (d.cat === 'mythical' && !GENTLE_MYTH.includes(o.t)) || (d.cat === 'conspiracy' && o.t !== 'alien') || d.cat === 'shopcreatures' || d.cat === 'legendary' ? 'it' : o.gn === 'f' ? 'she' : 'he';
       const He = he[0].toUpperCase() + he.slice(1), bits = [];
-      bits.push(o.bi ? `${esc(o.nm)} was born in ${esc(o.bi)}.` : o.mv ? `${esc(o.nm)} lives in ${esc(o.mv)}.` : o.race ? `${esc(o.nm)} came to the island with the first ${CAT[o.race].name.toLowerCase()}s.` : d.cat === 'people' ? `${esc(o.nm)} is a ${esc(o.tr)} ${esc(d.name.toLowerCase())} who loves ${esc(o.lk)}.` : `${esc(o.nm)} is ${/^[aeiou]/i.test(d.name) ? 'an' : 'a'} ${esc(d.name.toLowerCase())} living on the island.`);
+      bits.push(o.bi ? `${esc(o.nm)} was born in ${esc(o.bi)}.` : o.mv ? `${esc(o.nm)} lives in ${esc(o.mv)}.` : o.race ? `${esc(o.nm)} came to the island with the first ${CAT[o.race].name.toLowerCase()}s.` : d.cat === 'people' ? `${esc(o.nm)} is a ${esc(o.tr)} ${esc(d.name.toLowerCase())} who loves ${esc(o.lk)}.` : o.nm === d.name ? `A wild ${esc(d.name)} living on the island.` : `${esc(o.nm)} is ${/^[aeiou]/i.test(d.name) ? 'an' : 'a'} ${esc(d.name.toLowerCase())} living on the island.`);
       if (o.ruler) bits.push(`${He} was crowned ruler of ${t ? esc(t.name) : 'a town'}.`);
       if (o.soldier) bits.push(`${He} joined the army to guard ${t ? esc(t.name) : 'the town'}.`);
       if (o.hv) bits.push(`${He} has brought in ${o.hv === 1 ? 'a harvest' : o.hv + ' harvests'}.`);
@@ -5949,7 +6039,7 @@ function ringMesh(col) {
 }
 function popScale(o) { const p = pop.find(q => q.o === o); if (!p) return 1; const t = p.t / 0.45; return Math.min(1.15, Math.sin(t * Math.PI * 0.62) * 1.18 + 0.02); }
 function drawOne(o, time, shadow, flash) {
-  const d = CAT[o.t], M = meshesFor(d, shadow || Math.hypot(o.x - camEye[0], o.y - camEye[1], o.z - camEye[2]) > 40 + 12 * d.h * o.s), s = o.s * popScale(o) * (o.race && o.ag < 18 ? 0.5 + 0.5 * o.ag / 18 : 1);   // kids grow up
+  const d = CAT[o.t], dd = Math.hypot(o.x - camEye[0], o.y - camEye[1], o.z - camEye[2]), M = d.draw ? null : meshesFor(d, shadow || dd > 40 + 12 * d.h * o.s ? true : dd < 12 + 6 * d.h * o.s ? 'hi' : false), s = o.s * popScale(o) * (o.race && o.ag < 18 ? 0.5 + 0.5 * o.ag / 18 : 1);   // kids grow up
   let base = mChain(mT(o.x, o.y + (o.bob || 0), o.z), mRy(o.r), mS(s));
   if (o.build !== undefined) base = mChain(base, mS3(1, 0.04 + 0.96 * o.build, 1));   // still being built: it rises out of the ground
   if (o.tilt) base = mChain(base, mRz(o.tilt));
@@ -5963,7 +6053,7 @@ function drawOne(o, time, shadow, flash) {
     if (d.arm) base = mChain(base, mT(0, 0, -0.42 * d.h), mRx(1.25), mRy(Math.sin(o.phase) * 0.38));   // front crawl: lying forward, rolling with each stroke
     else base = mChain(base, mRx(-0.12 + Math.sin(o.phase * 0.5) * 0.05), mRz(Math.sin(o.phase * 0.5) * 0.07));   // doggy paddle: nose up, rocking
   }
-  if (d.draw) { d.draw(o, base, time, flash, shadow); return; }        // Wildwood's dragon, sea serpent and crocodile, and the hydra
+  if (d.draw) { const was = HI; HI = true; try { d.draw(o, base, time, flash, shadow); } finally { HI = was; } return; }        // Wildwood's dragon, sea serpent and crocodile, and the hydra
   if (o.swim) {
     drawMesh(M.swimBody || M.body, base, flash);
     if (M.arm) for (const i of [0, 1]) drawMesh(M.arm, mChain(base, mT((i ? 1 : -1) * d.arm.x, d.arm.at, 0), mRx(o.phase + i * Math.PI)), flash);   // arms windmill over the top
@@ -6019,7 +6109,7 @@ function drawThingsList(time, shadow, hot) {
   }
 }
 function drawCastle(o, shadow, flash) {
-  const M = meshesFor(CAT.castle, shadow || Math.hypot(o.x - camEye[0], o.z - camEye[2]) > 150);
+  const cd = Math.hypot(o.x - camEye[0], o.z - camEye[2]), M = meshesFor(CAT.castle, shadow || cd > 150 ? true : cd < 60 ? 'hi' : false);
   let base = mChain(mT(o.x, o.y, o.z), mRy(o.r), mS(o.s * CASTLE_K * popScale(o)));
   if (o.hitT > 0) flash = Math.max(flash || 0, 0.6);
   drawMesh(M.body, base, flash);
