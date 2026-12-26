@@ -1015,10 +1015,10 @@ function skinK(x, y, z) {
 }
 // a smooth ball (squashed to rx, ry, rz); cutBelow flattens the bottom
 let LO = false;                        // (true while building the low-detail copy of a shape)
-let HI = false;                        // (true while building the close-up copy: rounder parts, more tube sides, finer skin)
+let HI = false, HI_BIG = 0.1;          // (HI_BIG: how big a round part must be to get the extra-round shape close up)                        // (true while building the close-up copy: rounder parts, more tube sides, finer skin)
 function orb(g, x, y, z, rx, ry, rz, col, opts = {}) {
-  const big = HI && Math.max(rx, ry, rz) >= 0.1;
-  const VV = opts.lo ? (LO ? ICO_V : HI ? ICO2_V : ICO1_V) : (LO ? ICO1_V : big ? ICO3_V : ICO2_V), FF = opts.lo ? (LO ? ICO_F : HI ? ICO2_F : ICO1_F) : (LO ? ICO1_F : big ? ICO3_F : ICO2_F), mode = opts.leaf ? 1 : -1, sway = opts.sway || 0, bump = opts.bump || 0;
+  const big = HI && Math.max(rx, ry, rz) >= HI_BIG, midLo = HI && Math.max(rx, ry, rz) >= HI_BIG / 3;
+  const VV = opts.lo ? (LO ? ICO_V : midLo ? ICO2_V : ICO1_V) : (LO ? ICO1_V : big ? ICO3_V : ICO2_V), FF = opts.lo ? (LO ? ICO_F : midLo ? ICO2_F : ICO1_F) : (LO ? ICO1_F : big ? ICO3_F : ICO2_F), mode = opts.leaf ? 1 : -1, sway = opts.sway || 0, bump = opts.bump || 0;
   const k = bump ? VV.map((v, i) => 1 + Math.sin(v[0] * 5.1 + v[1] * 3.7 + i * 0.01) * bump * Math.sin(v[2] * 4.3 + v[1] * 2.1)) : null;
   const P = VV.map((v, i) => { const s = k ? k[i] : 1; let py = y + v[1] * ry * s; if (opts.cutBelow !== undefined && py < opts.cutBelow) py = opts.cutBelow; return [x + v[0] * rx * s, py, z + v[2] * rz * s]; });
   const N = VV.map(v => norm3(v[0] / rx, v[1] / ry, v[2] / rz));
@@ -1040,7 +1040,7 @@ function cyl(g, p0, p1, r0, r1, col, sides = 16, caps = true, col1) {
   const ring = [];
   for (let i = 0; i <= sides; i++) { const a = i / sides * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); ring.push([ux[0] * c + w[0] * s, ux[1] * c + w[1] * s, ux[2] * c + w[2] * s]); }
   const ca = col, cb = col1 || col, slope = (r0 - r1) / (Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]) || 1);
-  const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]), segs = HI ? Math.max(1, Math.min(8, Math.round(len / (Math.max(r0, r1, 0.01) * 1.6)))) : 1;
+  const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]), segs = HI && Math.max(r0, r1) >= 0.06 ? Math.max(1, Math.min(8, Math.round(len / (Math.max(r0, r1, 0.01) * 1.6)))) : 1;
   for (let i = 0; i < sides; i++) {
     const d0 = ring[i], d1 = ring[i + 1];
     const n0 = norm3(d0[0] + ax[0] * slope, d0[1] + ax[1] * slope, d0[2] + ax[2] * slope), n1 = norm3(d1[0] + ax[0] * slope, d1[1] + ax[1] * slope, d1[2] + ax[2] * slope);
@@ -1988,29 +1988,172 @@ function dinoLeg(len, col, dark, opts = {}) {             // a leg from the hip 
     if (opts.bent) { cyl(g, [0, -len * 0.25, 0.05], [0, -len * 0.62, -len * 0.12], r, r * 0.72, col, 10); cyl(g, [0, -len * 0.62, -len * 0.12], [0, -len * 0.97, len * 0.04], r * 0.65, r * 0.55, col, 10); orb(g, 0, -len * 0.62, -len * 0.12, r * 0.75, r * 0.75, r * 0.75, col, { lo: true }); }
     else cyl(g, [0, -len * 0.25, 0.02], [0, -len * 0.97, 0.04], r * 1.05, r * 0.9, col, 10);              // (straight pillar legs for the big plant-eaters)
     orb(g, 0, -len * 0.99, r * 0.5, r * 1.2, r * 0.45, r * 1.7, dark);                                     // foot
-    for (let c = -1; c <= 1; c++) cyl(g, [c * r * 0.6, -len, r * 1.6], [c * r * 0.72, -len - r * 0.08, r * 2.3], r * 0.22, r * 0.03, D_CLAW, 5);   // toe claws
+    if (opts.fine) {
+      for (let c = -1; c <= 1; c++) {
+        const L = c ? 1 : 1.25, B = [c * r * 0.62, -len * 0.99, r * 1.2], T1 = [c * r * 0.95, -len - r * 0.02, r * (1.2 + 0.85 * L)], T2 = [c * r * 1.15, -len - r * 0.08, r * (1.2 + 1.55 * L)];
+        cyl(g, B, T1, r * 0.36, r * 0.3, dark, 10); orb(g, T1[0], T1[1], T1[2], r * 0.3, r * 0.27, r * 0.3, dark, { lo: true }); cyl(g, T1, T2, r * 0.3, r * 0.25, dark, 10);
+        for (let i = 0; i < 3; i++) { const t = (i + 0.5) / 3; orb(g, B[0] + (T2[0] - B[0]) * t, B[1] + (T2[1] - B[1]) * t + r * 0.25, B[2] + (T2[2] - B[2]) * t, r * 0.2, r * 0.08, r * 0.22, shade(dark, 0.75), { lo: true }); }   // scales on top of the toe
+        hookClaw(g, T2, [c * 0.15, 0.05, 1], r * 0.75, r * 0.24, 0.9);
+      }
+      hookClaw(g, [-r * 0.5, -len * 0.82, -r * 0.3], [-0.3, -0.4, -0.6], r * 0.35, r * 0.12, 0.6);                   // dewclaw at the back
+    } else for (let c = -1; c <= 1; c++) cyl(g, [c * r * 0.6, -len, r * 1.6], [c * r * 0.72, -len - r * 0.08, r * 2.3], r * 0.22, r * 0.03, D_CLAW, 5);   // toe claws
     if (opts.sickle) cyl(g, [0, -len * 0.95, r * 1.2], [0, -len * 0.84, r * 2.6], r * 0.25, r * 0.03, D_CLAW, 5);   // a raptor's big sickle claw
   };
 }
+// ---- shapes for the most detailed dinosaurs (T. rex and Spinosaurus), made the way Fishpocalypse makes its Colossaurus ----
+const D_GUM = [0.62, 0.24, 0.27], D_CLAWTIP = [0.32, 0.29, 0.26];
+// smooth in-between of a table of rows [z, ...values]
+function keyLerp(K, x) {
+  if (x <= K[0][0]) return K[0].slice(1);
+  for (let i = 0; i < K.length - 1; i++) if (x <= K[i + 1][0]) { let t = (x - K[i][0]) / (K[i + 1][0] - K[i][0]); t = t * t * (3 - 2 * t); return K[i].slice(1).map((v, k) => v + (K[i + 1][k + 1] - v) * t); }
+  return K[K.length - 1].slice(1);
+}
+// a point on a lofted surface: ca = 1 on top, -1 underneath; sa = 1 on the right side
+function surfPt(K, z, ca, sa) { const [y, up, dn, w] = keyLerp(K, z); return [w * sa, y + (ca > 0 ? up : dn) * ca, z]; }
+// a smooth body lofted along z (the front is +z), from rows [z, y, up, down, half-width], N rings of M points.
+// col(ca, z, y) colours each point; bump roughens the skin a little; each small patch gets its own shade (scales).
+function loftZ(g, K, N, M, col, bump) {
+  if (LO) { N = Math.max(12, N >> 2); M = Math.max(10, M >> 1); }       // (the far-away copy)
+  const z0 = K[0][0], z1 = K[K.length - 1][0], P = [], C = [];
+  for (let i = 0; i <= N; i++) {
+    const z = z0 + (z1 - z0) * i / N, [y, up, dn, w] = keyLerp(K, z), row = [], crow = [];
+    for (let j = 0; j < M; j++) {
+      const a = j / M * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), k = bump ? 1 + bump * Math.sin(i * 1.7 + j * 2.3) * Math.sin(i * 0.9 - j * 1.3) : 1;
+      const q = [w * sa * k, y + (ca > 0 ? up : dn) * ca * k, z]; row.push(q); crow.push(col(ca, z, q[1]));
+    }
+    P.push(row); C.push(crow);
+  }
+  const NN = P.map((row, i) => row.map((_, j) => {
+    const a = P[Math.min(N, i + 1)][j], b = P[Math.max(0, i - 1)][j], c = P[i][(j + 1) % M], d = P[i][(j + M - 1) % M];
+    const u = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], v = [c[0] - d[0], c[1] - d[1], c[2] - d[2]];
+    return norm3(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]);
+  }));
+  const V = (i, j, sk) => { const q = P[i][j % M], n = NN[i][j % M], c = C[i][j % M]; g.v(q[0], q[1], q[2], n[0], n[1], n[2], -1, c[0] * sk, c[1] * sk, c[2] * sk, 0); };
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const q = P[i][j], sk = skinK(q[0] * 3, q[1] * 3, q[2] * 3); V(i, j, sk); V(i + 1, j, sk); V(i + 1, j + 1, sk); V(i, j, sk); V(i + 1, j + 1, sk); V(i, j + 1, sk); }
+  for (const i of [0, N]) {                    // close both ends
+    const ring = P[i], cen = [0, 0, 0], nz = i ? 1 : -1;
+    for (const q of ring) for (let k = 0; k < 3; k++) cen[k] += q[k] / M;
+    for (let j = 0; j < M; j++) { const a = ring[j], b = ring[(j + 1) % M], c = C[i][j]; g.v(cen[0], cen[1], cen[2], 0, 0, nz, -1, c[0], c[1], c[2], 0); g.v(a[0], a[1], a[2], 0, 0, nz, -1, c[0], c[1], c[2], 0); g.v(b[0], b[1], b[2], 0, 0, nz, -1, c[0], c[1], c[2], 0); }
+  }
+}
+// a hooked claw: starts at p going along d, and curls down as it goes, from ivory to a dark tip
+function hookClaw(g, p, d, len, r, curl = 1) {
+  let q = p.slice(), dir = norm3(d[0], d[1], d[2]); const n = 5;
+  for (let i = 0; i < n; i++) {
+    const t0 = i / n, t1 = (i + 1) / n, q2 = [q[0] + dir[0] * len / n, q[1] + dir[1] * len / n, q[2] + dir[2] * len / n];
+    cyl(g, q, q2, r * (1 - t0 * 0.85), r * (1 - t1 * 0.85) + 0.001, mixc(D_CLAW, D_CLAWTIP, t0 * t0), 7, i === 0, mixc(D_CLAW, D_CLAWTIP, t1 * t1));
+    q = q2; dir = norm3(dir[0], dir[1] - curl * 0.42, dir[2] - curl * 0.08);
+  }
+}
+// one piece of a patterned neck or tail: radius 1 from y 0 to y 1, its back facing +z (sgn 1, tails) or -z (sgn -1, necks).
+// Darker back, pale belly, a stripe, two rows of bony scutes, and (for the Spinosaurus's tail) a fin along the top.
+function segColour(c, ca, y) {
+  let k = ca > 0.45 ? mixc(c.side, c.back, Math.min(1, (ca - 0.45) / 0.4)) : ca < -0.3 ? mixc(c.side, c.belly, Math.min(1, (-0.3 - ca) / 0.35)) : c.side;
+  if (c.stripe && ca > 0.1 && y > 0.25 && y < 0.6) k = mixc(k, c.stripe, 0.75 * Math.min(1, (ca - 0.1) * 3));
+  return k;
+}
+function chainSeg(c, sgn, fin) {
+  return g => {
+    const M = LO ? 12 : 36, R = LO ? 1 : 4;
+    for (let i = 0; i < R; i++) for (let j = 0; j < M; j++) {
+      const sk = skinK(Math.sin(j / M * 6.2832) * 4, i / R * 4, Math.cos(j / M * 6.2832) * 4);
+      for (const [a, b] of [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]]) {
+        const an = b / M * 6.2832, x = Math.sin(an), y = a / R, ca = Math.cos(an), cc = segColour(c, ca, y);
+        g.v(x, y, ca * sgn, x, 0, ca * sgn, -1, cc[0] * sk, cc[1] * sk, cc[2] * sk, 0);
+      }
+    }
+    if (c.scute) { const was = HI; HI = false; for (const sx of [-1, 1]) for (const y of [0.25, 0.75]) orb(g, sx * 0.34, y, sgn * 0.9, 0.14, 0.17, 0.12, c.scute, { bump: 0.1, lo: true }); HI = was; }   // (small, so they're built simply: this piece is drawn many times)
+    if (fin) for (let i = 0; i < 4; i++) {      // a tall fin, scalloped along the top
+      const y0 = i / 4, y1 = (i + 1) / 4, h0 = 0.95 + Math.sin(y0 * Math.PI) * 0.25, h1 = 0.95 + Math.sin(y1 * Math.PI) * 0.25, ym = (y0 + y1) / 2, hm = (h0 + h1) / 2 - 0.12;
+      const B0 = [0, y0, sgn * 0.85], B1 = [0, y1, sgn * 0.85], T0 = [0, y0, sgn * (0.85 + h0)], T1 = [0, y1, sgn * (0.85 + h1)], Mm = [0, ym, sgn * (0.85 + hm)];
+      const lo = c.side, hi = fin, top = shade(fin, 0.6);
+      tri(g, B0, T0, Mm, [1, 0, 0], 0, lo, top, hi, 0, 0, 0); tri(g, B0, Mm, B1, [1, 0, 0], 0, lo, hi, lo, 0, 0, 0); tri(g, B1, Mm, T1, [1, 0, 0], 0, lo, hi, top, 0, 0, 0);
+      cyl(g, B0, T0, 0.04, 0.015, shade(fin, 0.5), 5);   // a spine in the fin
+    }
+  };
+}
+function chainBall(c, sgn) {
+  return g => {
+    for (const f of ICO2_F) {
+      const ce = [0, 1, 2].map(k => (ICO2_V[f[0]][k] + ICO2_V[f[1]][k] + ICO2_V[f[2]][k]) / 3), sk = skinK(ce[0] * 4, ce[1] * 4, ce[2] * 4);
+      for (const i of f) { const v = ICO2_V[i], cc = segColour(c, v[2] * sgn, 0); g.v(v[0], v[1], v[2], v[0], v[1], v[2], -1, cc[0] * sk, cc[1] * sk, cc[2] * sk, 0); }
+    }
+  };
+}
+// a jointed arm hanging from the shoulder (0,0,0) on side s: shoulder, upper arm with biceps and triceps, elbow, forearm with scales,
+// wrist, a hand turned inwards, and fingers (two joints each) with big hooked claws; A.thumb makes the first claw bigger (Spinosaurus)
+function dinoArm(s, A) {
+  return g => {
+    const r = A.r, C = A.col, CD = A.dark, CB = A.belly;
+    const E = [s * r * 0.7, -A.up * 0.85, A.up * 0.45], W = [E[0] - s * r * 0.25, E[1] - A.fore * 0.3, E[2] + A.fore * 0.92];
+    const mid = (P, Q, t) => [P[0] + (Q[0] - P[0]) * t, P[1] + (Q[1] - P[1]) * t, P[2] + (Q[2] - P[2]) * t];
+    orb(g, s * r * 0.2, 0, 0, r * 1.7, r * 1.9, r * 2.0, C, { grad: true });                                  // shoulder
+    cyl(g, [0, 0, 0], E, r * 1.3, r * 0.9, C, 14);                                                           // upper arm
+    let m = mid([0, 0, 0], E, 0.45); orb(g, m[0], m[1], m[2] + r * 0.5, r * 1.05, A.up * 0.3, r * 0.9, C);    // biceps
+    orb(g, m[0], m[1], m[2] - r * 0.45, r * 0.95, A.up * 0.3, r * 0.85, shade(C, 0.9));                      // triceps
+    orb(g, E[0], E[1], E[2], r * 0.98, r * 0.98, r * 0.98, C);                                                // elbow
+    cyl(g, E, W, r * 0.9, r * 0.6, C, 14, true, mixc(C, CB, 0.25));                                          // forearm
+    m = mid(E, W, 0.35); orb(g, m[0], m[1] + r * 0.1, m[2], r * 0.88, r * 0.85, A.fore * 0.3, C);             // forearm muscle
+    for (let i = 0; i < 5; i++) { const q = mid(E, W, (i + 0.5) / 5); orb(g, q[0], q[1] + r * (0.7 - i * 0.04), q[2], r * 0.3, r * 0.16, r * 0.26, CD, { lo: true }); }   // scales along the top
+    orb(g, W[0], W[1], W[2], r * 0.68, r * 0.62, r * 0.68, C);                                                // wrist
+    const H = [W[0], W[1] - r * 0.15, W[2] + r * 0.55]; orb(g, H[0], H[1], H[2], r * 0.5, r * 0.8, r * 0.75, mixc(C, CB, 0.2));   // hand, palm turned in
+    for (let k = 0; k < A.fingers; k++) {
+      const off = (k - (A.fingers - 1) / 2) * r * 0.55, big = k === 0 && A.thumb;
+      const B = [H[0] + s * r * 0.08, H[1] - off, H[2] + r * 0.55], F1 = [B[0], B[1] - r * 0.25, B[2] + r * (big ? 0.5 : 0.85)], F2 = [F1[0], F1[1] - r * 0.4, F1[2] + r * 0.5];
+      const fr = r * (big ? 0.38 : 0.3);
+      cyl(g, B, F1, fr, fr * 0.85, C, 9); orb(g, F1[0], F1[1], F1[2], fr * 0.95, fr * 0.95, fr * 0.95, C, { lo: true });
+      if (!big) { cyl(g, F1, F2, fr * 0.85, fr * 0.72, C, 9); orb(g, F2[0], F2[1], F2[2], fr * 0.8, fr * 0.8, fr * 0.8, C, { lo: true }); }
+      hookClaw(g, big ? F1 : F2, [0, -0.45, 0.9], A.claw * (big ? A.thumb : 1), fr * 0.85, 1);
+    }
+    if (A.nub) orb(g, H[0] + s * r * 0.4, H[1] - r * 0.25, H[2] - r * 0.1, r * 0.18, r * 0.14, r * 0.22, C, { lo: true });   // the little third finger
+  };
+}
 const DINO = {};
-// T. rex: big head with a jaw full of teeth, tiny arms, stripes down its back, and a long tail
+// T. rex: built like the Colossaurus: a smooth lofted body (stripes across its back, a pale belly, bony bumps), a deep lofted skull
+// with brow horns, heavy brows, slit-pupil eyes, nostrils, scaly lips, a red mouth, gums and 12 big curved teeth a side; a lofted
+// lower jaw with its own teeth and tongue; patterned neck and tail pieces with scutes; jointed arms with two hooked claws; toed feet.
 {
-  const C = [0.35, 0.5, 0.25], CD = [0.22, 0.33, 0.16], CB = [0.72, 0.7, 0.48];
-  DINO.dino = { col: C, legs: [[-0.62, 2.35, -0.55, 2.3], [0.62, 2.35, -0.55, 2.3]], legOpts: { bent: true, r: 0.32 }, dark: CD,
+  const C = [0.35, 0.5, 0.25], CD = [0.2, 0.3, 0.14], CB = [0.74, 0.72, 0.5], CK = [0.26, 0.38, 0.18];
+  const col = (ca, z) => { let c = ca > 0.35 ? mixc(C, CK, Math.min(1, (ca - 0.35) / 0.5)) : ca < -0.25 ? mixc(C, CB, Math.min(1, (-0.25 - ca) / 0.4)) : C; if (ca > 0.12 && Math.sin(z * 5.2) > 0.45) c = mixc(c, CD, 0.65); return c; };
+  const BODY = [[-1.6, 2.72, 0.6, 0.6, 0.6], [-1.1, 2.7, 0.82, 0.78, 0.74], [-0.4, 2.62, 0.92, 0.92, 0.8], [0.3, 2.62, 0.92, 0.95, 0.8], [0.9, 2.78, 0.8, 0.85, 0.7], [1.35, 3.0, 0.58, 0.6, 0.55], [1.55, 3.1, 0.42, 0.42, 0.42]];
+  const UP = [[-0.25, 0.2, 0.28, 0.24, 0.28], [0.0, 0.2, 0.46, 0.3, 0.44], [0.4, 0.18, 0.48, 0.28, 0.47], [0.8, 0.12, 0.4, 0.22, 0.38], [1.15, 0.06, 0.32, 0.17, 0.31], [1.42, 0.02, 0.24, 0.14, 0.25], [1.56, 0.0, 0.14, 0.1, 0.17], [1.62, 0.0, 0.04, 0.04, 0.05]];
+  const JAW = [[-0.25, -0.02, 0.14, 0.18, 0.3], [0.15, -0.03, 0.1, 0.21, 0.34], [0.6, -0.03, 0.08, 0.18, 0.29], [1.0, -0.02, 0.07, 0.13, 0.22], [1.22, -0.02, 0.06, 0.1, 0.16], [1.3, -0.02, 0.02, 0.03, 0.06]];
+  DINO.dino = { col: C, legs: [[-0.62, 2.35, -0.55, 2.3], [0.62, 2.35, -0.55, 2.3]], legOpts: { bent: true, r: 0.32, fine: true }, dark: CD,
+    segs: { back: CK, side: C, belly: CB, stripe: CD, scute: CD },
+    arm: { at: [0.56, 2.9, 1.12], up: 0.42, fore: 0.38, r: 0.1, fingers: 2, claw: 0.17, nub: true, col: C, dark: CD, belly: CB },
     body: g => {
-      orb(g, 0, 2.6, 0, 0.8, 0.9, 1.4, C, { grad: true, bump: 0.04 }); orb(g, 0, 2.35, 0.2, 0.62, 0.6, 1.1, CB);
-      orb(g, 0, 2.65, -0.7, 0.78, 0.85, 0.8, C); orb(g, 0, 2.85, 0.8, 0.72, 0.8, 0.7, C);
-      for (let i = 0; i < 6; i++) orb(g, 0, 3.42 - Math.abs(i - 2.5) * 0.04, 0.9 - i * 0.4, 0.5, 0.08, 0.15, CD, { lo: true });   // stripes
-      for (const s of [-1, 1]) { cyl(g, [s * 0.55, 2.7, 1.2], [s * 0.65, 2.35, 1.45], 0.1, 0.08, C, 8); cyl(g, [s * 0.65, 2.35, 1.45], [s * 0.6, 2.2, 1.65], 0.07, 0.05, C, 8); for (const c of [-1, 1]) cyl(g, [s * 0.6 + c * 0.03, 2.2, 1.65], [s * 0.6 + c * 0.04, 2.12, 1.78], 0.025, 0.004, D_CLAW, 4); }   // tiny arms
+      loftZ(g, BODY, 60, 48, col, 0.01);
+      for (let i = 0; i < 10; i++) for (const sx of [-1, 1]) { const z = 1.25 - i * 0.3, q = surfPt(BODY, z, 0.93, 0.36); orb(g, sx * q[0], q[1], z, 0.07, 0.05, 0.09, CD, { bump: 0.12, lo: true }); }   // two rows of bony bumps down the back
+      for (let i = 0; i < 26; i++) { const z = 1.2 - (i * 0.53) % 2.6, a = 0.6 + (i * 0.37) % 1.2, sx = i % 2 ? 1 : -1, q = surfPt(BODY, z, Math.cos(a), Math.sin(a)); orb(g, sx * q[0], q[1], z, 0.05, 0.05, 0.05, shade(C, 0.8), { lo: true }); }   // scattered scales on its sides
     },
     neck: { at: [0, 3.1, 1.2], tilt: 1.0, n: 3, len: 0.32, r0: 0.52, r1: 0.45, bend: 0.12, sway: 0.05, rear: 0.4, lunge: 0.6 },
     head: g => {
-      orb(g, 0, 0.15, 0.45, 0.46, 0.46, 0.6, C, { grad: true }); orb(g, 0, 0.06, 1.0, 0.34, 0.3, 0.55, C);
-      orb(g, 0, 0.36, 0.7, 0.2, 0.08, 0.5, CD, { lo: true });
-      for (const s of [-1, 1]) { orb(g, s * 0.24, 0.42, 0.6, 0.13, 0.07, 0.16, CD); orb(g, s * 0.1, 0.22, 1.5, 0.04, 0.03, 0.03, D_BLACK, { lo: true }); for (let i = 0; i < 7; i++) coneS(g, s * (0.28 - i * 0.012), -0.12, 0.55 + i * 0.13, 0.035, -0.13, D_TOOTH, 4); }
-      eyes(g, 0.3, 0.33, 0.7, 0.08); orb(g, 0, -0.12, 0.85, 0.3, 0.05, 0.55, D_MOUTH, { lo: true });
+      loftZ(g, UP, 56, 44, (ca, z) => ca < -0.86 ? D_MOUTH : col(ca, z * 0.55), 0.012);
+      for (const sx of [-1, 1]) {
+        for (let i = 0; i < 12; i++) {                                                                  // big curved teeth, longest in the middle, on a pink gum
+          const z = 0.48 + i * 0.088, q = surfPt(UP, z, -0.6, 0.8), L = 0.09 + Math.sin(i / 11 * Math.PI) * 0.1 + (i % 3 === 1 ? 0.025 : 0);
+          cyl(g, [sx * q[0], q[1] + 0.03, z], [sx * q[0] * 0.98, q[1] - L, z - 0.04], 0.042, 0.004, D_TOOTH, 7, true, [0.88, 0.82, 0.62]);
+          if (i) { const pq = surfPt(UP, z - 0.088, -0.6, 0.8); cyl(g, [sx * pq[0], pq[1] + 0.012, z - 0.088], [sx * q[0], q[1] + 0.012, z], 0.032, 0.032, D_GUM, 6, false); }
+        }
+        for (let i = 0; i < 15; i++) { const z = 0.45 + i * 0.075, q = surfPt(UP, z, -0.3, 0.95); orb(g, sx * q[0], q[1], z, 0.03, 0.026, 0.04, mixc(C, CB, 0.55), { lo: true }); }   // scaly lips
+        const n = surfPt(UP, 1.43, 0.5, 0.86); orb(g, sx * n[0], n[1], 1.43, 0.06, 0.07, 0.1, CD, { lo: true }); orb(g, sx * (n[0] + 0.02), n[1], 1.45, 0.03, 0.045, 0.07, D_BLACK, { lo: true });   // nostrils
+        const e = surfPt(UP, 0.42, 0.45, 0.89);
+        orb(g, sx * (e[0] - 0.05), e[1] + 0.1, 0.42, 0.13, 0.07, 0.18, CD, { bump: 0.1 });                // heavy brow over the eye
+        const h = surfPt(UP, 0.64, 0.85, 0.53); orb(g, sx * h[0], h[1] + 0.05, 0.64, 0.1, 0.09, 0.14, CD, { bump: 0.15 });   // little brow horn in front of the eye
+        const b = surfPt(UP, 0.18, 0.55, 0.83); orb(g, sx * b[0], b[1], 0.18, 0.11, 0.09, 0.11, CD, { bump: 0.12 });         // bony bump behind the eye
+        for (let i = 0; i < 8; i++) { const z = 0.78 + i * 0.09, q = surfPt(UP, z, 0.97, 0.25); orb(g, sx * q[0], q[1] - 0.005, z, 0.03, 0.018, 0.035, shade(C, 0.8), { lo: true }); }   // rough bumps along the top of the snout
+      }
+      const e = surfPt(UP, 0.42, 0.45, 0.89); sideEye(g, e[0] - 0.015, e[1], 0.42, 0.085, [0.95, 0.65, 0.15], true, CD);
     },
-    jaw: g => { orb(g, 0, -0.1, 0.45, 0.36, 0.15, 0.62, C); orb(g, 0, -0.03, 0.42, 0.27, 0.04, 0.5, D_MOUTH, { lo: true }); orb(g, 0, 0.0, 0.4, 0.14, 0.03, 0.3, [0.8, 0.35, 0.4], { lo: true }); for (const s of [-1, 1]) for (let i = 0; i < 6; i++) coneS(g, s * (0.25 - i * 0.012), -0.02, 0.38 + i * 0.13, 0.03, 0.1, D_TOOTH, 4); },
+    jaw: g => {
+      loftZ(g, JAW, 44, 40, (ca, z) => ca > 0.86 ? D_MOUTH : ca < -0.3 ? mixc(C, CB, Math.min(1, (-0.3 - ca) / 0.4)) : C, 0.012);
+      const t = surfPt(JAW, 0.55, 1, 0); orb(g, 0, t[1] + 0.012, 0.55, 0.14, 0.035, 0.42, [0.82, 0.38, 0.42]);   // tongue
+      for (const sx of [-1, 1]) for (let i = 0; i < 11; i++) {
+        const z = 0.22 + i * 0.088, q = surfPt(JAW, z, 0.6, 0.8), L = 0.07 + Math.sin(i / 10 * Math.PI) * 0.06;
+        cyl(g, [sx * q[0], q[1] - 0.03, z], [sx * q[0] * 1.02, q[1] + L, z + 0.03], 0.036, 0.004, D_TOOTH, 7, true, [0.88, 0.82, 0.62]);
+        if (i) { const pq = surfPt(JAW, z - 0.088, 0.6, 0.8); cyl(g, [sx * pq[0], pq[1] - 0.01, z - 0.088], [sx * q[0], q[1] - 0.01, z], 0.028, 0.028, D_GUM, 6, false); }
+      }
+    },
     jawAt: [0, -0.1, 0.2],
     tail: { at: [0, 2.7, -1.35], n: 12, len: 0.45, r0: 0.62, r1: 0.07, wag: 0.1, lift: 0.08 } };
 }
@@ -2049,40 +2192,53 @@ const DINO = {};
     tail: { at: [0, 1.2, -0.68], n: 12, len: 0.21, r0: 0.2, r1: 0.03, wag: 0.05, lift: 0.15 },
     tip: g => { for (let i = -3; i <= 3; i++) feather(g, [0, 0, 0], [i * 0.13, 0.55 - Math.abs(i) * 0.06, 0], 0.09, F, Math.abs(i) % 2 ? FW : F); } };
 }
-// Spinosaurus: a tall sail on its back and a long crocodile snout full of teeth
+// Spinosaurus: built like the Colossaurus too: a smooth lofted body with dark blotches, a tall sail on 17 spines (its skin shading
+// from the body colour to orange to a dark red edge, scalloped between the spines), lofted crocodile jaws with conical teeth,
+// a fin along its tail like a newt's, big strong arms with a huge hooked thumb claw, and toed feet.
 {
-  const C = [0.42, 0.38, 0.32], CD = [0.25, 0.22, 0.2], SAIL = [0.85, 0.4, 0.25];
-  DINO.spinosaurus = { col: C, legs: [[-0.6, 2.2, -0.6, 2.15], [0.6, 2.2, -0.6, 2.15]], legOpts: { bent: true, r: 0.3 }, dark: CD,
+  const C = [0.42, 0.38, 0.32], CD = [0.25, 0.22, 0.2], CB = [0.72, 0.68, 0.57], SAIL = [0.88, 0.42, 0.22], SAILD = [0.5, 0.14, 0.1];
+  const col = (ca, z) => { let c = ca > 0.4 ? mixc(C, CD, Math.min(1, (ca - 0.4) / 0.5)) : ca < -0.25 ? mixc(C, CB, Math.min(1, (-0.25 - ca) / 0.4)) : C; if (ca > -0.2 && Math.sin(z * 7.3) * Math.sin(z * 3.1 + ca * 5) > 0.45) c = mixc(c, CD, 0.5); return c; };
+  const BODY = [[-1.7, 2.5, 0.58, 0.58, 0.58], [-1.1, 2.48, 0.8, 0.8, 0.68], [-0.3, 2.45, 0.86, 0.88, 0.75], [0.5, 2.45, 0.84, 0.86, 0.72], [1.1, 2.6, 0.68, 0.7, 0.6], [1.5, 2.88, 0.48, 0.5, 0.46], [1.7, 2.95, 0.36, 0.36, 0.36]];
+  const UP = [[-0.2, 0.12, 0.25, 0.2, 0.28], [0.1, 0.14, 0.36, 0.24, 0.36], [0.45, 0.12, 0.32, 0.18, 0.3], [0.7, 0.05, 0.16, 0.1, 0.24], [1.1, 0.02, 0.12, 0.08, 0.2], [1.5, 0.0, 0.1, 0.07, 0.17], [1.72, 0.0, 0.11, 0.07, 0.23], [1.86, 0.0, 0.07, 0.05, 0.13], [1.92, 0.0, 0.02, 0.02, 0.04]];
+  const JAW = [[-0.15, -0.04, 0.08, 0.12, 0.22], [0.4, -0.06, 0.06, 0.1, 0.18], [1.0, -0.07, 0.05, 0.08, 0.14], [1.3, -0.07, 0.05, 0.08, 0.14], [1.47, -0.07, 0.05, 0.08, 0.18], [1.6, -0.07, 0.03, 0.05, 0.1], [1.64, -0.07, 0.01, 0.01, 0.03]];
+  DINO.spinosaurus = { col: C, legs: [[-0.6, 2.2, -0.6, 2.15], [0.6, 2.2, -0.6, 2.15]], legOpts: { bent: true, r: 0.3, fine: true }, dark: CD,
+    segs: { back: CD, side: C, belly: CB, scute: CD, fin: SAIL },
+    arm: { at: [0.52, 2.72, 1.15], up: 0.62, fore: 0.56, r: 0.14, fingers: 3, claw: 0.2, thumb: 1.9, col: C, dark: CD, belly: CB },
     body: g => {
-      orb(g, 0, 2.45, 0, 0.75, 0.85, 1.6, C, { grad: true }); orb(g, 0, 2.2, 0.2, 0.58, 0.55, 1.2, [0.7, 0.66, 0.55]);
-      const tops = [];
-      for (let i = 0; i <= 10; i++) { const t = i / 10, z = 1.2 - t * 2.7, top = 3.1 + Math.sin(t * Math.PI) * 1.8; cyl(g, [0, 3.0, z], [0, top, z], 0.05, 0.02, CD, 5); tops.push([z, top]); }   // the sail's spines
-      for (let i = 0; i < 10; i++) { const [z0, t0] = tops[i], [z1, t1] = tops[i + 1]; tri(g, [0, 3.0, z0], [0, t0, z0], [0, t1, z1], [1, 0, 0], 0, SAIL, shade(SAIL, 1.1), shade(SAIL, 1.1), 0, 0, 0); tri(g, [0, 3.0, z0], [0, t1, z1], [0, 3.0, z1], [1, 0, 0], 0, SAIL, shade(SAIL, 1.1), SAIL, 0, 0, 0); }   // and its skin
-      for (const s of [-1, 1]) { cyl(g, [s * 0.55, 2.6, 1.2], [s * 0.7, 2.0, 1.6], 0.14, 0.1, C, 8); for (const c of [-1, 0, 1]) cyl(g, [s * 0.7 + c * 0.05, 1.98, 1.62], [s * 0.72 + c * 0.06, 1.85, 1.82], 0.035, 0.005, D_CLAW, 4); }   // strong arms with hooked claws
+      loftZ(g, BODY, 60, 48, col, 0.01);
+      const tops = [], sailCol = y => y < 3.45 ? mixc(C, SAIL, Math.max(0, (y - 3.0) / 0.45)) : mixc(SAIL, SAILD, Math.min(1, (y - 3.45) / 1.5));
+      for (let i = 0; i <= 16; i++) { const t = i / 16, z = 1.25 - t * 2.75, top = 3.15 + Math.sin(t * Math.PI) * 1.85 + (i % 2 ? 0.06 : 0); cyl(g, [0, 2.95, z], [0, top, z], 0.06, 0.018, CD, 7, true, SAILD); tops.push([z, top]); }   // the sail's spines
+      for (let i = 0; i < 16; i++) for (const x of [-0.025, 0.025]) {                                   // and its skin, two layers, scalloped between the spines, with a stripe on every other panel
+        const [z0, t0] = tops[i], [z1, t1] = tops[i + 1], zm = (z0 + z1) / 2, tm = (t0 + t1) / 2 - 0.14, k = i % 2 ? 0.88 : 1;
+        const P = (y, z) => [x, y, z], cc = y => shade(sailCol(y), k);
+        tri(g, P(2.95, z0), P(t0, z0), P(tm, zm), [Math.sign(x), 0, 0], 0, cc(2.95), cc(t0), cc(tm), 0, 0, 0);
+        tri(g, P(2.95, z0), P(tm, zm), P(2.95, z1), [Math.sign(x), 0, 0], 0, cc(2.95), cc(tm), cc(2.95), 0, 0, 0);
+        tri(g, P(2.95, z1), P(tm, zm), P(t1, z1), [Math.sign(x), 0, 0], 0, cc(2.95), cc(tm), cc(t1), 0, 0, 0);
+      }
+      for (let i = 0; i < 9; i++) for (const sx of [-1, 1]) { const z = 1.1 - i * 0.32, q = surfPt(BODY, z, 0.8, 0.6); orb(g, sx * q[0], q[1], z, 0.07, 0.05, 0.09, CD, { bump: 0.12, lo: true }); }   // bony bumps beside the sail
     },
     neck: { at: [0, 2.9, 1.4], tilt: 1.1, n: 4, len: 0.35, r0: 0.45, r1: 0.36, bend: 0.1, sway: 0.05, rear: 0.4, lunge: 0.6 },
     head: g => {
-      orb(g, 0, 0.1, 0.3, 0.36, 0.33, 0.45, C, { grad: true });                                                              // skull
-      const SN = t => 0.25 - t * 0.09 + Math.max(0, t - 0.82) * 0.55;                                                       // half-width of the snout along its length (wider at the rosette)
-      for (let i = 0; i <= 12; i++) { const t = i / 12; orb(g, 0, 0.03 - t * 0.05, 0.6 + t * 1.2, SN(t), 0.13 - t * 0.03, 0.24, C, { grad: true }); }   // long, flat upper jaw
-      orb(g, 0, 0.09, 1.78, 0.11, 0.07, 0.1, C); for (const s of [-1, 1]) orb(g, s * 0.045, 0.14, 1.8, 0.025, 0.012, 0.02, D_BLACK, { lo: true });   // nostrils on a bump at the tip
-      for (let i = 0; i < 9; i++) for (const s of [-1, 1]) orb(g, s * 0.07, 0.1 - i * 0.004, 0.65 + i * 0.12, 0.04, 0.03, 0.05, CD, { lo: true });   // rows of bony bumps down the snout
-      orb(g, 0, 0.35, 0.45, 0.06, 0.12, 0.25, SAIL, { lo: true });                                                          // crest
-      for (const s of [-1, 1]) orb(g, s * 0.16, 0.3, 0.52, 0.12, 0.08, 0.14, C);                                            // raised eye sockets, like a crocodile's
-      sideEye(g, 0.2, 0.31, 0.55, 0.06, [0.85, 0.7, 0.2], true, CD);
-      for (const s of [-1, 1]) for (let i = 0; i < 13; i++) {                                                               // jagged upper teeth along the outside of the lips
-        const t = i / 12, z = 0.62 + t * 1.18, w = SN(t) - 0.02, L = (i % 2 ? 0.08 : 0.13) + (t > 0.85 ? 0.06 : 0);
-        cyl(g, [s * w, -0.06, z], [s * (w + 0.03), -0.06 - L, z + 0.01], 0.026, 0.003, D_TOOTH, 5);
+      loftZ(g, UP, 72, 40, (ca, z) => ca < -0.86 ? D_MOUTH : col(ca, z * 0.6), 0.01);
+      orb(g, 0, 0.1, 1.82, 0.1, 0.07, 0.1, C); for (const sx of [-1, 1]) orb(g, sx * 0.045, 0.15, 1.84, 0.025, 0.014, 0.022, D_BLACK, { lo: true });   // nostrils on a bump at the tip
+      for (let i = 0; i < 10; i++) for (const sx of [-1, 1]) { const z = 0.72 + i * 0.11, q = surfPt(UP, z, 0.95, 0.3); orb(g, sx * q[0], q[1], z, 0.035, 0.028, 0.045, CD, { lo: true }); }   // rows of bony bumps down the snout
+      orb(g, 0, 0.42, 0.42, 0.06, 0.12, 0.25, SAIL);                                                    // crest
+      for (const sx of [-1, 1]) {
+        const e = surfPt(UP, 0.5, 0.55, 0.83); orb(g, sx * (e[0] - 0.04), e[1] + 0.03, 0.5, 0.12, 0.09, 0.15, C);   // raised eye socket, like a crocodile's
+        for (let i = 0; i < 15; i++) {                                                                  // straight, cone-shaped teeth hanging over the lips, bigger at the rosette
+          const z = 0.62 + i * 0.085, q = surfPt(UP, z, -0.5, 0.87), L = (i % 2 ? 0.08 : 0.13) + (z > 1.6 ? 0.06 : 0);
+          cyl(g, [sx * q[0], q[1] + 0.02, z], [sx * (q[0] + 0.03), q[1] - L, z + 0.01], 0.028, 0.003, D_TOOTH, 7, true, [0.88, 0.82, 0.62]);
+          if (i) { const pq = surfPt(UP, z - 0.085, -0.5, 0.87); cyl(g, [sx * pq[0], pq[1] + 0.01, z - 0.085], [sx * q[0], q[1] + 0.01, z], 0.022, 0.022, D_GUM, 6, false); }
+        }
       }
-      orb(g, 0, -0.08, 1.15, 0.15, 0.025, 0.6, D_MOUTH, { lo: true });
+      const e = surfPt(UP, 0.5, 0.55, 0.83); sideEye(g, e[0] - 0.01, e[1] + 0.04, 0.5, 0.065, [0.85, 0.7, 0.2], true, CD);
     },
     jaw: g => {
-      const SN = t => 0.21 - t * 0.08 + Math.max(0, t - 0.82) * 0.5;
-      for (let i = 0; i <= 12; i++) { const t = i / 12; orb(g, 0, -0.1, 0.32 + t * 1.4, SN(t), 0.09, 0.24, [0.72, 0.68, 0.58]); }   // long, flat lower jaw with a pale underside
-      orb(g, 0, -0.03, 1.0, 0.13, 0.025, 0.6, [0.8, 0.35, 0.4], { lo: true });                                              // tongue
-      for (const s of [-1, 1]) for (let i = 0; i < 12; i++) {                                                               // lower teeth stick up outside the upper jaw, between its teeth
-        const t = i / 11, z = 0.42 + t * 1.25, w = SN(t) + 0.01, L = (i % 2 ? 0.12 : 0.07) + (t > 0.85 ? 0.05 : 0);
-        cyl(g, [s * w, -0.04, z], [s * (w + 0.025), -0.04 + L, z + 0.01], 0.022, 0.003, D_TOOTH, 5);
+      loftZ(g, JAW, 64, 36, (ca, z) => ca > 0.86 ? D_MOUTH : ca < -0.3 ? CB : C, 0.01);
+      const t = surfPt(JAW, 0.7, 1, 0); orb(g, 0, t[1] + 0.008, 0.7, 0.1, 0.025, 0.55, [0.82, 0.38, 0.42]);   // tongue
+      for (const sx of [-1, 1]) for (let i = 0; i < 13; i++) {                                         // lower teeth, sticking up between the upper ones
+        const z = 0.15 + i * 0.11, q = surfPt(JAW, z, 0.5, 0.87), L = (i % 2 ? 0.12 : 0.07) + (z > 1.4 ? 0.05 : 0);
+        cyl(g, [sx * q[0], q[1] - 0.02, z], [sx * (q[0] + 0.025), q[1] + L, z + 0.01], 0.024, 0.003, D_TOOTH, 7, true, [0.88, 0.82, 0.62]);
       }
     },
     jawAt: [0, -0.1, 0.25],
@@ -2177,15 +2333,24 @@ const DINO = {};
     tail: { at: [0, 3.3, -1.9], n: 14, len: 0.5, r0: 0.65, r1: 0.05, wag: 0.08, lift: -0.05 } };
 }
 let dinoMesh = {};
-function dinoMeshes(id) {
-  if (dinoMesh[id]) return dinoMesh[id];
+function dinoMeshes(id, lo) {             // lo: the simple copy, for shadows and dinosaurs far away
+  const key = lo ? id + '.lo' : id;
+  if (dinoMesh[key]) return dinoMesh[key];
+  const was = [LO, HI, HI_BIG]; LO = !!lo; HI = !lo; HI_BIG = 0.3;      // (only the big parts get the extra-round shape; small ones are fine as they are)
+  try { return buildDinoMeshes(id, key); } finally { [LO, HI, HI_BIG] = was; }
+}
+function buildDinoMeshes(id, key) {
   const sp = DINO[id], mk = fn => { if (!fn) return null; const g = new Geo(16384); fn(g); return makeMesh(g); };
   const legs = {};
   for (const L of sp.legs) if (!legs[L[3]]) legs[L[3]] = mk(g => { dinoLeg(L[3], sp.col, sp.dark, sp.legOpts)(g); if (sp.legExtra) sp.legExtra(g); });
-  return (dinoMesh[id] = { body: mk(sp.body), head: mk(sp.head), jaw: mk(sp.jaw), tip: mk(sp.tip), legs });
+  const S = sp.segs, arms = sp.arm ? [mk(dinoArm(-1, sp.arm)), mk(dinoArm(1, sp.arm))] : null;
+  return (dinoMesh[key] = { body: mk(sp.body), head: mk(sp.head), jaw: mk(sp.jaw), tip: mk(sp.tip), legs, arms,
+    tailSeg: S ? mk(chainSeg(S, 1, S.fin)) : null, tailBall: S ? mk(chainBall(S, 1)) : null, neckSeg: S ? mk(chainSeg(S, -1)) : null, neckBall: S ? mk(chainBall(S, -1)) : null });
 }
-function dinoDraw(o, base, time, flash) {
-  const sp = DINO[o.t], M = dinoMeshes(o.t), T = cTube(sp.col), J = cBall(sp.col);
+function dinoDraw(o, base, time, flash, shadow) {
+  const plain = shadow || Math.hypot(o.x - camEye[0], o.y - camEye[1], o.z - camEye[2]) > 45 + 10 * o.s;   // shadows and far-away dinosaurs use the simple copy
+  const sp = DINO[o.t], M = dinoMeshes(o.t, plain), T0 = cTube(sp.col), J0 = cBall(sp.col);
+  let T = !plain && M.neckSeg || T0, J = !plain && M.neckBall || J0;
   const st = o.dz || (o.dz = { lastR: o.r, lastT: time, swing: 0 });
   const dt = Math.min(0.1, Math.max(0, time - st.lastT)); st.lastT = time;
   let dr = o.r - st.lastR; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); st.lastR = o.r;
@@ -2210,6 +2375,12 @@ function dinoDraw(o, base, time, flash) {
   drawMesh(M.head, hm, flash);
   const open = wind ? 0.7 : lunge > 0.3 ? 0.35 : 0.04 + Math.max(0, Math.sin(time * 0.6 + o.phase)) * 0.12;
   drawMesh(M.jaw, mChain(hm, mT(sp.jawAt[0], sp.jawAt[1], sp.jawAt[2]), mRx(open)), flash);
+  // the arms: swing a little as it walks, wave idly, come up to wind up a bite and reach forward as it strikes
+  if (M.arms) for (const i of [0, 1]) {
+    const sx = i ? 1 : -1, A = sp.arm, ang = (o.moving ? Math.sin(o.phase + i * Math.PI) * 0.22 : Math.sin(time * 1.2 + o.phase + i) * 0.07) + (wind ? -0.55 : lunge > 0 ? 0.45 : 0);
+    drawMesh(M.arms[i], mChain(base, mT(sx * A.at[0], A.at[1], A.at[2]), mRx(ang), mRz(sx * (wind ? 0.25 : 0.06))), flash);
+  }
+  T = !plain && M.tailSeg || T0; J = !plain && M.tailBall || J0;
   // the tail: a long chain that swishes from side to side, faster when walking, and swings out on turns
   const TL = sp.tail, wag = TL.wag * (o.moving ? 1.4 : 1) * (o.foe ? 1.5 : 1), sp2 = o.moving ? 2.2 : 1.3;
   let tm = mChain(base, mT(TL.at[0], TL.at[1], TL.at[2]), mRx(-Math.PI / 2 + TL.lift));
