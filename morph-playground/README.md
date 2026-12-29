@@ -13,11 +13,11 @@ Play it at https://npyati.github.io/kid-games/morph-playground/ or open `index.h
 | Move | Left stick | W A S D |
 | Look | Right stick | Mouse (click the game first) |
 | Jump (fliers: hold to flap up, let go to glide) | A | Space |
-| Do the yellow move | X or right trigger | J or click |
-| Pick a move | D-pad left and right | Z and C, or the mouse wheel. Number keys do a move straight away |
-| Special move | Y | K or right click |
-| Flop like a ragdoll, press again to stand up | B | F |
-| Next and previous morph | LB and RB | Q and E |
+| Do a move | Every move has its own button, shown on the move at the bottom of the screen: X, Y, B, RB, LB, LT and pressing the right stick, in that order | Number keys, or J or click for the yellow move |
+| Pick the yellow move | | Z and C, or the mouse wheel |
+| Special move | Right trigger | K or right click |
+| Flop like a ragdoll, press again to stand up | Press the left stick | F |
+| Next and previous morph | D-pad left and right | Q and E |
 | All morphs, with pictures | D-pad up or View | Tab or M |
 | Surprise morph | D-pad down | |
 | Rebuild the world | Pause menu | R |
@@ -46,6 +46,10 @@ About the designs:
 - The Hydra follows the Hydra from World Creator (another game in this repo): dark green scales, a cream belly, three necks, curling cream horns, yellow eyes, back spikes and a spiked tail club.
 - The Kaiju, the Megasaurus (a lean, raptor-like giant with back fins, a heavy chin and big clawed arms) and the Dragon are original designs for this game. They are not copies of characters from films or other games.
 - The Megalodon keeps a straight back and only sweeps its tail, like a shark.
+- The Kraken is a giant squid: a long pointed mantle with fins, big yellow eyes with a flat pupil, a beak, six long arms with suckers, four short arms and two long feeding tentacles with clubs. It has no legs; it glides along on its arms.
+- The Dragon is one of the biggest morphs (more than twice the size it used to be).
+- **Jaws.** Four-legged creatures, fliers, dinosaurs, sharks, fish and sea serpents have a separate lower jaw with teeth and a tongue. It swings open when they attack or breathe fire and closes afterwards. All three Hydra heads open. Birds open their beaks. The walkers (Kaiju, Goblin and so on), the Sand Worm (a round mouth) and the elephant do not have moving jaws.
+- **Sea monsters only live underwater.** The Megalodon and the Kraken can only be used in Sunken Reef. The picker marks them "Reef only", the next/previous morph buttons skip them on land, and if you leave the reef as one you turn back into the Runner.
 
 **Unlock order.** Morphs unlock from weakest to strongest. Morph number N unlocks at level N:
 
@@ -57,7 +61,7 @@ Each morph has a short list of moves, depending on how it is built:
 - **Four-legged** (Shadow Hound, Hornback, Hydra, and the Kraken, which walks on its tentacles): Bite, Paw Swipe, Pounce, Tail Whip, Charge, Howl, Super Jump.
 - **Dinosaurs and Megasaurus**: Bite, Tail Swipe, Stomp, Charge, Pounce, Roar. They walk on two legs with a level back and a long tail.
 - **Fliers** (Fang Bat, Gargoyle, Dragon): Peck, Wing Gust, Dive Bomb, Sky Launch, Swoop, Egg Drop. Hold jump to flap up and let go to glide.
-- **Megalodon and Sand Worm**: Chomp, Tail Slam, Burrow, Charge, Sky Leap. The Megalodon swims across the land, and across the sea on Castle Island.
+- **Megalodon and Sand Worm**: Chomp, Tail Slam, Burrow, Charge, Sky Leap.
 - **Tank**: Cannon, Rapid Fire, Turbo Ram, Jump Jets, Donut Spin. It drives straight through buildings.
 - **Fighter Jet**: Missile, Machine Guns, Dive Bomb, Barrel Roll, Loop, Bomb Drop. It flies like the other fliers: hold jump to climb.
 
@@ -89,7 +93,7 @@ The wanderers still use the longer move lists (waving, sitting, shaking and so o
 
 **Falling down.** Each block remembers which blocks it rests on. When half of them are gone it falls, and so does whatever was resting on it, so taking out the walls of a ground floor brings the upper floors down.
 
-**Sunken Reef.** Everything swims here. Hold jump to swim up and let go to sink slowly; gravity is low, so knocked-down blocks drift to the sea bed. Bubbles rise all around you. The wanderers are sea creatures instead of people and land animals: sharks, orange and blue fish, squid and sea serpents swim at different depths, and a diver walks on the bottom. A creature you knock out sinks, then swims back up. Every morph can go there, not only the sea monsters.
+**Sunken Reef.** Everything swims here. Hold jump to swim up and let go to sink slowly; gravity is low, so knocked-down blocks drift to the sea bed. Bubbles rise all around you. The wanderers are sea creatures instead of people and land animals: sharks, orange and blue fish, squid and sea serpents swim at different depths, and a diver walks on the bottom. A creature you knock out sinks, then swims back up. Every morph can go there, and it is the only world where the Megalodon and the Kraken can be used.
 
 **Things to spot.** Houses have chimneys, mailboxes, flower boxes and sometimes a bench outside, and a rug and a floor lamp inside. Brick Town has fountains and benches in its parks, and a fire hydrant and stop sign at the street corners. The canyon and the snow have camps with tents and a campfire, and the canyon has old skeletons in the sand. The Moon Base has rovers and a flag. Castle Island has rowing boats along the shore and a fountain in the castle yard. All of it can be knocked over.
 

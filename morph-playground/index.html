@@ -499,15 +499,15 @@ function buildQuad(o) {
   const d = o.d, K = quadLens(d), br = d.br, L = d.L, hr = d.hr, hl = d.hl, t = d.t, M = {}, ro = o.rough || 0, T = { rough: ro, rf: o.rf || 9 };
   const pat = (p, lon) => { if (o.pat === 'stripe' && Math.sin(lon * (o.pf || 34) + Math.sin(p[0] * 14) * .7 + Math.sin(p[2] * 11) * .5) > .5) return F(.07, .05, .04); if (o.pat === 'spot' && fbm(p[0] * 11, p[1] * 11, p[2] * 11, 2) > .56) return F(.1, .07, .05); return null; };
   const coat = (u, v, p) => pat(p, p[1]) || (p[2] < -br * .35 && o.belly ? Bc() : A((ro ? nz(p, 18, .15) : 1) * (p[2] > br * .5 ? .84 : 1)));
-  let g = new Geo(); const bf = o.fat || 1, sw = o.sw || 1;
+  let g = new Geo(); const bf = o.fat || 1, sw = o.sw || 1, jg = new Geo(), jat = [], jh = [0, .1 * hr, -.42 * hr], JW = !o.trunk;
   const mkHead = g => {
   ell(g, [0, 0, 0], [hr, hr * 1.05, hr], coat, Object.assign({ nu: 32, nv: 22 }, T));
-  tube(g, [[-.2 * hr, .02, .02], [.2 * hr, .82 * hr * sw, .76 * hr], [.6 * hl, .62 * hr * sw, .54 * hr, 0, -.1 * hr], [hl - .02, .46 * hr * sw, .4 * hr, 0, -.13 * hr], [hl + .03, .02, .02, 0, -.12 * hr]], (u, v, p) => o.muzzle && p[1] > .3 * hl && p[2] < -.2 * hr ? Bc() : coat(u, v, p), T);
+  tube(g, [[-.2 * hr, .02, .02], [.2 * hr, .82 * hr * sw, .76 * hr], [.6 * hl, .62 * hr * sw, (JW ? .44 : .54) * hr, 0, JW ? 0 : -.1 * hr], [hl - .02, .46 * hr * sw, (JW ? .32 : .4) * hr, 0, (JW ? -.05 : -.13) * hr], [hl + .03, .02, .02, 0, (JW ? -.05 : -.12) * hr]], (u, v, p) => o.muzzle && p[1] > .3 * hl && p[2] < -.2 * hr ? Bc() : coat(u, v, p), T);
   if (!o.trunk) ell(g, [0, hl + .01, -.06 * hr], [.2 * hr * sw, .1 * hr, .14 * hr], F(.06, .05, .06, .8), { nu: 12, nv: 8 });
   for (const s of [-1, 1]) {
     if (o.glowEye) ell(g, [s * .7 * hr, .4 * hr, .36 * hr], [.13 * hr, .18 * hr, .12 * hr], F(o.glowEye[0], o.glowEye[1], o.glowEye[2]), { nu: 12, nv: 10 });
     else { ell(g, [s * .66 * hr, .38 * hr, .36 * hr], [.15 * hr, .17 * hr, .17 * hr], F(.96, .95, .9, .8), { nu: 12, nv: 10 }); ell(g, [s * .76 * hr, .43 * hr, .38 * hr], [.09 * hr, .12 * hr, .12 * hr], F(.04, .03, .05, 1), { nu: 10, nv: 8 }); }
-    if (!o.trunk) ptube(g, [[s * .64 * hr * sw, .35 * hl, -.44 * hr], [s * .5 * hr * sw, .7 * hl, -.4 * hr], [s * .2 * hr * sw, hl - .01, -.36 * hr], [0, hl + .015, -.3 * hr]], [.015 * hr, .04 * hr, .04 * hr, .03 * hr], F(.1, .05, .06), { nu: 8, flat: .6 });
+    if (0) ptube(g, [[s * .64 * hr * sw, .35 * hl, -.44 * hr], [s * .5 * hr * sw, .7 * hl, -.4 * hr], [s * .2 * hr * sw, hl - .01, -.36 * hr], [0, hl + .015, -.3 * hr]], [.015 * hr, .04 * hr, .04 * hr, .03 * hr], F(.1, .05, .06), { nu: 8, flat: .6 });
     const e = o.ears || 'point';
     if (e === 'point') ptube(g, [[s * .55 * hr, -.15 * hr, .7 * hr], [s * .7 * hr, -.2 * hr, 1.25 * hr], [s * .75 * hr, -.2 * hr, 1.7 * hr]], [.34 * hr, .26 * hr, .01], (u, v, p) => A(), { flat: .4, nu: 14, ref: [0, 1, 0] });
     else if (e === 'round') ell(g, [s * .78 * hr, -.15 * hr, .8 * hr], [.3 * hr, .12 * hr, .3 * hr], A(.85), { nu: 14, nv: 10 });
@@ -521,25 +521,34 @@ function buildQuad(o) {
   }
   if (o.horns) { ptube(g, [[0, hl * .8, .1 * hr], [0, hl * .95, .6 * hr], [0, hl * 1.1, .95 * hr]], [.16 * hr, .1 * hr, .01], F(.93, .9, .78, .5), { nu: 10 }); surf(g, (u, v) => { const a = (u - .5) * PI * 1.25, r = hr * (.9 + v * 1.1) * (1 + .06 * Math.sin(u * 44) * v); return [Math.sin(a) * r, -.45 * hr - v * .5 * hr, Math.cos(a) * r * .95 + .1 * hr]; }, 36, 8, (u, v) => v > .8 ? F(.9, .82, .6) : Bc(), { two: 1, sign: 1 }); }
   if (o.trunk) ptube(g, [[0, hl * .8, -.15 * hr], [0, hl + .45 * hr, -1.1 * hr], [0, hl + .4 * hr, -2.4 * hr], [0, hl + .9 * hr, -3.1 * hr]], [.42 * hr, .33 * hr, .23 * hr, .15 * hr], (u, v, p) => A(.9 + .1 * Math.sin(v * 80)), { nu: 18, nv: 40 });
+  if (JW) { ell(g, [0, .58 * hl, -.4 * hr], [.4 * hr * sw, .3 * hl, .07 * hr], F(.4, .07, .1), { nu: 12, nv: 6 });
+    if (!o.hoof) for (const s of [-1, 1]) ptube(g, [[s * .28 * hr * sw, hl - .07, -.3 * hr], [s * .28 * hr * sw, hl - .07, -.52 * hr]], [.06 * hr, .004], F(.97, .95, .88, .6), { nu: 6, nv: 3 });
+    if (!jg.done) { jg.done = 1; const y0 = .05 * hr, yl = hl - .02 - y0, jc = (u, v, p) => o.muzzle || o.belly ? Bc() : A(.9);
+      tube(jg, [[y0, .02, .02, 0, -.48 * hr], [y0 + .15 * yl, .6 * hr * sw, .14 * hr, 0, -.48 * hr], [y0 + .6 * yl, .52 * hr * sw, .13 * hr, 0, -.5 * hr], [y0 + .94 * yl, .36 * hr * sw, .1 * hr, 0, -.45 * hr], [y0 + yl, .02, .02, 0, -.44 * hr]], jc, T);
+      ell(jg, [0, .55 * hl, -.38 * hr], [.3 * hr * sw, .3 * hl, .05 * hr], F(.75, .25, .3), { nu: 12, nv: 6 });
+      for (const s of [-1, 1]) { if (!o.hoof) ptube(jg, [[s * .2 * hr * sw, hl - .12, -.4 * hr], [s * .2 * hr * sw, hl - .12, -.2 * hr]], [.05 * hr, .004], F(.97, .95, .88, .6), { nu: 6, nv: 3 }); for (let k = 0; k < 3; k++) ptube(jg, [[s * (.4 - .03 * k) * hr * sw, (.45 + .13 * k) * hl, -.4 * hr], [s * (.4 - .03 * k) * hr * sw, (.45 + .13 * k) * hl, -.28 * hr]], [.04 * hr, .004], F(.97, .95, .88, .6), { nu: 6, nv: 3 }); } } }
   };
   tube(g, [[-1.05 * br, .02, .02], [-.9 * br, .6 * br, .7 * br], [0, .95 * br, 1 * br], [.5 * L, bf * br, 1.05 * bf * br, 0, -.03], [L, .95 * br, 1.15 * br, 0, .02], [L + .75 * br, .6 * br, .75 * br, 0, .04], [L + .95 * br, .02, .02, 0, .05]], coat, Object.assign({ nu: 36, nv: 44 }, T));
   if (o.spikes) for (let i = 0; i < 9; i++) { const y = -br * .5 + i / 8 * (L + br * .8), h = br * (.5 + .4 * Math.sin(i / 8 * PI)); ptube(g, [[0, y, br * .85], [0, y - h * .15, br * .9 + h * .6], [0, y - h * .3, br * .9 + h]], [h * .3, h * .2, .004], Bc(), { flat: .35, nu: 10, ref: [1, 0, 0] }); }
   if (o.kraken) { ptube(g, [[0, L * .7, br * .3], [0, L * .1, br * 1.3], [0, -L * .7, br * 2.3], [0, -L * 1.5, br * 3]], [br * 1.05, br * 1.45, br * 1.15, br * .12], coat, { nu: 32, nv: 40 });
     for (const s of [-1, 1]) { ell(g, [s * br * .95, -L * 1.15, br * 2.7], [br * .9, L * .35, br * .12], A(.8), { nu: 16, nv: 10 });
-      for (const k of [0, 1]) ptube(g, [[s * br * .7, L * (.9 - k * .7), -.3 * br], [s * br * (2.1 + k * .3), L * (1.3 - k * 1.1), -d.H * .45], [s * br * (2.9 + k * .4), L * (1.0 - k * 1.2), -d.H * .8], [s * br * (3.5 + k * .3), L * (.4 - k * .9), -d.H * .86]], [.5 * br, .4 * br, .26 * br, .05 * br], coat, { nu: 14, nv: 30 }); } }
+      for (const k of [0, 1, 2]) { const pts = [[s * br * .7, L * (.9 - k * .6), -.3 * br], [s * br * (2.3 + k * .3), L * (1.5 - k * 1.0), -d.H * .4], [s * br * (3.6 + k * .4), L * (1.4 - k * 1.1), -d.H * .8], [s * br * (5 + k * .3), L * (.7 - k * .9), -d.H * .86], [s * br * 5.7, L * (.1 - k * .8), -d.H * .6]], rad = [.5 * br, .4 * br, .28 * br, .15 * br, .03 * br]; ptube(g, pts, rad, (u, v, p) => A(nz(p, 18, .15)), { nu: 14, nv: 36 });
+        for (let i = 1; i < 5; i++) for (const f of [.2, .5, .8]) { const a = pts[i - 1], b = pts[i], q = lerp(rad[i - 1], rad[i], f); ell(g, [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f) - q * .85], [q * .45, q * .45, q * .3], F(1, .86, .82, .6), { nu: 8, nv: 5 }); } } }
+    for (let i = 0; i < 7; i++) ell(g, [0, L * (.3 - i * .25), br * (1.15 + i * .26)], [br * (1.5 - i * .12), br * .12, br * (1.0 - i * .1)], A(.8), { nu: 20, nv: 6 }); }
   M.body = makeMesh(g); g = new Geo(); const nk = d.nk, nt = o.nt || 1;
   tube(g, [[-.6 * br, .02, .02], [-.4 * br, .6 * br, .75 * br], [.3 * nk, .55 * br * nt, .64 * br * nt], [nk, .46 * br * nt, .5 * br * nt], [nk + .3 * br, .02, .02]], coat, T);
   if (o.mane === 'lion') ell(g, [0, nk * .72, .02], [br * 1.02, nk * .5, br * 1.08], (u, v, p) => Bc(nz(p, 26, .3)), { rough: .22, rf: 12, nu: 36, nv: 24 });
   if (o.mane === 'horse') surf(g, (u, v) => { const a = u * TAU; return [Math.cos(a) * .028, -.1 * br + v * (nk + .2 * br), br * .45 * nt + .13 * br + Math.sin(a) * br * .42 * (1 + .25 * Math.sin(v * 40))]; }, 12, 40, Bc());
-  if (o.heads) for (const s of [-1, 1]) { const ex = s * (.3 * br + .7 * nk); ptube(g, [[s * .3 * br, -.1 * br, 0], [s * (.3 * br + .32 * nk), .5 * nk, .03], [ex, nk * .85, 0]], [.56 * br * nt, .5 * br * nt, .44 * br * nt], coat, { nu: 20, nv: 28 }); gAt(g, ex, nk * .85, 0, o.hx || 0, 0, -s * .3); mkHead(g); g.m = null; }
+  if (o.heads) for (const s of [-1, 1]) { const ex = s * (.3 * br + .7 * nk); ptube(g, [[s * .3 * br, -.1 * br, 0], [s * (.3 * br + .32 * nk), .5 * nk, .03], [ex, nk * .85, 0]], [.56 * br * nt, .5 * br * nt, .44 * br * nt], coat, { nu: 20, nv: 28 }); gAt(g, ex, nk * .85, 0, o.hx || 0, 0, -s * .3); mkHead(g); g.m = null; jat.push({ part: 'neck', m: mAt(ex, nk * .85, 0, o.hx || 0, 0, -s * .3), h: jh, open: .6, rest: 0 }); }
   M.neck = makeMesh(g); g = new Geo();
   if (o.kraken) { ell(g, [0, .1 * hr, 0], [hr, hr * 1.1, hr * .95], coat, { nu: 32, nv: 22 });
-    for (const s of [-1, 1]) { ell(g, [s * .8 * hr, .45 * hr, .3 * hr], [.3 * hr, .34 * hr, .34 * hr], F(1.8, 1.5, .3, .9), { nu: 16, nv: 12 }); ell(g, [s * 1.03 * hr, .5 * hr, .3 * hr], [.1 * hr, .07 * hr, .3 * hr], F(.02, .02, .04, 1), { nu: 10, nv: 8 }); }
+    for (const s of [-1, 1]) { ell(g, [s * .8 * hr, .45 * hr, .3 * hr], [.34 * hr, .4 * hr, .4 * hr], F(1.8, 1.5, .3, .9), { nu: 16, nv: 12 }); ell(g, [s * 1.1 * hr, .5 * hr, .3 * hr], [.1 * hr, .3 * hr, .1 * hr], F(.02, .02, .04, 1), { nu: 10, nv: 8 }); }
     ptube(g, [[0, .9 * hr, -.3 * hr], [0, 1.25 * hr, -.45 * hr], [0, 1.35 * hr, -.78 * hr]], [.3 * hr, .2 * hr, .01], F(.15, .1, .08, .7), { nu: 12 });
-    for (let i = 0; i < 4; i++) { const x = (i - 1.5) * .45 * hr; ptube(g, [[x, .75 * hr, -.5 * hr], [x * 1.4, 1.3 * hr, -1.2 * hr], [x * 1.8, 1.1 * hr, -2.1 * hr], [x * 1.5, 1.6 * hr, -2.7 * hr]], [.24 * hr, .2 * hr, .13 * hr, .03 * hr], coat, { nu: 12, nv: 24 }); }
-  } else mkHead(g);
-  M.head = makeMesh(g);
-  const paw = (g, y, hoof) => { if (hoof) tube(g, [[y - 1.0 * t, .02, .02], [y - .9 * t, .62 * t, .66 * t], [y + .5 * t, .8 * t, .9 * t, 0, .1 * t], [y + .6 * t, .02, .02, 0, .1 * t]], F(.1, .08, .07, .5), { nv: 8 }); else ell(g, [0, y + .05 * t, .35 * t], [.9 * t * (o.pw || 1), .62 * t, 1.25 * t * (o.pw || 1)], o.sock ? Bc() : A(.92), { nu: 16, nv: 12 }); };
+    for (let i = 0; i < 4; i++) { const x = (i - 1.5) * .45 * hr; ptube(g, [[x, .75 * hr, -.5 * hr], [x * 1.4, 1.3 * hr, -1.2 * hr], [x * 1.8, 1.1 * hr, -2.1 * hr], [x * 1.5, 1.6 * hr, -2.7 * hr]], [.24 * hr, .2 * hr, .13 * hr, .03 * hr], (u, v, p) => A(nz(p, 18, .15)), { nu: 12, nv: 24 }); }
+    for (const s of [-1, 1]) { ptube(g, [[s * .5 * hr, .8 * hr, -.4 * hr], [s * 1.5 * hr, 2.4 * hr, -.9 * hr], [s * 1.8 * hr, 4.2 * hr, -1.9 * hr], [s * 1.3 * hr, 5.6 * hr, -2.0 * hr]], [.15 * hr, .11 * hr, .09 * hr, .08 * hr], A(.9), { nu: 10, nv: 30 }); ell(g, [s * 1.2 * hr, 6.1 * hr, -2.0 * hr], [.3 * hr, .7 * hr, .13 * hr], A(.9), { nu: 14, nv: 8 }); for (let k = 0; k < 4; k++) ell(g, [s * 1.2 * hr, (5.7 + k * .28) * hr, -2.12 * hr], [.1 * hr, .1 * hr, .06 * hr], F(1, .86, .82, .6), { nu: 8, nv: 5 }); }
+  } else { mkHead(g); jat.push({ part: 'head', h: jh, open: .6, rest: 0 }); }
+  M.head = makeMesh(g); if (jg.done) { M.jaw = makeMesh(jg); M.jaw.at = jat; }
+  const paw = (g, y, hoof) => { if (o.kraken) { ptube(g, [[0, y - .3 * t, 0], [0, y + .4 * t, .5 * t], [0, y + .45 * t, 1.7 * t], [0, y + .1 * t, 2.6 * t]], [.6 * t, .5 * t, .3 * t, .04 * t], A(), { nu: 12, nv: 16 }); return; } if (hoof) tube(g, [[y - 1.0 * t, .02, .02], [y - .9 * t, .62 * t, .66 * t], [y + .5 * t, .8 * t, .9 * t, 0, .1 * t], [y + .6 * t, .02, .02, 0, .1 * t]], F(.1, .08, .07, .5), { nv: 8 }); else ell(g, [0, y + .05 * t, .35 * t], [.9 * t * (o.pw || 1), .62 * t, 1.25 * t * (o.pw || 1)], o.sock ? Bc() : A(.92), { nu: 16, nv: 12 }); };
   g = new Geo(); tube(g, [[-1.2 * t, .02, .02], [-.6 * t, 1.3 * t, 1.5 * t], [.5 * K.a1, 1.05 * t, 1.2 * t], [K.a1, .8 * t, .85 * t], [K.a1 + .8 * t, .02, .02]], (u, v, p) => pat(p, p[1]) || A(), T); M.fu = makeMesh(g);
   g = new Geo(); tube(g, [[-.8 * t, .02, .02], [0, .8 * t, .85 * t], [.6 * K.a2, .62 * t, .64 * t], [K.a2 - .02, .62 * t, .66 * t], [K.a2 + .3 * t, .02, .02]], (u, v, p) => o.sock && v > .5 ? Bc() : A(), T); paw(g, K.a2, o.hoof); M.fl = makeMesh(g);
   g = new Geo(); tube(g, [[-1.5 * t, .02, .02], [-.5 * t, 1.7 * t, 2.1 * t], [.5 * K.b1, 1.3 * t, 1.6 * t], [K.b1, .85 * t, .95 * t], [K.b1 + .9 * t, .02, .02]], (u, v, p) => pat(p, p[1]) || A(), T); M.hu = makeMesh(g);
@@ -550,7 +559,8 @@ function buildQuad(o) {
   g = new Geo(); tube(g, [[-.7 * tr, .02, .02], [0, tr * f1, tr * f1], [.55 * d.tl, tr * f2, tr * f2], [d.tl, tr * (ts === 'bushy' ? .9 : .35), tr * (ts === 'bushy' ? .9 : .35)], [d.tl + tr, .01, .01]], (u, v, p) => (ts === 'bushy' && v > .72) ? Bc() : pat(p, p[1]) || A(), TT);
   if (ts === 'tuft') ell(g, [0, d.tl, 0], [tr * 1.8, tr * 2.6, tr * 1.8], Bc(), { rough: .2, rf: 14 });
   if (o.club) { ell(g, [0, d.tl, 0], [tr * 1.5, tr * 2, tr * 1.4], A(.75), { nu: 16, nv: 12 }); for (const [x, z] of [[0, 1], [1, .2], [-1, .2], [0, -.8]]) ptube(g, [[x * tr, d.tl, z * tr], [x * tr * 2.6, d.tl - tr * .4, z * tr * 2.6]], [tr * .45, .01], F(.93, .89, .76, .5), { nu: 8, nv: 4 }); ptube(g, [[0, d.tl + tr, 0], [0, d.tl + tr * 3.6, 0]], [tr * .55, .01], F(.93, .89, .76, .5), { nu: 8, nv: 4 }); }
-  M.t2 = makeMesh(g); return M;
+  M.t2 = makeMesh(g); if (o.kraken) for (const k of ['fu', 'fl', 'hu', 'hl', 'hm']) { freeMesh(M[k]); const e = new Geo(); ell(e, [0, 0, 0], [.002, .002, .002], A(), { nu: 4, nv: 3 }); M[k] = makeMesh(e); }
+  return M;
 }
 
 /* ---------- fliers. d: bl body, br, nk, hl, hr, w1, w2 wing bones, wc chord, lh leg height, fl foot, tl tail ---------- */
@@ -568,14 +578,15 @@ function buildFly(o) {
   M.body = makeMesh(g); g = new Geo(); const nk = d.nk;
   tube(g, [[-.5 * br, .02, .02], [-.3 * br, .62 * br, .68 * br], [.5 * nk, .5 * br, .52 * br], [nk, .42 * br, .44 * br], [nk + .3 * br, .02, .02]], A(), T); M.neck = makeMesh(g);
   g = new Geo(); ell(g, [0, 0, 0], [hr, hr * 1.05, hr], (u, v, p) => o.face && p[1] > .2 * hr ? Bc() : A(), Object.assign({ nu: 30, nv: 22 }, T));
-  const bk = o.beak || 'hook', bc = o.beakCol || [1, .75, .15];
-  if (bk === 'hook') ptube(g, [[0, .5 * hr, -.1 * hr], [0, hl * .7, -.12 * hr], [0, hl * .96, -.3 * hr], [0, hl, -.6 * hr]], [.56 * hr, .4 * hr, .2 * hr, .01], F(bc[0], bc[1], bc[2], .7), { nu: 16 });
-  else if (bk === 'short') ptube(g, [[0, .6 * hr, -.15 * hr], [0, hl * .8, -.22 * hr], [0, hl, -.3 * hr]], [.36 * hr, .2 * hr, .01], F(bc[0], bc[1], bc[2], .7), { nu: 14 });
-  else if (bk === 'snout') { tube(g, [[.2 * hr, .02, .02], [.4 * hr, .7 * hr, .62 * hr], [.6 * hl, .5 * hr, .4 * hr, 0, -.1 * hr], [hl - .03, .42 * hr, .3 * hr, 0, -.12 * hr], [hl + .03, .02, .02, 0, -.12 * hr]], (u, v, p) => A(), T); for (const s of [-1, 1]) { ell(g, [s * .18 * hr, hl - .02, .1 * hr], [.07 * hr, .07 * hr, .06 * hr], F(.05, .03, .03), { nu: 8, nv: 6 }); for (let k = 0; k < 4; k++) ptube(g, [[s * .36 * hr, .5 * hl + k * .13 * hl, -.3 * hr], [s * .36 * hr, .5 * hl + k * .13 * hl, -.55 * hr]], [.05 * hr, .005], F(.97, .97, .9, .6), { nu: 6, nv: 3 }); } }
+  const bk = o.beak || 'hook', bc = o.beakCol || [1, .75, .15], jg = new Geo();
+  if (bk === 'hook') ptube(g, [[0, .5 * hr, -.1 * hr], [0, hl * .7, -.12 * hr], [0, hl * .96, -.3 * hr], [0, hl, -.6 * hr]], [.56 * hr, .4 * hr, .2 * hr, .01], F(bc[0], bc[1], bc[2], .7), { nu: 16 }), ptube(jg, [[0, .5 * hr, -.3 * hr], [0, hl * .7, -.32 * hr], [0, hl * .9, -.42 * hr]], [.4 * hr, .28 * hr, .01], F(bc[0] * .8, bc[1] * .8, bc[2] * .8, .7), { nu: 14 });
+  else if (bk === 'short') ptube(g, [[0, .6 * hr, -.15 * hr], [0, hl * .8, -.22 * hr], [0, hl, -.3 * hr]], [.36 * hr, .2 * hr, .01], F(bc[0], bc[1], bc[2], .7), { nu: 14 }), ptube(jg, [[0, .6 * hr, -.3 * hr], [0, hl * .8, -.32 * hr], [0, hl * .95, -.36 * hr]], [.26 * hr, .16 * hr, .01], F(bc[0] * .8, bc[1] * .8, bc[2] * .8, .7), { nu: 12 });
+  else if (bk === 'snout') { { const y0 = .3 * hr, yl = hl - .02 - y0; tube(jg, [[y0, .02, .02, 0, -.42 * hr], [y0 + .15 * yl, .5 * hr, .12 * hr, 0, -.42 * hr], [y0 + .6 * yl, .42 * hr, .1 * hr, 0, -.44 * hr], [y0 + .94 * yl, .3 * hr, .08 * hr, 0, -.4 * hr], [y0 + yl, .02, .02, 0, -.4 * hr]], A(.85), T); ell(jg, [0, y0 + .55 * yl, -.34 * hr], [.26 * hr, .3 * yl, .04 * hr], F(.75, .25, .3), { nu: 10, nv: 6 }); for (const s of [-1, 1]) ptube(jg, [[s * .22 * hr, hl - .1, -.36 * hr], [s * .22 * hr, hl - .1, -.18 * hr]], [.045 * hr, .004], F(.97, .95, .88, .6), { nu: 6, nv: 3 }); } tube(g, [[.2 * hr, .02, .02], [.4 * hr, .7 * hr, .62 * hr], [.6 * hl, .5 * hr, .4 * hr, 0, -.1 * hr], [hl - .03, .42 * hr, .3 * hr, 0, -.12 * hr], [hl + .03, .02, .02, 0, -.12 * hr]], (u, v, p) => A(), T); for (const s of [-1, 1]) { ell(g, [s * .18 * hr, hl - .02, .1 * hr], [.07 * hr, .07 * hr, .06 * hr], F(.05, .03, .03), { nu: 8, nv: 6 }); for (let k = 0; k < 4; k++) ptube(g, [[s * .36 * hr, .5 * hl + k * .13 * hl, -.3 * hr], [s * .36 * hr, .5 * hl + k * .13 * hl, -.55 * hr]], [.05 * hr, .005], F(.97, .97, .9, .6), { nu: 6, nv: 3 }); } }
   else if (bk === 'dragon') {
     tube(g, [[.2 * hr, .02, .02], [.4 * hr, .8 * hr, .62 * hr], [.55 * hl, .62 * hr, .42 * hr, 0, .03 * hr], [hl - .04, .46 * hr, .3 * hr, 0, 0], [hl + .03, .02, .02]], (u, v, p) => A(nz(p, 30, .12)), T);
-    tube(g, [[.25 * hr, .02, .02, 0, -.5 * hr], [.5 * hr, .62 * hr, .22 * hr * (o.chin || 1), 0, -.56 * hr], [.6 * hl, .5 * hr, .18 * hr * (o.chin || 1), 0, -.5 * hr], [hl - .08, .38 * hr, .14 * hr * (o.chin || 1), 0, -.42 * hr], [hl - .02, .02, .02, 0, -.4 * hr]], Bc(.8), T);
-    if (o.chin) ell(g, [0, hl - .16, -.42 * hr - .13 * hr * o.chin], [.3 * hr, .22 * hr, .13 * hr * o.chin], Bc(.8), { nu: 12, nv: 8 });
+    tube(jg, [[.25 * hr, .02, .02, 0, -.5 * hr], [.5 * hr, .62 * hr, .22 * hr * (o.chin || 1), 0, -.56 * hr], [.6 * hl, .5 * hr, .18 * hr * (o.chin || 1), 0, -.5 * hr], [hl - .08, .38 * hr, .14 * hr * (o.chin || 1), 0, -.42 * hr], [hl - .02, .02, .02, 0, -.4 * hr]], Bc(.8), T);
+    ell(jg, [0, .6 * hl, -.37 * hr], [.3 * hr, .3 * hl, .05 * hr], F(.75, .25, .3), { nu: 10, nv: 6 }); for (const s of [-1, 1]) for (let k = 0; k < 4; k++) ptube(jg, [[s * (.38 - .04 * k) * hr, (.5 + .11 * k) * hl, -.4 * hr], [s * (.38 - .04 * k) * hr, (.5 + .11 * k) * hl, -.22 * hr]], [.045 * hr, .004], F(.97, .95, .88, .6), { nu: 6, nv: 3 });
+    if (o.chin) ell(jg, [0, hl - .16, -.42 * hr - .13 * hr * o.chin], [.3 * hr, .22 * hr, .13 * hr * o.chin], Bc(.8), { nu: 12, nv: 8 });
     for (const s of [-1, 1]) { ptube(g, [[s * .3 * hr, hl - .1, -.2 * hr], [s * .3 * hr, hl - .09, -.36 * hr], [s * .3 * hr, hl - .08, -.5 * hr]], [.08 * hr, .05 * hr, .004], F(.97, .95, .85, .6), { nu: 8 }); ell(g, [s * .2 * hr, hl - .05, .22 * hr], [.09 * hr, .1 * hr, .07 * hr], A(.8), { nu: 8, nv: 6 });
       ptube(g, [[s * .35 * hr, .05 * hr, .8 * hr], [s * .78 * hr, .45 * hr, .74 * hr], [s * .6 * hr, .95 * hr, .5 * hr]], [.12 * hr, .17 * hr, .05 * hr], A(.75), { nu: 10 });
       if (o.dino) for (let k = 0; k < 6; k++) ptube(g, [[s * (.5 - .045 * k) * hr, (.42 + .09 * k) * hl, -.12 * hr], [s * (.5 - .045 * k) * hr, (.42 + .09 * k) * hl, -.4 * hr]], [.055 * hr, .004], F(.97, .95, .85, .6), { nu: 6, nv: 3 });
@@ -586,7 +597,7 @@ function buildFly(o) {
     if (o.tufts) ptube(g, [[s * .5 * hr, 0, .7 * hr], [s * .8 * hr, -.1 * hr, 1.3 * hr], [s * .95 * hr, -.15 * hr, o.tufts * hr]], [.3 * hr, .2 * hr, .01], A(.85), { flat: .4, nu: 10, ref: [0, 1, 0] });
   }
   if (o.crest) for (let i = 0; i < 4; i++) ptube(g, [[0, .1 * hr - i * .2 * hr, .9 * hr], [0, -.3 * hr - i * .3 * hr, 1.6 * hr], [0, -1 * hr - i * .3 * hr, 2 * hr - i * .15 * hr]], [.14 * hr, .12 * hr, .01], Bc(), { flat: .3, nu: 8, ref: [1, 0, 0] });
-  M.head = makeMesh(g);
+  M.head = makeMesh(g); if (jg.i.length) { M.jaw = makeMesh(jg); M.jaw.at = [{ part: 'head', h: [0, .3 * hr, -.4 * hr], open: .55, rest: 0 }]; }
   const wing = (len, c0, c1, nf, tip) => { const g = new Geo();
     surf(g, (u, v) => { const a = u * TAU, ca = Math.cos(a), h = lerp(c0, c1, tip ? v * v : v) / 2 * (tip ? Math.sqrt(Math.max(0, 1 - Math.pow(v, 6))) : 1), sc = bat ? -.32 * Math.pow(Math.abs(Math.sin(v * PI * nf)), .7) : .16 * Math.abs(Math.sin(v * PI * nf));
       return [.016 * Math.sin(a) * (bat ? .5 : 1), v * len, .05 - h + h * ca * (ca < 0 ? 1 + sc : 1)]; }, 20, 44, (u, v, p) => { const ca = Math.cos(u * TAU); return bat ? Bc(.85 + .15 * ca) : ca < -.35 ? Bc(.8 + .2 * Math.abs(Math.sin(v * PI * nf * 3))) : A(.9 + .1 * Math.abs(Math.sin(v * PI * nf * 3))); });
@@ -611,8 +622,9 @@ function buildWorm(o) {
   const skin = (u, v, p) => o.stars && fbm(p[0] * 26 / r, p[1] * 26 / r, p[2] * 26 / r, 2) > .63 ? F(2.2, 2.2, 2.8) : A(nz(p, 4 / r, .2) * (.8 + .2 * Math.cos(u * TAU * 10)));
   if (o.head === 'serpent') {
     tube(g, [[-.5 * r, .02, .02], [-.2 * r, .95 * r, .95 * r], [.3 * hl, 1.2 * r, 1.0 * r], [.65 * hl, .95 * r, .7 * r, 0, .1 * r], [hl, .5 * r, .32 * r, 0, .12 * r], [hl + .1 * r, .02, .02, 0, .12 * r]], skin, { nu: 40, nv: 30 });
-    tube(g, [[.1 * hl, .02, .02, 0, -.55 * r], [.25 * hl, .8 * r, .25 * r, 0, -.62 * r], [.7 * hl, .6 * r, .2 * r, 0, -.52 * r], [hl - .1 * r, .3 * r, .12 * r, 0, -.42 * r], [hl, .02, .02, 0, -.4 * r]], A(.6), { nu: 24, nv: 16 });
-    ell(g, [0, .6 * hl, -.32 * r], [.5 * r, .33 * hl, .1 * r], Bc(2.2, 1), { nu: 16, nv: 8 });
+    const jg = new Geo(); tube(jg, [[.1 * hl, .02, .02, 0, -.55 * r], [.25 * hl, .8 * r, .25 * r, 0, -.62 * r], [.7 * hl, .6 * r, .2 * r, 0, -.52 * r], [hl - .1 * r, .3 * r, .12 * r, 0, -.42 * r], [hl, .02, .02, 0, -.4 * r]], A(.6), { nu: 24, nv: 16 });
+    ell(jg, [0, .6 * hl, -.32 * r], [.5 * r, .33 * hl, .1 * r], Bc(2.2, 1), { nu: 16, nv: 8 }); for (const s of [-1, 1]) for (let k = 0; k < 5; k++) ptube(jg, [[s * (.6 - .08 * k) * r, (.4 + .11 * k) * hl, -.4 * r], [s * (.6 - .08 * k) * r, (.4 + .11 * k) * hl, -.12 * r]], [.06 * r, .004], F(.97, .95, .88, .6), { nu: 6, nv: 3 });
+    M.jaw = makeMesh(jg); M.jaw.at = [{ part: 'head', h: [0, .12 * hl, -.5 * r], open: .6, rest: 0 }];
     for (const s of [-1, 1]) { for (let k = 0; k < 6; k++) ptube(g, [[s * (.7 - .08 * k) * r, (.42 + .1 * k) * hl, -.08 * r], [s * (.7 - .08 * k) * r, (.42 + .1 * k) * hl, -.42 * r]], [.07 * r, .004], F(.97, .95, .9, .6), { nu: 6, nv: 3 });
       for (let i = 0; i < 3; i++) ell(g, [s * (1.02 - .13 * i) * r, (.33 + .14 * i) * hl, (.5 - .04 * i) * r], [.1 * r, .13 * r, .1 * r], Bc(2.6, 1), { nu: 8, nv: 6 });
       ptube(g, [[s * .7 * r, .15 * hl, .7 * r], [s * 1.1 * r, -.3 * hl, 1.3 * r], [s * 1.2 * r, -.9 * hl, 1.6 * r]], [.22 * r, .15 * r, .01], A(.5, .6), { nu: 10 });
@@ -641,7 +653,10 @@ function buildFish(o) {
   let g = new Geo();
   tube(g, [[-.5 * r, .02, .02], [-.2 * r, 1.08 * r, 1.0 * r], [.35 * hl, 1.05 * r, .95 * r], [.7 * hl, .8 * r, .62 * r, 0, .06 * r], [hl, .3 * r, .2 * r, 0, .14 * r], [hl + .12 * r, .01, .01, 0, .14 * r]], skin, { nu: 40, nv: 30 });
   ell(g, [0, .5 * hl, -.56 * r], [.62 * r, .3 * hl, .3 * r], F(.45, .08, .1), { nu: 20, nv: 10 });
-  for (let i = 0; i < 11; i++) { const a = (i / 10 - .5) * 2.3, x = Math.sin(a) * .6 * r, y = .5 * hl + Math.cos(a) * .3 * hl; ptube(g, [[x, y, -.62 * r], [x * .95, y - .02 * r, -.98 * r]], [.075 * r, .004], F(.98, .97, .92, .6), { nu: 6, nv: 3 }); }
+  for (let i = 0; i < 11; i++) { const a = (i / 10 - .5) * 2.3, x = Math.sin(a) * .6 * r, y = .5 * hl + Math.cos(a) * .3 * hl; ptube(g, [[x, y, -.62 * r], [x * .95, y - .02 * r, -.86 * r]], [.075 * r, .004], F(.98, .97, .92, .6), { nu: 6, nv: 3 }); }
+  { const jg = new Geo(); tube(jg, [[.15 * hl, .02, .02, 0, -.75 * r], [.3 * hl, .7 * r, .2 * r, 0, -.75 * r], [.6 * hl, .62 * r, .18 * r, 0, -.72 * r], [.8 * hl, .3 * r, .1 * r, 0, -.68 * r], [.84 * hl, .02, .02, 0, -.66 * r]], F(.93, .94, .95, .5), { nu: 24, nv: 14 }); ell(jg, [0, .5 * hl, -.58 * r], [.5 * r, .26 * hl, .06 * r], F(.6, .12, .15), { nu: 14, nv: 6 });
+    for (let i = 0; i < 9; i++) { const a = (i / 8 - .5) * 2.1, x = Math.sin(a) * .5 * r, y = .5 * hl + Math.cos(a) * .28 * hl; ptube(jg, [[x, y, -.58 * r], [x, y, -.36 * r]], [.065 * r, .004], F(.97, .95, .88, .6), { nu: 6, nv: 3 }); }
+    M.jaw = makeMesh(jg); M.jaw.at = [{ part: 'head', h: [0, .15 * hl, -.6 * r], open: .6, rest: .2 }]; }
   for (const s of [-1, 1]) { ell(g, [s * .88 * r, .62 * hl, .2 * r], [.09 * r, .11 * r, .11 * r], F(.02, .02, .03, 1), { nu: 10, nv: 8 }); for (let k = 0; k < 3; k++) ell(g, [s * 1.05 * r, .1 * hl - k * .16 * r, 0], [.03 * r, .03 * r, .42 * r], F(.12, .14, .18), { nu: 6, nv: 8 }); }
   M.head = makeMesh(g);
   for (let i = 0; i < 11; i++) { g = new Geo(); const k0 = K[i], k1 = K[i + 1], km = (k0 + k1) / 2;
@@ -960,12 +975,12 @@ const MORPHS = [
   { id: 'tank', sec: 'Machines', n: 'Tank', fam: 'ball', fixed: 1, mv: 'tank', s: 1.5, sp: 11, jump: 7, pow: 2.4, rad: 1, h: 1.5, smash: 1, o: { kind: 'tank' }, pal: { a: [.33, .42, .22], b: [1, 1, 1] }, sig: ['Mega Shell', 'bolt', [2.6, 1.4, .3], 8] },
   { id: 'jet', sec: 'Machines', n: 'Fighter Jet', fam: 'fly', rig: 'ball', build: 'ball', fixed: 1, mv: 'jet', s: 1.6, sp: 22, jump: 10, pow: 2, rad: .8, h: 1.2, smash: 12, o: { kind: 'jet', d: { lh: .3, bl: .8, br: .2 } }, pal: { a: [.6, .64, .7], b: [.85, .2, .15] }, sig: ['Sonic Boom', 'quake', [.8, .9, 1.2], 9] },
   { id: 'hornback', sec: 'Creatures', n: 'Hornback', fam: 'quad', s: 1.5, sp: 9.5, jump: 8, pow: 2.6, rad: .9, h: 1.7, smash: 1, o: { d: { L: 1.5, H: .95, br: .5, nk: .4, na: .15, hl: .6, hr: .3, t: .14, tl: .8, tr: .22 }, horns: 1, spikes: 1, ears: 'none', tail: 'thick', belly: 1, pw: .9, rough: .04, rf: 14 }, pal: { a: [.33, .55, .3], b: [.9, .7, .3] }, sig: ['Horn Charge', 'dash', [.6, .9, .4]] },
-  { id: 'megalodon', sec: 'Sea and Sand Monsters', n: 'Megalodon', fam: 'worm', rig: 'fish', build: 'fish', s: 2.8, sp: 13, jump: 12, pow: 2.6, rad: .8, h: 1.3, smash: 1, o: { r: .62, seg: .4, hl: 1.35 }, pal: { a: [.35, .42, .5], b: [1, 1, 1] }, sig: ['Mega Chomp', 'quake', [.6, .8, 1], 8] },
-  { id: 'kraken', sec: 'Sea and Sand Monsters', n: 'Kraken', fam: 'quad', s: 2.6, sp: 9.5, jump: 9, pow: 2.8, rad: .9, h: 1.6, smash: 1, o: { d: { L: .8, H: 1.0, br: .4, nk: .12, na: .2, hl: .3, hr: .44, t: .15, tl: 1.3, tr: .17 }, kraken: 1, ears: 'none', belly: 1, tail: 'thick', pat: 'spot', sock: 1, pw: .8 }, pal: { a: [.6, .14, .2], b: [.95, .75, .7] }, sig: ['Ink Blast', 'breath', [.15, .1, .25]] },
+  { id: 'megalodon', water: 1, sec: 'Sea and Sand Monsters', n: 'Megalodon', fam: 'worm', rig: 'fish', build: 'fish', s: 2.8, sp: 13, jump: 12, pow: 2.6, rad: .8, h: 1.3, smash: 1, o: { r: .62, seg: .4, hl: 1.35 }, pal: { a: [.35, .42, .5], b: [1, 1, 1] }, sig: ['Mega Chomp', 'quake', [.6, .8, 1], 8] },
+  { id: 'kraken', water: 1, sec: 'Sea and Sand Monsters', n: 'Kraken', fam: 'quad', s: 2.6, sp: 9.5, jump: 9, pow: 2.8, rad: .9, h: 1.6, smash: 1, o: { d: { L: .8, H: 1.0, br: .4, nk: .12, na: .2, hl: .3, hr: .44, t: .15, tl: 1.3, tr: .17 }, kraken: 1, ears: 'none', belly: 1, tail: 'thick', rough: .06, rf: 14, pw: .8 }, pal: { a: [.5, .1, .15], b: [.98, .8, .76] }, sig: ['Ink Blast', 'breath', [.15, .1, .25]] },
   { id: 'spino', sec: 'Dinosaurs', n: 'Spinosaurus', fam: 'fly', walk: 1, mv: 'dino', s: 3, sp: 11, jump: 9, pow: 2.8, rad: .6, h: 1.4, smash: 1, o: { d: { bl: 1.15, br: .3, nk: .6, hl: .74, hr: .16, w1: .05, w2: .05, wc: .02, lh: .66, fl: .24, tl: 2.1, ba: .1, gw: 1 }, dino: 1, sail: 1, armL: .34, beak: 'dragon', dragon: 1, legT: 2.6, legCol: [.3, .34, .32], iris: [2.2, 1.6, .2], rough: .05 }, pal: { a: [.34, .44, .4], b: [.92, .6, .3] }, sig: ['Tidal Roar', 'breath', [.4, .8, 1.2]] },
   { id: 'trex', sec: 'Dinosaurs', n: 'T-Rex', fam: 'fly', walk: 1, mv: 'dino', s: 3.4, sp: 11, jump: 9, pow: 3, rad: .6, h: 1.5, smash: 1, o: { d: { bl: 1, br: .36, nk: .5, hl: .62, hr: .24, w1: .05, w2: .05, wc: .02, lh: .78, fl: .26, tl: 1.9, ba: .1, gw: 1 }, dino: 1, armL: .14, beak: 'dragon', dragon: 1, legT: 2.8, legCol: [.36, .3, .2], iris: [2.2, 1.4, .2], rough: .05, stripe: 14 }, pal: { a: [.44, .38, .24], b: [.82, .74, .52] }, sig: ['Mega Roar', 'quake', [1, .7, .3], 10] },
   { id: 'sandworm', sec: 'Sea and Sand Monsters', n: 'Sand Worm', fam: 'worm', s: 3, sp: 12, jump: 11, pow: 3, rad: .8, h: 1.3, smash: 1, o: { r: .5, seg: .8, hl: 1.1 }, pal: { a: [.78, .58, .34], b: [1, .7, .25] }, sig: ['Sand Blast', 'breath', [1, .8, .5]] },
-  { id: 'dragon', sec: 'Winged Monsters', n: 'Dragon', fam: 'fly', s: 2, sp: 14, jump: 10, pow: 2.6, rad: .6, h: 1.3, smash: 1, o: { d: { bl: 1, br: .3, nk: .78, hl: .56, hr: .17, w1: 1.45, w2: 1.9, wc: 1.15, lh: .62, fl: .24, tl: 2.1, ba: .1, gw: 1 }, wing: 'bat', beak: 'dragon', dragon: 1, legT: 2.6, legCol: [.2, .17, .24], iris: [2.4, 1.5, .2], rough: .05 }, pal: { a: [.5, .08, .09], b: [.98, .78, .25] }, sig: ['Fire Breath', 'breath', [2.2, .8, .15]] },
+  { id: 'dragon', sec: 'Winged Monsters', n: 'Dragon', fam: 'fly', s: 4.5, sp: 16, jump: 12, pow: 3.2, rad: .6, h: 1.3, smash: 1, o: { d: { bl: 1, br: .3, nk: .78, hl: .56, hr: .17, w1: 1.45, w2: 1.9, wc: 1.15, lh: .62, fl: .24, tl: 2.1, ba: .1, gw: 1 }, wing: 'bat', beak: 'dragon', dragon: 1, legT: 2.6, legCol: [.2, .17, .24], iris: [2.4, 1.5, .2], rough: .05 }, pal: { a: [.5, .08, .09], b: [.98, .78, .25] }, sig: ['Fire Breath', 'breath', [2.2, .8, .15]] },
   { id: 'lava', sec: 'Kaiju', n: 'Lava Golem', fam: 'hum', s: 3, sp: 8.5, jump: 11, pow: 2.8, rad: .42, h: 1.75, smash: 1, o: { head: 'rock', rough: .2, lava: 1, bulk: 1.3, arm: 1.4, fore: 1.5, hs: .9, ls: 1, suit: 1 }, pal: HUMP([.2, .16, .15], [.2, .16, .15], [.17, .14, .13], [.15, .12, .12], [.2, .2, .2]), sig: ['Lava Burst', 'breath', [2.4, .7, .1]] },
   { id: 'hydra', sec: 'Kaiju', n: 'Hydra', fam: 'quad', s: 2.4, sp: 9, jump: 8, pow: 3, rad: .9, h: 1.8, smash: 1, o: { d: { L: 1.3, H: .85, br: .42, nk: 1.05, na: 1.05, hl: .42, hr: .16, t: .13, tl: .95, tr: .2 }, heads: 1, hx: -.85, hyHorn: 1, club: 1, spikes: 1, ears: 'none', tail: 'thick', belly: 1, glowEye: [2.2, 1.8, .2], rough: .04, rf: 14, nt: .75 }, pal: { a: [.17, .42, .32], b: [.86, .78, .5] }, sig: ['Triple Fire', 'breath', [2.2, 1, .2]] },
   { id: 'titan', sec: 'Kaiju', n: 'Stone Titan', fam: 'hum', s: 5, sp: 10, jump: 13, pow: 3.4, rad: .42, h: 1.75, smash: 1, o: { head: 'rock', rough: .22, bulk: 1.35, arm: 1.5, fore: 1.5, hs: .85, ls: 1, suit: 1 }, pal: HUMP([.52, .5, .47], [.52, .5, .47], [.45, .43, .41], [.4, .38, .36], [.5, .5, .5]), sig: ['Earthquake', 'quake', [.8, .6, .3], 5] },
@@ -995,7 +1010,7 @@ NPC_MORPHS.push(
   { id: 'shark', n: 'Shark', fam: 'worm', rig: 'fish', build: 'fish', swim: [3, 11], s: 1, sp: 10, jump: 8, pow: 1.4, rad: .7, h: 1.2, o: { r: .62, seg: .4, hl: 1.35 }, pal: { a: [.32, .4, .5], b: [1, 1, 1] }, sig: ['Chomp', 'quake', [.6, .8, 1], 6] },
   { id: 'orangefish', n: 'Orange Fish', fam: 'worm', rig: 'fish', build: 'fish', swim: [2, 9], s: .4, sp: 8, jump: 8, pow: .6, rad: .6, h: 1.1, o: { r: .62, seg: .4, hl: 1.35 }, pal: { a: [1, .5, .1], b: [1, 1, 1] }, sig: ['Splash', 'quake', [1, .7, .3], 3] },
   { id: 'bluefish', n: 'Blue Fish', fam: 'worm', rig: 'fish', build: 'fish', swim: [2, 12], s: .5, sp: 8, jump: 8, pow: .6, rad: .6, h: 1.1, o: { r: .62, seg: .4, hl: 1.35 }, pal: { a: [.15, .45, .95], b: [1, .9, .3] }, sig: ['Splash', 'quake', [.4, .7, 1], 3] },
-  { id: 'squid', n: 'Squid', fam: 'quad', swim: [1.5, 7], s: .8, sp: 8, jump: 8, pow: 1, rad: .8, h: 1.5, o: { d: { L: .8, H: 1.0, br: .4, nk: .12, na: .2, hl: .3, hr: .44, t: .15, tl: 1.3, tr: .17 }, kraken: 1, ears: 'none', belly: 1, tail: 'thick', pat: 'spot', sock: 1, pw: .8 }, pal: { a: [.85, .4, .65], b: [1, .85, .9] }, sig: ['Ink Blast', 'breath', [.15, .1, .25]] },
+  { id: 'squid', n: 'Squid', fam: 'quad', swim: [1.5, 7], s: .8, sp: 8, jump: 8, pow: 1, rad: .8, h: 1.5, o: { d: { L: .8, H: 1.0, br: .4, nk: .12, na: .2, hl: .3, hr: .44, t: .15, tl: 1.3, tr: .17 }, kraken: 1, ears: 'none', belly: 1, tail: 'thick', rough: .06, rf: 14, pw: .8 }, pal: { a: [.85, .4, .65], b: [1, .85, .9] }, sig: ['Ink Blast', 'breath', [.15, .1, .25]] },
   { id: 'eel', n: 'Sea Serpent', fam: 'worm', swim: [.5, 4], s: .8, sp: 9, jump: 8, pow: 1, rad: .6, h: 1, o: { r: .42, seg: .8, hl: 1.1, head: 'serpent' }, pal: { a: [.08, .3, .32], b: [.3, 1, .8] }, sig: ['Glow Pulse', 'quake', [.3, 1.6, 1.2], 5] });
 const FAM_NAMES = { hum: 'Walker', quad: 'Beast', fly: 'Flier', ball: 'Roller', worm: 'Worm' };
 const morphById = id => MORPHS.find(m => m.id === id) || NPC_MORPHS.find(m => m.id === id) || MORPHS[0];
@@ -1024,6 +1039,7 @@ function gaitUpdate(c, dt, onG) {
 }
 const _P0 = {};
 function evalMove(c, dt) {
+  { const jt = c.breath ? 1 : c.move && !c.move.m.emote ? Math.sin(Math.min(1, c.move.t / c.move.m.d) * PI) : 0; c.jaw = (c.jaw || 0) + (jt - (c.jaw || 0)) * Math.min(1, dt * 14); }
   const mv = c.move; if (!mv) { c.P = _P0; return; }
   const m = mv.m, t0 = mv.t / m.d; mv.t += dt; const u = Math.min(1, mv.t / m.d), P = {};
   if (m.k) { const K = m.k; let a = [0, _P0], b = K[K.length - 1][0] < 1 ? [1, _P0] : K[K.length - 1];
@@ -1057,7 +1073,7 @@ function poseChar(c) {
     J[i * 3] = c.x + s * (R[0] * x + R[4] * y + R[8] * z); J[i * 3 + 1] = c.y + s * (R[1] * x + R[5] * y + R[9] * z + ry); J[i * 3 + 2] = c.z + s * (R[2] * x + R[6] * y + R[10] * z); }
   if (c.blend > 0 && c.Jr) { const f = c.blend * c.blend * (3 - 2 * c.blend); for (let i = 0; i < rig.n * 3; i++) J[i] = lerp(J[i], c.Jr[i], f); }
 }
-const _pm = new Float32Array(16);
+const _pm = new Float32Array(16), _jm = new Float32Array(16);
 function drawChar(c) {
   const rig = c.rig, far = Math.hypot(c.x - cull.ex, c.y - cull.ey, c.z - cull.ez) > 26 * Math.max(1, c.s), M = far ? c.mo.Mlo : c.mo.M, s = c.s, J = c.rag ? c.rag.p : c.J, pal = c.pal;
   if (!rig.n && c.mo.fixed) { const P = c.P, m = _pm; c.pt = (c.pt || 0) + ((c.mo.fam === 'fly' && !c.onG ? clamp(-c.vy * .05, -.6, .6) : 0) - (c.pt || 0)) * .12;
@@ -1073,6 +1089,10 @@ function drawChar(c) {
     else { zx = ry * yz - rz * yy; zy = rz * yx - rx * yz; zz = rx * yy - ry * yx; l = Math.hypot(zx, zy, zz) || 1; zx /= l; zy /= l; zz /= l; xx = yy * zz - yz * zy; xy = yz * zx - yx * zz; xz = yx * zy - yy * zx; }
     m[0] = xx * s; m[1] = xy * s; m[2] = xz * s; m[3] = 0; m[4] = yx * s; m[5] = yy * s; m[6] = yz * s; m[7] = 0; m[8] = zx * s; m[9] = zy * s; m[10] = zz * s; m[11] = 0; m[12] = J[a]; m[13] = J[a + 1]; m[14] = J[a + 2]; m[15] = 1;
     draw(M[p[0]], m, pal[p[6] || 'a'], pal[p[7] || 'b']);
+    const jw = M.jaw; if (jw && jw.at) for (const t of jw.at) if (t.part === p[0]) { // the lower jaw swings about its hinge
+      const w = _jm; if (t.m) mMul(m, t.m, w); else w.set(m); const a = -(t.rest + (c.jaw || 0) * t.open), ca = Math.cos(a), sa = Math.sin(a), h = t.h;
+      for (let i = 0; i < 3; i++) { const Y = w[4 + i], Z = w[8 + i], Y2 = Y * ca + Z * sa, Z2 = Z * ca - Y * sa; w[12 + i] += Y * h[1] + Z * h[2] - Y2 * h[1] - Z2 * h[2]; w[4 + i] = Y2; w[8 + i] = Z2; }
+      draw(jw, w, pal.a, pal.b); }
   }
   if (c.wp && c.mo.fam === 'hum') { // held along the direction that is forward-and-up, squared off against the forearm
     const m = _pm, e = 27, h = 33; let yx = J[h] - J[e], yy = J[h + 1] - J[e + 1], yz = J[h + 2] - J[e + 2], l = Math.hypot(yx, yy, yz) || 1; yx /= l; yy /= l; yz /= l;
@@ -1370,6 +1390,7 @@ function loadWorld(i) {
   const B = PLANS[curMap.id](); buildHeights(curMap, sites); buildTerrain(curMap);
   for (const f of B) f(); linkSupports(); brickTotal = bricks.length; RNG = Math.random;
   spawnPeople();
+  if (player && !canMorph(morphIdx)) { setMorph(0, true); toast('Sea monsters only live in Sunken Reef'); }
   if (player) { player.x = spawnX(); player.z = spawnZ(); player.y = gy(player.x, player.z); player.vx = player.vy = player.vz = 0; player.rag = null; player.blend = 0; poseChar(player); }
 }
 const spawnX = () => curMap.id === 'town' ? -22 : curMap.id === 'island' ? 0 : curMap.id === 'moon' ? 0 : 6, spawnZ = () => curMap.id === 'town' ? -30 : curMap.id === 'island' ? 44 : curMap.id === 'moon' ? 56 : 8;
@@ -1419,7 +1440,9 @@ function updateNpc(c, dt) {
 /* ---------- the player ---------- */
 let player = null, morphIdx = 0, moveSel = 0, camYaw = 0, camPit = .32, camDist = 7, shake = 0, shots = [];
 const inp = { mx: 0, mz: 0, jump: false, jumpP: false };
+const canMorph = i => !MORPHS[i].water || !!(curMap && curMap.sub); // sea monsters only live in the underwater world
 function setMorph(i, quiet) {
+  { const dir = i === morphIdx - 1 ? -1 : 1; i = (i + level) % level; while (!canMorph(i)) i = (i + dir + level) % level; }
   morphIdx = (i + level) % level; /* only the morphs you have unlocked */ const mo = MORPHS[morphIdx], old = player;
   const c = makeChar(mo, old ? old.x : spawnX(), old ? old.z : spawnZ());
   if (old) { c.y = old.y; c.yaw = old.yaw; c.vx = old.vx; c.vy = Math.max(old.vy, 0); c.vz = old.vz; c.onG = old.onG; const f = floorAt(c.x, c.z, c.y + 2, 0); if (c.y < f) c.y = f; }
@@ -1642,7 +1665,7 @@ const MENUS = {
     { l: 'Play', f: startPlay }, { l: 'World', s: curMap.n, f: () => openMenu('worlds') }, { l: 'Morph', s: MORPHS[morphIdx].n, f: () => openMenu('morphs') }, { l: 'Settings', f: () => openMenu('settings') }, { l: 'How to play', f: () => openMenu('how') }, { l: 'All games', f: () => { location.href = '../'; } }] }),
   pause: () => ({ h2: 'Paused', items: [{ l: 'Keep playing', f: closeMenu }, { l: 'Morphs', s: MORPHS[morphIdx].n, f: () => openMenu('morphs') }, { l: 'Rebuild this world', s: 'Puts everything back up', f: () => { rebuildWorld(); closeMenu(); } }, { l: 'Change world', s: curMap.n, f: () => openMenu('worlds') }, { l: 'Settings', f: () => openMenu('settings') }, { l: 'How to play', f: () => openMenu('how') }, { l: 'Main menu', f: () => { state = 'menu'; menuFrom = []; openMenu('main', true); $('hud').style.display = 'none'; } }, { l: 'All games', f: () => { location.href = '../'; } }] }),
   worlds: () => ({ h2: 'Pick a world', items: MAPS.map((m, i) => ({ l: m.n, s: m.blurb + (settings.best[m.id] ? ' Most smashed: ' + settings.best[m.id] + '%.' : ''), cur: i === mapIdx, f: () => { if (i !== mapIdx) { loadWorld(i); settings.map = i; saveSoon(); hudAll(); } if (state === 'play') { menuFrom = []; closeMenu(); } else backMenu(); } })), wide: 1 }),
-  morphs: () => ({ h2: 'Pick a morph', p: 'Smash things and send wanderers flying to level up. Every level unlocks a new morph.', cols: 7, items: [].concat(...SECS.map(sec => MORPHS.map((m, i) => [m, i]).filter(e => e[0].sec === sec).map(([m, i]) => ({ l: m.n, sec, mi: i, img: thumbs[m.id], s: i < level ? '' : 'Level ' + (i + 1), lock: i >= level, cur: i === morphIdx, f: () => { if (i >= level) { toast('Reach level ' + (i + 1) + ' to unlock'); return; } setMorph(i, state !== 'play'); if (state === 'play') { menuFrom = []; closeMenu(); } else backMenu(); } })))) }),
+  morphs: () => ({ h2: 'Pick a morph', p: 'Smash things and send wanderers flying to level up. Every level unlocks a new morph.', cols: 7, items: [].concat(...SECS.map(sec => MORPHS.map((m, i) => [m, i]).filter(e => e[0].sec === sec).map(([m, i]) => ({ l: m.n, sec, mi: i, img: thumbs[m.id], s: i < level ? (m.water ? 'Reef only' : '') : 'Level ' + (i + 1), lock: i >= level, cur: i === morphIdx, f: () => { if (i >= level) { toast('Reach level ' + (i + 1) + ' to unlock'); return; } if (!canMorph(i)) { toast('The ' + m.n + ' only lives underwater. Go to Sunken Reef'); return; } setMorph(i, state !== 'play'); if (state === 'play') { menuFrom = []; closeMenu(); } else backMenu(); } })))) }),
   settings: () => ({ h2: 'Settings', items: [
     { l: 'Music: ' + onOff(settings.music), f: () => { settings.music = !settings.music; } }, { l: 'Sound effects: ' + onOff(settings.sfx), f: () => { settings.sfx = !settings.sfx; } },
     { l: 'Graphics: ' + GFX[settings.gfx].n, s: 'Ultra has the most triangles and the sharpest picture', f: () => { settings.gfx = (settings.gfx + 1) % 3; applyGfx(); } },
@@ -1651,12 +1674,12 @@ const MENUS = {
   how: () => ({ h2: 'How to play', html: `<table class="how">
     <tr><td>Move</td><td>Left stick, or W A S D</td></tr><tr><td>Look</td><td>Right stick, or the mouse (click the game first)</td></tr>
     <tr><td>Jump</td><td>A, or Space. Fliers: hold it to flap up, let go to glide</td></tr>
-    <tr><td>Do a move</td><td>X or right trigger, or J, or click. It does the yellow move at the bottom</td></tr>
-    <tr><td>Pick a move</td><td>D-pad left and right, or Z and C, or the mouse wheel. Number keys do a move straight away</td></tr>
-    <tr><td>Special move</td><td>Y, or K, or right click. Every monster and machine has its own</td></tr>
+    <tr><td>Do a move</td><td>Controller: every move has its own button (X, Y, B, RB, LB, LT, press the right stick), shown on the move at the bottom. Keyboard: number keys, or J or click for the yellow move</td></tr>
+    <tr><td>Pick the yellow move</td><td>Keyboard only: Z and C, or the mouse wheel</td></tr>
+    <tr><td>Special move</td><td>Right trigger, or K, or right click. Every monster and machine has its own</td></tr>
     <tr><td>Weapons</td><td>The Runner has one punch and five weapons: sword, hammer, blaster, rocket and boom bat. Pick one like any other move</td></tr>
-    <tr><td>Flop</td><td>B, or F. You go floppy like a ragdoll. Press again to stand up</td></tr>
-    <tr><td>Change morph</td><td>LB and RB, or Q and E. D-pad up or Tab shows them all with pictures. D-pad down picks a surprise</td></tr>
+    <tr><td>Flop</td><td>Press the left stick, or F. You go floppy like a ragdoll. Press again to stand up</td></tr>
+    <tr><td>Change morph</td><td>D-pad left and right, or Q and E. D-pad up or Tab shows them all with pictures. D-pad down picks a surprise</td></tr>
     <tr><td>Houses</td><td>Every building has an open doorway. Walk in and you will find beds, sofas, tables and bookshelves. Knock down enough walls and the floors above fall in</td></tr>
     <tr><td>Level up</td><td>Every block you knock down and every wanderer you send flying gives XP. Each level unlocks a new morph</td></tr>
     <tr><td>Pause</td><td>Start, or Esc. You can rebuild the world there (or press R)</td></tr></table>
@@ -1716,11 +1739,11 @@ let toastT = 0;
 function toast(s) { const t = $('toast'); t.textContent = s; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => { t.style.opacity = 0; }, 1700); }
 function hudMorph() { if (!player) return; const mo = player.mo; $('mname').textContent = mo.n; hudLevel(); hudMoves(); }
 function hudLevel() { const a = xpFor(level), b = xpFor(level + 1), mx = level >= MORPHS.length; $('msub').textContent = 'Level ' + level + (mx ? '   All morphs unlocked' : '   Next: ' + MORPHS[level].n + ' in ' + (b - settings.xp) + ' XP'); $('xpf').style.width = (mx ? 100 : clamp((settings.xp - a) / (b - a) * 100, 0, 100)) + '%'; }
-function hudMoves() { if (!player) return; const ms = morphMoves(player.mo); $('moves').innerHTML = ms.map((m, i) => `<span class="mv${i === moveSel ? ' on' : ''}${m.sig ? ' sig' : ''}">${i < 10 ? `<i>${(i + 1) % 10}</i>` : ''}${esc(m.n)}</span>`).join(''); }
+function hudMoves() { if (!player) return; const ms = morphMoves(player.mo); $('moves').innerHTML = ms.map((m, i) => `<span class="mv${i === moveSel ? ' on' : ''}${m.sig ? ' sig' : ''}">${padMode ? `<i>${m.sig ? 'RT' : PADN[i] || ''}</i>` : i < 10 ? `<i>${(i + 1) % 10}</i>` : ''}${esc(m.n)}</span>`).join(''); }
 let hudPct = -1;
 function hudWorld() { $('wname').textContent = curMap.n; hudPct = -1; }
 function hudAll() { hudWorld(); hudMorph(); hudHint(); }
-function hudHint() { $('hint').textContent = padMode ? 'X: do the yellow move   Y: special   B: flop   LB / RB: change morph   D-pad: pick a move   Start: menu' : 'J or click: do the yellow move   K: special   F: flop   Q / E: change morph   Z / C: pick a move   Tab: all morphs   Esc: menu'; }
+function hudHint() { hudMoves(); $('hint').textContent = padMode ? 'Every move has its own button, shown on it   A: jump   Press the left stick: flop   D-pad left / right: change morph   D-pad up: all morphs   Start: menu' : 'J or click: do the yellow move   K: special   F: flop   Q / E: change morph   Z / C: pick a move   Tab: all morphs   Esc: menu'; }
 function hudTick() {
   const pct = brickTotal ? Math.round(smashed / brickTotal * 100) : 0;
   if (pct !== hudPct) { hudPct = pct; $('barf').style.width = pct + '%'; if (pct > (settings.best[curMap.id] || 0)) { settings.best[curMap.id] = pct; saveSoon(); } if (pct === 100) toast('Everything is smashed!'); }
@@ -1751,6 +1774,7 @@ document.addEventListener('pointerlockchange', () => { if (!document.pointerLock
 let wasLocked = false, padPrev = [], padRep = 0, padHad = false;
 addEventListener('gamepadconnected', () => { toast('Controller connected'); padMode = true; hudHint(); });
 addEventListener('gamepaddisconnected', () => { toast('Controller disconnected'); if (state === 'play' && !menuOpen()) openMenu('pause'); });
+const PADB = [2, 3, 1, 5, 4, 6, 11], PADN = ['X', 'Y', 'B', 'RB', 'LB', 'LT', 'R3']; // one controller button for each move; RT is the special
 function pollPad(dt) {
   let gp = null; const all = navigator.getGamepads ? navigator.getGamepads() : []; for (const g of all) if (g && g.connected) { gp = g; break; }
   let lx = 0, ly = 0, rx = 0, ry = 0; const B = [];
@@ -1763,9 +1787,9 @@ function pollPad(dt) {
   else if (state === 'play') {
     let mx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0), mz = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
     if (gp) { mx += lx; mz -= ly; camYaw -= rx * dt * 2.8; camPit = clamp(camPit + ry * dt * 1.8 * (settings.invert ? -1 : 1), -1.1, 1.35);
-      if (P(0)) inp.jumpP = true; if (P(2) || P(7)) playerMove(moveSel); if (P(3)) playerMove(-1); if (P(1)) playerFlop(); if (P(4)) setMorph(morphIdx - 1); if (P(5)) setMorph(morphIdx + 1);
-      if (P(14)) selMove(moveSel - 1); if (P(15)) selMove(moveSel + 1);
-      if (P(12) || P(8)) openMenu('morphs'); if (P(13) && level > 1) { let r; do r = rnd(level) | 0; while (r === morphIdx); setMorph(r); toast(MORPHS[r].n); } if (P(9)) openMenu('pause'); }
+      if (P(0)) inp.jumpP = true; { const ms = morphMoves(player.mo), nr = ms.length - (ms[ms.length - 1].sig ? 1 : 0); for (let i = 0; i < PADB.length; i++) if (P(PADB[i]) && i < nr) { playerMove(i); if (player.mo.id !== 'runner') { moveSel = i; hudMoves(); } } } if (P(7)) playerMove(-1); if (P(10)) playerFlop();
+      if (P(14)) setMorph(morphIdx - 1); if (P(15)) setMorph(morphIdx + 1);
+      if (P(12) || P(8)) openMenu('morphs'); if (P(13) && level > 1) { let r; do r = rnd(level) | 0; while (r === morphIdx || !canMorph(r)); setMorph(r); toast(MORPHS[r].n); } if (P(9)) openMenu('pause'); }
     inp.mx = clamp(mx, -1, 1); inp.mz = clamp(mz, -1, 1); inp.jump = !!keys.Space || !!B[0];
   }
   padPrev = B;
