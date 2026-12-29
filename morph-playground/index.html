@@ -393,6 +393,10 @@ const BRICK = {
   boat(g) { for (const sg of [1, -1]) surf(g, (u, v) => { const a = u * TAU, b = v * PI / 2, k = sg > 0 ? 1 : .93; return [Math.cos(a) * Math.cos(b) * k * (1 - .35 * Math.pow(Math.abs(Math.sin(a)), 3)), -1 + (1 - Math.sin(b)) * 2 * (sg > 0 ? 1 : .95) + (sg > 0 ? 0 : .08), Math.sin(a) * Math.cos(b) * k]; }, 28, 10, sg > 0 ? A() : F(.6, .45, .28), { sign: sg }); for (const z of [-.4, .3]) cbox(g, .8, .06, .1, .02, F(.5, .33, .18), { y: .5, z }); },
   rover(g) { cbox(g, .7, .25, 1, .08, A(1, .6)); cbox(g, .6, .03, .5, .01, F(.08, .16, .5, 1), { y: .32, z: .4 }); for (const x of [-1, 1]) for (const z of [-.7, 0, .7]) { gAt(g, x * .85, -.6, z, 0, 0, PI / 2); tube(g, [[-.12, .02, .02], [-.1, .38, .38], [.1, .38, .38], [.12, .02, .02]], F(.2, .2, .23, .4), { nu: 14, nv: 4 }); g.m = null; }
     ptube(g, [[0, .25, -.5], [0, .95, -.5]], [.04, .03], F(.6, .6, .65, .7), { nu: 6, nv: 3 }); ell(g, [0, .95, -.5], [.4, .08, .4], F(.86, .88, .92, .7), { nu: 14, nv: 6 }); ell(g, [.35, .35, .95], [.12, .12, .06], F(2.2, 2, 1.4), { nu: 8, nv: 6 }); },
+  coral(g) { for (let i = 0; i < 9; i++) { const a = i * 2.4, r = .25 + (i % 3) * .28, h = .1 + ((i * 7) % 5) * .2, x = Math.cos(a) * r, z = Math.sin(a) * r; ptube(g, [[x * .3, -1, z * .3], [x * .7, -.4 + h * .3, z * .7], [x * 1.1, h * .6, z * 1.1], [x * 1.05, h, z * 1.05]], [.17, .14, .11, .1], (u, v, p) => A(.8 + nz(p, 9, .3)), { nu: 8, nv: 10 }); ell(g, [x * 1.05, h, z * 1.05], [.15, .15, .15], A(1.25), { nu: 8, nv: 6 }); } ell(g, [0, -.95, 0], [.7, .16, .7], A(.6), { nu: 12, nv: 6 }); },
+  kelp(g) { for (let i = 0; i < 5; i++) { const a = i * 1.3, x = Math.cos(a) * .5, z = Math.sin(a) * .5, w = .35 + (i % 2) * .2, t = 1 - (i % 3) * .25; ptube(g, [[x, -1, z], [x + w, -.5, z - w * .5], [x - w * .6, 0, z + w * .4], [x + w * .7, t * .6, z - w * .3], [x, t, z]], [.16, .2, .2, .16, .02], (u, v, p) => A(.75 + .25 * Math.sin(v * 30)), { flat: .25, nu: 8, nv: 22, ref: [Math.cos(a), 0, Math.sin(a)] }); } },
+  shell(g) { ell(g, [0, -.35, 0], [1, .6, .9], (u, v, p) => A(.78 + .22 * Math.sin(u * TAU * 11)), { nu: 26, nv: 10 }); ell(g, [0, .1, .25], [.28, .28, .28], F(1.25, 1.25, 1.35, 1), { nu: 12, nv: 8 }); },
+  chest(g) { cbox(g, 1, .6, 1, .06, F(.42, .26, .13), { y: -.4 }); gAt(g, 0, .2, 0, 0, 0, PI / 2); tube(g, [[-1, .02, .02], [-.98, .62, 1], [.98, .62, 1], [1, .02, .02]], F(.5, .31, .16), { nu: 18, nv: 8 }); g.m = null; for (const x of [-.6, .6]) cbox(g, .09, .88, 1.04, .03, F(1.2, .9, .2, .9), { x, y: -.12 }); cbox(g, .14, .16, .06, .02, F(1.3, 1, .25, 1), { y: .1, z: 1.02 }); },
   bones(g) { const B = F(.93, .9, .8, .3); ptube(g, [[0, -.5, -1], [0, -.2, 0], [0, -.5, .85]], [.1, .12, .08], B, { nu: 8, nv: 10 }); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) ptube(g, [[0, -.25, -.7 + i * .32], [s * .75, .45, -.7 + i * .32], [s * .8, -.3, -.7 + i * .32], [s * .5, -.95, -.7 + i * .32]], [.07, .06, .05, .02], B, { nu: 6, nv: 12 }); ell(g, [0, -.45, 1.15], [.3, .3, .36], B, { nu: 12, nv: 8 }); },
   sign(g) { ptube(g, [[0, -1, 0], [0, .55, 0]], [.1, .1], F(.55, .56, .6, .6), { nu: 8, nv: 3 }); gAt(g, 0, .75, 0, PI / 2, 0, 0); tube(g, [[-.2, .02, .005], [-.18, 1, .23], [.18, 1, .23], [.2, .02, .005]], F(.85, .12, .1, .5), { nu: 8, nv: 4 }); tube(g, [[.18, .02, .005], [.21, .7, .16], [.22, .02, .005]], F(.97, .97, .97, .5), { nu: 8, nv: 3 }); g.m = null; },
   pad(g) { tube(g, [[0, .02, .02], [.01, 1, 1], [.22, 1, 1], [.26, .92, .92], [.27, .02, .02]], F(.2, .2, .26, .6), { nu: 40, nv: 10 }); ell(g, [0, .25, 0], [.84, .1, .84], F(.3, 1.9, 1.4), { nu: 36, nv: 8 }); },
@@ -813,7 +817,7 @@ function poseWorm(c, J, P) {
   tr[3] = c.x; tr[4] = c.y + r + lift; tr[5] = c.z;
   for (let i = 2; i <= WN; i++) { const a = i * 3, b = a - 3; let dx = tr[a] - tr[b], dy = tr[a + 1] - tr[b + 1], dz = tr[a + 2] - tr[b + 2]; const d = Math.hypot(dx, dy, dz) || 1e-5, k = sg / d; tr[a] = tr[b] + dx * k; tr[a + 1] = tr[b + 1] + dy * k; tr[a + 2] = tr[b + 2] + dz * k;
     if (fish) { tr[a] += (c.x - fx * sg * (i - 1) - tr[a]) * .3; tr[a + 2] += (c.z - fz * sg * (i - 1) - tr[a + 2]) * .3; } // a shark keeps a straight back
-    const gyv = gy(tr[a], tr[a + 2]) + r * (i > 9 ? .5 + .05 * (WN - i) : 1) + lift * Math.max(0, 1 - (i - 1) / 3.2) * (c.onG ? 1 : 0), ty = c.onG ? gyv : Math.max(gyv, tr[a + 1] - .02); tr[a + 1] += (ty - tr[a + 1]) * (c.onG ? .35 : .08); if (tr[a + 1] < gyv - r * 2 && !(P.rise < 0)) tr[a + 1] = gyv - r * 2; }
+    const gyv = gy(tr[a], tr[a + 2]) + (c.swimL || 0) + r * (i > 9 ? .5 + .05 * (WN - i) : 1) + lift * Math.max(0, 1 - (i - 1) / 3.2) * (c.onG ? 1 : 0), ty = c.onG ? gyv : Math.max(gyv, tr[a + 1] - .02); tr[a + 1] += (ty - tr[a + 1]) * (c.onG ? .35 : .08); if (tr[a + 1] < gyv - r * 2 && !(P.rise < 0)) tr[a + 1] = gyv - r * 2; }
   const amp = r * (fish ? .1 + .3 * w + (P.wig || 0) * .5 : .25 + .5 * w + (P.wig || 0)), hp = (P.hp || 0) + (fish ? 0 : (1 - w) * .25);
   for (let i = 1; i <= WN; i++) { const a = i * 3, b = (i < WN ? i + 1 : i) * 3, q = (i > 1 ? i - 1 : i) * 3; let lx = -(tr[b + 2] - tr[q + 2]), lz = tr[b] - tr[q]; const l = Math.hypot(lx, lz) || 1, sn = Math.sin(g.t * 3 + g.ph * TAU - i * .85) * amp * (fish ? Math.pow((i - 1) / (WN - 1), 1.6) * 2.2 : Math.min(1, (i - 1) / 2.5)); J[a] = tr[a] + lx / l * sn; J[a + 1] = tr[a + 1]; J[a + 2] = tr[a + 2] + lz / l * sn; }
   const hl = o.hl * s; J[0] = J[3] + fx * Math.cos(hp) * hl; J[1] = J[4] + Math.sin(hp) * hl; J[2] = J[5] + fz * Math.cos(hp) * hl;
@@ -987,6 +991,12 @@ const NPC_MORPHS = [
   { id: 'wizard', n: 'Wizard', fam: 'hum', s: 1, sp: 5, jump: 8.5, pow: 1.2, rad: .34, h: 2, o: { head: 'hat', robe: 1, ls: 1, suit: 1, belt: 1 }, pal: HUMP([.92, .72, .58], [.35, .2, .7], [.3, .16, .6], [.3, .2, .12], [.35, .2, .7]), sig: ['Fireball', 'bolt', [2.2, .9, .2], 5] },
   { id: 'sprout', n: 'Sprout', fam: 'hum', s: 1, sp: 5.5, jump: 8, pow: .8, rad: .3, h: 1.8, o: { hs: 1.05, shorts: 1 }, pal: HUMP([.6, .42, .3], [1, .75, .15], [.2, .65, .5], [.95, .95, .95], [.12, .08, .06]), sig: ['Giant Mode', 'grow', [.4, 1, .6]] },
 ];
+NPC_MORPHS.push(
+  { id: 'shark', n: 'Shark', fam: 'worm', rig: 'fish', build: 'fish', swim: [3, 11], s: 1, sp: 10, jump: 8, pow: 1.4, rad: .7, h: 1.2, o: { r: .62, seg: .4, hl: 1.35 }, pal: { a: [.32, .4, .5], b: [1, 1, 1] }, sig: ['Chomp', 'quake', [.6, .8, 1], 6] },
+  { id: 'orangefish', n: 'Orange Fish', fam: 'worm', rig: 'fish', build: 'fish', swim: [2, 9], s: .4, sp: 8, jump: 8, pow: .6, rad: .6, h: 1.1, o: { r: .62, seg: .4, hl: 1.35 }, pal: { a: [1, .5, .1], b: [1, 1, 1] }, sig: ['Splash', 'quake', [1, .7, .3], 3] },
+  { id: 'bluefish', n: 'Blue Fish', fam: 'worm', rig: 'fish', build: 'fish', swim: [2, 12], s: .5, sp: 8, jump: 8, pow: .6, rad: .6, h: 1.1, o: { r: .62, seg: .4, hl: 1.35 }, pal: { a: [.15, .45, .95], b: [1, .9, .3] }, sig: ['Splash', 'quake', [.4, .7, 1], 3] },
+  { id: 'squid', n: 'Squid', fam: 'quad', swim: [1.5, 7], s: .8, sp: 8, jump: 8, pow: 1, rad: .8, h: 1.5, o: { d: { L: .8, H: 1.0, br: .4, nk: .12, na: .2, hl: .3, hr: .44, t: .15, tl: 1.3, tr: .17 }, kraken: 1, ears: 'none', belly: 1, tail: 'thick', pat: 'spot', sock: 1, pw: .8 }, pal: { a: [.85, .4, .65], b: [1, .85, .9] }, sig: ['Ink Blast', 'breath', [.15, .1, .25]] },
+  { id: 'eel', n: 'Sea Serpent', fam: 'worm', swim: [.5, 4], s: .8, sp: 9, jump: 8, pow: 1, rad: .6, h: 1, o: { r: .42, seg: .8, hl: 1.1, head: 'serpent' }, pal: { a: [.08, .3, .32], b: [.3, 1, .8] }, sig: ['Glow Pulse', 'quake', [.3, 1.6, 1.2], 5] });
 const FAM_NAMES = { hum: 'Walker', quad: 'Beast', fly: 'Flier', ball: 'Roller', worm: 'Worm' };
 const morphById = id => MORPHS.find(m => m.id === id) || NPC_MORPHS.find(m => m.id === id) || MORPHS[0];
 const BUILDERS = { hum: buildHum, quad: buildQuad, fly: buildFly, ball: buildBall, worm: buildWorm, fish: buildFish };
@@ -1144,6 +1154,9 @@ const MAPS = [
   { id: 'island', n: 'Castle Island', blurb: 'A castle, a lighthouse, beach huts and palm trees on an island in the sea.', sun: [.2, .85, .45], sunC: [1.35, 1.28, 1.1], sky: [.45, .62, .85], gnd: [.3, .3, .26], zen: [.1, .38, .9], hor: [.6, .86, 1], fogD: .002, cloud: .8, stars: 0, grav: 22, dust: [.85, .78, .6], water: 0,
     h: (x, z) => { const r = Math.hypot(x, z) + (fbm(x * .02, 6, z * .02) - .47) * 34; return 6.5 * sstep(128, 86, r) - 7 * sstep(104, 160, r) + (fbm(x * .03, 2, z * .03) - .47) * 2.2 * sstep(120, 80, r) + .6; },
     col: (x, z, h, ny) => h < 1.5 ? [.9, .82, .58] : ny < .8 ? [.5, .46, .4] : [.24, .55, .2] },
+  { id: 'reef', n: 'Sunken Reef', sub: 1, blurb: 'Deep under the sea. Hold jump to swim up. A shipwreck, sunken ruins, coral, treasure chests, sharks and squid.', sun: [.15, .95, .2], sunC: [.7, 1.0, 1.15], sky: [.25, .5, .65], gnd: [.1, .25, .3], zen: [.02, .2, .42], hor: [.05, .4, .55], fogD: .008, cloud: 0, stars: 0, grav: 7, dust: [.8, .95, 1],
+    h: (x, z) => { const r = Math.hypot(x, z); return (fbm(x * .02, 3, z * .02) - .47) * 7 * sstep(15, 50, r) + sstep(.55, .63, fbm(x * .012, 8, z * .012)) * 10 * sstep(50, 80, r) + rimH(r, 45); },
+    col: (x, z, h, ny) => { const k = .85 + .3 * fbm(x * .07, 5, z * .07); return ny < .82 ? [.3, .36, .4] : h > 7 ? [.3 * k, .55 * k, .45 * k] : [.7 * k, .72 * k, .58 * k]; } },
 ];
 function buildHeights(map, flats) {
   for (let j = 0; j <= GN; j++) for (let i = 0; i <= GN; i++) { const x = i * GS - GH, z = j * GS - GH; let h = map.h(x, z);
@@ -1334,8 +1347,21 @@ const PLANS = {
       scatter(2, 45, 95, 8, (x, z) => camp(x, z, [.3, .5, .8])); prop('fountain', 12, -6, 2.6, 1.3, 2.6); for (const [x, z] of [[8, 4], [-8, 4], [15, -12], [-12, -12]]) prop('bench', x, z, .9, .45, .4); for (let k = 0; k < 6; k++) prop('flowers', rnd(-18, 18), rnd(14, 19), .8, .35, .5); });
     B.push(() => { scatter(60, 36, 112, 3.5, palm); scatter(20, 38, 100, 4, (x, z) => tree(x, z)); scatter(10, 36, 100, 5, (x, z) => stack(x, z, RNG() < .5 ? 'crate' : 'barrel', 3, .65, RNG() < .5 ? WHITE : [.5, .35, .2], .25)); scatter(24, 36, 110, 3, (x, z) => { const r = .5 + RNG() * .9; addBrick('rock', x, gy(x, z) + r * .7, z, r, r * .8, r, [.6, .58, .55]); }); scatter(6, 40, 100, 5, (x, z) => addPad(x, z, 2.4, 28)); });
     return B; },
+  reef() { const B = [], CT = [[1, .35, .45], [1, .6, .2], [.9, .3, .8], [.3, .8, .9], [1, .85, .3], [.6, .4, 1]]; sites.push({ x: -40, z: -30, r: 22, h: curMap.h(-40, -30) }); sites.push({ x: 45, z: 35, r: 22, h: curMap.h(45, 35) });
+    B.push(() => { const x = -40, z = -30, y = gy(x, z), W = [.45, .3, .18], cor = (i, j) => (j === 0 || j === 10) && (i === 0 || i === 3);
+      blockBox(x, z, y, 4, 3, 11, 1, (i, j, k) => cor(i, j) ? null : k === 0 ? ['block', W] : !(i === 0 || i === 3 || j === 0 || j === 10) ? null : [k === 1 && j % 3 === 2 ? 'window' : 'block', W]);
+      blockBox(x, z - 5, y + 2, 1, 9, 1, .5, () => ['block', [.35, .24, .14]]); addBrick('flag', x, y + 11 + 2.5, z - 5, 1.2, 2.5, 1.2, [.12, .12, .14]); blockBox(x, z + 5, y + 2, 1, 4, 1, .5, () => ['block', [.35, .24, .14]]);
+      addBrick('chest', x, y + 2.6, z, .8, .6, .55); for (const [dx, dz, m] of [[-1, 2.5, 'crate'], [1, 3, 'barrel'], [1, -2.5, 'crate'], [-1, -3, 'barrel'], [0, 7.5, 'crate']]) addBrick(m, x + dx, y + 2.7, z + dz, .7, .7, .7, m === 'crate' ? WHITE : [.5, .35, .2]);
+      stack(x + 9, z + 4, 'barrel', 3, .6, [.5, .35, .2], .25); prop('chest', x - 8, z + 6, .8, .6, .55); prop('bones', x + 8, z - 8, 1.6, .7, 2); addPad(x + 10, z - 2, 2.4, 13); });
+    B.push(() => { const x = 45, z = 35, y = gy(x, z), T = [.72, .8, .76]; for (let k = 0; k < 10; k++) { const a = k * TAU / 10, cx = x + Math.cos(a) * 15, cz = z + Math.sin(a) * 15, n = 2 + (RNG() * 5 | 0); blockBox(cx, cz, y, 1, n, 1, 1, () => ['block', T]); if (n > 4) addBrick('crenel', cx, y + n * 2 + 1, cz, 1, 1, 1, T); }
+      building(x, z, y, 4, 4, 4, T, { wall: 'sand', top: 'crenel', gap: 2 }); prop('chest', x + 8, z + 2, .8, .6, .55); prop('chest', x - 8, z - 3, .8, .6, .55); addPad(x, z + 10, 2.4, 13); });
+    for (let k = 0; k < 7; k++) { const a = k * .9 + .4, x = Math.cos(a) * (60 + (k % 3) * 20), z = Math.sin(a) * (60 + (k % 3) * 20); if (site(x, z, 6)) B.push(() => building(x, z, gy(x, z), 3, 2, 3, [.7, .76, .7], { wall: 'sand', gap: 1 })); }
+    B.push(() => { scatter(90, 8, 126, 2.5, (x, z) => { const k = .7 + RNG() * 1.6; prop('coral', x, z, k * .8, k, k * .8, pick(CT)); }); scatter(70, 8, 126, 2.5, (x, z) => { const k = 2 + RNG() * 3; prop('kelp', x, z, .6, k, .6, pick([[.15, .5, .2], [.2, .6, .3], [.35, .55, .15]])); });
+      scatter(40, 8, 126, 3, (x, z) => { const r = .6 + RNG() * 1.4; addBrick('rock', x, gy(x, z) + r * .7, z, r, r * .8, r, [.4, .46, .5]); }); scatter(26, 8, 120, 3, (x, z) => prop('shell', x, z, .6, .4, .55, pick([[1, .8, .8], [.95, .9, .75], [.8, .7, 1]])));
+      scatter(7, 20, 115, 6, (x, z) => prop('chest', x, z, .8, .6, .55)); scatter(5, 20, 115, 6, (x, z) => prop('bones', x, z, 1.6, .7, 2)); scatter(4, 20, 110, 6, (x, z) => prop('boat', x, z, .9, .45, 2.2, [.5, .36, .22])); scatter(6, 20, 110, 6, (x, z) => stack(x, z, RNG() < .5 ? 'crate' : 'barrel', 3, .65, RNG() < .5 ? WHITE : [.5, .35, .2], .25)); scatter(6, 25, 110, 6, (x, z) => addPad(x, z, 2.4, 13)); });
+    return B; },
 };
-const NPC_KINDS = { town: ['knight', 'sprout', 'wizard', 'ninja', 'sprout', 'fox', 'astro', 'wolf', 'sprout', 'owl'], canyon: ['ninja', 'sprout', 'wizard', 'fox', 'stag', 'knight', 'lion', 'eagle'], frost: ['sprout', 'knight', 'wizard', 'sprout', 'wolf', 'stag', 'ninja', 'bear'], moon: ['astro', 'astro', 'robot', 'astro', 'alien'], island: ['knight', 'knight', 'sprout', 'wizard', 'tiger', 'horse', 'ninja', 'elephant', 'parrot'] };
+const NPC_KINDS = { reef: ['shark', 'orangefish', 'bluefish', 'squid', 'orangefish', 'eel', 'bluefish', 'astro', 'shark', 'bluefish', 'orangefish'], town: ['knight', 'sprout', 'wizard', 'ninja', 'sprout', 'fox', 'astro', 'wolf', 'sprout', 'owl'], canyon: ['ninja', 'sprout', 'wizard', 'fox', 'stag', 'knight', 'lion', 'eagle'], frost: ['sprout', 'knight', 'wizard', 'sprout', 'wolf', 'stag', 'ninja', 'bear'], moon: ['astro', 'astro', 'robot', 'astro', 'alien'], island: ['knight', 'knight', 'sprout', 'wizard', 'tiger', 'horse', 'ninja', 'elephant', 'parrot'] };
 let chars = [], flung = 0;
 function loadWorld(i) {
   mapIdx = (i + MAPS.length) % MAPS.length; curMap = MAPS[mapIdx]; curMap.fog = curMap.hor;
@@ -1352,7 +1378,7 @@ function spawnPeople() {
   chars = []; const n = [0, 10, 22][settings.people], kinds = NPC_KINDS[curMap.id];
   for (let i = 0, tries = 0; i < n && tries < 400; tries++) { const a = rnd(TAU), d = rnd(6, 100), x = Math.cos(a) * d, z = Math.sin(a) * d; if (brickAt(x, gy(x, z) + .8, z) || (curMap.water !== undefined && gy(x, z) < 1)) continue;
     const mo = morphById(kinds[i % kinds.length]), pl = mo.id === 'sprout' ? HUMP(SKINS[rnd(5) | 0], CLOTH[rnd(9) | 0], CLOTH[rnd(9) | 0], CLOTH[rnd(9) | 0], HAIRS[rnd(5) | 0]) : null;
-    const c = makeChar(mo, x, z, pl); c.y = gy(x, z); c.ai = { tx: x, tz: z, wait: rnd(3), spd: mo.fam === 'hum' ? rnd(1.1, 1.6) * Math.sqrt(mo.s) : rnd(1.2, 2.2), stuck: 0 }; chars.push(c); i++; }
+    const c = makeChar(mo, x, z, pl); c.y = gy(x, z); if (mo.swim) { c.swim = rnd(mo.swim[0], mo.swim[1]); c.swimL = c.swim; c.y += c.swim; } c.ai = { tx: x, tz: z, wait: rnd(3), spd: mo.fam === 'hum' ? rnd(1.1, 1.6) * Math.sqrt(mo.s) : rnd(1.2, 2.2), stuck: 0 }; chars.push(c); i++; }
 }
 function collideChar(c, rad, hh, smash) {
   const step = .5 * c.s; let hit = false;
@@ -1370,13 +1396,14 @@ function moveChar(c, dt, rad, hh, smash) { // shared walking physics. returns la
   c.vy -= G * dt; c.x += c.vx * dt; c.z += c.vz * dt; c.y += c.vy * dt;
   const rr = Math.hypot(c.x, c.z); if (rr > WORLD_R) { c.x *= WORLD_R / rr; c.z *= WORLD_R / rr; }
   c.bump = collideChar(c, rad, hh, smash);
-  let f = floorAt(c.x, c.z, c.y, step); if (curMap.water !== undefined) f = Math.max(f, curMap.water - hh * .6);
+  let f = floorAt(c.x, c.z, c.y, step); if (curMap.water !== undefined) f = Math.max(f, curMap.water - hh * .6); if (c.swimL) f = Math.max(f, gy(c.x, c.z) + c.swimL + Math.sin(tNow * .8 + c.swim * 9) * .3);
   if (c.y <= f) { if (!c.onG && c.vy < -1) land = -c.vy; c.y = f; if (c.vy < 0) c.vy = 0; c.onG = true; }
   else if (c.onG && c.vy <= 0 && c.y - f < step * .7) { c.y = f; c.vy = 0; } else c.onG = false;
   return land;
 }
 function updateNpc(c, dt) {
-  if (c.rag) { ragStep(c, dt); if ((c.rag.t > 2.6 && c.rag.still > .7) || c.rag.t > 10) ragEnd(c); return; }
+  if (c.rag) { ragStep(c, dt); if (c.swim) c.swimL = .01; if ((c.rag.t > 2.6 && c.rag.still > .7) || c.rag.t > 10) ragEnd(c); return; }
+  if (c.swim && c.swimL < c.swim) c.swimL = Math.min(c.swim, c.swimL + dt * 1.5);
   if (c.blend > 0) c.blend = Math.max(0, c.blend - dt * 1.3);
   const ai = c.ai; let v = 0;
   if (c.blend > 0 || c.move) v = 0; else if (ai.wait > 0) { ai.wait -= dt; if (ai.wait <= 0) { const a = rnd(TAU), d = rnd(8, 30); ai.tx = clamp(c.x + Math.cos(a) * d, -120, 120); ai.tz = clamp(c.z + Math.sin(a) * d, -120, 120); ai.stuck = 0; if (curMap.water !== undefined && gy(ai.tx, ai.tz) < 1.2) ai.wait = .1; } }
@@ -1410,7 +1437,8 @@ function doSig(c, sig, pw) {
   else if (t === 'grow') { c.grow = 10; toast('Giant Mode'); sfx('morph', .6); }
 }
 function updatePlayer(dt) {
-  const c = player, mo = c.mo, fam = mo.fam, flier = fam === 'fly' && !mo.walk;
+  const c = player, mo = c.mo, fam = mo.fam, flier = (fam === 'fly' && !mo.walk) || !!curMap.sub;
+  if (curMap.sub) { if (Math.random() < dt * 14) { const a = rnd(TAU), d = rnd(2, 22); addPart({ x: c.x + Math.cos(a) * d, y: c.y + rnd(-2, 8), z: c.z + Math.sin(a) * d, vx: 0, vy: rnd(.5, 1.5), vz: 0, life: rnd(2, 4), max: 4, size: rnd(.06, .2), c: [.8, .95, 1], a: .35, g: .5, grow: .1 }); } if (Math.random() < dt * 3) addPart({ x: c.x + Math.sin(c.yaw) * mo.rad * c.s, y: c.y + mo.h * c.s * .8, z: c.z + Math.cos(c.yaw) * mo.rad * c.s, vx: rnd(-.3, .3), vy: 1.5, vz: rnd(-.3, .3), life: 2, max: 2, size: .12 * Math.sqrt(c.s), c: [.85, .97, 1], a: .4, g: .5, grow: .1 }); }
   if (c.grow > 0) c.grow -= dt; const ts = mo.s * (c.grow > 0 ? 4 : 1); c.s += (ts - c.s) * Math.min(1, dt * 4);
   if (c.pop > 0) c.pop -= dt;
   if (c.rag) { ragStep(c, dt); if (c.rag.t > 8) ragEnd(c); return; }
@@ -1610,7 +1638,7 @@ let state = 'menu', menuName = 'main', menuItems = [], menuFocus = 0, menuCols =
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const onOff = v => v ? 'On' : 'Off';
 const MENUS = {
-  main: () => ({ h1: 'Morph Playground', p: 'Turn into monsters, dinosaurs and machines. Walk into the houses, smash five worlds, and level up to unlock all ' + MORPHS.length + ' morphs.', items: [
+  main: () => ({ h1: 'Morph Playground', p: 'Turn into monsters, dinosaurs and machines. Walk into the houses, smash six worlds, and level up to unlock all ' + MORPHS.length + ' morphs.', items: [
     { l: 'Play', f: startPlay }, { l: 'World', s: curMap.n, f: () => openMenu('worlds') }, { l: 'Morph', s: MORPHS[morphIdx].n, f: () => openMenu('morphs') }, { l: 'Settings', f: () => openMenu('settings') }, { l: 'How to play', f: () => openMenu('how') }, { l: 'All games', f: () => { location.href = '../'; } }] }),
   pause: () => ({ h2: 'Paused', items: [{ l: 'Keep playing', f: closeMenu }, { l: 'Morphs', s: MORPHS[morphIdx].n, f: () => openMenu('morphs') }, { l: 'Rebuild this world', s: 'Puts everything back up', f: () => { rebuildWorld(); closeMenu(); } }, { l: 'Change world', s: curMap.n, f: () => openMenu('worlds') }, { l: 'Settings', f: () => openMenu('settings') }, { l: 'How to play', f: () => openMenu('how') }, { l: 'Main menu', f: () => { state = 'menu'; menuFrom = []; openMenu('main', true); $('hud').style.display = 'none'; } }, { l: 'All games', f: () => { location.href = '../'; } }] }),
   worlds: () => ({ h2: 'Pick a world', items: MAPS.map((m, i) => ({ l: m.n, s: m.blurb + (settings.best[m.id] ? ' Most smashed: ' + settings.best[m.id] + '%.' : ''), cur: i === mapIdx, f: () => { if (i !== mapIdx) { loadWorld(i); settings.map = i; saveSoon(); hudAll(); } if (state === 'play') { menuFrom = []; closeMenu(); } else backMenu(); } })), wide: 1 }),
@@ -1745,7 +1773,9 @@ function pollPad(dt) {
 
 /* ---------- main loop ---------- */
 let lastT = 0, fpsAcc = 0, fpsN = 0, fps = 60;
+let tNow = 0;
 function tick(dt) { // one step of the world
+  tNow += dt;
   worldT += dt; frameNo++; sfxCount = 0;
   if (state === 'play') updatePlayer(dt); else { player.vx = player.vz = 0; moveChar(player, dt, player.mo.rad * player.s, player.mo.h * player.s, false); gaitUpdate(player, dt, player.onG); poseChar(player); }
   for (const c of chars) updateNpc(c, dt);

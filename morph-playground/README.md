@@ -1,6 +1,6 @@
 # Morph Playground
 
-A 3D sandbox. You turn into monsters, dinosaurs and machines, walk around five worlds, go into the houses, and knock everything down. Everything in a world is made of blocks that fall when you hit them, and the people and animals who live there flop like ragdolls and then stand back up. Knocking things down gives XP, and every level unlocks a new morph.
+A 3D sandbox. You turn into monsters, dinosaurs and machines, walk (or swim) around six worlds, go into the houses, and knock everything down. Everything in a world is made of blocks that fall when you hit them, and the people and animals who live there flop like ragdolls and then stand back up. Knocking things down gives XP, and every level unlocks a new morph.
 
 There is no way to lose. Nobody gets hurt, and a world can be rebuilt at any time.
 
@@ -83,10 +83,13 @@ The wanderers still use the longer move lists (waving, sitting, shaking and so o
 | Frost Castle | An ice castle with a keep you can enter, wooden cabins, igloos, pine trees, snowmen |
 | Moon Base | Low gravity. Domes, a control tower, dishes, solar panels, glowing crystals |
 | Castle Island | A castle on an island in the sea, a lighthouse, beach huts, palm trees |
+| Sunken Reef | A world that is completely underwater: a shipwreck with a mast and cargo, sunken ruins with a ring of columns, small stone huts, coral, kelp, giant shells, treasure chests and old rowing boats |
 
 **Buildings.** Every building is hollow with thin walls, an open doorway, windows, and a floor slab every two rows of blocks. Inside there is a bed, a bookshelf, a sofa, a table with chairs and sometimes a crate. All of it can be smashed. When you are indoors the camera moves in close and stays inside the room. If you jump you bump your head on the ceiling. If you morph into something too tall for the room, you burst through the roof.
 
 **Falling down.** Each block remembers which blocks it rests on. When half of them are gone it falls, and so does whatever was resting on it, so taking out the walls of a ground floor brings the upper floors down.
+
+**Sunken Reef.** Everything swims here. Hold jump to swim up and let go to sink slowly; gravity is low, so knocked-down blocks drift to the sea bed. Bubbles rise all around you. The wanderers are sea creatures instead of people and land animals: sharks, orange and blue fish, squid and sea serpents swim at different depths, and a diver walks on the bottom. A creature you knock out sinks, then swims back up. Every morph can go there, not only the sea monsters.
 
 **Things to spot.** Houses have chimneys, mailboxes, flower boxes and sometimes a bench outside, and a rug and a floor lamp inside. Brick Town has fountains and benches in its parks, and a fire hydrant and stop sign at the street corners. The canyon and the snow have camps with tents and a campfire, and the canyon has old skeletons in the sand. The Moon Base has rovers and a flag. Castle Island has rowing boats along the shore and a fountain in the castle yard. All of it can be knocked over.
 
@@ -120,7 +123,7 @@ Tested in headless Chrome driven by a script:
 
 - Every move of all 25 morphs in Brick Town, and a subset in the other four worlds, with no errors and no broken positions.
 - The sectioned morph picker with a pretend controller, the Megalodon in the sea, the Fighter Jet climbing and firing, and loading a save that names a morph which no longer exists (it falls back to the Runner).
-- Frame rate of 57 to 60 in all five worlds on a laptop with Intel Iris Xe graphics (measured before the monster roster change; the last run was on battery power, which capped the browser at 30).
+- Frame rate of 57 to 60 in the first five worlds on a laptop with Intel Iris Xe graphics (measured before the monster roster change; the last run was on battery power, which capped the browser at 30).
 - Walking into a house, jumping inside it, smashing it from inside, and morphing into a Stone Titan indoors.
 - Starting from level 1 and levelling up by punching things.
 - A pretend controller (a fake gamepad object) for the menu, playing, pausing and disconnecting. A real controller has not been tried yet.
